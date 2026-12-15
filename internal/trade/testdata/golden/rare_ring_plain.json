@@ -1,0 +1,72 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Sapphire Ring",
+    "stats": [
+      {
+        "type": "count",
+        "filters": [
+          {
+            "id": "explicit.stat_2144192055",
+            "value": {
+              "min": 8
+            }
+          },
+          {
+            "id": "explicit.stat_803737631",
+            "value": {
+              "min": 53
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "value": {
+              "min": 33
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_strength",
+            "value": {
+              "min": 5
+            }
+          }
+        ],
+        "value": {
+          "min": 3
+        }
+      }
+    ],
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "accessory.ring"
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

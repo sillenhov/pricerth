@@ -1,0 +1,38 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Waystone (Tier 15)",
+    "filters": {
+      "map_filters": {
+        "disabled": false,
+        "filters": {
+          "map_tier": {
+            "min": 15,
+            "max": 15
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "true"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "rarity": {
+            "option": "rare"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

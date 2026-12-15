@@ -1,0 +1,4311 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "image": "https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   },
+   {
+    "id": "exalted",
+    "name": "Exalted Orb",
+    "image": "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp",
+    "category": "Currency",
+    "detailsId": "exalted-orb"
+   },
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "image": "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   }
+  ],
+  "rates": {
+   "exalted": 56.58,
+   "chaos": 19.24
+  },
+  "primary": "divine",
+  "secondary": "exalted"
+ },
+ "lines": [
+  {
+   "id": 730,
+   "itemId": "Runeseeker's Call Runic Fork",
+   "detailsId": "runeseekers-call-runic-fork",
+   "name": "Runeseeker's Call",
+   "baseType": "Runic Fork",
+   "levelRequired": 90,
+   "category": "[Wand]",
+   "primaryValue": 200.0,
+   "listingCount": 1,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Only [Rune|Runes] can be Socketed in this item",
+     "optional": false,
+     "statIds": [
+      "local_can_only_socket_runes"
+     ]
+    },
+    {
+     "text": "100% increased effect of Socketed [Rune|Runes]",
+     "optional": false,
+     "statIds": [
+      "local_rune_effect_+%"
+     ]
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 114",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level 19 The Stars Answer",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 559,
+   "itemId": "Tidebreaker Runeforged Pointed Maul",
+   "detailsId": "tidebreaker-runeforged-pointed-maul",
+   "name": "Tidebreaker",
+   "baseType": "Runeforged Pointed Maul",
+   "levelRequired": 65,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 50.0,
+   "listingCount": 1,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]",
+     "optional": false,
+     "statIds": [
+      "melee_splash"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "170% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+3 to Level of all [Melee|Melee] Skills",
+     "optional": false,
+     "statIds": [
+      "melee_skill_gem_level_+"
+     ]
+    },
+    {
+     "text": "+26 to [Intelligence|Intelligence]",
+     "optional": false,
+     "statIds": [
+      "additional_intelligence"
+     ]
+    },
+    {
+     "text": "Causes 162% increased [Stun|Stun] Buildup",
+     "optional": false,
+     "statIds": [
+      "local_hit_damage_stun_multiplier_+%"
+     ]
+    },
+    {
+     "text": "[DamageTypes|All Damage] from [Hit|Hits] with this Weapon [Contributes|Contributes] to [Chill] [BuffMagnitude|Magnitude]",
+     "optional": false,
+     "statIds": [
+      "local_all_damage_can_chill"
+     ]
+    },
+    {
+     "text": "[Trigger] Anchor Drop Skill when you [HeavyStun|Heavy Stun] [Rarity|Rare and Unique] Enemies",
+     "optional": false,
+     "statIds": [
+      "trigger_anchor_drop_on_heavy_stunning_rare_or_unique_enemy"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 308-464",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 6.5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.1",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 114",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level 16 Anchor Drop",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 551,
+   "itemId": "The Ordained Grand Spear",
+   "detailsId": "the-ordained-grand-spear",
+   "name": "The Ordained",
+   "baseType": "Grand Spear",
+   "levelRequired": 84,
+   "category": "[Spear]",
+   "primaryValue": 38.0,
+   "listingCount": 1,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "25% increased [Melee] [Strike] Range with this weapon",
+     "optional": false,
+     "statIds": [
+      "local_+%_weapon_range"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "113% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "Adds 1 to 293 [Lightning|Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_lightning_damage",
+      "local_maximum_added_lightning_damage"
+     ]
+    },
+    {
+     "text": "+6.12% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "[LifeLeech|Life Leech] recovers based on your [Lightning] damage as well as [Physical] damage",
+     "optional": false,
+     "statIds": [
+      "life_leech_also_recovers_based_on_lightning_damage"
+     ]
+    },
+    {
+     "text": "Create a [DivineFragment|Fragment of Divinity] in your [Presence] every 4 seconds",
+     "optional": false,
+     "statIds": [
+      "manifest_a_fragment_of_divinity_in_your_presence_every_4_seconds"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 119-179",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-293",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 11.12%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.4",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 79",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 68",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 109",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level 19 Righteous Descent",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 448,
+   "itemId": "Sylvan's Effigy Stoic Sceptre",
+   "detailsId": "sylvans-effigy-stoic-sceptre",
+   "name": "Sylvan's Effigy",
+   "baseType": "Stoic Sceptre",
+   "levelRequired": 78,
+   "category": "[Sceptre]",
+   "primaryValue": 13.0,
+   "listingCount": 1,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "69% increased [Spirit|Spirit]",
+     "optional": false,
+     "statIds": [
+      "local_spirit_+%"
+     ]
+    },
+    {
+     "text": "[Allies|Allies] in your [Presence|Presence] Regenerate 74.9 Life per second",
+     "optional": false,
+     "statIds": [
+      "allies_in_presence_life_regeneration_rate_per_minute"
+     ]
+    },
+    {
+     "text": "+8 to all [Attributes|Attributes]",
+     "optional": false,
+     "statIds": [
+      "additional_all_attributes"
+     ]
+    },
+    {
+     "text": "[Companion|Companions] deal 91% increased damage to your [Mark|Marked] targets",
+     "optional": false,
+     "statIds": [
+      "companions_you_control_gain_damage_+%_against_enemies_marked_by_you"
+     ]
+    },
+    {
+     "text": "You can have any number of [Companion|Companions] of different types",
+     "optional": false,
+     "statIds": [
+      "can_have_unlimited_companions"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Spirit]: 169",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 62",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 12",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level 18 Discipline",
+     "optional": false
+    },
+    {
+     "text": "Level 18 Azmerian Wolf",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "itemId": "Fury of the King Ashbark Talisman",
+   "detailsId": "fury-of-the-king-ashbark-talisman",
+   "name": "Fury of the King",
+   "baseType": "Ashbark Talisman",
+   "levelRequired": 78,
+   "category": "[Talisman]",
+   "primaryValue": 9.6,
+   "listingCount": 7,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "(58-80)% increased [Flammability] [BuffMagnitude|Magnitude]",
+     "optional": false,
+     "statIds": [
+      "ignite_chance_+%"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Adds (526-587) to (648-713) [Fire|Fire] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_fire_damage",
+      "local_maximum_added_fire_damage"
+     ]
+    },
+    {
+     "text": "[Bear] Skills [Conversion|Convert] 80% of [Physical] Damage to [Fire] Damage",
+     "optional": false,
+     "statIds": [
+      "non_skill_physical_damage_%_to_convert_to_fire_with_bear_skills"
+     ]
+    },
+    {
+     "text": "(15-19)% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(32-39) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "Skills which require [Glory] generate (2-5) [Glory] every 2 seconds",
+     "optional": false,
+     "statIds": [
+      "skill_glory_gain_per_2_seconds"
+     ]
+    },
+    {
+     "text": "Enemies in your [Presence|Presence] have [Exposure]",
+     "optional": false,
+     "statIds": [
+      "enemies_in_presence_have_exposure"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 51-107",
+     "optional": false
+    },
+    {
+     "text": "[Fire|Fire] Damage: (548-609)-(693-758)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 8%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (0.97-1.02)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 72",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 94",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 67",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (16-18) Molten Crash",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "itemId": "The Hammer of Faith Giant Maul",
+   "detailsId": "the-hammer-of-faith-giant-maul",
+   "name": "The Hammer of Faith",
+   "baseType": "Giant Maul",
+   "levelRequired": 65,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 9.5,
+   "listingCount": 16,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(302-350)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "10% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+10% to all [ElementalDamage|Elemental] [Resistances]",
+     "optional": false,
+     "statIds": [
+      "base_resist_all_elements_%"
+     ]
+    },
+    {
+     "text": "50% increased Mana Regeneration Rate",
+     "optional": false,
+     "statIds": [
+      "mana_regeneration_rate_+%"
+     ]
+    },
+    {
+     "text": "Every 10 seconds, gain a random non-damaging [Shrine] buff for 20 seconds",
+     "optional": false,
+     "statIds": [
+      "local_gain_shrine_buff_every_10_seconds"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (418-468)-(627-702)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: 9-15",
+     "optional": true
+    },
+    {
+     "text": "Attacks per Second: 0.9",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-30",
+     "optional": true
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 61",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 108",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "itemId": "Lioneye's Glare Heavy Bow",
+   "detailsId": "lioneyes-glare-heavy-bow",
+   "name": "Lioneye's Glare",
+   "baseType": "Heavy Bow",
+   "levelRequired": 65,
+   "category": "[Bow]",
+   "primaryValue": 9.0,
+   "listingCount": 14,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "[Mark|Mark] Skills have +1 to [Limit]",
+     "optional": false,
+     "statIds": [
+      "number_of_marks_allowed_per_type"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(150-223)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(305-500) to [Accuracy|Accuracy] Rating",
+     "optional": false,
+     "statIds": [
+      "local_accuracy_rating"
+     ]
+    },
+    {
+     "text": "10% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(22-29) to [Dexterity|Dexterity]",
+     "optional": false,
+     "statIds": [
+      "additional_dexterity"
+     ]
+    },
+    {
+     "text": "+2 metres to Dodge Roll distance if you haven't Dodge Rolled [Recently]",
+     "optional": false,
+     "statIds": [
+      "dodge_roll_travel_distance_+_if_not_dodge_rolled_recently"
+     ]
+    },
+    {
+     "text": "-1 metre to Dodge Roll distance if you've Dodge Rolled [Recently]",
+     "optional": false,
+     "statIds": [
+      "dodge_roll_travel_distance_+_if_dodge_rolled_recently"
+     ]
+    },
+    {
+     "text": "[Repeat|Repeatable] [Attack|Attacks] with this Bow [Repeat] +2 times if no enemies are in your [Presence|Presence]",
+     "optional": false,
+     "statIds": [
+      "unique_bow_attacks_repeat_x_times_when_no_enemies_in_your_presence"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (113-145)-(188-242)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.27",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 61",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 108",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "itemId": "Voltaxic Rift Fanatic Bow",
+   "detailsId": "voltaxic-rift-fanatic-bow",
+   "name": "Voltaxic Rift",
+   "baseType": "Fanatic Bow",
+   "levelRequired": 79,
+   "category": "[Bow]",
+   "primaryValue": 7.0,
+   "listingCount": 5,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds 1 to (302-457) [Lightning|Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_lightning_damage",
+      "local_maximum_added_lightning_damage"
+     ]
+    },
+    {
+     "text": "100% of [Lightning] Damage [Conversion|Converted] to [Chaos] Damage",
+     "optional": false,
+     "statIds": [
+      "non_skill_base_lightning_damage_%_to_convert_to_chaos"
+     ]
+    },
+    {
+     "text": "(10-14)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance",
+     "optional": false,
+     "statIds": [
+      "chaos_damage_can_shock"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 45-75",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-(302-457)",
+     "optional": false
+    },
+    {
+     "text": "[Chaos] Damage: 28-64",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 6.5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.32-1.37)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 79",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 163",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "itemId": "Atziri's Contempt Pronged Spear",
+   "detailsId": "atziris-contempt-pronged-spear",
+   "name": "Atziri's Contempt",
+   "baseType": "Pronged Spear",
+   "levelRequired": 78,
+   "category": "[Spear]",
+   "primaryValue": 6.2,
+   "listingCount": 2,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "[FinalStrike|Final Strikes] can be performed twice in succession",
+     "optional": false,
+     "statIds": [
+      "repeat_last_step_of_combo_attack"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(107-109)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "Adds (86-94) to (129-143) [Fire|Fire] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_fire_damage",
+      "local_maximum_added_fire_damage"
+     ]
+    },
+    {
+     "text": "Adds 1 to (193-201) [Lightning|Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_lightning_damage",
+      "local_maximum_added_lightning_damage"
+     ]
+    },
+    {
+     "text": "(11-16)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "(78-79)% increased [Presence|Presence] Area of Effect",
+     "optional": false,
+     "statIds": [
+      "presence_area_+%"
+     ]
+    },
+    {
+     "text": "Spear Skills inflict a Bloodstone Lance on [Hit], up to a maximum of 30 on each target",
+     "optional": false,
+     "statIds": [
+      "spear_skills_inflict_bloodstone_lance_on_hit"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 50-(147-148)",
+     "optional": false
+    },
+    {
+     "text": "[Fire|Fire] Damage: (86-94)-(129-143)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-(193-201)",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.72-1.8)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 72",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 46",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 115",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (18-19) Shattering Spite",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "itemId": "Marohi Erqi Totemic Greatclub",
+   "detailsId": "marohi-erqi-totemic-greatclub",
+   "name": "Marohi Erqi",
+   "baseType": "Totemic Greatclub",
+   "levelRequired": 60,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 5.0,
+   "listingCount": 22,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "[Crushed|Crushes] Enemies on Hit",
+     "optional": false,
+     "statIds": [
+      "local_crush_on_hit"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "+150 [Strength] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_strength_requirement_+"
+     ]
+    },
+    {
+     "text": "(600-697)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "-(295-203) to [Accuracy|Accuracy] Rating",
+     "optional": false,
+     "statIds": [
+      "local_accuracy_rating"
+     ]
+    },
+    {
+     "text": "35% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "Causes (40-60)% increased [Stun|Stun] Buildup",
+     "optional": false,
+     "statIds": [
+      "local_hit_damage_stun_multiplier_+%"
+     ]
+    },
+    {
+     "text": "[HeavyStun|Heavy Stuns] targets with [OpeningBlow|Opening Blows]",
+     "optional": false,
+     "statIds": [
+      "local_always_heavy_stun_on_opening_strike"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (497-586)-(672-792)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 0.72",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 60",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 239",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 456,
+   "itemId": "Hoghunt Runemastered Felled Greatclub",
+   "detailsId": "hoghunt-runemastered-felled-greatclub",
+   "name": "Hoghunt",
+   "baseType": "Runemastered Felled Greatclub",
+   "levelRequired": 55,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 4.1,
+   "listingCount": 2,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds 18 to (23-27) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+15% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "10% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+10 to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "[Maim] on [Critical|Critical Hit]",
+     "optional": false,
+     "statIds": [
+      "local_always_maim_on_crit"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (194-264)-(265-355)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 25%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.08",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 97",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "itemId": "The Last Lament Desolate Crossbow",
+   "detailsId": "the-last-lament-desolate-crossbow",
+   "name": "The Last Lament",
+   "baseType": "Desolate Crossbow",
+   "levelRequired": 78,
+   "category": "[Crossbow]",
+   "primaryValue": 4.0,
+   "listingCount": 13,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "(16-24)% increased [CooldownRecovery|Cooldown Recovery Rate]",
+     "optional": false,
+     "statIds": [
+      "base_cooldown_speed_+%"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(256-296)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(10-19)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "(43-59)% reduced [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "[LifeLeech|Leeches] (5.21-9.55)% of [Physical|Physical] Damage as Life",
+     "optional": false,
+     "statIds": [
+      "local_life_leech_from_physical_damage_permyriad"
+     ]
+    },
+    {
+     "text": "(10-20)% chance to load a bolt into all [Crossbow|Crossbow] skills on Kill",
+     "optional": false,
+     "statIds": [
+      "chance_to_load_a_bolt_on_killing_an_enemy_%"
+     ]
+    },
+    {
+     "text": "[Sacrifice] 300 Life to not consume the last bolt when firing",
+     "optional": false,
+     "statIds": [
+      "consume_X_life_instead_of_last_crossbow_bolt"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (100-111)-(402-447)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.71-1.85)",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: (1.43-1.89)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 75",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 89",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 89",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (17-18) Compose Requiem",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 550,
+   "itemId": "Twisted Empyrean Aberrant Sledge",
+   "detailsId": "twisted-empyrean-aberrant-sledge",
+   "name": "Twisted Empyrean",
+   "baseType": "Aberrant Sledge",
+   "levelRequired": 84,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 3.3,
+   "listingCount": 4,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(80-82)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "Adds (152-194) to (357-399) [Cold|Cold] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_cold_damage",
+      "local_maximum_added_cold_damage"
+     ]
+    },
+    {
+     "text": "+(303-388) to maximum Mana",
+     "optional": false,
+     "statIds": [
+      "base_maximum_mana"
+     ]
+    },
+    {
+     "text": "+(4.59-5.65)% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "(12-20)% of Damage is taken from Mana before Life",
+     "optional": false,
+     "statIds": [
+      "base_damage_removed_from_mana_before_life_%"
+     ]
+    },
+    {
+     "text": "[Attack|Attacks] with this Weapon have Added [Cold] Damage equal to (6-8)% to (10-12)% of maximum Mana",
+     "optional": false,
+     "statIds": [
+      "local_attacks_have_added_min_cold_damage_equal_to_%_of_maximum_mana",
+      "local_attacks_have_added_max_cold_damage_equal_to_%_of_maximum_mana"
+     ]
+    },
+    {
+     "text": "[Conversion|Convert] 100% of [Fire] Damage with [Mace] Skills to [Cold] Damage",
+     "optional": false,
+     "statIds": [
+      "unique_mace_fire_damage_with_mace_skills_%_to_convert_to_cold"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (122-124)-(254-257)",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: (152-194)-(357-399)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: (9.59-10.65)%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.2",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 70",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 163",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level 19 Starborn Onslaught",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 416,
+   "itemId": "Sadist's Mercy Flanged Mace",
+   "detailsId": "sadists-mercy-flanged-mace",
+   "name": "Sadist's Mercy",
+   "baseType": "Flanged Mace",
+   "levelRequired": 78,
+   "category": "[Mace|One Hand Mace]",
+   "primaryValue": 3.2,
+   "listingCount": 5,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(244-282)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(5.16-7.85)% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "(14-21)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "[Hit|Hits] with this Weapon inflict (3-5) [GruellingMadness|Gruelling Madness]",
+     "optional": false,
+     "statIds": [
+      "local_inflict_x_stacks_of_gruelling_madness_on_hit"
+     ]
+    },
+    {
+     "text": "Enemies in your [Presence] have additional [Power] equal to their [GruellingMadness|Gruelling Madness]",
+     "optional": false,
+     "statIds": [
+      "monsters_in_your_presence_have_additional_power_equal_to_their_gruelling_madness_stacks"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (165-183)-(248-275)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: (10.16-12.85)%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.65-1.75)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 67",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 134",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (18-19) Harbinger of Madness",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 419,
+   "itemId": "Brutus' Lead Sprinkler Morning Star",
+   "detailsId": "brutus-lead-sprinkler-morning-star",
+   "name": "Brutus' Lead Sprinkler",
+   "baseType": "Morning Star",
+   "levelRequired": 46,
+   "category": "[Mace|One Hand Mace]",
+   "primaryValue": 2.0,
+   "listingCount": 17,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "(15-20)% chance to [SunderedArmour|Sunder] [ArmourBreak|Fully Broken Armour] on hit",
+     "optional": false,
+     "statIds": [
+      "local_chance_%_to_inflict_sundered_armour_on_hit"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength",
+     "optional": false,
+     "statIds": [
+      "local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon_per_25_strength"
+     ]
+    },
+    {
+     "text": "(80-120)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(5-10)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(15-25) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "5 to 10 Added [Attack] [Fire] Damage per 25 [Strength]",
+     "optional": false,
+     "statIds": [
+      "minimum_added_fire_damage_to_attacks_per_25_strength",
+      "maximum_added_fire_damage_to_attacks_per_25_strength"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (61-75)-(92-112)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 6.5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.42-1.49)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 45",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 80",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (11-17) Molten Shower",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 675,
+   "itemId": "Brain Rattler Runemastered Studded Greatclub",
+   "detailsId": "brain-rattler-runemastered-studded-greatclub",
+   "name": "Brain Rattler",
+   "baseType": "Runemastered Studded Greatclub",
+   "levelRequired": 55,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 2.0,
+   "listingCount": 1,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds 1 to 112 [Lightning|Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_lightning_damage",
+      "local_maximum_added_lightning_damage"
+     ]
+    },
+    {
+     "text": "14% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "All damage with this Weapon causes [Electrocute|Electrocution] buildup",
+     "optional": false,
+     "statIds": [
+      "local_all_damage_can_electrocute"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 13-120",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 43-524",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.31",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 97",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 563,
+   "itemId": "Tyranny's Grip Runemastered Ironhead Spear",
+   "detailsId": "tyrannys-grip-runemastered-ironhead-spear",
+   "name": "Tyranny's Grip",
+   "baseType": "Runemastered Ironhead Spear",
+   "levelRequired": 55,
+   "category": "[Spear]",
+   "primaryValue": 1.91,
+   "listingCount": 17,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(155-200)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(10-15)% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(15-30) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]",
+     "optional": false,
+     "statIds": [
+      "melee_splash"
+     ]
+    },
+    {
+     "text": "[Knockback|Knocks Back] Enemies on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_knockback"
+     ]
+    },
+    {
+     "text": "Cannot use [Projectile] [Attack|Attacks]",
+     "optional": false,
+     "statIds": [
+      "local_cannot_be_thrown"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (241-299)-(325-404)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.06-1.13)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 31",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 76",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 776,
+   "itemId": "Agnar Vampiric Longsword",
+   "detailsId": "agnar-vampiric-longsword",
+   "name": "Agnar",
+   "baseType": "Vampiric Longsword",
+   "levelRequired": 9,
+   "category": "[Sword|Two Hand Sword]",
+   "primaryValue": 1.57,
+   "listingCount": 32,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "[LifeLeech|Leeches] (8.25-11.93)% of [Physical|Physical] Damage as Life",
+     "optional": false,
+     "statIds": [
+      "local_life_leech_from_physical_damage_permyriad"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "[Hit|Hits] with this [MartialWeapon|Weapon] have (2-4) to (5-7) Added [Cold] Damage per Player Level",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_cold_damage_per_player_level",
+      "local_maximum_added_cold_damage_per_player_level"
+     ]
+    },
+    {
+     "text": "+(5.1-7.82)% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "+(10-20)% to [CriticalDamageBonus|Critical Damage Bonus]",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_multiplier_+"
+     ]
+    },
+    {
+     "text": "[Hit|Hits] with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+     "optional": false,
+     "statIds": [
+      "local_cold_penetration_%_vs_frozen_enemies"
+     ]
+    },
+    {
+     "text": "(51-99)% increased [Immobilised|Immobilisation] Buildup",
+     "optional": false,
+     "statIds": [
+      "hit_damage_immobilisation_multiplier_+%"
+     ]
+    },
+    {
+     "text": "[LifeLeech|Life Leech] recovers based on your [Cold] damage as well as [Physical] damage",
+     "optional": false,
+     "statIds": [
+      "life_leech_also_recovers_based_on_cold_damage"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 15-25",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: (10.1-12.82)%",
+     "optional": false
+    },
+    {
+     "text": "[Fire|Fire] Damage: 4-6",
+     "optional": true
+    },
+    {
+     "text": "[Cold|Cold] Damage: (3-9)-(5-15)",
+     "optional": true
+    },
+    {
+     "text": "Attacks per Second: 1.25",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: (1-2)-(30-60)",
+     "optional": true
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: (9-30)",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 14",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 11",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (4-18) Fangs of Agnar",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "itemId": "Guiding Palm of the Mind Shrine Sceptre",
+   "detailsId": "guiding-palm-of-the-mind-shrine-sceptre",
+   "name": "Guiding Palm of the Mind",
+   "baseType": "Shrine Sceptre",
+   "levelRequired": 78,
+   "category": "[Sceptre]",
+   "primaryValue": 1.54,
+   "listingCount": 17,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "50% reduced [Spirit|Spirit]",
+     "optional": false,
+     "statIds": [
+      "local_spirit_+%"
+     ]
+    },
+    {
+     "text": "[Gain] 25% of Damage as Extra [Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "non_skill_base_all_damage_%_to_gain_as_lightning"
+     ]
+    },
+    {
+     "text": "[Allies|Allies] in your [Presence|Presence] deal 1 to (56-70) added [Attack|Attack] [Lightning|Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "allies_in_presence_attack_minimum_added_lightning_damage",
+      "allies_in_presence_attack_maximum_added_lightning_damage"
+     ]
+    },
+    {
+     "text": "50% of your Base Life Regeneration is granted to [Allies] in your [Presence]",
+     "optional": false,
+     "statIds": [
+      "total_base_life_regeneration_rate_per_minute_%_granted_to_allies_in_your_presence"
+     ]
+    },
+    {
+     "text": "+(20-30) to [Dexterity|Dexterity]",
+     "optional": false,
+     "statIds": [
+      "additional_dexterity"
+     ]
+    },
+    {
+     "text": "25% increased [LightRadius|Light Radius]",
+     "optional": false,
+     "statIds": [
+      "light_radius_+%"
+     ]
+    },
+    {
+     "text": "Grants effect of [UniqueShrineLightning|Guided Tempest Shrine]",
+     "optional": false,
+     "statIds": [
+      "has_unique_lightning_shrine_effect"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Spirit]: 50",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 17",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 38",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (14-18) Purity of Lightning",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 565,
+   "itemId": "Duality Runemastered Warding Quarterstaff",
+   "detailsId": "duality-runemastered-warding-quarterstaff",
+   "name": "Duality",
+   "baseType": "Runemastered Warding Quarterstaff",
+   "levelRequired": 65,
+   "category": "[Quarterstaff]",
+   "primaryValue": 1.33,
+   "listingCount": 8,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "+(30-49) to maximum [Ward|Runic Ward]",
+     "optional": false,
+     "statIds": [
+      "base_maximum_ward"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(202-297)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(20-29)% to [CriticalDamageBonus|Critical Damage Bonus]",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_multiplier_+"
+     ]
+    },
+    {
+     "text": "(12-22)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "Gain [Finality] for 0.5 seconds per [Combo] expended when using Skills",
+     "optional": false,
+     "statIds": [
+      "gain_finality_for_x_ms_per_combo_lost_using_skills"
+     ]
+    },
+    {
+     "text": "Gain (507-938) [Guard] for 0.5 seconds per [Combo] expended when using Skills",
+     "optional": false,
+     "statIds": [
+      "unique_gain_x_guard_for_500_ms_per_combo_lost_using_skills"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (142-338)-(236-558)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.63-1.95)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 127",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 50",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 660,
+   "itemId": "Hrimnor's Hymn Runemastered Oak Greathammer",
+   "detailsId": "hrimnors-hymn-runemastered-oak-greathammer",
+   "name": "Hrimnor's Hymn",
+   "baseType": "Runemastered Oak Greathammer",
+   "levelRequired": 55,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 1.3,
+   "listingCount": 1,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "Causes 30% increased [Stun|Stun] Buildup",
+     "optional": false,
+     "statIds": [
+      "local_hit_damage_stun_multiplier_+%"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "100% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+12 to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "Gain 11 Life per enemy killed",
+     "optional": false,
+     "statIds": [
+      "base_life_gained_on_enemy_death"
+     ]
+    },
+    {
+     "text": "[Slam] Skills you use yourself cause an additional [Aftershock]",
+     "optional": false,
+     "statIds": [
+      "unique_hrimnors_hymn_slams_you_use_+1_aftershock"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 192-354",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.05",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 97",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 443,
+   "itemId": "Shyaba Runeforged Temple Maul",
+   "detailsId": "shyaba-runeforged-temple-maul",
+   "name": "Shyaba",
+   "baseType": "Runeforged Temple Maul",
+   "levelRequired": 55,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 1.1,
+   "listingCount": 2,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "+50 [Dexterity] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_dexterity_requirement_+"
+     ]
+    },
+    {
+     "text": "-15 [Strength] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_strength_requirement_+"
+     ]
+    },
+    {
+     "text": "(100-120)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "50% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "(15-25)% increased [LightRadius|Light Radius]",
+     "optional": false,
+     "statIds": [
+      "light_radius_+%"
+     ]
+    },
+    {
+     "text": "[Accuracy|Always Hits]",
+     "optional": false,
+     "statIds": [
+      "local_always_hit"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (130-136)-(268-281)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.95",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 61",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 90",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 564,
+   "itemId": "Rampart Raptor Runemastered Tense Crossbow",
+   "detailsId": "rampart-raptor-runemastered-tense-crossbow",
+   "name": "Rampart Raptor",
+   "baseType": "Runemastered Tense Crossbow",
+   "levelRequired": 55,
+   "category": "[Crossbow]",
+   "primaryValue": 1.1,
+   "listingCount": 2,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "(22-23)% increased Bolt Speed",
+     "optional": false,
+     "statIds": [
+      "projectile_speed_+%_with_crossbow_skills"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(57-58)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(39-40)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "30% reduced [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "Bolts fired by [Crossbow|Crossbow] [Attack|Attacks] have 100% chance to not\nexpend [Ammunition] if you've [Reload|Reloaded] [Recently]",
+     "optional": false,
+     "statIds": [
+      "crossbow_attack_%_chance_to_not_consume_ammo_if_reloaded_recently"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (89-111)-(165-203)",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: 9-15",
+     "optional": true
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (2.23-2.24)",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: 0.55",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 54",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 54",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "itemId": "The Whispering Ice Permafrost Staff",
+   "detailsId": "the-whispering-ice-permafrost-staff",
+   "name": "The Whispering Ice",
+   "baseType": "Permafrost Staff",
+   "levelRequired": 78,
+   "category": "[Staff]",
+   "primaryValue": 1.0,
+   "listingCount": 22,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "+(5-7) to Level of all [Cold|Cold] [Spell|Spell] Skills",
+     "optional": false,
+     "statIds": [
+      "cold_spell_skill_gem_level_+"
+     ]
+    },
+    {
+     "text": "(10-20)% reduced Cast Speed",
+     "optional": false,
+     "statIds": [
+      "base_cast_speed_+%"
+     ]
+    },
+    {
+     "text": "(5-10)% increased [Intelligence]",
+     "optional": false,
+     "statIds": [
+      "intelligence_+%"
+     ]
+    },
+    {
+     "text": "2% increased Spell Damage per 10 [Intelligence]",
+     "optional": false,
+     "statIds": [
+      "spell_damage_+%_per_10_int"
+     ]
+    },
+    {
+     "text": "Inflict [ElementalDamage|Elemental] [Exposure] on Hit, lowering [Total] [ElementalDamage|Elemental] [Resistances] by (50-59)%",
+     "optional": false,
+     "statIds": [
+      "all_exposure_on_hit_magnitude"
+     ]
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 75",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 114",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (16-19) Heart of Ice",
+     "optional": false
+    },
+    {
+     "text": "Level (16-18) Icestorm",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 435,
+   "itemId": "Mist Whisper Runeforged Makeshift Crossbow",
+   "detailsId": "mist-whisper-runeforged-makeshift-crossbow",
+   "name": "Mist Whisper",
+   "baseType": "Runeforged Makeshift Crossbow",
+   "levelRequired": 38,
+   "category": "[Crossbow]",
+   "primaryValue": 1.0,
+   "listingCount": 1,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds 9 to 15 [Cold|Cold] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_cold_damage",
+      "local_maximum_added_cold_damage"
+     ]
+    },
+    {
+     "text": "Gain 5 Mana per enemy killed",
+     "optional": false,
+     "statIds": [
+      "base_mana_gained_on_enemy_death"
+     ]
+    },
+    {
+     "text": "31% increased [Freeze|Freeze] Buildup",
+     "optional": false,
+     "statIds": [
+      "hit_damage_freeze_multiplier_+%"
+     ]
+    },
+    {
+     "text": "30% increased [Chill|Chill] Duration on Enemies",
+     "optional": false,
+     "statIds": [
+      "chill_duration_+%"
+     ]
+    },
+    {
+     "text": "[Attack|Attacks] [Chain] 2 additional times",
+     "optional": false,
+     "statIds": [
+      "attacks_num_of_additional_chains"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 37-70",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: 40-72",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.6",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: 0.8",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 38",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 39",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 39",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 561,
+   "itemId": "Double Vision Runemastered Dyad Crossbow",
+   "detailsId": "double-vision-runemastered-dyad-crossbow",
+   "name": "Double Vision",
+   "baseType": "Runemastered Dyad Crossbow",
+   "levelRequired": 65,
+   "category": "[Crossbow]",
+   "primaryValue": 1.0,
+   "listingCount": 10,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "Rain Skills fire an additional [Projectile|Projectile]",
+     "optional": false,
+     "statIds": [
+      "rain_skills_fire_X_additional_projectiles"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Adds (14-21) to (25-37) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+5% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "(16-25)% increased [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "When you [Reload], triggers Gemini Surge to alternately\ngain (3-6) [Surge|Cold Surges] or (3-6) [Surge|Fire Surges]",
+     "optional": false,
+     "statIds": [
+      "gain_X_instilling_cold_on_reload",
+      "gain_X_instilling_fire_on_reload"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (49-73)-(167-241)",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-30",
+     "optional": true
+    },
+    {
+     "text": "[Cold|Cold] Damage: 9-15",
+     "optional": true
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 15%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.55",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: (0.4-0.43)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 63",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 63",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (6-16) Gemini Surge",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 444,
+   "itemId": "Rampart Raptor Runeforged Tense Crossbow",
+   "detailsId": "rampart-raptor-runeforged-tense-crossbow",
+   "name": "Rampart Raptor",
+   "baseType": "Runeforged Tense Crossbow",
+   "levelRequired": 38,
+   "category": "[Crossbow]",
+   "primaryValue": 0.8952,
+   "listingCount": 2,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "(20-23)% increased Bolt Speed",
+     "optional": false,
+     "statIds": [
+      "projectile_speed_+%_with_crossbow_skills"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(45-56)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "30% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "30% reduced [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "Bolts fired by [Crossbow|Crossbow] [Attack|Attacks] have 100% chance to not\nexpend [Ammunition] if you've [Reload|Reloaded] [Recently]",
+     "optional": false,
+     "statIds": [
+      "crossbow_attack_%_chance_to_not_consume_ammo_if_reloaded_recently"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (59-64)-(109-117)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: 18-30",
+     "optional": true
+    },
+    {
+     "text": "Attacks per Second: 2.08",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: 0.85",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 38",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 39",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 39",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 771,
+   "itemId": "Greentusk Sanctuary Sword",
+   "detailsId": "greentusk-sanctuary-sword",
+   "name": "Greentusk",
+   "baseType": "Sanctuary Sword",
+   "levelRequired": 10,
+   "category": "[Sword|One Hand Sword]",
+   "primaryValue": 0.8263,
+   "listingCount": 148,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "[ParriedDebuff|Parried] lasts for an additional +(1-2) second",
+     "optional": false,
+     "statIds": [
+      "additional_parry_duration_seconds"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Adds (8-12) to (14-20) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "(10-15)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(10-20) to [Dexterity|Dexterity]",
+     "optional": false,
+     "statIds": [
+      "additional_dexterity"
+     ]
+    },
+    {
+     "text": "Engage applies [ParriedDebuff|Parried] on [Hit] while in Off-hand\n [Hit|Hits] do not remove the [ParriedDebuff|Parried] [Debuff] while in your Main Hand\n All [Hit|Hits] count as [Consume|Consuming] the [ParriedDebuff|Parried] [Debuff] while in your Main Hand",
+     "optional": false,
+     "statIds": [
+      "local_unique_greentusk"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (18-22)-(31-37)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.59-1.67)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 10",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 11",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 15",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 434,
+   "itemId": "Chober Chaber Runeforged Leaden Greathammer",
+   "detailsId": "chober-chaber-runeforged-leaden-greathammer",
+   "name": "Chober Chaber",
+   "baseType": "Runeforged Leaden Greathammer",
+   "levelRequired": 55,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.8079,
+   "listingCount": 7,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "+100 [Intelligence] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_intelligence_requirement_+"
+     ]
+    },
+    {
+     "text": "Adds (60-65) to (102-110) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(83-100) to maximum Mana",
+     "optional": false,
+     "statIds": [
+      "base_maximum_mana"
+     ]
+    },
+    {
+     "text": "+50 to [Spirit|Spirit]",
+     "optional": false,
+     "statIds": [
+      "base_spirit_from_equipment"
+     ]
+    },
+    {
+     "text": "+(2-3) to Level of all [Minion|Minion] Skills",
+     "optional": false,
+     "statIds": [
+      "minion_skill_gem_level_+"
+     ]
+    },
+    {
+     "text": "Increases and Reductions to [Minion] Damage also affect you",
+     "optional": false,
+     "statIds": [
+      "minion_damage_increases_and_reductions_also_affects_you"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (181-186)-(266-274)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.1",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: (12-60)",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 88",
+     "optional": true
+    },
+    {
+     "text": "[Intelligence|Int]: (110-150)",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 433,
+   "itemId": "Tyranny's Grip Runeforged Ironhead Spear",
+   "detailsId": "tyrannys-grip-runeforged-ironhead-spear",
+   "name": "Tyranny's Grip",
+   "baseType": "Runeforged Ironhead Spear",
+   "levelRequired": 38,
+   "category": "[Spear]",
+   "primaryValue": 0.6236,
+   "listingCount": 11,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(154-200)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(10-15)% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(16-30) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]",
+     "optional": false,
+     "statIds": [
+      "melee_splash"
+     ]
+    },
+    {
+     "text": "[Knockback|Knocks Back] Enemies on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_knockback"
+     ]
+    },
+    {
+     "text": "Cannot use [Projectile] [Attack|Attacks]",
+     "optional": false,
+     "statIds": [
+      "local_cannot_be_thrown"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (102-128)-(137-172)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.36-1.44)",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-20",
+     "optional": true
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 38",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 23",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 54",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 531,
+   "itemId": "The Blood Thorn Runeforged Wrapped Quarterstaff",
+   "detailsId": "the-blood-thorn-runeforged-wrapped-quarterstaff",
+   "name": "The Blood Thorn",
+   "baseType": "Runeforged Wrapped Quarterstaff",
+   "levelRequired": 38,
+   "category": "[Quarterstaff]",
+   "primaryValue": 0.6236,
+   "listingCount": 1,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "50% increased [BuffMagnitude|Magnitude] of [Bleeding|Bleeding] you inflict",
+     "optional": false,
+     "statIds": [
+      "base_bleeding_effect_+%"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Adds 8 to 18 [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+12 to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "Inflicts [Bleeding|Bleeding] on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_bleed_on_hit"
+     ]
+    },
+    {
+     "text": "5 to 8 [Physical|Physical] [Thorns|Thorns] damage",
+     "optional": false,
+     "statIds": [
+      "thorns_minimum_base_physical_damage",
+      "thorns_maximum_base_physical_damage"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 93-159",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.4",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 38",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 54",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 23",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 447,
+   "itemId": "Slivertongue Runeforged Zealot Bow",
+   "detailsId": "slivertongue-runeforged-zealot-bow",
+   "name": "Slivertongue",
+   "baseType": "Runeforged Zealot Bow",
+   "levelRequired": 55,
+   "category": "[Bow]",
+   "primaryValue": 0.5987,
+   "listingCount": 9,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (40-45) to (65-72) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(4.16-5.83)% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "[LifeLeech|Leeches] (5.15-7.15)% of [Physical|Physical] Damage as Life",
+     "optional": false,
+     "statIds": [
+      "local_life_leech_from_physical_damage_permyriad"
+     ]
+    },
+    {
+     "text": "[ManaLeech|Leeches] (5.2-6.35)% of [Physical|Physical] Damage as Mana",
+     "optional": false,
+     "statIds": [
+      "local_mana_leech_from_physical_damage_permyriad"
+     ]
+    },
+    {
+     "text": "Arrows [Fork]",
+     "optional": false,
+     "statIds": [
+      "arrows_fork"
+     ]
+    },
+    {
+     "text": "Arrows [Pierce] all targets after [Fork|Forking]",
+     "optional": false,
+     "statIds": [
+      "arrows_always_pierce_after_forking"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (85-117)-(133-187)",
+     "optional": false
+    },
+    {
+     "text": "[Fire|Fire] Damage: 13-16",
+     "optional": true
+    },
+    {
+     "text": "[Chaos] Damage: 7-19",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: (1-2)-(30-60)",
+     "optional": true
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: (14.16-15.83)%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.2",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 55",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 97",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 441,
+   "itemId": "Nazir's Judgement Runeforged Steelpoint Quarterstaff",
+   "detailsId": "nazirs-judgement-runeforged-steelpoint-quarterstaff",
+   "name": "Nazir's Judgement",
+   "baseType": "Runeforged Steelpoint Quarterstaff",
+   "levelRequired": 40,
+   "category": "[Quarterstaff]",
+   "primaryValue": 0.5218,
+   "listingCount": 3,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (30-33) to (75-81) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(50-94) to [Accuracy|Accuracy] Rating",
+     "optional": false,
+     "statIds": [
+      "local_accuracy_rating"
+     ]
+    },
+    {
+     "text": "(13-17)% increased [Stun|Stun] Duration",
+     "optional": false,
+     "statIds": [
+      "local_base_stun_duration_+%"
+     ]
+    },
+    {
+     "text": "[Daze|Dazes] on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_weapon_daze_chance_%"
+     ]
+    },
+    {
+     "text": "(37-40)% increased [Melee] Damage against [HeavyStun|Heavy Stunned] enemies",
+     "optional": false,
+     "statIds": [
+      "melee_damage_+%_vs_heavy_stunned_enemies"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (118-163)-(242-323)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.35",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 40",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 56",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 23",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 438,
+   "itemId": "Splinterheart Runeforged Recurve Bow",
+   "detailsId": "splinterheart-runeforged-recurve-bow",
+   "name": "Splinterheart",
+   "baseType": "Runeforged Recurve Bow",
+   "levelRequired": 40,
+   "category": "[Bow]",
+   "primaryValue": 0.5197,
+   "listingCount": 21,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(121-160)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(50-70) to [Accuracy|Accuracy] Rating",
+     "optional": false,
+     "statIds": [
+      "local_accuracy_rating"
+     ]
+    },
+    {
+     "text": "(20-30)% increased [Projectile] Speed",
+     "optional": false,
+     "statIds": [
+      "base_projectile_speed_+%"
+     ]
+    },
+    {
+     "text": "Projectiles [Split] towards +2 targets",
+     "optional": false,
+     "statIds": [
+      "projectile_number_to_split"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (91-120)-(186-245)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.1",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: (9-12)-(15-20)",
+     "optional": true
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-30",
+     "optional": true
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 40",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 72",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 426,
+   "itemId": "Double Vision Runeforged Dyad Crossbow",
+   "detailsId": "double-vision-runeforged-dyad-crossbow",
+   "name": "Double Vision",
+   "baseType": "Runeforged Dyad Crossbow",
+   "levelRequired": 58,
+   "category": "[Crossbow]",
+   "primaryValue": 0.4106,
+   "listingCount": 4,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "Rain Skills fire an additional [Projectile|Projectile]",
+     "optional": false,
+     "statIds": [
+      "rain_skills_fire_X_additional_projectiles"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Adds (16-21) to (27-37) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+5% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "(15-24)% increased [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "When you [Reload], triggers Gemini Surge to alternately\ngain (2-6) [Surge|Cold Surges] or (2-6) [Surge|Fire Surges]",
+     "optional": false,
+     "statIds": [
+      "gain_X_instilling_cold_on_reload",
+      "gain_X_instilling_fire_on_reload"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (47-60)-(142-187)",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: 15-25",
+     "optional": true
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 12%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.55",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: (0.64-0.69)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 40",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 40",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 40",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (7-18) Gemini Surge",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 437,
+   "itemId": "Hrimnor's Hymn Runeforged Oak Greathammer",
+   "detailsId": "hrimnors-hymn-runeforged-oak-greathammer",
+   "name": "Hrimnor's Hymn",
+   "baseType": "Runeforged Oak Greathammer",
+   "levelRequired": 38,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.3534,
+   "listingCount": 1,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "Causes 24% increased [Stun|Stun] Buildup",
+     "optional": false,
+     "statIds": [
+      "local_hit_damage_stun_multiplier_+%"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "89% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+15 to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "Gain 17 Life per enemy killed",
+     "optional": false,
+     "statIds": [
+      "base_life_gained_on_enemy_death"
+     ]
+    },
+    {
+     "text": "[Slam] Skills you use yourself cause an additional [Aftershock]",
+     "optional": false,
+     "statIds": [
+      "unique_hrimnors_hymn_slams_you_use_+1_aftershock"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 117-219",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.05",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 38",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 68",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "itemId": "Tidebreaker Pointed Maul",
+   "detailsId": "tidebreaker-pointed-maul",
+   "name": "Tidebreaker",
+   "baseType": "Pointed Maul",
+   "levelRequired": 45,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.2079,
+   "listingCount": 105,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(141-179)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(2-3) to Level of all [Melee|Melee] Skills",
+     "optional": false,
+     "statIds": [
+      "melee_skill_gem_level_+"
+     ]
+    },
+    {
+     "text": "+(20-30) to [Intelligence|Intelligence]",
+     "optional": false,
+     "statIds": [
+      "additional_intelligence"
+     ]
+    },
+    {
+     "text": "Causes (150-200)% increased [Stun|Stun] Buildup",
+     "optional": false,
+     "statIds": [
+      "local_hit_damage_stun_multiplier_+%"
+     ]
+    },
+    {
+     "text": "[DamageTypes|All Damage] from [Hit|Hits] with this Weapon [Contributes|Contributes] to [Chill] [BuffMagnitude|Magnitude]",
+     "optional": false,
+     "statIds": [
+      "local_all_damage_can_chill"
+     ]
+    },
+    {
+     "text": "[Trigger] Anchor Drop Skill when you [HeavyStun|Heavy Stun] [Rarity|Rare and Unique] Enemies",
+     "optional": false,
+     "statIds": [
+      "trigger_anchor_drop_on_heavy_stunning_rare_or_unique_enemy"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (149-181)-(224-271)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 6.5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.1",
+     "optional": false
+    },
+    {
+     "text": "[Fire|Fire] Damage: 13-16",
+     "optional": true
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-30",
+     "optional": true
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 45",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 80",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (12-18) Anchor Drop",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 567,
+   "itemId": "Duality Warding Quarterstaff",
+   "detailsId": "duality-warding-quarterstaff",
+   "name": "Duality",
+   "baseType": "Warding Quarterstaff",
+   "levelRequired": 65,
+   "category": "[Quarterstaff]",
+   "primaryValue": 0.1507,
+   "listingCount": 156,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "+(30-50) to maximum [Ward|Runic Ward]",
+     "optional": false,
+     "statIds": [
+      "base_maximum_ward"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(206-252)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(20-30)% to [CriticalDamageBonus|Critical Damage Bonus]",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_multiplier_+"
+     ]
+    },
+    {
+     "text": "(12-20)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "Gain [Finality] for 0.5 seconds per [Combo] expended when using Skills",
+     "optional": false,
+     "statIds": [
+      "gain_finality_for_x_ms_per_combo_lost_using_skills"
+     ]
+    },
+    {
+     "text": "Gain (508-1000) [Guard] for 0.5 seconds per [Combo] expended when using Skills",
+     "optional": false,
+     "statIds": [
+      "unique_gain_x_guard_for_500_ms_per_combo_lost_using_skills"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (144-165)-(239-275)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.57-1.68)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 127",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 50",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "itemId": "Double Vision Dyad Crossbow",
+   "detailsId": "double-vision-dyad-crossbow",
+   "name": "Double Vision",
+   "baseType": "Dyad Crossbow",
+   "levelRequired": 78,
+   "category": "[Crossbow]",
+   "primaryValue": 0.05197,
+   "listingCount": 841,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "Rain Skills fire an additional [Projectile|Projectile]",
+     "optional": false,
+     "statIds": [
+      "rain_skills_fire_X_additional_projectiles"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Adds (14-21) to (25-37) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+5% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "(15-25)% increased [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "When you [Reload], triggers Gemini Surge to alternately\ngain (2-6) [Surge|Cold Surges] or (2-6) [Surge|Fire Surges]",
+     "optional": false,
+     "statIds": [
+      "gain_X_instilling_cold_on_reload",
+      "gain_X_instilling_fire_on_reload"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (24-31)-(64-76)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.55",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: (0.64-0.69)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 20",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 22",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 22",
+     "optional": false
+    }
+   ],
+   "grantedSkillModifiers": [
+    {
+     "text": "Level (6-18) Gemini Surge",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "itemId": "Tyranny's Grip Ironhead Spear",
+   "detailsId": "tyrannys-grip-ironhead-spear",
+   "name": "Tyranny's Grip",
+   "baseType": "Ironhead Spear",
+   "levelRequired": 5,
+   "category": "[Spear]",
+   "primaryValue": 0.05197,
+   "listingCount": 1647,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(150-184)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(10-15)% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+(15-30) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]",
+     "optional": false,
+     "statIds": [
+      "melee_splash"
+     ]
+    },
+    {
+     "text": "[Knockback|Knocks Back] Enemies on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_knockback"
+     ]
+    },
+    {
+     "text": "Cannot use [Projectile] [Attack|Attacks]",
+     "optional": false,
+     "statIds": [
+      "local_cannot_be_thrown"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (23-26)-(30-34)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.36-1.44)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 5",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 10",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "itemId": "Chober Chaber Leaden Greathammer",
+   "detailsId": "chober-chaber-leaden-greathammer",
+   "name": "Chober Chaber",
+   "baseType": "Leaden Greathammer",
+   "levelRequired": 33,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.05197,
+   "listingCount": 1103,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "+100 [Intelligence] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_intelligence_requirement_+"
+     ]
+    },
+    {
+     "text": "Adds (58-65) to (102-110) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(80-100) to maximum Mana",
+     "optional": false,
+     "statIds": [
+      "base_maximum_mana"
+     ]
+    },
+    {
+     "text": "+50 to [Spirit|Spirit]",
+     "optional": false,
+     "statIds": [
+      "base_spirit_from_equipment"
+     ]
+    },
+    {
+     "text": "+(2-3) to Level of all [Minion|Minion] Skills",
+     "optional": false,
+     "statIds": [
+      "minion_skill_gem_level_+"
+     ]
+    },
+    {
+     "text": "Increases and Reductions to [Minion] Damage also affect you",
+     "optional": false,
+     "statIds": [
+      "minion_damage_increases_and_reductions_also_affects_you"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (111-118)-(174-182)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.1",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 33",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 60",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 100",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "itemId": "Hrimnor's Hymn Oak Greathammer",
+   "detailsId": "hrimnors-hymn-oak-greathammer",
+   "name": "Hrimnor's Hymn",
+   "baseType": "Oak Greathammer",
+   "levelRequired": 0,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.05197,
+   "listingCount": 56,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "Causes (20-40)% increased [Stun|Stun] Buildup",
+     "optional": false,
+     "statIds": [
+      "local_hit_damage_stun_multiplier_+%"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(80-115)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(10-15) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "Gain (11-20) Life per enemy killed",
+     "optional": false,
+     "statIds": [
+      "base_life_gained_on_enemy_death"
+     ]
+    },
+    {
+     "text": "[Slam] Skills you use yourself cause an additional [Aftershock]",
+     "optional": false,
+     "statIds": [
+      "unique_hrimnors_hymn_slams_you_use_+1_aftershock"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (25-30)-(45-54)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.05",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "[Strength|Str]: 11",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "itemId": "Splinterheart Recurve Bow",
+   "detailsId": "splinterheart-recurve-bow",
+   "name": "Splinterheart",
+   "baseType": "Recurve Bow",
+   "levelRequired": 16,
+   "category": "[Bow]",
+   "primaryValue": 0.05197,
+   "listingCount": 773,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "(120-145)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "+(50-69) to [Accuracy|Accuracy] Rating",
+     "optional": false,
+     "statIds": [
+      "local_accuracy_rating"
+     ]
+    },
+    {
+     "text": "(20-30)% increased [Projectile] Speed",
+     "optional": false,
+     "statIds": [
+      "base_projectile_speed_+%"
+     ]
+    },
+    {
+     "text": "Projectiles [Split] towards +2 targets",
+     "optional": false,
+     "statIds": [
+      "projectile_number_to_split"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (33-37)-(68-76)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.1",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: (16-30)",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 31",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "itemId": "Nazir's Judgement Steelpoint Quarterstaff",
+   "detailsId": "nazirs-judgement-steelpoint-quarterstaff",
+   "name": "Nazir's Judgement",
+   "baseType": "Steelpoint Quarterstaff",
+   "levelRequired": 28,
+   "category": "[Quarterstaff]",
+   "primaryValue": 0.05197,
+   "listingCount": 650,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (30-36) to (75-81) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(50-100) to [Accuracy|Accuracy] Rating",
+     "optional": false,
+     "statIds": [
+      "local_accuracy_rating"
+     ]
+    },
+    {
+     "text": "(10-20)% increased [Stun|Stun] Duration",
+     "optional": false,
+     "statIds": [
+      "local_base_stun_duration_+%"
+     ]
+    },
+    {
+     "text": "[Daze|Dazes] on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_weapon_daze_chance_%"
+     ]
+    },
+    {
+     "text": "(35-50)% increased [Melee] Damage against [HeavyStun|Heavy Stunned] enemies",
+     "optional": false,
+     "statIds": [
+      "melee_damage_+%_vs_heavy_stunned_enemies"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (57-68)-(124-151)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.35",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: (28-30)",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 41",
+     "optional": false
+    },
+    {
+     "text": "[Intelligence|Int]: 18",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "itemId": "Brain Rattler Studded Greatclub",
+   "detailsId": "brain-rattler-studded-greatclub",
+   "name": "Brain Rattler",
+   "baseType": "Studded Greatclub",
+   "levelRequired": 16,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.05197,
+   "listingCount": 120,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds 1 to (110-115) [Lightning|Lightning] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_lightning_damage",
+      "local_maximum_added_lightning_damage"
+     ]
+    },
+    {
+     "text": "(10-15)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "All damage with this Weapon causes [Electrocute|Electrocution] buildup",
+     "optional": false,
+     "statIds": [
+      "local_all_damage_can_electrocute"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 28-42",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-(110-115)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (1.27-1.32)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 16",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 31",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "itemId": "Rampart Raptor Tense Crossbow",
+   "detailsId": "rampart-raptor-tense-crossbow",
+   "name": "Rampart Raptor",
+   "baseType": "Tense Crossbow",
+   "levelRequired": 0,
+   "category": "[Crossbow]",
+   "primaryValue": 0.05197,
+   "listingCount": 1067,
+   "corrupted": false,
+   "implicitModifiers": [
+    {
+     "text": "(20-30)% increased Bolt Speed",
+     "optional": false,
+     "statIds": [
+      "projectile_speed_+%_with_crossbow_skills"
+     ]
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "(40-59)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "(30-39)% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "30% reduced [Reload] speed",
+     "optional": false,
+     "statIds": [
+      "local_reload_speed_+%"
+     ]
+    },
+    {
+     "text": "Bolts fired by [Crossbow|Crossbow] [Attack|Attacks] have 100% chance to not\nexpend [Ammunition] if you've [Reload|Reloaded] [Recently]",
+     "optional": false,
+     "statIds": [
+      "crossbow_attack_%_chance_to_not_consume_ammo_if_reloaded_recently"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (13-14)-(22-26)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: (2.08-2.23)",
+     "optional": false
+    },
+    {
+     "text": "[Fire|Fire] Damage: 7-11",
+     "optional": true
+    },
+    {
+     "text": "Reload Time: (0.78-0.85)",
+     "optional": false
+    },
+    {
+     "text": "[Lightning|Lightning] Damage: 1-10",
+     "optional": true
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: (5-15)",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 9",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 9",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "itemId": "Slivertongue Zealot Bow",
+   "detailsId": "slivertongue-zealot-bow",
+   "name": "Slivertongue",
+   "baseType": "Zealot Bow",
+   "levelRequired": 39,
+   "category": "[Bow]",
+   "primaryValue": 0.05197,
+   "listingCount": 699,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (40-48) to (65-72) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(4.02-5.69)% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "[LifeLeech|Leeches] (5.07-7.97)% of [Physical|Physical] Damage as Life",
+     "optional": false,
+     "statIds": [
+      "local_life_leech_from_physical_damage_permyriad"
+     ]
+    },
+    {
+     "text": "[ManaLeech|Leeches] (4.02-6.69)% of [Physical|Physical] Damage as Mana",
+     "optional": false,
+     "statIds": [
+      "local_mana_leech_from_physical_damage_permyriad"
+     ]
+    },
+    {
+     "text": "Arrows [Fork]",
+     "optional": false,
+     "statIds": [
+      "arrows_fork"
+     ]
+    },
+    {
+     "text": "Arrows [Pierce] all targets after [Fork|Forking]",
+     "optional": false,
+     "statIds": [
+      "arrows_always_pierce_after_forking"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (71-79)-(112-119)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: (9.02-10.69)%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.2",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 39",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 70",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "itemId": "Shyaba Temple Maul",
+   "detailsId": "shyaba-temple-maul",
+   "name": "Shyaba",
+   "baseType": "Temple Maul",
+   "levelRequired": 28,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.0233,
+   "listingCount": 893,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "+50 [Dexterity] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_dexterity_requirement_+"
+     ]
+    },
+    {
+     "text": "-15 [Strength] Requirement",
+     "optional": false,
+     "statIds": [
+      "local_strength_requirement_+"
+     ]
+    },
+    {
+     "text": "(80-115)% increased [Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_physical_damage_+%",
+      "local_weapon_no_physical_damage"
+     ]
+    },
+    {
+     "text": "50% increased [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "(15-24)% increased [LightRadius|Light Radius]",
+     "optional": false,
+     "statIds": [
+      "light_radius_+%"
+     ]
+    },
+    {
+     "text": "[Accuracy|Always Hits]",
+     "optional": false,
+     "statIds": [
+      "local_always_hit"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (58-69)-(119-142)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.8",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: (28-30)",
+     "optional": false
+    },
+    {
+     "text": "[Strength|Str]: 37",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 50",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "itemId": "Hoghunt Felled Greatclub",
+   "detailsId": "hoghunt-felled-greatclub",
+   "name": "Hoghunt",
+   "baseType": "Felled Greatclub",
+   "levelRequired": 0,
+   "category": "[Mace|Two Hand Mace]",
+   "primaryValue": 0.00777,
+   "listingCount": 782,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (16-20) to (23-27) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+15% to [Critical|Critical Hit] Chance",
+     "optional": false,
+     "statIds": [
+      "local_critical_strike_chance"
+     ]
+    },
+    {
+     "text": "10% reduced [Attack] Speed",
+     "optional": false,
+     "statIds": [
+      "local_attack_speed_+%"
+     ]
+    },
+    {
+     "text": "+10 to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "[Maim] on [Critical|Critical Hit]",
+     "optional": false,
+     "statIds": [
+      "local_always_maim_on_crit"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (27-31)-(38-42)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 20%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.08",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "itemId": "Mist Whisper Makeshift Crossbow",
+   "detailsId": "mist-whisper-makeshift-crossbow",
+   "name": "Mist Whisper",
+   "baseType": "Makeshift Crossbow",
+   "levelRequired": 0,
+   "category": "[Crossbow]",
+   "primaryValue": 0.00777,
+   "listingCount": 1106,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (8-10) to (13-15) [Cold|Cold] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_cold_damage",
+      "local_maximum_added_cold_damage"
+     ]
+    },
+    {
+     "text": "Gain 5 Mana per enemy killed",
+     "optional": false,
+     "statIds": [
+      "base_mana_gained_on_enemy_death"
+     ]
+    },
+    {
+     "text": "(30-48)% increased [Freeze|Freeze] Buildup",
+     "optional": false,
+     "statIds": [
+      "hit_damage_freeze_multiplier_+%"
+     ]
+    },
+    {
+     "text": "30% increased [Chill|Chill] Duration on Enemies",
+     "optional": false,
+     "statIds": [
+      "chill_duration_+%"
+     ]
+    },
+    {
+     "text": "[Attack|Attacks] [Chain] 2 additional times",
+     "optional": false,
+     "statIds": [
+      "attacks_num_of_additional_chains"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: 6-11",
+     "optional": false
+    },
+    {
+     "text": "[Cold|Cold] Damage: (8-10)-(13-15)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 5%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.6",
+     "optional": false
+    },
+    {
+     "text": "Reload Time: 0.8",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "itemId": "The Blood Thorn Wrapped Quarterstaff",
+   "detailsId": "the-blood-thorn-wrapped-quarterstaff",
+   "name": "The Blood Thorn",
+   "baseType": "Wrapped Quarterstaff",
+   "levelRequired": 0,
+   "category": "[Quarterstaff]",
+   "primaryValue": 0.00777,
+   "listingCount": 714,
+   "corrupted": false,
+   "explicitModifiers": [
+    {
+     "text": "Adds (8-12) to (16-18) [Physical|Physical] Damage",
+     "optional": false,
+     "statIds": [
+      "local_minimum_added_physical_damage",
+      "local_maximum_added_physical_damage"
+     ]
+    },
+    {
+     "text": "+(10-15) to [Strength|Strength]",
+     "optional": false,
+     "statIds": [
+      "additional_strength"
+     ]
+    },
+    {
+     "text": "Inflicts [Bleeding|Bleeding] on [Hit]",
+     "optional": false,
+     "statIds": [
+      "local_bleed_on_hit"
+     ]
+    },
+    {
+     "text": "(4-5) to (8-10) [Physical|Physical] [Thorns|Thorns] damage",
+     "optional": false,
+     "statIds": [
+      "thorns_minimum_base_physical_damage",
+      "thorns_maximum_base_physical_damage"
+     ]
+    }
+   ],
+   "propertyModifiers": [
+    {
+     "text": "[Physical] Damage: (15-19)-(28-30)",
+     "optional": false
+    },
+    {
+     "text": "[Critical|Critical Hit] Chance: 10%",
+     "optional": false
+    },
+    {
+     "text": "Attacks per Second: 1.4",
+     "optional": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Chance Shard
+--------
+Stack Size: 2/10
+--------
+A stack of 10 shards becomes an ​Orb of Chance.
+Shift click to unstack.

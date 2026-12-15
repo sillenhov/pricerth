@@ -1,0 +1,86 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Sandsworn Sandals",
+    "stats": [
+      {
+        "type": "and",
+        "filters": [
+          {
+            "id": "pseudo.pseudo_increased_movement_speed",
+            "value": {
+              "min": 36
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_life",
+            "value": {
+              "min": 117
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "value": {
+              "min": 108
+            }
+          }
+        ]
+      }
+    ],
+    "filters": {
+      "equipment_filters": {
+        "disabled": false,
+        "filters": {
+          "es": {
+            "min": 58
+          },
+          "ev": {
+            "min": 168
+          },
+          "ward": {
+            "min": 27
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "true"
+          },
+          "fractured_item": {
+            "option": "true"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          },
+          "twice_corrupted": {
+            "option": "true"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "armour.boots"
+          },
+          "ilvl": {
+            "min": 82
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

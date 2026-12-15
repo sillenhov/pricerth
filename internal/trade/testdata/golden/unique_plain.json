@@ -1,0 +1,28 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "name": "Astramentis",
+    "type": "Stellar Amulet",
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

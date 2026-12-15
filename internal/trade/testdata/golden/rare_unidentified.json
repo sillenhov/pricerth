@@ -1,0 +1,44 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Vaal Gloves",
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "identified": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "armour.gloves"
+          },
+          "ilvl": {
+            "min": 79
+          },
+          "rarity": {
+            "option": "rare"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

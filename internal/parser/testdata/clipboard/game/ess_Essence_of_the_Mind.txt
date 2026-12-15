@@ -1,0 +1,11 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Essence of the Mind
+--------
+Stack Size: 1/10
+--------
+Upgrades a Magic item to a Rare item, adding a guaranteed modifier
+Belt, Boots, Gloves or Helmet: +(65-79) to maximum Mana
+Jewellery: +(80-89) to maximum Mana
+--------
+Right click this item then left click a Magic item to apply it.

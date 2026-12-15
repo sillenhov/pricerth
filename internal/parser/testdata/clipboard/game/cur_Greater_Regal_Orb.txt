@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Greater Regal Orb
+--------
+Stack Size: 1/20
+Minimum Modifier Level: 35
+--------
+Upgrades a Magic item to a Rare item, adding 1 modifier
+--------
+Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added.

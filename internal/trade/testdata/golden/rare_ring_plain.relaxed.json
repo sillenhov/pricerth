@@ -1,0 +1,71 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "stats": [
+      {
+        "type": "count",
+        "filters": [
+          {
+            "id": "explicit.stat_2144192055",
+            "value": {
+              "min": 7
+            }
+          },
+          {
+            "id": "explicit.stat_803737631",
+            "value": {
+              "min": 47
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "value": {
+              "min": 30
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_strength",
+            "value": {
+              "min": 4
+            }
+          }
+        ],
+        "value": {
+          "min": 2
+        }
+      }
+    ],
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "accessory.ring"
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

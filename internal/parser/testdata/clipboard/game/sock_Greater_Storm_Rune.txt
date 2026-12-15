@@ -1,0 +1,15 @@
+Item Class: Augment
+Rarity: Currency
+Greater Storm Rune
+--------
+Stack Size: 4/10
+Rune
+--------
+Requires: Level 30
+--------
+Martial Weapon: Adds 1 to 30 Lightning Damage
+Wand or Staff: Gain 16% of Damage as Extra Lightning Damage
+Armour: +18% to Lightning Resistance
+--------
+Place into an empty Augment Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items.
+Shift click to unstack.

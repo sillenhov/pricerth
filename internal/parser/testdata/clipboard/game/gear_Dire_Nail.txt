@@ -1,0 +1,20 @@
+Item Class: Rings
+Rarity: Rare
+Dire Nail
+Topaz Ring
+--------
+Requires: Level 40
+--------
+Item Level: 51
+--------
+{ Implicit Modifier — Elemental, Lightning, Resistance }
++27(20-30)% to Lightning Resistance
+--------
+{ Prefix Modifier "Stout" (Tier: 4) — Life }
++74(60-79) to maximum Life
+{ Prefix Modifier "Collector's" (Tier: 2) }
+13(12-15)% increased Rarity of Items found
+{ Suffix Modifier "of the Yeti" (Tier: 5) — Elemental, Cold, Resistance }
++25(21-25)% to Cold Resistance
+{ Suffix Modifier "of Sortilege" (Tier: 2) — Caster, Speed }
+18(17-18)% increased Cast Speed

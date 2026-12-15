@@ -1,0 +1,18 @@
+Item Class: Life Flasks
+Rarity: Magic
+Abundant Gargantuan Life Flask of the Endless
+--------
+Recovers 1108 (augmented) Life over 5 Seconds
+Consumes 10 of 75 Charges on use
+Currently has 69 Charges
+--------
+Requires: Level 40
+--------
+Item Level: 41
+--------
+{ Prefix Modifier "Abundant" (Tier: 5) }
+56(56-60)% increased Amount Recovered
+{ Suffix Modifier "of the Endless" (Tier: 4) }
+45(39-46)% increased Charges gained
+--------
+Right click to drink. Can only hold charges while in belt. Refill at Wells or by killing monsters.

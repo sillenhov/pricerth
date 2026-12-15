@@ -1,0 +1,11 @@
+Item Class: Omen
+Rarity: Currency
+Omen of the Ancients
+--------
+Stack Size: 1/10
+--------
+While this item is active in your inventory your next
+Orb of Chance will upgrade the Item to a random
+Unique of the same Item Class
+--------
+Right click this item in your inventory to set it to be active. This item is consumed when triggered.

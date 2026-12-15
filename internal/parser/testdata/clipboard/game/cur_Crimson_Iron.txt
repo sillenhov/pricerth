@@ -1,0 +1,12 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Crimson Iron
+--------
+Stack Size: 3/20
+Maximum Item Level: 64
+--------
+Applies a Forgemark in place of a modifier of your choice
+on a Weapon or Quiver
+--------
+Right click this item then left click a weapon or quiver to apply it.
+Shift click to unstack.

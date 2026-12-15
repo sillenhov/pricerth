@@ -1,0 +1,315 @@
+{
+ "id": "H4sIAAAAAAAAAxXKwQnAIAwF0F3-2QmyingIGGhAkoLRCuLuxevjbfTgGB204W-oGwhuTU1wEh6eAsqQxS2koiR8bHGp6rypnB_lH7JGQwAAAA",
+ "complexity": null,
+ "result": {
+  "c4f6d4a60e40c9b97668dded583ee15bb386b4c4ffa5a898c54493": {
+   "id": "b231884937c4f6d4a60e40c9b97668dded583ee15bb386b4c4ffa5a898c54493",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:36:27+00:00",
+    "account": {
+     "name": "seller0#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 1
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 2,
+       "id": "b231884937c4f6d4a60e40c9b97668dded583ee15bb386b4c4ffa5a898c54493"
+      }
+     }
+    ]
+   }
+  },
+  "11546616ba1d22d16fe6b3946298a1448472a5a06895ae9b5dc14d": {
+   "id": "850b1c62b011546616ba1d22d16fe6b3946298a1448472a5a06895ae9b5dc14d",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:17:16+00:00",
+    "account": {
+     "name": "seller1#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 1
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 2,
+       "id": "850b1c62b011546616ba1d22d16fe6b3946298a1448472a5a06895ae9b5dc14d"
+      }
+     }
+    ]
+   }
+  },
+  "b1a84ea731b1df49e99bc709ec7f01ff833d482c24783b8ed0d688": {
+   "id": "7645ef6d95b1a84ea731b1df49e99bc709ec7f01ff833d482c24783b8ed0d688",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:27:12+00:00",
+    "account": {
+     "name": "seller2#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 70
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 1,
+       "id": "7645ef6d95b1a84ea731b1df49e99bc709ec7f01ff833d482c24783b8ed0d688"
+      }
+     }
+    ]
+   }
+  },
+  "3a356ad29b6cc7285c5684828f9895849bf9bb769dc9d4e446eb24": {
+   "id": "e57167dc5b3a356ad29b6cc7285c5684828f9895849bf9bb769dc9d4e446eb24",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:27:10+00:00",
+    "account": {
+     "name": "seller3#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 78
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 1,
+       "id": "e57167dc5b3a356ad29b6cc7285c5684828f9895849bf9bb769dc9d4e446eb24"
+      }
+     }
+    ]
+   }
+  },
+  "1d69fcd31e3cc9b2cf1d38c11375a5a1f7627254401bc22376f465": {
+   "id": "7a17636bec1d69fcd31e3cc9b2cf1d38c11375a5a1f7627254401bc22376f465",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T01:11:51+00:00",
+    "account": {
+     "name": "seller4#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 79
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 1,
+       "id": "7a17636bec1d69fcd31e3cc9b2cf1d38c11375a5a1f7627254401bc22376f465"
+      }
+     }
+    ]
+   }
+  },
+  "6844ff5ec318336811c71706156383da6ace823d09a1b4ca35ae1a": {
+   "id": "69528a74486844ff5ec318336811c71706156383da6ace823d09a1b4ca35ae1a",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-12T16:42:57+00:00",
+    "account": {
+     "name": "seller5#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 80
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 1,
+       "id": "69528a74486844ff5ec318336811c71706156383da6ace823d09a1b4ca35ae1a"
+      }
+     }
+    ]
+   }
+  },
+  "5722c93df37353c86fc623ddc89350a3d6ffc8731389dcb98b9506": {
+   "id": "3ae5ce4a215722c93df37353c86fc623ddc89350a3d6ffc8731389dcb98b9506",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:35:12+00:00",
+    "account": {
+     "name": "seller6#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 80
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 3,
+       "id": "3ae5ce4a215722c93df37353c86fc623ddc89350a3d6ffc8731389dcb98b9506"
+      }
+     }
+    ]
+   }
+  },
+  "d40dd0ced32f78e549ab4e383d52c75949366e96b34c8ab44f8df4": {
+   "id": "718e2fe106d40dd0ced32f78e549ab4e383d52c75949366e96b34c8ab44f8df4",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-12T17:43:50+00:00",
+    "account": {
+     "name": "seller7#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 140
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 2,
+       "id": "718e2fe106d40dd0ced32f78e549ab4e383d52c75949366e96b34c8ab44f8df4"
+      }
+     }
+    ]
+   }
+  },
+  "282ebc34d25a7cd0fa58c4bb9e131bd5b32617323376b1a95d8964": {
+   "id": "363365d0ab282ebc34d25a7cd0fa58c4bb9e131bd5b32617323376b1a95d8964",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:34:09+00:00",
+    "account": {
+     "name": "seller8#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 140
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 1,
+       "id": "363365d0ab282ebc34d25a7cd0fa58c4bb9e131bd5b32617323376b1a95d8964"
+      }
+     }
+    ]
+   }
+  },
+  "b7c617916a42c343869340a0af709dc3262a09741ac3d9d1fde1d4": {
+   "id": "de82c7d751b7c617916a42c343869340a0af709dc3262a09741ac3d9d1fde1d4",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:04:14+00:00",
+    "account": {
+     "name": "seller9#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 200
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 1,
+       "id": "de82c7d751b7c617916a42c343869340a0af709dc3262a09741ac3d9d1fde1d4"
+      }
+     }
+    ]
+   }
+  },
+  "37050547daa6498955be969623cb146ab690e57f8b014898e31151": {
+   "id": "9ff60915f937050547daa6498955be969623cb146ab690e57f8b014898e31151",
+   "item": null,
+   "listing": {
+    "indexed": "2026-12-13T02:34:11+00:00",
+    "account": {
+     "name": "seller10#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    },
+    "offers": [
+     {
+      "exchange": {
+       "currency": "exalted",
+       "amount": 5555
+      },
+      "item": {
+       "currency": "divine",
+       "amount": 1,
+       "stock": 35,
+       "id": "9ff60915f937050547daa6498955be969623cb146ab690e57f8b014898e31151"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "total": 11
+}

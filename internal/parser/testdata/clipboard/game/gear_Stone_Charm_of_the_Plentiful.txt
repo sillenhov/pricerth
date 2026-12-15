@@ -1,0 +1,20 @@
+Item Class: Charms
+Rarity: Magic
+Stone Charm of the Plentiful
+--------
+Lasts 3 Seconds
+Consumes 20 of 57 (augmented) Charges on use
+Currently has 57 Charges
+Cannot be Stunned
+--------
+Requires: Level 25
+--------
+Item Level: 35
+--------
+{ Implicit Modifier }
+Used when you become Stunned
+--------
+{ Suffix Modifier "of the Plentiful" (Tier: 4) }
+43(39-46)% increased maximum Charges
+--------
+Used automatically when condition is met. Can only hold charges while in belt. Refill at Wells or by killing monsters.

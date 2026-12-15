@@ -1,0 +1,59 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "stats": [
+      {
+        "type": "and",
+        "filters": [
+          {
+            "id": "explicit.stat_3240073117",
+            "value": {
+              "min": 40
+            }
+          },
+          {
+            "id": "explicit.stat_644456512",
+            "value": {
+              "min": 20
+            }
+          }
+        ]
+      }
+    ],
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "flask.life"
+          },
+          "ilvl": {
+            "min": 75
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

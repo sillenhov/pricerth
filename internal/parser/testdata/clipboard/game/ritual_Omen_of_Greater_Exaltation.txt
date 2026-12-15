@@ -1,0 +1,11 @@
+Item Class: Omen
+Rarity: Currency
+Omen of Greater Exaltation
+--------
+Stack Size: 2/10
+--------
+While this item is active in your inventory your next
+Exalted Orb will add two random modifiers
+--------
+Right click this item in your inventory to set it to be active. This item is consumed when triggered.
+Shift click to unstack.

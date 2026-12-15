@@ -1,0 +1,54 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Time-Lost Sapphire",
+    "stats": [
+      {
+        "type": "and",
+        "filters": [
+          {
+            "id": "explicit.stat_3891355829|1"
+          },
+          {
+            "id": "explicit.stat_2891184298",
+            "value": {
+              "min": 1.4
+            }
+          }
+        ]
+      }
+    ],
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "jewel"
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

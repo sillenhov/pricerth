@@ -1,0 +1,77 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Archon Crown",
+    "stats": [
+      {
+        "type": "and",
+        "filters": [
+          {
+            "id": "explicit.stat_2162097452",
+            "value": {
+              "min": 2
+            }
+          },
+          {
+            "id": "explicit.stat_3917489142",
+            "value": {
+              "min": 17
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "value": {
+              "min": 44
+            }
+          }
+        ]
+      }
+    ],
+    "filters": {
+      "equipment_filters": {
+        "disabled": false,
+        "filters": {
+          "ar": {
+            "min": 88
+          },
+          "es": {
+            "min": 120
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "armour.helmet"
+          },
+          "ilvl": {
+            "min": 65
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

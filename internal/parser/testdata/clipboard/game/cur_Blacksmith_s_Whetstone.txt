@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Blacksmith's Whetstone
+--------
+Stack Size: 27/20
+--------
+Improves the quality of a martial weapon
+--------
+Right click this item then left click a martial weapon to apply it.
+Shift click to unstack.

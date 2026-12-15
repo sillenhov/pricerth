@@ -1,0 +1,88 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Havoc Raiment",
+    "stats": [
+      {
+        "type": "and",
+        "filters": [
+          {
+            "id": "pseudo.pseudo_total_intelligence",
+            "value": {
+              "min": 27
+            }
+          }
+        ]
+      },
+      {
+        "type": "count",
+        "filters": [
+          {
+            "id": "explicit.stat_3981240776",
+            "value": {
+              "min": 41
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_life",
+            "value": {
+              "min": 27
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "value": {
+              "min": 70
+            }
+          }
+        ],
+        "value": {
+          "min": 2
+        }
+      }
+    ],
+    "filters": {
+      "equipment_filters": {
+        "disabled": false,
+        "filters": {
+          "es": {
+            "min": 314
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "armour.chest"
+          },
+          "ilvl": {
+            "min": 82
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

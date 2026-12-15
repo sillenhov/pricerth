@@ -1,0 +1,32 @@
+# pricerth - PoE2 price checker: legacy hyprlang configuration
+# (Hyprland before 0.57, or 0.57 still running a hyprland.conf).
+# For Hyprland 0.57+ with hyprland.lua see hyprland.lua.example.
+# Add these lines to ~/.config/hypr/hyprland.conf.
+
+# Hotkey: Super+F checks the price of the item under the cursor.
+# Games rarely capture the Super key, so Hyprland receives it.
+# bindr (fire on key release) is required: a plain bind runs pricerth while F is
+# still held, and PoE2 then ignores the Ctrl+C that pricerth sends.
+# If Super+F is already bound (e.g. to fullscreen), remove that bind first.
+unbind = SUPER, F
+bindr = SUPER, F, exec, pricerth check
+
+# Window rules for the overlay (window class com.pricerth.overlay).
+# pricerth moves the window to the cursor itself, so no move rule is needed.
+# Hyprland 0.53 - 0.56 syntax ("effect value, match:prop regex"):
+windowrule = float on, match:class ^(com\.pricerth\.overlay)$
+windowrule = pin on, match:class ^(com\.pricerth\.overlay)$
+windowrule = border_size 0, match:class ^(com\.pricerth\.overlay)$
+windowrule = no_shadow on, match:class ^(com\.pricerth\.overlay)$
+windowrule = no_blur on, match:class ^(com\.pricerth\.overlay)$
+windowrule = no_anim on, match:class ^(com\.pricerth\.overlay)$
+windowrule = opaque on, match:class ^(com\.pricerth\.overlay)$
+
+# Hyprland before 0.53 used windowrulev2 instead; use these lines there:
+# windowrulev2 = float, class:^(com\.pricerth\.overlay)$
+# windowrulev2 = pin, class:^(com\.pricerth\.overlay)$
+# windowrulev2 = noborder, class:^(com\.pricerth\.overlay)$
+# windowrulev2 = noshadow, class:^(com\.pricerth\.overlay)$
+# windowrulev2 = noblur, class:^(com\.pricerth\.overlay)$
+# windowrulev2 = noanim, class:^(com\.pricerth\.overlay)$
+# windowrulev2 = opaque, class:^(com\.pricerth\.overlay)$

@@ -1,0 +1,81 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "stats": [
+      {
+        "type": "and",
+        "filters": [
+          {
+            "id": "pseudo.pseudo_total_life",
+            "value": {
+              "min": 88
+            }
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "value": {
+              "min": 102
+            }
+          }
+        ]
+      },
+      {
+        "type": "count",
+        "filters": [
+          {
+            "id": "pseudo.pseudo_total_chaos_resistance",
+            "value": {
+              "min": 27
+            }
+          }
+        ],
+        "value": {
+          "min": 1
+        }
+      }
+    ],
+    "filters": {
+      "equipment_filters": {
+        "disabled": false,
+        "filters": {
+          "es": {
+            "min": 250
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "armour.chest"
+          },
+          "ilvl": {
+            "min": 75
+          },
+          "rarity": {
+            "option": "nonunique"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

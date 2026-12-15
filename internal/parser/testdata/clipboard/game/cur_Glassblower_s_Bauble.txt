@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Glassblower's Bauble
+--------
+Stack Size: 5/20
+--------
+Improves the quality of a flask
+--------
+Right click this item then left click a flask to apply it.
+Shift click to unstack.

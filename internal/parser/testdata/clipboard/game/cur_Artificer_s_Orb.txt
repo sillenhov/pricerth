@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Artificer's Orb
+--------
+Stack Size: 9/20
+--------
+Adds an Augment Socket to a Martial Weapon, wand, staff or Armour
+--------
+Right click this item then left click a Martial Weapon, wand, staff or Armour to apply it.
+Shift click to unstack.

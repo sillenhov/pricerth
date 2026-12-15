@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Orb of Alchemy
+--------
+Stack Size: 20/20
+--------
+Upgrades a Normal or Magic item to a Rare item with 4 random modifiers
+--------
+Right click this item then left click a normal or magic item to apply it. Current modifiers are not retained.
+Shift click to unstack.

@@ -1,0 +1,22 @@
+Item Class: Charms
+Rarity: Magic
+Blooming Thawing Charm of the Plentiful
+--------
+Lasts 3 Seconds
+Consumes 40 of 58 (augmented) Charges on use
+Currently has 58 Charges
+Grants Immunity to Freeze
+--------
+Requires: Level 25
+--------
+Item Level: 38
+--------
+{ Implicit Modifier }
+Used when you become Frozen
+--------
+{ Prefix Modifier "Blooming" (Tier: 6) — Charm, Life }
+Recover 78(63-92) Life when Used
+{ Suffix Modifier "of the Plentiful" (Tier: 4) }
+46(39-46)% increased maximum Charges
+--------
+Used automatically when condition is met. Can only hold charges while in belt. Refill at Wells or by killing monsters.

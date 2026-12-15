@@ -1,0 +1,22 @@
+Item Class: Amulets
+Rarity: Unique
+Astramentis
+Stellar Amulet
+--------
+Requires: Level 24
+--------
+Item Level: 34
+--------
++6 to all Attributes (implicit)
+--------
++51 to all Attributes
+-4 Physical Damage taken from Attack Hits
+--------
+Mindless rage will shake the world,
+Cunning lies will bend it.
+Reckless haste will break the world,
+And into darkness send it.
+--------
+Corrupted
+--------
+Note: ~b/o 15 chaos

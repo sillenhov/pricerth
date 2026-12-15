@@ -1,0 +1,1876 @@
+{
+  "game/cur_Arcanist_s_Etcher.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Arcanist's Etcher"
+  },
+  "game/cur_Armourer_s_Scrap.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Armourer's Scrap"
+  },
+  "game/cur_Artificer_s_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Artificer's Orb"
+  },
+  "game/cur_Artificer_s_Shard.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Artificer's Shard"
+  },
+  "game/cur_Blacksmith_s_Whetstone.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Blacksmith's Whetstone"
+  },
+  "game/cur_Chance_Shard.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Chance Shard"
+  },
+  "game/cur_Crimson_Iron.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Crimson Iron"
+  },
+  "game/cur_Divine_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Divine Orb"
+  },
+  "game/cur_Exalted_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Exalted Orb"
+  },
+  "game/cur_Gemcutter_s_Prism.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Gemcutter's Prism"
+  },
+  "game/cur_Glassblower_s_Bauble.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Glassblower's Bauble"
+  },
+  "game/cur_Greater_Orb_of_Augmentation.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Greater Orb of Augmentation"
+  },
+  "game/cur_Greater_Orb_of_Transmutation.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Greater Orb of Transmutation"
+  },
+  "game/cur_Greater_Regal_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Greater Regal Orb"
+  },
+  "game/cur_Lesser_Jeweller_s_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Lesser Jeweller's Orb"
+  },
+  "game/cur_Orb_of_Alchemy.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Orb of Alchemy"
+  },
+  "game/cur_Orb_of_Augmentation.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Orb of Augmentation"
+  },
+  "game/cur_Orb_of_Chance.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Orb of Chance"
+  },
+  "game/cur_Perfect_Jeweller_s_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Perfect Jeweller's Orb"
+  },
+  "game/cur_Regal_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Regal Orb"
+  },
+  "game/cur_Scroll_of_Wisdom.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Scroll of Wisdom"
+  },
+  "game/cur_Vaal_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Vaal Orb"
+  },
+  "game/ess_Essence_of_the_Mind.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Essence of the Mind"
+  },
+  "game/ess_Greater_Essence_of_Command.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Greater Essence of Command"
+  },
+  "game/ess_Greater_Essence_of_the_Infinite.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Greater Essence of the Infinite"
+  },
+  "game/ess_Lesser_Essence_of_Insulation.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Lesser Essence of Insulation"
+  },
+  "game/ess_Lesser_Essence_of_the_Mind.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Lesser Essence of the Mind"
+  },
+  "game/gear_Abundant_Gargantuan_Life_Flask_of_the_Endless.txt": {
+    "class": "Life Flasks",
+    "rarity": "Magic",
+    "base": "Abundant Gargantuan Life Flask of the Endless",
+    "ilvl": 41,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: 56% increased Amount Recovered",
+      "explicit/suffix: 45% increased Charges gained"
+    ]
+  },
+  "game/gear_Agony_Hand.txt": {
+    "class": "Gloves",
+    "rarity": "Rare",
+    "name": "Agony Hand",
+    "base": "Goldcast Cuffs",
+    "ilvl": 50,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: +10% to Fire Resistance",
+      "explicit/prefix: +81 to Armour",
+      "explicit/prefix: +25 to maximum Energy Shield",
+      "explicit/suffix: Leech 6.06% of Physical Attack Damage as Mana",
+      "explicit/suffix: +23% to Cold Resistance",
+      "explicit/suffix: +2 to Level of all Melee Skills"
+    ]
+  },
+  "game/gear_Blight_Shelter.txt": {
+    "class": "Body Armours",
+    "rarity": "Rare",
+    "name": "Blight Shelter",
+    "base": "Havoc Raiment",
+    "ilvl": 72,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: +36% to Cold Resistance",
+      "implicit/implicit: Offering Skills have 26% increased Buff effect",
+      "explicit/prefix: +45 to Spirit",
+      "explicit/prefix: 27% increased Energy Shield",
+      "explicit/prefix: +30 to maximum Life",
+      "explicit/prefix: 95% increased Energy Shield",
+      "explicit/suffix: +15% to Fire Resistance",
+      "explicit/suffix: +30 to Intelligence",
+      "explicit/suffix: +29% to Lightning Resistance"
+    ]
+  },
+  "game/gear_Blood_Anthem.txt": {
+    "class": "Foci",
+    "rarity": "Rare",
+    "name": "Blood Anthem",
+    "base": "Attuned Focus",
+    "ilvl": 68,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: +75 to maximum Energy Shield",
+      "explicit/prefix: 95% increased Energy Shield",
+      "explicit/suffix: +19% to Chaos Resistance",
+      "explicit/suffix: +29% to Fire Resistance",
+      "explicit/suffix: +27 to Intelligence"
+    ]
+  },
+  "game/gear_Blooming_Thawing_Charm_of_the_Plentiful.txt": {
+    "class": "Charms",
+    "rarity": "Magic",
+    "base": "Blooming Thawing Charm of the Plentiful",
+    "ilvl": 38,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Used when you become Frozen",
+      "explicit/prefix: Recover 78 Life when Used",
+      "explicit/suffix: 46% increased maximum Charges"
+    ]
+  },
+  "game/gear_Dire_Nail.txt": {
+    "class": "Rings",
+    "rarity": "Rare",
+    "name": "Dire Nail",
+    "base": "Topaz Ring",
+    "ilvl": 51,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: +27% to Lightning Resistance",
+      "explicit/prefix: +74 to maximum Life",
+      "explicit/prefix: 13% increased Rarity of Items found",
+      "explicit/suffix: +25% to Cold Resistance",
+      "explicit/suffix: 18% increased Cast Speed"
+    ]
+  },
+  "game/gear_Exalted_Orb.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Exalted Orb"
+  },
+  "game/gear_Fermented_Ultimate_Mana_Flask.txt": {
+    "class": "Mana Flasks",
+    "rarity": "Magic",
+    "base": "Fermented Ultimate Mana Flask",
+    "ilvl": 60,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: 74% increased Mana Recovered",
+      "explicit/prefix: Removes 15% of Mana Recovered from Life when used"
+    ]
+  },
+  "game/gear_Gale_Halo.txt": {
+    "class": "Helmets",
+    "rarity": "Rare",
+    "name": "Gale Halo",
+    "base": "Archon Crown",
+    "ilvl": 74,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: +14% to Lightning Resistance",
+      "explicit/prefix: 19% increased Rarity of Items found",
+      "explicit/prefix: +82 to Armour",
+      "explicit/prefix: +23 to maximum Energy Shield",
+      "explicit/suffix: +35% to Fire Resistance",
+      "explicit/suffix: +2 to Level of all Minion Skills",
+      "explicit/suffix: 35% reduced Attribute Requirements"
+    ]
+  },
+  "game/gear_Golem_Grip.txt": {
+    "class": "Rings",
+    "rarity": "Rare",
+    "name": "Golem Grip",
+    "base": "Sapphire Ring",
+    "ilvl": 12,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: +28% to Cold Resistance",
+      "explicit/prefix: +9 to Evasion Rating",
+      "explicit/prefix: +59 to Accuracy Rating",
+      "explicit/suffix: +9% to Fire Resistance",
+      "explicit/suffix: +5 to Strength"
+    ]
+  },
+  "game/gear_Hate_Star.txt": {
+    "class": "Sceptres",
+    "rarity": "Rare",
+    "name": "Hate Star",
+    "base": "Rattling Sceptre",
+    "ilvl": 33,
+    "flags": [
+      "advanced",
+      "fractured"
+    ],
+    "mods": [
+      "skill/: Grants Skill: Level 9 Skeletal Warrior Minion",
+      "fractured/prefix: +3 to Level of all Minion Skills",
+      "explicit/prefix: Allies in your Presence deal 4 to 8 added Attack Cold Damage",
+      "explicit/prefix: Allies in your Presence deal 56% increased Damage",
+      "explicit/suffix: 28% increased Mana Regeneration Rate",
+      "explicit/suffix: Minions have 30% increased maximum Life",
+      "desecrated/suffix: Allies in your Presence have +5% to all Elemental Resistances"
+    ]
+  },
+  "game/gear_Havoc_Dash.txt": {
+    "class": "Boots",
+    "rarity": "Rare",
+    "name": "Havoc Dash",
+    "base": "Pelt Leggings",
+    "ilvl": 51,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: +18% to Lightning Resistance",
+      "explicit/prefix: +79 to maximum Mana",
+      "explicit/prefix: +45 to maximum Life",
+      "explicit/prefix: 25% increased Movement Speed",
+      "explicit/suffix: +28% to Lightning Resistance",
+      "explicit/suffix: 18% increased Energy Shield Recharge Rate",
+      "explicit/suffix: 17.1 Life Regeneration per second"
+    ]
+  },
+  "game/gear_Midnight_Braid.txt": {
+    "class": "Belts",
+    "rarity": "Unique",
+    "name": "Midnight Braid",
+    "base": "Linen Belt",
+    "ilvl": 21,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: 35% increased Mana Recovery from Flasks",
+      "implicit/implicit: Has 1 Charm Slot",
+      "explicit/unique: +38 to maximum Mana",
+      "explicit/unique: +13% to all Elemental Resistances",
+      "explicit/unique: 50% of Damage taken Recouped as Mana",
+      "explicit/unique: Gain Arcane Surge when you use a Mana Flask"
+    ]
+  },
+  "game/gear_Scroll_of_Wisdom.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Scroll of Wisdom"
+  },
+  "game/gear_Shattering_Waystone__Tier_6__of_Shocking.txt": {
+    "class": "Waystones",
+    "rarity": "Magic",
+    "base": "Shattering Waystone (Tier 6) of Shocking",
+    "ilvl": 80,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: Monsters Break Armour equal to 25% of Physical Damage dealt",
+      "explicit/suffix: Area has patches of Shocked Ground"
+    ]
+  },
+  "game/gear_Soul_Locket.txt": {
+    "class": "Amulets",
+    "rarity": "Rare",
+    "name": "Soul Locket",
+    "base": "Stellar Amulet",
+    "ilvl": 77,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: +7 to all Attributes",
+      "explicit/prefix: +71 to maximum Energy Shield",
+      "desecrated/prefix: 32% increased maximum Energy Shield",
+      "explicit/prefix: 36% increased Evasion Rating",
+      "explicit/suffix: +2 to Level of all Minion Skills",
+      "explicit/suffix: 17% increased Cast Speed",
+      "explicit/suffix: +34% to Fire Resistance"
+    ]
+  },
+  "game/gear_Stone_Charm_of_the_Plentiful.txt": {
+    "class": "Charms",
+    "rarity": "Magic",
+    "base": "Stone Charm of the Plentiful",
+    "ilvl": 35,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Used when you become Stunned",
+      "explicit/suffix: 43% increased maximum Charges"
+    ]
+  },
+  "game/map_Waystone__Tier_1_.txt": {
+    "class": "Waystones",
+    "rarity": "Normal",
+    "base": "Waystone (Tier 1)",
+    "ilvl": 66
+  },
+  "game/mk_bow_Arcing_Gemini_Bow__b0fe78db.txt": {
+    "class": "Bows",
+    "rarity": "Magic",
+    "base": "Arcing Gemini Bow",
+    "ilvl": 80,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: Bow Attacks have +50% Surpassing chance to fire an additional Projectile",
+      "explicit/: Adds 3 to 81 Lightning Damage"
+    ]
+  },
+  "game/mk_bow_Steady_Gemini_Bow_of_the_Vampire__c6721a8d.txt": {
+    "class": "Bows",
+    "rarity": "Magic",
+    "base": "Steady Gemini Bow of the Vampire",
+    "ilvl": 79,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: Bow Attacks have +50% Surpassing chance to fire an additional Projectile",
+      "explicit/: +224 to Accuracy Rating",
+      "explicit/: Leeches 9.61% of Physical Damage as Life"
+    ]
+  },
+  "game/mk_jewel_Behemoth_Spark__786c9388.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Behemoth Spark",
+    "base": "Time-Lost Sapphire",
+    "ilvl": 43,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "explicit/: Notable Passive Skills in Radius also grant 1% increased Cast Speed",
+      "explicit/: Notable Passive Skills in Radius also grant 12% increased Chill Duration on Enemies",
+      "explicit/: Upgrades Radius to Medium"
+    ]
+  },
+  "game/mk_jewel_Hypnotic_Stone__969e9e5d.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Hypnotic Stone",
+    "base": "Time-Lost Sapphire",
+    "ilvl": 43,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "explicit/: Small Passive Skills in Radius also grant 2% increased Cold Damage",
+      "explicit/: Small Passive Skills in Radius also grant 1% increased Chaos Damage",
+      "explicit/: Small Passive Skills in Radius also grant 3% increased chance to Shock",
+      "explicit/: Small Passive Skills in Radius also grant 2% increased Curse Duration"
+    ]
+  },
+  "game/mk_jewel_Luminous_Spark__f9b890f1.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Luminous Spark",
+    "base": "Time-Lost Sapphire",
+    "ilvl": 43,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "explicit/: Notable Passive Skills in Radius also grant 3% increased Cooldown Recovery Rate for throwing Traps",
+      "explicit/: Small Passive Skills in Radius also grant 2% increased Cold Damage",
+      "explicit/: Small Passive Skills in Radius also grant 3% increased Shade duration"
+    ]
+  },
+  "game/mk_jewel_Plague_Desire__0a0b02db.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Plague Desire",
+    "base": "Time-Lost Sapphire",
+    "ilvl": 72,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "explicit/: Small Passive Skills in Radius also grant 3% increased maximum Energy Shield",
+      "explicit/: Notable Passive Skills in Radius also grant Recover 1% of maximum Life on Kill",
+      "explicit/: Notable Passive Skills in Radius also grant 7% increased Freeze Buildup with Quarterstaves",
+      "explicit/: Upgrades Radius to Medium"
+    ]
+  },
+  "game/mk_jewel_Time_Lost_Sapphire__ad57de3f.txt": {
+    "class": "Jewels",
+    "rarity": "Magic",
+    "base": "Time-Lost Sapphire",
+    "ilvl": 80,
+    "flags": [
+      "unidentified",
+      "note"
+    ]
+  },
+  "game/mk_ring_Sapphire_Ring__0870df10.txt": {
+    "class": "Rings",
+    "rarity": "Normal",
+    "base": "Sapphire Ring",
+    "ilvl": 12,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: +26% to Cold Resistance"
+    ]
+  },
+  "game/mk_ring_Whisper_of_the_Brotherhood__96d5e674.txt": {
+    "class": "Rings",
+    "rarity": "Unique",
+    "name": "Whisper of the Brotherhood",
+    "base": "Sapphire Ring",
+    "ilvl": 41,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: +20% to Cold Resistance",
+      "explicit/: 6% increased Skill Speed",
+      "explicit/: 100% of Cold Damage Converted to Lightning Damage",
+      "explicit/: +17 to Dexterity",
+      "explicit/: 35% increased Mana Regeneration Rate"
+    ]
+  },
+  "game/mk_uniq_Astramentis__146246a7.txt": {
+    "class": "Amulets",
+    "rarity": "Unique",
+    "name": "Astramentis",
+    "base": "Stellar Amulet",
+    "ilvl": 34,
+    "flags": [
+      "corrupted",
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: +6 to all Attributes",
+      "explicit/: +51 to all Attributes",
+      "explicit/: -4 Physical Damage taken from Attack Hits"
+    ]
+  },
+  "game/mk_uniq_Astramentis__b74f862b.txt": {
+    "class": "Amulets",
+    "rarity": "Unique",
+    "name": "Astramentis",
+    "base": "Stellar Amulet",
+    "ilvl": 59,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: +7 to all Attributes",
+      "explicit/: +67 to all Attributes",
+      "explicit/: -4 Physical Damage taken from Attack Hits"
+    ]
+  },
+  "game/mk_uniq_Astramentis__ecc18ebc.txt": {
+    "class": "Amulets",
+    "rarity": "Unique",
+    "name": "Astramentis",
+    "base": "Stellar Amulet",
+    "ilvl": 73,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: +7 to all Attributes",
+      "explicit/: +51 to all Attributes",
+      "explicit/: -4 Physical Damage taken from Attack Hits"
+    ]
+  },
+  "game/mk_uniq_Kaom_s_Heart__704de93d.txt": {
+    "class": "Body Armours",
+    "rarity": "Unique",
+    "name": "Kaom's Heart",
+    "base": "Conqueror Plate",
+    "ilvl": 82,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: Intimidate enemies when they Hit you",
+      "explicit/: +1500 to maximum Life",
+      "explicit/: You have no Spirit"
+    ]
+  },
+  "game/mk_uniq_Kaom_s_Heart__84994e9c.txt": {
+    "class": "Body Armours",
+    "rarity": "Unique",
+    "name": "Kaom's Heart",
+    "base": "Conqueror Plate",
+    "ilvl": 74,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: Intimidate enemies when they Hit you",
+      "explicit/: +1500 to maximum Life",
+      "explicit/: You have no Spirit"
+    ]
+  },
+  "game/mk_uniq_Kaom_s_Heart__d149e29d.txt": {
+    "class": "Body Armours",
+    "rarity": "Unique",
+    "name": "Kaom's Heart",
+    "base": "Conqueror Plate",
+    "ilvl": 79,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: Intimidate enemies when they Hit you",
+      "explicit/: +1500 to maximum Life",
+      "explicit/: You have no Spirit"
+    ]
+  },
+  "game/ritual_Omen_of_Dextral_Exaltation.txt": {
+    "class": "Omen",
+    "rarity": "Currency",
+    "base": "Omen of Dextral Exaltation"
+  },
+  "game/ritual_Omen_of_Greater_Exaltation.txt": {
+    "class": "Omen",
+    "rarity": "Currency",
+    "base": "Omen of Greater Exaltation"
+  },
+  "game/ritual_Omen_of_Refreshment.txt": {
+    "class": "Omen",
+    "rarity": "Currency",
+    "base": "Omen of Refreshment"
+  },
+  "game/ritual_Omen_of_the_Ancients.txt": {
+    "class": "Omen",
+    "rarity": "Currency",
+    "base": "Omen of the Ancients"
+  },
+  "game/sock_Craiceann_s_Rune_of_Warding.txt": {
+    "class": "Augment",
+    "rarity": "Currency",
+    "base": "Craiceann's Rune of Warding"
+  },
+  "game/sock_Glacial_Rune.txt": {
+    "class": "Augment",
+    "rarity": "Currency",
+    "base": "Glacial Rune"
+  },
+  "game/sock_Greater_Desert_Rune.txt": {
+    "class": "Augment",
+    "rarity": "Currency",
+    "base": "Greater Desert Rune"
+  },
+  "game/sock_Greater_Storm_Rune.txt": {
+    "class": "Augment",
+    "rarity": "Currency",
+    "base": "Greater Storm Rune"
+  },
+  "game/sock_Lesser_Iron_Rune.txt": {
+    "class": "Augment",
+    "rarity": "Currency",
+    "base": "Lesser Iron Rune"
+  },
+  "game/uslask_Crown_of_Thorns.txt": {
+    "class": "Helmets",
+    "rarity": "Unique",
+    "name": "Crown of Thorns",
+    "base": "Twig Circlet",
+    "ilvl": 70,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/unique: +120 to maximum Energy Shield",
+      "explicit/unique: Lose 5 Life when you use a Skill",
+      "explicit/unique: 5 to 7 Physical Thorns damage",
+      "explicit/unique: Pain Attunement"
+    ]
+  },
+  "game/uslask_Igniferis.txt": {
+    "class": "Amulets",
+    "rarity": "Unique",
+    "name": "Igniferis",
+    "base": "Crimson Amulet",
+    "ilvl": 78,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: 3.2 Life Regeneration per second",
+      "skill/: Grants Skill: Level 18 Warmth",
+      "explicit/unique: +20% to Fire Resistance",
+      "explicit/unique: 28% increased Mana Regeneration Rate",
+      "explicit/unique: 25% increased Light Radius",
+      "explicit/unique: Life Recovery from Regeneration is not applied",
+      "explicit/unique: Every 4 seconds, Recover 4 Life for every 0.2 Life Recovery per second from Regeneration"
+    ]
+  },
+  "game/uslask_Widowhail.txt": {
+    "class": "Bows",
+    "rarity": "Unique",
+    "name": "Widowhail",
+    "base": "Crude Bow",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/unique: 193% increased bonuses gained from Equipped Quiver"
+    ]
+  },
+  "thirdparty/ee2_Blasted_Control_f0f2d040.txt": {
+    "class": "Waystones",
+    "rarity": "Rare",
+    "name": "Blasted Control",
+    "base": "Waystone (Tier 16)",
+    "ilvl": 79,
+    "flags": [
+      "advanced",
+      "corrupted"
+    ],
+    "mods": [
+      "explicit/prefix: 30% increased Monster Damage",
+      "explicit/prefix: Monsters are Armoured",
+      "explicit/prefix: Players are periodically Cursed with Temporal Chains",
+      "explicit/suffix: Monsters have 71% increased Ailment Threshold",
+      "explicit/suffix: Monsters have 72% increased Stun Threshold",
+      "explicit/suffix: Players gain 33% reduced Flask Charges",
+      "explicit/suffix: Monsters Break Armour equal to 36% of Physical Damage dealt"
+    ]
+  },
+  "thirdparty/ee2_Brood_Locket_58ffcd35.txt": {
+    "class": "Amulets",
+    "rarity": "Rare",
+    "name": "Brood Locket",
+    "base": "Gold Amulet",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "fractured"
+    ],
+    "mods": [
+      "enchant/: Allocates Cooked",
+      "implicit/implicit: 18% increased Rarity of Items found",
+      "explicit/prefix: +30 to Spirit",
+      "explicit/prefix: +90 to maximum Mana",
+      "explicit/prefix: 29% increased Spell Damage",
+      "fractured/suffix: +37% to Cold Resistance",
+      "explicit/suffix: +3 to Level of all Spell Skills",
+      "desecrated/suffix: +17% to Fire and Chaos Resistances"
+    ]
+  },
+  "thirdparty/ee2_Corpse_Snare_54dba983.txt": {
+    "class": "Belts",
+    "rarity": "Rare",
+    "name": "Corpse Snare",
+    "base": "Ornate Belt",
+    "ilvl": 80,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: 14% reduced Charm Charges used",
+      "implicit/implicit: Has 2 Charm Slots",
+      "explicit/prefix: 11% increased Charm Effect Duration",
+      "explicit/prefix: +161 to maximum Life",
+      "explicit/suffix: +32% to Fire Resistance",
+      "explicit/suffix: +33 to Strength",
+      "explicit/suffix: +94 to Stun Threshold"
+    ]
+  },
+  "thirdparty/ee2_Crackling_Temple_Maul_of_the_Brute_644f8025.txt": {
+    "class": "Two Hand Maces",
+    "rarity": "Magic",
+    "base": "Crackling Temple Maul of the Brute",
+    "ilvl": 32,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: Adds 1 to 50 Lightning Damage",
+      "explicit/suffix: +8 to Strength"
+    ]
+  },
+  "thirdparty/ee2_Desolate_Route_b32cdefe.txt": {
+    "class": "Waystones",
+    "rarity": "Rare",
+    "name": "Desolate Route",
+    "base": "Waystone (Tier 14)",
+    "ilvl": 80,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: Area has patches of Shocked Ground",
+      "explicit/prefix: 28% increased Monster Damage",
+      "explicit/suffix: Monsters fire 2 additional Projectiles",
+      "explicit/suffix: Monsters have 293% increased Critical Hit Chance",
+      "explicit/suffix: +26% to Monster Critical Damage Bonus"
+    ]
+  },
+  "thirdparty/ee2_Devastating_Spiny_Talisman_of_Unmaking_30c5f458.txt": {
+    "class": "Talismans",
+    "rarity": "Magic",
+    "base": "Devastating Spiny Talisman of Unmaking",
+    "ilvl": 81,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: 121% increased Elemental Damage with Attacks",
+      "explicit/suffix: +4.95% to Critical Hit Chance"
+    ]
+  },
+  "thirdparty/ee2_Doom_Bite_f6de37e6.txt": {
+    "class": "Wands",
+    "rarity": "Rare",
+    "name": "Doom Bite",
+    "base": "Withered Wand",
+    "ilvl": 82,
+    "flags": [
+      "advanced",
+      "note"
+    ],
+    "mods": [
+      "skill/: Grants Skill: Level 20 Chaos Bolt",
+      "explicit/prefix: 71% increased Chaos Damage",
+      "explicit/prefix: Gain 28% of Damage as Extra Cold Damage",
+      "explicit/suffix: 22% increased Mana Regeneration Rate",
+      "explicit/suffix: 15% increased Light Radius",
+      "explicit/suffix: 20% reduced Attribute Requirements"
+    ]
+  },
+  "thirdparty/ee2_Dragon_Core_8e7022e8.txt": {
+    "class": "Crossbows",
+    "rarity": "Rare",
+    "name": "Dragon Core",
+    "base": "Siege Crossbow",
+    "ilvl": 82,
+    "flags": [
+      "advanced",
+      "fractured"
+    ],
+    "mods": [
+      "rune/: 36% increased Physical Damage",
+      "implicit/implicit: Grenade Skills Fire an additional Projectile",
+      "explicit/prefix: 173% increased Physical Damage",
+      "explicit/prefix: 78% increased Physical Damage",
+      "explicit/prefix: +175 to Accuracy Rating",
+      "desecrated/prefix: Adds 54 to 94 Physical Damage",
+      "fractured/suffix: 25% increased Attack Speed",
+      "explicit/suffix: +7 to Level of all Projectile Skills",
+      "explicit/suffix: Loads 2 additional bolts"
+    ]
+  },
+  "thirdparty/ee2_Dunerunner_Sandals_66c59704.txt": {
+    "class": "Boots",
+    "rarity": "Rare",
+    "base": "Dunerunner Sandals",
+    "ilvl": 68,
+    "flags": [
+      "unidentified"
+    ]
+  },
+  "thirdparty/ee2_Hate_Pelt_42e0c789.txt": {
+    "class": "Body Armours",
+    "rarity": "Rare",
+    "name": "Hate Pelt",
+    "base": "Soldier Cuirass",
+    "ilvl": 80,
+    "flags": [
+      "advanced",
+      "note"
+    ],
+    "mods": [
+      "rune/: 54% increased Armour, Evasion and Energy Shield",
+      "explicit/prefix: 103% increased Armour",
+      "explicit/prefix: +70 to Armour",
+      "explicit/prefix: 41% increased Armour",
+      "desecrated/prefix: +256 to Armour",
+      "explicit/suffix: +32 to Strength",
+      "explicit/suffix: 48% reduced Duration of Bleeding on You",
+      "explicit/suffix: Hits against you have 44% reduced Critical Damage Bonus"
+    ]
+  },
+  "thirdparty/ee2_Mask_of_the_Sanguimancer_91822946.txt": {
+    "class": "Helmets",
+    "rarity": "Unique",
+    "name": "Mask of the Sanguimancer",
+    "base": "Face Mask",
+    "ilvl": 82,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: 18% increased Armour, Evasion and Energy Shield",
+      "explicit/unique: +13 to Strength",
+      "explicit/unique: +17 to Intelligence",
+      "explicit/unique: 21% increased Critical Hit Chance for Spells",
+      "explicit/unique: Blood Magic",
+      "explicit/unique: +21 to Evasion Rating",
+      "explicit/unique: +11 to maximum Energy Shield"
+    ]
+  },
+  "thirdparty/ee2_Miracle_Siege_e9cfdbb7.txt": {
+    "class": "Bows",
+    "rarity": "Rare",
+    "name": "Miracle Siege",
+    "base": "Obliterator Bow",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "fractured"
+    ],
+    "mods": [
+      "rune/: 36% increased Physical Damage",
+      "implicit/implicit: 50% reduced Projectile Range",
+      "fractured/prefix: Adds 32 to 59 Physical Damage",
+      "explicit/prefix: 134% increased Physical Damage",
+      "explicit/prefix: 54% increased Physical Damage",
+      "explicit/prefix: +113 to Accuracy Rating",
+      "explicit/suffix: 20% chance to gain Onslaught on Killing Hits with this Weapon",
+      "explicit/suffix: +3 to Level of all Attack Skills",
+      "explicit/suffix: +4.4% to Critical Hit Chance"
+    ]
+  },
+  "thirdparty/ee2_Miracle_Siege_ebe8d957.txt": {
+    "class": "Bows",
+    "rarity": "Rare",
+    "name": "Miracle Siege",
+    "base": "Obliterator Bow",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "fractured"
+    ],
+    "mods": [
+      "rune/: 36% increased Physical Damage",
+      "implicit/implicit: 50% reduced Projectile Range",
+      "explicit/prefix: Adds 32 to 59 Physical Damage",
+      "explicit/prefix: 134% increased Physical Damage",
+      "explicit/prefix: 54% increased Physical Damage",
+      "explicit/prefix: +113 to Accuracy Rating",
+      "explicit/suffix: 20% chance to gain Onslaught on Killing Hits with this Weapon",
+      "explicit/suffix: +3 to Level of all Attack Skills",
+      "explicit/suffix: +4.4% to Critical Hit Chance"
+    ]
+  },
+  "thirdparty/ee2_Oblivion_Branch_cd2499c5.txt": {
+    "class": "Bows",
+    "rarity": "Rare",
+    "name": "Oblivion Branch",
+    "base": "Obliterator Bow",
+    "ilvl": 80,
+    "flags": [
+      "advanced",
+      "corrupted"
+    ],
+    "mods": [
+      "rune/: 38% increased Physical Damage",
+      "rune/: Bow Attacks fire an additional Arrow",
+      "implicit/implicit: 50% reduced Projectile Range",
+      "explicit/prefix: 151% increased Physical Damage",
+      "desecrated/prefix: Adds 21 to 39 Physical Damage",
+      "explicit/prefix: Adds 47 to 92 Fire Damage",
+      "explicit/suffix: 15% increased Attack Speed",
+      "explicit/suffix: Leeches 9.6% of Physical Damage as Life",
+      "crafted/suffix: +3.45% to Critical Hit Chance"
+    ]
+  },
+  "thirdparty/ee2_Oblivion_Strike_5eac4d75.txt": {
+    "class": "Bows",
+    "rarity": "Rare",
+    "name": "Oblivion Strike",
+    "base": "Rider Bow",
+    "ilvl": 80,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/prefix: Adds 5 to 82 Lightning Damage",
+      "explicit/prefix: Adds 27 to 36 Fire Damage",
+      "explicit/prefix: Adds 9 to 13 Cold Damage",
+      "explicit/suffix: +57 to Accuracy Rating",
+      "explicit/suffix: 15% increased Light Radius"
+    ]
+  },
+  "thirdparty/ee2_Planar_Challenge_b876d212.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Planar Challenge",
+    "base": "Delirium Precursor Tablet",
+    "ilvl": 84,
+    "flags": [
+      "advanced",
+      "corrupted",
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: Adds a Mirror of Delirium to a Map\n17 uses remaining",
+      "explicit/prefix: 7% increased Pack Size in Map",
+      "explicit/prefix: Map has 16% increased Magic Monsters",
+      "explicit/suffix: 6% increased Stack size of Simulacrum Splinters found in Map",
+      "explicit/suffix: Delirium Encounters in Map are 5% more likely to spawn Unique Bosses"
+    ]
+  },
+  "thirdparty/ee2_Polished_Targe_ea65c35c.txt": {
+    "class": "Shields",
+    "rarity": "Normal",
+    "base": "Polished Targe",
+    "ilvl": 54,
+    "flags": [
+      "note"
+    ],
+    "mods": [
+      "skill/: Grants Skill: Raise Shield"
+    ]
+  },
+  "thirdparty/ee2_Rune_Loop_3395abcc.txt": {
+    "class": "Rings",
+    "rarity": "Rare",
+    "name": "Rune Loop",
+    "base": "Prismatic Ring",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: +8% to all Elemental Resistances",
+      "explicit/prefix: +143 to Evasion Rating",
+      "explicit/suffix: +12 to Strength",
+      "explicit/suffix: 8% increased Mana Regeneration Rate",
+      "explicit/suffix: 5% increased Light Radius",
+      "explicit/suffix: +15% to Cold Resistance"
+    ]
+  },
+  "thirdparty/ee2_Sapphire_Ring_a00f399e.txt": {
+    "class": "Rings",
+    "rarity": "Magic",
+    "base": "Sapphire Ring",
+    "ilvl": 54,
+    "flags": [
+      "advanced",
+      "unidentified"
+    ],
+    "mods": [
+      "implicit/implicit: +23% to Cold Resistance"
+    ]
+  },
+  "thirdparty/ee2_Skull_Song_036ac491.txt": {
+    "class": "Sceptres",
+    "rarity": "Rare",
+    "name": "Skull Song",
+    "base": "Shrine Sceptre",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "skill/: Grants Skill: Level 17 Purity of Lightning",
+      "explicit/prefix: 52% increased Spirit",
+      "explicit/prefix: Allies in your Presence deal 2 to 34 added Attack Lightning Damage",
+      "explicit/prefix: +83 to maximum Mana",
+      "explicit/suffix: 18% increased Mana Regeneration Rate",
+      "explicit/suffix: Minions have 28% increased maximum Life",
+      "explicit/suffix: +27 to Intelligence"
+    ]
+  },
+  "thirdparty/ee2_Sprouting_Silver_Charm_of_the_Bountiful_f4b0f869.txt": {
+    "class": "Charms",
+    "rarity": "Magic",
+    "base": "Sprouting Silver Charm of the Bountiful",
+    "ilvl": 80,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Used when you are affected by a Slow",
+      "explicit/prefix: Recover 106 Life when Used",
+      "explicit/suffix: 51% increased Charges"
+    ]
+  },
+  "thirdparty/ee2_Storm_Core_444d1a25.txt": {
+    "class": "Crossbows",
+    "rarity": "Rare",
+    "name": "Storm Core",
+    "base": "Gemini Crossbow",
+    "ilvl": 80,
+    "flags": [
+      "advanced",
+      "corrupted",
+      "fractured"
+    ],
+    "mods": [
+      "enchant/: 45% increased Elemental Damage with Attacks",
+      "rune/: 18% increased Physical Damage",
+      "rune/: Gain 30 Mana per enemy killed",
+      "implicit/implicit: Loads an additional bolt",
+      "skill/: Grants Skill: Level 18 Cackling Companions",
+      "fractured/prefix: Adds 10 to 273 Lightning Damage",
+      "explicit/prefix: Adds 24 to 51 Physical Damage",
+      "explicit/prefix: 109% increased Elemental Damage with Attacks",
+      "explicit/suffix: Leeches 7.59% of Physical Damage as Mana",
+      "desecrated/suffix: Gain 21 Mana per enemy killed",
+      "explicit/suffix: 18% increased Attack Speed"
+    ]
+  },
+  "thirdparty/ee2_Superior_Divine_Crown_a59635dc.txt": {
+    "class": "Helmets",
+    "rarity": "Normal",
+    "base": "Divine Crown",
+    "ilvl": 81
+  },
+  "thirdparty/ee2_The_Eternal_Spark_6980fb76.txt": {
+    "class": "Foci",
+    "rarity": "Unique",
+    "name": "The Eternal Spark",
+    "base": "Crystal Focus",
+    "ilvl": 81,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "explicit/unique: 56% increased Energy Shield",
+      "explicit/unique: 40% increased Mana Regeneration Rate while stationary",
+      "explicit/unique: +26% to Lightning Resistance",
+      "explicit/unique: +5% to Maximum Lightning Resistance",
+      "explicit/unique: 40% increased Mana Regeneration Rate"
+    ]
+  },
+  "thirdparty/ee2_Uncut_Skill_Gem_Level_19_43892d5e.txt": {
+    "class": "Uncut Skill Gems",
+    "rarity": "Currency",
+    "base": "Uncut Skill Gem (Level 19)"
+  },
+  "thirdparty/ee2_Uncut_Spirit_Gem_Level_16_77f1971c.txt": {
+    "class": "Uncut Spirit Gems",
+    "rarity": "Currency",
+    "base": "Uncut Spirit Gem (Level 16)"
+  },
+  "thirdparty/ee2_Uncut_Support_Gem_Level_5_d01b4feb.txt": {
+    "class": "Uncut Support Gems",
+    "rarity": "Currency",
+    "base": "Uncut Support Gem (Level 5)"
+  },
+  "thirdparty/ee2_Volatile_Wand_041c26e4.txt": {
+    "class": "Wands",
+    "rarity": "Rare",
+    "base": "Volatile Wand",
+    "ilvl": 69,
+    "flags": [
+      "unidentified"
+    ],
+    "mods": [
+      "skill/: Grants Skill: Level 15 Volatile Dead"
+    ]
+  },
+  "thirdparty/sidekick_Advanced_Cultist_Bow_of_the_Parched_c8804b58.txt": {
+    "class": "Unknown",
+    "rarity": "Magic",
+    "base": "Advanced Cultist Bow of the Parched",
+    "ilvl": 60,
+    "mods": [
+      "explicit/: Leeches 5.82% of Physical Damage as Mana"
+    ]
+  },
+  "thirdparty/sidekick_Analyst_s_Stone_Charm_of_the_Practitioner_ed00fe8d.txt": {
+    "class": "Charms",
+    "rarity": "Magic",
+    "base": "Analyst's Stone Charm of the Practitioner",
+    "ilvl": 51,
+    "mods": [
+      "implicit/implicit: Used when you become Stunned",
+      "explicit/: 21% increased Duration",
+      "explicit/: 19% reduced Charges per use"
+    ]
+  },
+  "thirdparty/sidekick_Atziri_s_Step_cfaba85b.txt": {
+    "class": "Boots",
+    "rarity": "Unique",
+    "name": "Atziri's Step",
+    "base": "Cinched Boots",
+    "ilvl": 83,
+    "flags": [
+      "corrupted",
+      "note"
+    ],
+    "mods": [
+      "enchant/: +21% to Fire Resistance",
+      "enchant/: +20% to Cold Resistance",
+      "rune/: 18% increased Armour, Evasion and Energy Shield",
+      "explicit/: 30% increased Movement Speed",
+      "explicit/: 111% increased Evasion Rating",
+      "explicit/: +93 to Evasion Rating",
+      "explicit/: Gain Deflection Rating equal to 60% of Evasion Rating",
+      "explicit/: -9% to amount of Damage Prevented by Deflection",
+      "explicit/: Cannot be Light Stunned by Deflected Hits"
+    ]
+  },
+  "thirdparty/sidekick_Barren_Frontier_37973d4c.txt": {
+    "class": "Waystones",
+    "rarity": "Rare",
+    "name": "Barren Frontier",
+    "base": "Waystone (Tier 15)",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "corrupted"
+    ],
+    "mods": [
+      "explicit/prefix: 23% more Monster Life",
+      "explicit/prefix: Monsters Break Armour equal to 26% of Physical Damage dealt",
+      "explicit/prefix: 18% increased Monster Damage",
+      "explicit/prefix: Monster Damage Penetrates 14% Elemental Resistances",
+      "explicit/suffix: Monsters are Armoured",
+      "explicit/suffix: Monsters take 29% reduced Extra Damage from Critical Hits",
+      "explicit/suffix: Monsters gain 15% of maximum Life as Extra maximum Energy Shield",
+      "explicit/suffix: Monster have 106% increased Elemental Ailment Application"
+    ]
+  },
+  "thirdparty/sidekick_Barren_Resolve_bec462f6.txt": {
+    "class": "Waystones",
+    "rarity": "Rare",
+    "name": "Barren Resolve",
+    "base": "Waystone (Tier 15)",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "corrupted"
+    ],
+    "mods": [
+      "explicit/prefix: Monsters deal 16% of Damage as Extra Fire",
+      "explicit/prefix: Monsters have 40% increased Accuracy Rating",
+      "explicit/prefix: Monsters have 20% chance to inflict Bleeding on Hit",
+      "explicit/prefix: Monsters have 240% increased Critical Hit Chance",
+      "explicit/prefix: Monsters have +22% Critical Damage Bonus",
+      "explicit/suffix: Monsters are Evasive",
+      "explicit/suffix: Players have 29% less Cooldown Recovery Rate",
+      "explicit/suffix: Monsters have 75% increased Ailment Threshold",
+      "explicit/suffix: Monsters have 64% increased Stun Threshold",
+      "explicit/suffix: +31% Monster Elemental Resistances"
+    ]
+  },
+  "thirdparty/sidekick_Blood_Core_fa782135.txt": {
+    "class": "Crossbows",
+    "rarity": "Rare",
+    "name": "Blood Core",
+    "base": "Bleak Crossbow",
+    "ilvl": 69,
+    "mods": [
+      "explicit/: Adds 20 to 31 Fire Damage",
+      "explicit/: Adds 2 to 91 Lightning Damage",
+      "explicit/: Grants 3 Life per Enemy Hit"
+    ]
+  },
+  "thirdparty/sidekick_Brood_Fletch_5ab483fa.txt": {
+    "class": "Bows",
+    "rarity": "Rare",
+    "name": "Brood Fletch",
+    "base": "Expert Composite Bow",
+    "ilvl": 76,
+    "mods": [
+      "rune/: 40% increased Physical Damage",
+      "explicit/: 73% increased Physical Damage",
+      "explicit/: Adds 24 to 37 Physical Damage",
+      "explicit/: Adds 39 to 75 Cold Damage",
+      "explicit/: 35% reduced Attribute Requirements",
+      "explicit/: +3 to Level of all Projectile Skills",
+      "explicit/: Leeches 4.02% of Physical Damage as Mana"
+    ]
+  },
+  "thirdparty/sidekick_Burning_Rattling_Sceptre_86f34ffb.txt": {
+    "class": "Sceptres",
+    "rarity": "Magic",
+    "base": "Burning Rattling Sceptre",
+    "ilvl": 70,
+    "mods": [
+      "explicit/: Allies in your Presence deal 9 to 13 additional Attack Fire Damage"
+    ]
+  },
+  "thirdparty/sidekick_Chalybeous_Ashen_Staff_of_the_Augur_47a4fe30.txt": {
+    "class": "Staves",
+    "rarity": "Magic",
+    "base": "Chalybeous Ashen Staff of the Augur",
+    "ilvl": 60,
+    "mods": [
+      "explicit/: +148 to maximum Mana",
+      "explicit/: +20 to Intelligence"
+    ]
+  },
+  "thirdparty/sidekick_Clashing_Ruby_of_Valour_5c54a81e.txt": {
+    "class": "Jewels",
+    "rarity": "Magic",
+    "base": "Clashing Ruby of Valour",
+    "ilvl": 26,
+    "mods": [
+      "explicit/: 12% increased Melee Damage"
+    ]
+  },
+  "thirdparty/sidekick_Dragon_Core_2be4b453.txt": {
+    "class": "Crossbows",
+    "rarity": "Rare",
+    "name": "Dragon Core",
+    "base": "Siege Crossbow",
+    "ilvl": 82,
+    "flags": [
+      "fractured",
+      "note"
+    ],
+    "mods": [
+      "rune/: 36% increased Physical Damage",
+      "implicit/implicit: Grenade Skills Fire an additional Projectile",
+      "fractured/: 25% increased Attack Speed",
+      "explicit/: 251% increased Physical Damage",
+      "explicit/: +175 to Accuracy Rating",
+      "explicit/: +7 to Level of all Projectile Skills",
+      "explicit/: Loads 2 additional bolts",
+      "desecrated/: Adds 54 to 94 Physical Damage"
+    ]
+  },
+  "thirdparty/sidekick_Dragon_Ichor_1c53dddd.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Dragon Ichor",
+    "base": "Emerald",
+    "ilvl": 24,
+    "mods": [
+      "explicit/: 8% increased Damage with Crossbows",
+      "explicit/: 9% increased Duration of Ignite, Shock and Chill on Enemies",
+      "explicit/: 7% increased Magnitude of Poison you inflict"
+    ]
+  },
+  "thirdparty/sidekick_Eerie_Secrets_90952508.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Eerie Secrets",
+    "base": "Irradiated Tablet",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Adds Irradiated to a Map\n10 uses remaining",
+      "explicit/prefix: 9% increased Rarity of Items found in Map",
+      "explicit/prefix: 7% increased Pack Size in Map",
+      "explicit/suffix: Map has 73% increased chance to contain Azmeri Spirits",
+      "explicit/suffix: Map has 88% increased chance to contain Rogue Exiles"
+    ]
+  },
+  "thirdparty/sidekick_Essence_of_Enhancement_0d2b8f15.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Essence of Enhancement"
+  },
+  "thirdparty/sidekick_Forsaken_Bearings_8bf30778.txt": {
+    "class": "Waystones",
+    "rarity": "Rare",
+    "name": "Forsaken Bearings",
+    "base": "Waystone (Tier 1)",
+    "ilvl": 66,
+    "mods": [
+      "explicit/: 19% increased Monster Damage",
+      "explicit/: 14% increased Monster Movement Speed",
+      "explicit/: 14% increased Monster Attack Speed",
+      "explicit/: 11% increased Monster Cast Speed",
+      "explicit/: Monsters have 30% increased Ailment Threshold",
+      "explicit/: Monsters have 75% increased Freeze Buildup",
+      "explicit/: Monsters inflict 75% increased Flammability Magnitude",
+      "explicit/: Monsters have 75% increased Shock Chance",
+      "explicit/: Monsters have 35% increased Stun Threshold"
+    ]
+  },
+  "thirdparty/sidekick_Freedom_of_Faith_e8d13279.txt": {
+    "class": "Tablet",
+    "rarity": "Unique",
+    "name": "Freedom of Faith",
+    "base": "Ritual Tablet",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Adds Ritual Altars to a Map\n5 uses remaining",
+      "explicit/unique: Can Reroll Favours at Ritual Altars in your Maps twice as many times",
+      "explicit/unique: Favours at Ritual Altars in Area costs 15% increased Tribute"
+    ]
+  },
+  "thirdparty/sidekick_Fulgent_Shard_a9b66110.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Fulgent Shard",
+    "base": "Time-Lost Ruby",
+    "ilvl": 64,
+    "mods": [
+      "explicit/: Small Passive Skills in Radius also grant 2% increased Totem Damage",
+      "explicit/: Notable Passive Skills in Radius also grant 4% increased Magnitude of Bleeding you inflict",
+      "explicit/: Notable Passive Skills in Radius also grant 7% increased Stun Buildup with Maces"
+    ]
+  },
+  "thirdparty/sidekick_Gloom_Core_fc232781.txt": {
+    "class": "Crossbows",
+    "rarity": "Rare",
+    "name": "Gloom Core",
+    "base": "Elegant Crossbow",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "sanctified"
+    ],
+    "mods": [
+      "rune/: Forged by the Passion of Aldur",
+      "rune/: 40% increased Ignite Magnitude",
+      "implicit/implicit: 35% chance to Pierce an Enemy",
+      "explicit/prefix: Adds 174 to 260 Fire Damage",
+      "explicit/prefix: Adds 151 to 250 Fire Damage",
+      "explicit/prefix: Adds 48 to 91 Fire Damage",
+      "desecrated/suffix: 8% increased Spirit Reservation Efficiency of Skills",
+      "crafted/suffix: 20% chance to gain Onslaught on Killing Hits with this Weapon",
+      "crafted/suffix: +4 to Level of all Attack Skills"
+    ]
+  },
+  "thirdparty/sidekick_Gloom_Lash_30154a14.txt": {
+    "class": "Belts",
+    "rarity": "Rare",
+    "name": "Gloom Lash",
+    "base": "Utility Belt",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "note"
+    ],
+    "mods": [
+      "implicit/implicit: 20% of Flask Recovery applied Instantly",
+      "implicit/implicit: Has 1 Charm Slot",
+      "desecrated/prefix: Gain 9% of Maximum Mana as Armour",
+      "explicit/prefix: 136 to 154 Physical Thorns damage",
+      "crafted/prefix: 22% increased Explicit Resistance Modifier magnitudes",
+      "explicit/suffix: +33% to Lightning Resistance",
+      "explicit/suffix: +29% to Fire Resistance",
+      "explicit/suffix: +13% to Chaos Resistance"
+    ]
+  },
+  "thirdparty/sidekick_Hale_Wooden_Buckler_926b5884.txt": {
+    "class": "Bucklers",
+    "rarity": "Magic",
+    "base": "Hale Wooden Buckler",
+    "ilvl": 5,
+    "mods": [
+      "skill/: Grants Skill: Parry",
+      "explicit/: +12 to maximum Life"
+    ]
+  },
+  "thirdparty/sidekick_Headhunter_0cb222e4.txt": {
+    "class": "Belts",
+    "rarity": "Unique",
+    "name": "Headhunter",
+    "base": "Heavy Belt",
+    "ilvl": 82,
+    "flags": [
+      "advanced",
+      "corrupted",
+      "twice-corrupted",
+      "note"
+    ],
+    "mods": [
+      "enchant/: +25% to Lightning Resistance",
+      "implicit/implicit: 23% increased Stun Threshold",
+      "implicit/implicit: Has 2 Charm Slots",
+      "explicit/unique: +37 to Strength",
+      "explicit/unique: +25 to Dexterity",
+      "explicit/unique: +60 to maximum Life",
+      "explicit/unique: When you kill a Rare monster, you gain its Modifiers for 60 seconds"
+    ]
+  },
+  "thirdparty/sidekick_Headhunter_27ceeaa4.txt": {
+    "class": "Belts",
+    "rarity": "Unique",
+    "name": "Headhunter",
+    "base": "Heavy Belt",
+    "ilvl": 82,
+    "flags": [
+      "advanced",
+      "corrupted",
+      "note"
+    ],
+    "mods": [
+      "enchant/: +25% to Lightning Resistance",
+      "implicit/implicit: 23% increased Stun Threshold",
+      "implicit/implicit: Has 2 Charm Slots",
+      "explicit/unique: +37 to Strength",
+      "explicit/unique: +25 to Dexterity",
+      "explicit/unique: +60 to maximum Life",
+      "explicit/unique: When you kill a Rare monster, you gain its Modifiers for 60 seconds"
+    ]
+  },
+  "thirdparty/sidekick_Herald_of_Ice_64ab87f4.txt": {
+    "class": "Skill Gems",
+    "rarity": "Gem",
+    "base": "Herald of Ice"
+  },
+  "thirdparty/sidekick_Hypnotic_Edge_889304f6.txt": {
+    "class": "Spears",
+    "rarity": "Rare",
+    "name": "Hypnotic Edge",
+    "base": "Forked Spear",
+    "ilvl": 32,
+    "mods": [
+      "rune/: Adds 1 to 20 Lightning Damage",
+      "skill/: Grants Skill: Spear Throw",
+      "explicit/: Adds 11 to 15 Physical Damage",
+      "explicit/: Adds 2 to 4 Cold Damage",
+      "explicit/: Adds 2 to 47 Lightning Damage",
+      "explicit/: +1.4% to Critical Hit Chance",
+      "explicit/: 15% increased Attack Speed",
+      "explicit/: Grants 3 Life per Enemy Hit"
+    ]
+  },
+  "thirdparty/sidekick_Ironride_a13d28ea.txt": {
+    "class": "Helmets",
+    "rarity": "Unique",
+    "name": "Ironride",
+    "base": "Visored Helm",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "corrupted"
+    ],
+    "mods": [
+      "enchant/: 30% increased Mana Regeneration Rate",
+      "explicit/unique: 62% increased Armour and Evasion",
+      "explicit/unique: +10% to Lightning Resistance",
+      "explicit/unique: +40 to maximum Mana",
+      "explicit/unique: You have no Accuracy Penalty at Distance",
+      "explicit/unique: +44 to maximum Life"
+    ]
+  },
+  "thirdparty/sidekick_Kraken_Pillar_7c235eb4.txt": {
+    "class": "Quarterstaves",
+    "rarity": "Rare",
+    "name": "Kraken Pillar",
+    "base": "Slicing Quarterstaff",
+    "ilvl": 35,
+    "flags": [
+      "corrupted"
+    ],
+    "mods": [
+      "enchant/: 7% increased Attack Speed",
+      "rune/: 30% increased Physical Damage",
+      "explicit/: Adds 14 to 21 Fire Damage",
+      "explicit/: Adds 14 to 27 Cold Damage",
+      "explicit/: Adds 1 to 46 Lightning Damage",
+      "explicit/: 11% increased Attack Speed",
+      "explicit/: +3 to Level of all Melee Skills",
+      "explicit/: Leeches 5.21% of Physical Damage as Life"
+    ]
+  },
+  "thirdparty/sidekick_Layered_Urn_Relic_of_Eluding_6842537b.txt": {
+    "class": "Relics",
+    "rarity": "Magic",
+    "base": "Layered Urn Relic of Eluding",
+    "ilvl": 80,
+    "mods": [
+      "explicit/: +0.7 metres to Dodge Roll distance"
+    ]
+  },
+  "thirdparty/sidekick_Loath_Tread_eed70de1.txt": {
+    "class": "Boots",
+    "rarity": "Rare",
+    "name": "Loath Tread",
+    "base": "Runeforged Sekhema Sandals",
+    "ilvl": 82,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: 18% increased Armour, Evasion and Energy Shield",
+      "explicit/prefix: 30% increased Movement Speed",
+      "explicit/prefix: 91% increased Energy Shield",
+      "desecrated/prefix: +47 to maximum Energy Shield",
+      "explicit/suffix: +42% to Fire Resistance",
+      "explicit/suffix: +21% to Lightning Resistance",
+      "crafted/suffix: +11 to Spirit"
+    ]
+  },
+  "thirdparty/sidekick_Lumbering_Talisman_of_Consumption_1d942fba.txt": {
+    "class": "Talismans",
+    "rarity": "Magic",
+    "base": "Lumbering Talisman of Consumption",
+    "ilvl": 77,
+    "mods": [
+      "explicit/: Gain 19 Mana per enemy killed"
+    ]
+  },
+  "thirdparty/sidekick_Megalomaniac_1a6b3777.txt": {
+    "class": "Jewels",
+    "rarity": "Unique",
+    "name": "Megalomaniac",
+    "base": "Diamond",
+    "ilvl": 79,
+    "flags": [
+      "advanced",
+      "corrupted"
+    ],
+    "mods": [
+      "enchant/: Allocates Incendiary",
+      "enchant/: Allocates Exposed to the Storm"
+    ]
+  },
+  "thirdparty/sidekick_Mythic_Anthem_7855bd4a.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Mythic Anthem",
+    "base": "Breach Tablet",
+    "ilvl": 80,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Adds an Otherworldy Breach to a Map\n10 uses remaining",
+      "explicit/prefix: Monsters have 15% increased Effectiveness",
+      "explicit/prefix: Map contains 3 additional Rare Chests",
+      "explicit/suffix: 17% increased Effectiveness of Rare Breach Monsters in Map",
+      "explicit/suffix: Unstable Breaches in Map spawn 3 additional Rare Monsters when Stabilised"
+    ]
+  },
+  "thirdparty/sidekick_Pain_Guardian_e197f202.txt": {
+    "class": "Body Armours",
+    "rarity": "Rare",
+    "name": "Pain Guardian",
+    "base": "Sacramental Robe",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "rune/: +25 to maximum Runic Ward",
+      "rune/: 18% increased Armour, Evasion and Energy Shield",
+      "implicit/implicit: 20% increased Energy Shield Recharge Rate",
+      "desecrated/prefix: 42% increased Energy Shield",
+      "desecrated/prefix: +46 to maximum Life",
+      "explicit/prefix: +24 to maximum Energy Shield",
+      "explicit/prefix: 37% increased Energy Shield",
+      "explicit/prefix: +77 to maximum Energy Shield",
+      "explicit/suffix: 4.7 Life Regeneration per second",
+      "explicit/suffix: 30% reduced Attribute Requirements",
+      "crafted/suffix: Hits against you have 43% reduced Critical Damage Bonus"
+    ]
+  },
+  "thirdparty/sidekick_Precise_Ironhead_Spear_fc332747.txt": {
+    "class": "Spears",
+    "rarity": "Magic",
+    "base": "Precise Ironhead Spear",
+    "ilvl": 5,
+    "mods": [
+      "skill/: Grants Skill: Spear Throw",
+      "explicit/: +32 to Accuracy Rating"
+    ]
+  },
+  "thirdparty/sidekick_Putrid_Navigation_2d2e4601.txt": {
+    "class": "Waystones",
+    "rarity": "Rare",
+    "name": "Putrid Navigation",
+    "base": "Waystone (Tier 13)",
+    "ilvl": 80,
+    "mods": [
+      "explicit/: Area has patches of Ignited Ground",
+      "explicit/: 33% increased number of Magic Monsters",
+      "explicit/: 25% increased number of Rare Monsters",
+      "explicit/: Monsters have 276% increased Critical Hit Chance",
+      "explicit/: +30% to Monster Critical Damage Bonus",
+      "explicit/: 50% less effect of Curses on Monsters",
+      "explicit/: Players have 40% less Recovery Rate of Life and Energy Shield",
+      "explicit/: Rare Monsters have 1 additional Modifier"
+    ]
+  },
+  "thirdparty/sidekick_Revitalising_Urn_Relic_of_Flowing_df03893c.txt": {
+    "class": "Relics",
+    "rarity": "Magic",
+    "base": "Revitalising Urn Relic of Flowing",
+    "ilvl": 22,
+    "mods": [
+      "explicit/: Fountains have 6% chance to grant double Sacred Water",
+      "explicit/: 9% increased Honour restored"
+    ]
+  },
+  "thirdparty/sidekick_Sacred_Bloom_9f0e5e21.txt": {
+    "class": "Map Fragments",
+    "rarity": "Currency",
+    "base": "Sacred Bloom"
+  },
+  "thirdparty/sidekick_Simmering_Ultimate_Life_Flask_of_the_Distiller_475a5a7e.txt": {
+    "class": "Life Flasks",
+    "rarity": "Magic",
+    "base": "Simmering Ultimate Life Flask of the Distiller",
+    "ilvl": 66,
+    "mods": [
+      "explicit/: 23% of Recovery applied Instantly",
+      "explicit/: 26% reduced Charges per use"
+    ]
+  },
+  "thirdparty/sidekick_Soul_Bliss_3e7ab3c0.txt": {
+    "class": "Jewels",
+    "rarity": "Rare",
+    "name": "Soul Bliss",
+    "base": "Emerald",
+    "ilvl": 26,
+    "mods": [
+      "explicit/: 3% increased Attack Speed",
+      "explicit/: Damage Penetrates 5% Lightning Resistance",
+      "explicit/: 7% increased Magnitude of Ailments you inflict",
+      "explicit/: 14% increased Pin Buildup"
+    ]
+  },
+  "thirdparty/sidekick_Swift_Alloy_a6d62b0a.txt": {
+    "class": "Stackable Currency",
+    "rarity": "Currency",
+    "base": "Swift Alloy"
+  },
+  "thirdparty/sidekick_The_Knight_errant_0bdba795.txt": {
+    "class": "Boots",
+    "rarity": "Unique",
+    "name": "The Knight-errant",
+    "base": "Mail Sabatons",
+    "ilvl": 39
+  },
+  "thirdparty/sidekick_The_Knight_errant_7cdb704e.txt": {
+    "class": "Boots",
+    "rarity": "Unique",
+    "name": "The Knight-errant",
+    "base": "Runemastered Mail Sabatons",
+    "ilvl": 39,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: 5% increased Movement Speed",
+      "explicit/unique: 41% increased Armour and Evasion",
+      "explicit/unique: +38 to Stun Threshold",
+      "explicit/unique: 10% increased Movement Speed",
+      "explicit/unique: Iron Reflexes",
+      "explicit/unique: +50 to Ailment Threshold"
+    ]
+  },
+  "thirdparty/sidekick_Thunderstep_25cda122.txt": {
+    "class": "Boots",
+    "rarity": "Unique",
+    "name": "Thunderstep",
+    "base": "Studded Boots",
+    "ilvl": 36,
+    "flags": [
+      "corrupted"
+    ],
+    "mods": [
+      "enchant/: 22% increased Evasion Rating",
+      "rune/: +12% to Fire Resistance",
+      "explicit/: 10% increased Movement Speed",
+      "explicit/: 41% increased Evasion Rating",
+      "explicit/: +5% to Maximum Lightning Resistance",
+      "explicit/: +33% to Lightning Resistance"
+    ]
+  },
+  "thirdparty/sidekick_Transcendental_Judgment_6917f189.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Transcendental Judgment",
+    "base": "Ritual Tablet",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Adds Ritual Altars to a Map\n10 uses remaining",
+      "explicit/prefix: 17% increased Experience gain in Map",
+      "explicit/prefix: Map contains 2 additional Rare Chests",
+      "explicit/suffix: Map has 86% increased chance to contain Essences",
+      "explicit/suffix: Favours Rerolled at Ritual Altars in Map have 6% chance to cost no Tribute"
+    ]
+  },
+  "thirdparty/sidekick_Transcendental_Judgment_e83d3135.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Transcendental Judgment",
+    "base": "Ritual Tablet",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Adds Ritual Altars to a Map\n10 uses remaining"
+    ]
+  },
+  "thirdparty/sidekick_Transcendental_Myth_acc5d290.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Transcendental Myth",
+    "base": "Overseer Tablet",
+    "ilvl": 82,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Empowers the Map Boss of a Map\n10 uses remaining",
+      "explicit/prefix: Map has 16% increased Monster Rarity",
+      "explicit/prefix: Map contains an additional Summoning Circle",
+      "explicit/suffix: Map contains 2 additional Essences",
+      "explicit/suffix: Map has 77% increased chance to contain Shrines"
+    ]
+  },
+  "thirdparty/sidekick_Uncut_Skill_Gem_Level_9_9ca056df.txt": {
+    "class": "Uncut Skill Gems",
+    "rarity": "Currency",
+    "base": "Uncut Skill Gem (Level 9)"
+  },
+  "thirdparty/sidekick_Uncut_Spirit_Gem_Level_16_77f1971c.txt": {
+    "class": "Uncut Spirit Gems",
+    "rarity": "Currency",
+    "base": "Uncut Spirit Gem (Level 16)"
+  },
+  "thirdparty/sidekick_Uncut_Support_Gem_Level_3_2f53bdf4.txt": {
+    "class": "Uncut Support Gems",
+    "rarity": "Currency",
+    "base": "Uncut Support Gem (Level 3)"
+  },
+  "thirdparty/sidekick_Victory_Hoof_08297c0b.txt": {
+    "class": "Boots",
+    "rarity": "Rare",
+    "name": "Victory Hoof",
+    "base": "Bastion Sabatons",
+    "ilvl": 66,
+    "mods": [
+      "rune/: +14% to Fire Resistance",
+      "explicit/: 25% increased Movement Speed",
+      "explicit/: +83 to maximum Life",
+      "explicit/: +20% to Fire Resistance",
+      "explicit/: +22% to Cold Resistance",
+      "explicit/: +34% to Lightning Resistance",
+      "desecrated/: +32 to Armour",
+      "desecrated/: +14 to Evasion Rating"
+    ]
+  },
+  "thirdparty/sidekick_Voidtouched_Invocation_2419c8d9.txt": {
+    "class": "Tablet",
+    "rarity": "Rare",
+    "name": "Voidtouched Invocation",
+    "base": "Ritual Tablet",
+    "ilvl": 79,
+    "flags": [
+      "advanced"
+    ],
+    "mods": [
+      "implicit/implicit: Adds Ritual Altars to a Map\n10 uses remaining",
+      "explicit/prefix: 11% increased Rarity of Items found in Map",
+      "explicit/prefix: 17% increased Experience gain in Map",
+      "explicit/suffix: Map contains an additional Shrine",
+      "explicit/suffix: Deferring Favours at Ritual Altars in Map costs 28% reduced Tribute"
+    ]
+  },
+  "thirdparty/sidekick_Vorana_s_Carnage_03459720.txt": {
+    "class": "Augment",
+    "rarity": "Currency",
+    "base": "Vorana's Carnage"
+  },
+  "thirdparty/sidekick_You_cannot_use_this_item_Its_stats_will_be_ignored_a1f3724b.txt": {
+    "class": "Quivers",
+    "rarity": "Normal",
+    "base": "Fire Quiver",
+    "ilvl": 8,
+    "mods": [
+      "implicit/implicit: Adds 3 to 5 Fire damage to Attacks"
+    ]
+  }
+}

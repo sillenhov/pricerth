@@ -1,0 +1,17 @@
+Item Class: Jewels
+Rarity: Rare
+Plague Desire
+Time-Lost Sapphire
+--------
+Radius: Medium
+--------
+Item Level: 72
+--------
+Small Passive Skills in Radius also grant 3% increased maximum Energy Shield
+Notable Passive Skills in Radius also grant Recover 1% of maximum Life on Kill
+Notable Passive Skills in Radius also grant 7% increased Freeze Buildup with Quarterstaves
+Upgrades Radius to Medium
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+--------
+Note: ~b/o 1 chaos

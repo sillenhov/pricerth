@@ -1,0 +1,6 @@
+{
+    "error": {
+        "code": 3,
+        "message": "Rate limit exceeded"
+    }
+}

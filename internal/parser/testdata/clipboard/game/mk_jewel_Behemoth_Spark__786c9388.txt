@@ -1,0 +1,16 @@
+Item Class: Jewels
+Rarity: Rare
+Behemoth Spark
+Time-Lost Sapphire
+--------
+Radius: Medium
+--------
+Item Level: 43
+--------
+Notable Passive Skills in Radius also grant 1% increased Cast Speed
+Notable Passive Skills in Radius also grant 12% increased Chill Duration on Enemies
+Upgrades Radius to Medium
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+--------
+Note: ~b/o 1 chaos

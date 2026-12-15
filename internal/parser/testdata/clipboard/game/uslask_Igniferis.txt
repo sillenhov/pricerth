@@ -1,0 +1,25 @@
+Item Class: Amulets
+Rarity: Unique
+Igniferis
+Crimson Amulet
+--------
+Item Level: 78
+--------
+{ Implicit Modifier — Life }
+3.2(2-4) Life Regeneration per second
+--------
+Grants Skill: Level 18 Warmth
+--------
+{ Unique Modifier — Elemental, Fire, Resistance }
++20(10-20)% to Fire Resistance
+{ Unique Modifier — Mana }
+28(20-30)% increased Mana Regeneration Rate
+{ Unique Modifier }
+25% increased Light Radius
+{ Unique Modifier }
+Life Recovery from Regeneration is not applied — Unscalable Value
+{ Unique Modifier }
+Every 4 seconds, Recover 4 Life for every 0.2 Life Recovery per second from Regeneration
+--------
+A hearth unyielding, ever warm,
+A light unbroken, endlessly reborn.

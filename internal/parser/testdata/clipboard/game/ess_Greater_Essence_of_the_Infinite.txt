@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Greater Essence of the Infinite
+--------
+Stack Size: 1/10
+--------
+Upgrades a Magic item to a Rare item, adding a guaranteed modifier
+Equipment: +(25-27) to Strength, Dexterity or Intelligence
+--------
+Right click this item then left click a Magic item to apply it.

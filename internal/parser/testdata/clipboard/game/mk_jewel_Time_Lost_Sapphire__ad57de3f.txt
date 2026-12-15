@@ -1,0 +1,13 @@
+Item Class: Jewels
+Rarity: Magic
+Time-Lost Sapphire
+--------
+Radius: Small
+--------
+Item Level: 80
+--------
+Unidentified
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+--------
+Note: ~b/o 1 chaos

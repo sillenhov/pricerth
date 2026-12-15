@@ -1,0 +1,20 @@
+Item Class: Rings
+Rarity: Unique
+Whisper of the Brotherhood
+Sapphire Ring
+--------
+Requires: Level 32
+--------
+Item Level: 41
+--------
++20% to Cold Resistance (implicit)
+--------
+6% increased Skill Speed
+100% of Cold Damage Converted to Lightning Damage
++17 to Dexterity
+35% increased Mana Regeneration Rate
+--------
+Forged by the last remaining brother
+to return all that was once given.
+--------
+Note: ~b/o 1 alch

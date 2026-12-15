@@ -1,0 +1,25 @@
+Item Class: Belts
+Rarity: Unique
+Midnight Braid
+Linen Belt
+--------
+Item Level: 21
+--------
+{ Implicit Modifier — Mana }
+35(30-40)% increased Mana Recovery from Flasks
+{ Implicit Modifier — Charm }
+Has 1(1-2) Charm Slot
+--------
+{ Unique Modifier — Mana }
++38(30-50) to maximum Mana
+{ Unique Modifier — Elemental, Fire, Cold, Lightning, Resistance }
++13(10-15)% to all Elemental Resistances
+{ Unique Modifier — Life, Mana }
+50% of Damage taken Recouped as Mana
+{ Unique Modifier }
+Gain Arcane Surge when you use a Mana Flask — Unscalable Value
+--------
+"Gaius did not reckon on our appetite for rebellion.
+Let him learn that our reserves are endless,
+that we Ezomytes are stout of spirit and body."
+- Thane Rigwald

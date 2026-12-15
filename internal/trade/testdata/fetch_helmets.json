@@ -1,0 +1,2284 @@
+{
+ "result": [
+  {
+   "id": "727ec6379663667673a7c1f312837f46b411bdab8ab8ba760db82984917aa746",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-12T13:34:22Z",
+    "stash": {
+     "name": "~price 1 alch",
+     "x": 2,
+     "y": 3
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller0#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "727ec6379663667673a7c1f312837f46b411bdab8ab8ba760db82984917aa746",
+    "name": "Vortex Peak",
+    "typeLine": "Wicker Tiara",
+    "baseType": "Wicker Tiara",
+    "rarity": "Rare",
+    "ilvl": 21,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "37",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "12",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Intelligence|Int]",
+      "values": [
+       [
+        "17",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 65
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "26% increased [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4015621042",
+      "mods": [
+       {
+        "name": "Imbued",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "13"
+         }
+        ]
+       },
+       {
+        "name": "Prior's",
+        "tier": "P5",
+        "level": 16,
+        "magnitudes": [
+         {
+          "min": "14",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+69 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_803737631",
+      "mods": [
+       {
+        "name": "Reliable",
+        "tier": "P8",
+        "level": 11,
+        "magnitudes": [
+         {
+          "min": "33",
+          "max": "60"
+         }
+        ]
+       },
+       {
+        "name": "of Shining",
+        "tier": "S3",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+14 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Prior's",
+        "tier": "P5",
+        "level": 16,
+        "magnitudes": [
+         {
+          "min": "11",
+          "max": "19"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+6 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Imbued",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "8"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+1 to Level of all [Minion|Minion] Skills",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2162097452",
+      "mods": [
+       {
+        "name": "of the Taskmaster",
+        "tier": "S2",
+        "level": 5,
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+8% to [Resistances|Lightning Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1671376347",
+      "mods": [
+       {
+        "name": "of the Cloud",
+        "tier": "S8",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "5% increased [LightRadius|Light Radius]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1263695895",
+      "mods": [
+       {
+        "name": "of Shining",
+        "tier": "S3",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "es": 44,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_4015621042",
+        [
+         1,
+         4
+        ]
+       ],
+       [
+        "explicit.stat_803737631",
+        [
+         2,
+         5
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_2162097452",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1671376347",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_1263695895",
+        [
+         5
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "520692b271a2ab1a8a84da9c55f189726edfeb0665d0d5f272dc8deee3024663",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-12T19:13:33Z",
+    "stash": {
+     "name": "Pubx4",
+     "x": 6,
+     "y": 0
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller1#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "520692b271a2ab1a8a84da9c55f189726edfeb0665d0d5f272dc8deee3024663",
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     }
+    ],
+    "name": "Carrion Guardian",
+    "typeLine": "Iron Crown",
+    "baseType": "Iron Crown",
+    "rarity": "Rare",
+    "ilvl": 7,
+    "identified": true,
+    "note": "~price 1 alch",
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Armour]",
+      "values": [
+       [
+        "26",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 16
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "13",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "5",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+12 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Beryl",
+        "tier": "P10",
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "11% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_587431675",
+      "mods": [
+       {
+        "name": "of Menace",
+        "tier": "S5",
+        "level": 5,
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+8 to [Intelligence|Intelligence]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_328541901",
+      "mods": [
+       {
+        "name": "of the Pupil",
+        "tier": "S9",
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "8"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "1.3 Life Regeneration per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3325883026",
+      "mods": [
+       {
+        "name": "of the Newt",
+        "tier": "S8",
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "2"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "socketedItems": [],
+    "extended": {
+     "ar": 31,
+     "ar_aug": true,
+     "es": 16,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1050105434",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_587431675",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_328541901",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3325883026",
+        [
+         2
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "3afd0e763a87ffc18b912db66b52f1c8e5c55f4c01c128eb9e43cc76ebd360d0",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-11T23:22:55Z",
+    "stash": {
+     "name": "Sell2",
+     "x": 22,
+     "y": 6
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller2#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast",
+      "status": "afk"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "3afd0e763a87ffc18b912db66b52f1c8e5c55f4c01c128eb9e43cc76ebd360d0",
+    "name": "Behemoth Corona",
+    "typeLine": "Felt Cap",
+    "baseType": "Felt Cap",
+    "rarity": "Rare",
+    "ilvl": 10,
+    "identified": true,
+    "note": "~price 1 alch",
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "64",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "10",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Dexterity|Dex]",
+      "values": [
+       [
+        "17",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 64
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "11% increased [Evasion|Evasion] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_124859000",
+      "mods": [
+       {
+        "name": "Nomad's",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "13"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+17 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Hale",
+        "tier": "P10",
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "19"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+6 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Nomad's",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "8"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "17% increased [ItemRarity|Rarity of Items] found",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3917489142",
+      "mods": [
+       {
+        "name": "of Plunder",
+        "tier": "S3",
+        "level": 3,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       },
+       {
+        "name": "Magpie's",
+        "tier": "P3",
+        "level": 10,
+        "magnitudes": [
+         {
+          "min": "8",
+          "max": "11"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+1 to Level of all [Minion|Minion] Skills",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2162097452",
+      "mods": [
+       {
+        "name": "of the Taskmaster",
+        "tier": "S2",
+        "level": 5,
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "ev": 77,
+     "ev_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_124859000",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3917489142",
+        [
+         2,
+         4
+        ]
+       ],
+       [
+        "explicit.stat_2162097452",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "542e88f7caa26e4984884b9d9d6817fd5cbc170e3b912be679c0bce7aafb0bd2",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-12T03:08:49Z",
+    "stash": {
+     "name": "~b/o 1 exalted",
+     "x": 3,
+     "y": 10
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller3#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "542e88f7caa26e4984884b9d9d6817fd5cbc170e3b912be679c0bce7aafb0bd2",
+    "name": "Rift Star",
+    "typeLine": "Brimmed Helm",
+    "baseType": "Brimmed Helm",
+    "rarity": "Rare",
+    "ilvl": 8,
+    "identified": true,
+    "note": "~b/o 1 alch",
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Armour]",
+      "values": [
+       [
+        "48",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 16
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "32",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "6",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+15 to [Armour|Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3484657501",
+      "mods": [
+       {
+        "name": "Supple",
+        "tier": "P5",
+        "magnitudes": [
+         {
+          "min": "9",
+          "max": "16"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+7 to [Evasion] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_53045048",
+      "mods": [
+       {
+        "name": "Supple",
+        "tier": "P5",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "18% increased [Armour|Armour] and [Evasion|Evasion]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2451402625",
+      "mods": [
+       {
+        "name": "Scrapper's",
+        "tier": "P7",
+        "level": 2,
+        "magnitudes": [
+         {
+          "min": "15",
+          "max": "26"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+18 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_803737631",
+      "mods": [
+       {
+        "name": "of Shining",
+        "tier": "S3",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "7% increased [ItemRarity|Rarity of Items] found",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3917489142",
+      "mods": [
+       {
+        "name": "of Plunder",
+        "tier": "S3",
+        "level": 3,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "5% increased [LightRadius|Light Radius]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1263695895",
+      "mods": [
+       {
+        "name": "of Shining",
+        "tier": "S3",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "ev": 38,
+     "ev_aug": true,
+     "ar": 58,
+     "ar_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3484657501",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_53045048",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2451402625",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_803737631",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3917489142",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1263695895",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "c455465ab2afcf9dc8daddb54928358819a5fecffd920b2dbb8ff4d280609903",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-11T23:20:48Z",
+    "stash": {
+     "name": "~price 1 alch",
+     "x": 5,
+     "y": 9
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller4#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast",
+      "status": "afk"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "c455465ab2afcf9dc8daddb54928358819a5fecffd920b2dbb8ff4d280609903",
+    "name": "Rapture Dome",
+    "typeLine": "Hewn Mask",
+    "baseType": "Hewn Mask",
+    "rarity": "Rare",
+    "ilvl": 24,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "21",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "14",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "12",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "7% increased [Evasion] and [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1999113824",
+      "mods": [
+       {
+        "name": "Poet's",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "13"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+22 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_803737631",
+      "mods": [
+       {
+        "name": "of Light",
+        "tier": "S2",
+        "level": 15,
+        "magnitudes": [
+         {
+          "min": "21",
+          "max": "40"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+10 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Poet's",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "7",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+14 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Beryl",
+        "tier": "P10",
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "8% increased [ItemRarity|Rarity of Items] found",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3917489142",
+      "mods": [
+       {
+        "name": "Magpie's",
+        "tier": "P3",
+        "level": 10,
+        "magnitudes": [
+         {
+          "min": "8",
+          "max": "11"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+9 to [Dexterity|Dexterity]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3261801346",
+      "mods": [
+       {
+        "name": "of the Lynx",
+        "tier": "S7",
+        "level": 11,
+        "magnitudes": [
+         {
+          "min": "9",
+          "max": "12"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "10% increased [LightRadius|Light Radius]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1263695895",
+      "mods": [
+       {
+        "name": "of Light",
+        "tier": "S2",
+        "level": 15,
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "ev": 26,
+     "ev_aug": true,
+     "es": 17,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1999113824",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_803737631",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3917489142",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3261801346",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1263695895",
+        [
+         4
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "f66b65b397acb9a4778c1f52ab9cce4a126a0fd62f3d516fa0d686485b917887",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-13T02:50:14Z",
+    "stash": {
+     "name": "~SELL exalted",
+     "x": 10,
+     "y": 2
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller5#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "f66b65b397acb9a4778c1f52ab9cce4a126a0fd62f3d516fa0d686485b917887",
+    "name": "Gloom Horn",
+    "typeLine": "Hooded Mask",
+    "baseType": "Hooded Mask",
+    "rarity": "Rare",
+    "ilvl": 18,
+    "identified": true,
+    "note": "~price 1 alch",
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "46",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "19",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "16",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Dexterity|Dex]",
+      "values": [
+       [
+        "15",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 64
+     },
+     {
+      "name": "[Intelligence|Int]",
+      "values": [
+       [
+        "15",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 65
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+33 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Azure",
+        "tier": "P8",
+        "level": 16,
+        "magnitudes": [
+         {
+          "min": "25",
+          "max": "34"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+1 to Level of all [Minion|Minion] Skills",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2162097452",
+      "mods": [
+       {
+        "name": "of the Taskmaster",
+        "tier": "S2",
+        "level": 5,
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+15% to [Resistances|Fire Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3372524247",
+      "mods": [
+       {
+        "name": "of the Salamander",
+        "tier": "S7",
+        "level": 12,
+        "magnitudes": [
+         {
+          "min": "11",
+          "max": "15"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+10% to [Resistances|Cold Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4220027924",
+      "mods": [
+       {
+        "name": "of the Seal",
+        "tier": "S8",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "ev": 55,
+     "ev_aug": true,
+     "es": 23,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1050105434",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_2162097452",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3372524247",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_4220027924",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "19621c603a16f1dfe1a2255986ed7223357595827ab5d0f1f68302d39c82467f",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-13T01:22:29Z",
+    "stash": {
+     "name": "~price 1 alch",
+     "x": 0,
+     "y": 10
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller6#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "19621c603a16f1dfe1a2255986ed7223357595827ab5d0f1f68302d39c82467f",
+    "name": "Gale Crown",
+    "typeLine": "Chain Tiara",
+    "baseType": "Chain Tiara",
+    "rarity": "Rare",
+    "ilvl": 27,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "47",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "26",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Intelligence|Int]",
+      "values": [
+       [
+        "38",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 65
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+25 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Healthy",
+        "tier": "P9",
+        "level": 6,
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "29"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+43 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Teal",
+        "tier": "P7",
+        "level": 25,
+        "magnitudes": [
+         {
+          "min": "35",
+          "max": "54"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "11% increased [ItemRarity|Rarity of Items] found",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3917489142",
+      "mods": [
+       {
+        "name": "of Raiding",
+        "tier": "S2",
+        "level": 24,
+        "magnitudes": [
+         {
+          "min": "11",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+13% to [Resistances|Cold Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4220027924",
+      "mods": [
+       {
+        "name": "of the Penguin",
+        "tier": "S7",
+        "level": 14,
+        "magnitudes": [
+         {
+          "min": "11",
+          "max": "15"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+7% to [Resistances|Lightning Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1671376347",
+      "mods": [
+       {
+        "name": "of the Cloud",
+        "tier": "S8",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "es": 56,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_3917489142",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_4220027924",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_1671376347",
+        [
+         2
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "4ed3a607add7f2779b1f07a71bd736e2cf7bae779d19bbd48d2ded8f289bb178",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-12T12:47:17Z",
+    "stash": {
+     "name": "~price 1 alch",
+     "x": 19,
+     "y": 21
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller7#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "4ed3a607add7f2779b1f07a71bd736e2cf7bae779d19bbd48d2ded8f289bb178",
+    "name": "Ghoul Crest",
+    "typeLine": "Guarded Helm",
+    "baseType": "Guarded Helm",
+    "rarity": "Rare",
+    "ilvl": 25,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Armour]",
+      "values": [
+       [
+        "70",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 16
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "63",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "12",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Strength|Str]",
+      "values": [
+       [
+        "11",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 63
+     },
+     {
+      "name": "[Dexterity|Dex]",
+      "values": [
+       [
+        "11",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 64
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+28 to [Armour|Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3484657501",
+      "mods": [
+       {
+        "name": "Pliant",
+        "tier": "P4",
+        "level": 16,
+        "magnitudes": [
+         {
+          "min": "17",
+          "max": "46"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+29 to [Evasion] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_53045048",
+      "mods": [
+       {
+        "name": "Pliant",
+        "tier": "P4",
+        "level": 16,
+        "magnitudes": [
+         {
+          "min": "11",
+          "max": "41"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+1 to Level of all [Minion|Minion] Skills",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2162097452",
+      "mods": [
+       {
+        "name": "of the Taskmaster",
+        "tier": "S2",
+        "level": 5,
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+6% to [Resistances|Fire Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3372524247",
+      "mods": [
+       {
+        "name": "of the Whelpling",
+        "tier": "S8",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "2.4 Life Regeneration per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3325883026",
+      "mods": [
+       {
+        "name": "of the Lizard",
+        "tier": "S7",
+        "level": 5,
+        "magnitudes": [
+         {
+          "min": "2.1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "ev": 76,
+     "ev_aug": true,
+     "ar": 84,
+     "ar_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3484657501",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_53045048",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2162097452",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3372524247",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3325883026",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0769be29908a8f23a8c6e3d233515a7f71ee9c9a18397d3b7bf77ded4be3e0ad",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-13T00:19:46Z",
+    "stash": {
+     "name": "~price 1 alch",
+     "x": 0,
+     "y": 2
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller8#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "0769be29908a8f23a8c6e3d233515a7f71ee9c9a18397d3b7bf77ded4be3e0ad",
+    "name": "Foe Visage",
+    "typeLine": "Jade Tiara",
+    "baseType": "Jade Tiara",
+    "rarity": "Rare",
+    "ilvl": 52,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "106",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "50",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Intelligence|Int]",
+      "values": [
+       [
+        "60",
+        1
+       ]
+      ],
+      "displayMode": 1,
+      "type": 65
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "45% increased [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4015621042",
+      "mods": [
+       {
+        "name": "Resolute",
+        "tier": "P5",
+        "level": 33,
+        "magnitudes": [
+         {
+          "min": "43",
+          "max": "55"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+11 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_803737631",
+      "mods": [
+       {
+        "name": "of Shining",
+        "tier": "S3",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+11 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Beryl",
+        "tier": "P10",
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "15% reduced [Attributes|Attribute] Requirements",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3639275092",
+      "mods": [
+       {
+        "name": "of the Worthy",
+        "tier": "S5",
+        "level": 24,
+        "magnitudes": [
+         {
+          "min": "-15",
+          "max": "-15"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "5% increased [LightRadius|Light Radius]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1263695895",
+      "mods": [
+       {
+        "name": "of Shining",
+        "tier": "S3",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "es": 127,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_4015621042",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_803737631",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3639275092",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1263695895",
+        [
+         2
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "d1aab6c111f903d549760fcca1b3121564329e4b2f7083f3f8ff851e64a82ba1",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-12T23:58:07Z",
+    "stash": {
+     "name": "~price 1 alch",
+     "x": 5,
+     "y": 4
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller9#0000",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "realm": "poe2"
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "d1aab6c111f903d549760fcca1b3121564329e4b2f7083f3f8ff851e64a82ba1",
+    "name": "Sol Visage",
+    "typeLine": "Chain Tiara",
+    "baseType": "Chain Tiara",
+    "rarity": "Rare",
+    "ilvl": 29,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "62",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "26",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Intelligence|Int]",
+      "values": [
+       [
+        "38",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 65
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+10 to maximum [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4052037485",
+      "mods": [
+       {
+        "name": "Shining",
+        "tier": "P8",
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "17"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "9% increased [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4015621042",
+      "mods": [
+       {
+        "name": "Monk's",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "13"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+52 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Stalwart",
+        "tier": "P7",
+        "level": 24,
+        "magnitudes": [
+         {
+          "min": "40",
+          "max": "59"
+         }
+        ]
+       },
+       {
+        "name": "Monk's",
+        "tier": "P6",
+        "level": 8,
+        "magnitudes": [
+         {
+          "min": "7",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "3.7 Life Regeneration per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3325883026",
+      "mods": [
+       {
+        "name": "of the Flatworm",
+        "tier": "S6",
+        "level": 11,
+        "magnitudes": [
+         {
+          "min": "3.1",
+          "max": "4"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "es": 75,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_4052037485",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_4015621042",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         1,
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3325883026",
+        [
+         2
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

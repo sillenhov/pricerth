@@ -1,0 +1,17 @@
+{
+  "engine": "new",
+  "query": {
+    "status": {
+      "option": "online"
+    },
+    "have": [
+      "exalted"
+    ],
+    "want": [
+      "divine"
+    ]
+  },
+  "sort": {
+    "have": "asc"
+  }
+}

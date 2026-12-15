@@ -1,0 +1,13 @@
+Item Class: Augment
+Rarity: Currency
+Craiceann's Rune of Warding
+--------
+Stack Size: 1/10
+Rune
+Limited to: 1
+--------
+Requires: Level 50
+--------
+Body Armours: 50% reduced effect of Curses on you
+--------
+Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items.

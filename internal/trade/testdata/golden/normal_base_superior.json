@@ -1,0 +1,41 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Sapphire Ring",
+    "filters": {
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "category": {
+            "option": "accessory.ring"
+          },
+          "ilvl": {
+            "min": 82
+          },
+          "rarity": {
+            "option": "normal"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

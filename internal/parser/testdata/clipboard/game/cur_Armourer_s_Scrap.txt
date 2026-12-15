@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Armourer's Scrap
+--------
+Stack Size: 12/20
+--------
+Improves the quality of an armour
+--------
+Right click this item then left click an armour to apply it.
+Shift click to unstack.

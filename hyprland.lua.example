@@ -1,0 +1,29 @@
+-- pricerth - PoE2 price checker: Hyprland 0.57+ Lua configuration.
+-- Add these lines to ~/.config/hypr/hyprland.lua (or a file it require()s).
+-- For a hyprlang hyprland.conf (Hyprland before 0.57) see hyprland.conf.example.
+
+-- Hotkey: Super+F checks the price of the item under the cursor.
+-- Games rarely capture the Super key, so Hyprland receives it.
+-- release = true is required: the bind must fire when F is let go. A bind that
+-- fires on key press runs pricerth while F is still held, and PoE2 then ignores
+-- the Ctrl+C that pricerth sends, so nothing is copied.
+-- If Super+F is already bound (many setups use it for fullscreen), remove that
+-- bind first; the key string is case-sensitive and must match exactly.
+hl.unbind("SUPER + F")
+hl.bind("SUPER + F", hl.dsp.exec_cmd("pricerth check"), { release = true, description = "pricerth: price check hovered item" })
+
+-- Window rules for the overlay (window class com.pricerth.overlay).
+hl.window_rule({
+    name        = "pricerth-overlay",
+    match       = { class = "^(com\\.pricerth\\.overlay)$" },
+    float       = true,   -- never tile it (it also floats without this: it has a fixed size)
+    pin         = true,   -- show it on every workspace, above the game
+    border_size = 0,      -- the overlay draws its own frame
+    no_shadow   = true,
+    no_blur     = true,
+    no_anim     = true,   -- pricerth moves the window to the cursor right after it opens
+    opaque      = true,   -- ignore global window opacity so the price stays readable
+    -- Open at the cursor; pricerth then keeps it on screen as it grows.
+    move        = { "cursor_x", "cursor_y" },
+})
+

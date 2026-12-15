@@ -1,0 +1,24 @@
+Item Class: Amulets
+Rarity: Rare
+Soul Locket
+Stellar Amulet
+--------
+Requires: Level 56
+--------
+Item Level: 77
+--------
+{ Implicit Modifier — Attribute }
++7(5-7) to all Attributes
+--------
+{ Prefix Modifier "Scintillating" (Tier: 2) — Energy Shield }
++71(71-79) to maximum Energy Shield
+{ Desecrated Prefix Modifier "Fearless" (Tier: 4) — Energy Shield }
+32(27-32)% increased maximum Energy Shield
+{ Prefix Modifier "Phantasm's" (Tier: 3) — Evasion }
+36(33-38)% increased Evasion Rating
+{ Suffix Modifier "of the Despot" (Tier: 2) — Minion, Gem }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Sortilege" (Tier: 3) — Caster, Speed }
+17(17-18)% increased Cast Speed
+{ Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++34(31-35)% to Fire Resistance

@@ -1,0 +1,18 @@
+Item Class: Waystones
+Rarity: Magic
+Shattering Waystone (Tier 6) of Shocking
+--------
+Monster Level: 70
+Revives Available: 4 (augmented)
+Pack Size: +7% (augmented)
+Monster Rarity: +19% (augmented)
+Waystone Drop Chance: +25% (augmented)
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Shattering" (Tier: 1) }
+Monsters Break Armour equal to 25(20-25)% of Physical Damage dealt
+{ Suffix Modifier "of Shocking" (Tier: 1) }
+Area has patches of Shocked Ground — Unscalable Value
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.

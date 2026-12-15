@@ -1,0 +1,16 @@
+Item Class: Jewels
+Rarity: Rare
+Luminous Spark
+Time-Lost Sapphire
+--------
+Radius: Small
+--------
+Item Level: 43
+--------
+Notable Passive Skills in Radius also grant 3% increased Cooldown Recovery Rate for throwing Traps
+Small Passive Skills in Radius also grant 2% increased Cold Damage
+Small Passive Skills in Radius also grant 3% increased Shade duration
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+--------
+Note: ~b/o 1 chaos

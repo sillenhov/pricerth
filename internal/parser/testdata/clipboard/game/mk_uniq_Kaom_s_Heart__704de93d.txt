@@ -1,0 +1,19 @@
+Item Class: Body Armours
+Rarity: Unique
+Kaom's Heart
+Conqueror Plate
+--------
+Armour: 496
+--------
+Requires: Level 67, 121 Str
+--------
+Item Level: 82
+--------
+Intimidate enemies when they Hit you (implicit)
+--------
++1500 to maximum Life
+You have no Spirit
+--------
+The warrior who fears will fall.
+--------
+Note: ~b/o 5 chaos

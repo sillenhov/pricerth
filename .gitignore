@@ -1,0 +1,37 @@
+# Build output from `go build -o pricerth .` (see README).
+/pricerth
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Code coverage profiles and other test artifacts
+*.out
+coverage.html
+coverage.txt
+coverage.xml
+*.coverprofile
+profile.cov
+
+# Dependency directories. This module does not vendor; dependencies are go.mod / go.sum.
+/vendor/
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Local env
+.env
+
+# Editor and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,10 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Greater Essence of Command
+--------
+Stack Size: 1/10
+--------
+Upgrades a Magic item to a Rare item, adding a guaranteed modifier
+Sceptre: Allies in your Presence deal (75-89)% increased Damage
+--------
+Right click this item then left click a Magic item to apply it.

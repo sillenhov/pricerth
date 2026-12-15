@@ -1,0 +1,38 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Waystone (Tier 6)",
+    "filters": {
+      "map_filters": {
+        "disabled": false,
+        "filters": {
+          "map_tier": {
+            "min": 6,
+            "max": 6
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "false"
+          }
+        }
+      },
+      "type_filters": {
+        "disabled": false,
+        "filters": {
+          "rarity": {
+            "option": "magic"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "type": "Mysterious New Shard"
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

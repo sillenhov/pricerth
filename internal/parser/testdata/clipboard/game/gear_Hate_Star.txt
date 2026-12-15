@@ -1,0 +1,27 @@
+Item Class: Sceptres
+Rarity: Rare
+Hate Star
+Rattling Sceptre
+--------
+Spirit: 100
+--------
+Requires: Level 26
+--------
+Item Level: 33
+--------
+Grants Skill: Level 9 Skeletal Warrior Minion
+--------
+{ Fractured Prefix Modifier "Overseer's" (Tier: 2) — Minion, Gem }
++3 to Level of all Minion Skills
+{ Prefix Modifier "Chilled" (Tier: 8) — Damage, Elemental, Cold, Attack }
+Allies in your Presence deal 4(3-4) to 8(5-8) added Attack Cold Damage
+{ Prefix Modifier "Provocative" (Tier: 5) — Damage }
+Allies in your Presence deal 56(55-64)% increased Damage
+{ Suffix Modifier "of Joy" (Tier: 5) — Mana }
+28(20-29)% increased Mana Regeneration Rate
+{ Suffix Modifier "of the Tutor" (Tier: 5) — Life, Minion }
+Minions have 30(26-30)% increased maximum Life
+{ Desecrated Suffix Modifier "of Adjustment" (Tier: 6) — Elemental, Fire, Cold, Lightning, Resistance }
+Allies in your Presence have +5(3-5)% to all Elemental Resistances
+--------
+Fractured Item
