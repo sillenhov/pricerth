@@ -1,6 +1,9 @@
+//go:build !windows
+
 package ui
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -14,7 +17,6 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/diamondburned/gotk4/pkg/pango"
 
 	"pricerth/internal/price"
 )
@@ -24,16 +26,6 @@ const appID = "com.pricerth.overlay"
 
 // windowTitle is the overlay's window title.
 const windowTitle = "pricerth"
-
-// overlayWidth is the minimum content width, so the window does not change
-// width as rows arrive.
-const overlayWidth = 360
-
-// overlayWideWidth is the width while the listings are shown (the maximum).
-const overlayWideWidth = 420
-
-// listingsMaxHeight is the height above which the listings scroll.
-const listingsMaxHeight = 260
 
 // overlay is one overlay window. vm and the widgets are only touched on the
 // GTK main loop.
@@ -46,9 +38,52 @@ type overlay struct {
 	startX, startY int  // cursor position when the overlay opened
 	haveStart      bool // startX/startY are valid
 
-	app         *gtk.Application
-	window      *gtk.ApplicationWindow
-	tradeButton *gtk.Button
+	app    *gtk.Application
+	window *gtk.ApplicationWindow
+
+	motion     bool // animations on (GTK setting, and never for PNGs)
+	priceShown bool // the price has been shown (it fades in once)
+
+	// The open panel's scroll position, kept across renders (spec §7):
+	// scrollPanel is the panel it belongs to, scrollGen the render whose
+	// scrolled window may store it.
+	scrollPanel panelKind
+	scrollValue float64
+	scrollGen   int
+	// afterLayout are this render's updates that read the laid-out widgets
+	// (the panels' fold lines); savePNG runs them before its snapshot.
+	afterLayout []func()
+
+	// The hover tooltip (view_tip.go): the open popover, the widget it is
+	// placed against (this render's root), a counter that cancels a pending
+	// open, and when one last closed (moving on to the next row opens it at
+	// once). Main loop only.
+	tip       *gtk.Popover
+	tipParent *gtk.Box
+	tipGen    int
+	tipHidden time.Time
+	// The hovered row: its key and widget (set on enter, the tooltip open
+	// or due), when the hover began, and across a render the key it had and
+	// whether its tooltip was open (hoverTip keeps it for the new row).
+	tipKey     string
+	tipRow     *gtk.Box
+	tipSince   time.Time
+	tipWant    string
+	tipWasOpen bool
+	tipWantAt  time.Time // the render that set tipWant
+	// The pointer over the window, in window coordinates.
+	ptrX, ptrY float64
+	ptrIn      bool
+	// clock is the hover tooltips' clock; nil is time.Now (tests set it).
+	clock func() time.Time
+	// demoRow is the row DemoTooltip shows the tooltip of (PNG renders).
+	demoRow *gtk.Box
+
+	ctx            context.Context // cancelled when the overlay closes (craft advisor)
+	cancel         context.CancelFunc
+	targetView     *targetWidgets
+	targetCancel   context.CancelFunc
+	pngAfterCrafts bool // DemoPNG waits for the craft advisor's answer
 
 	winMu     sync.Mutex
 	winRect   rect // the window's last known rectangle (placer / watchMouse)
@@ -56,13 +91,19 @@ type overlay struct {
 	prevRect  rect // the rectangle before the last change
 	havePrev  bool
 	changedAt time.Time // when winRect last changed
+	// shrunk is the area the window covered before it shrank once placement
+	// was sticky; it counts as inside until the pointer moves into the window.
+	shrunk      rect
+	haveShrunk  bool
+	placedStuck bool // the placer places sticky: shrinks are recorded
 
-	finalSeen atomic.Bool  // the final result has been applied (main loop)
-	finalAt   atomic.Int64 // when finalSeen was set (UnixNano)
-	sticky    stickyState  // placer goroutine only
-	useSticky bool         // reconcile places sticky (placer goroutine only)
-	lastX     int          // top-left the placer last targeted (placer only)
-	lastY     int
+	finalSeen   atomic.Bool  // the final result has been applied (main loop)
+	finalAt     atomic.Int64 // when finalSeen was set (UnixNano)
+	panelOpened atomic.Bool  // a panel has been opened (main loop)
+	sticky      stickyState  // placer goroutine only
+	useSticky   bool         // reconcile places sticky (placer goroutine only)
+	lastX       int          // top-left the placer last targeted (placer only)
+	lastY       int
 
 	sizes     chan sizeEvent // surface sizes for the placer goroutine
 	lastSize  [2]int         // last size sent on sizes (main loop only)
@@ -75,6 +116,7 @@ func newOverlay(vm *viewModel, opts Options) *overlay {
 		opts.CloseDistance = DefaultCloseDistance
 	}
 	o := &overlay{opts: opts, vm: vm, sizes: make(chan sizeEvent, 1)}
+	o.ctx, o.cancel = context.WithCancel(context.Background())
 	o.hypr = newHyprland(opts.Debug)
 	if o.hypr == nil {
 		return o
@@ -174,21 +216,97 @@ func (o *overlay) applyFinal(res *price.Result) {
 	o.finalSeen.Store(true)
 	o.vm.applyFinal(res)
 	if o.opts.StartUnit != "" {
-		o.vm.setUnit(o.opts.StartUnit)
+		o.vm.chooseUnit(o.opts.StartUnit)
 	}
-	if o.opts.StartListings && o.vm.hasListings() {
-		o.vm.ListingsOpen = true
+	switch {
+	case o.opts.StartTargets:
+		if o.vm.togglePanel(panelTargets) {
+			o.startTargets()
+		}
+	case o.opts.StartCrafts:
+		if o.vm.togglePanel(panelCrafts) {
+			o.pngAfterCrafts = o.opts.DemoPNG != ""
+			o.startCrafts()
+		}
+	case o.opts.StartListings || o.opts.DemoTooltip > 0:
+		o.vm.togglePanel(panelListings)
+	case o.opts.StartDetails:
+		o.vm.togglePanel(panelDetails)
+	}
+	if o.vm.Panel != panelNone {
+		o.panelOpened.Store(true)
 	}
 	o.render()
-	if o.opts.DemoPNG != "" {
-		glib.TimeoutAdd(300, func() bool {
-			if err := o.savePNG(o.opts.DemoPNG); err != nil {
-				fmt.Fprintln(os.Stderr, "pricerth/ui: png:", err)
-			}
-			o.close()
-			return false
-		})
+	if o.opts.DemoPNG != "" && o.opts.DemoPNGAt <= 0 && !o.pngAfterCrafts && o.vm.Panel != panelTargets {
+		o.schedulePNG(300 * time.Millisecond)
 	}
+}
+
+// startCrafts runs the craft advisor when the Crafts panel needs it: in a
+// goroutine, with its reports and the answer sent to the main loop. Never
+// with a nil result. Main loop only.
+func (o *overlay) startCrafts() {
+	if o.opts.Crafts == nil || o.vm.res == nil {
+		return
+	}
+	run, ok := o.vm.craftStart()
+	if !ok {
+		return
+	}
+	res := o.vm.res
+	ctx := o.ctx
+	go func() {
+		var returned atomic.Bool
+		report := func(st CraftStatus) {
+			if returned.Load() { // the contract: ignored once Crafts returned
+				return
+			}
+			if st.Advice != nil { // the advisor may reuse its values
+				a := cloneAdvice(*st.Advice)
+				st.Advice = &a
+			}
+			glib.IdleAdd(func() {
+				if o.closed.Load() {
+					return
+				}
+				o.vm.craftReport(run, st)
+				if o.vm.Panel == panelCrafts {
+					o.render()
+				}
+			})
+		}
+		adv := cloneAdvice(o.opts.Crafts(ctx, res, report))
+		returned.Store(true)
+		glib.IdleAdd(func() {
+			if o.closed.Load() {
+				return
+			}
+			o.vm.craftDone(run, adv)
+			if o.opts.StartCraftPage > 0 {
+				o.vm.selectCraftPage(o.opts.StartCraftPage - 1)
+			}
+			if o.vm.Panel == panelCrafts {
+				o.render()
+			}
+			if o.pngAfterCrafts && o.opts.DemoPNGAt <= 0 {
+				o.schedulePNG(300 * time.Millisecond)
+			}
+		})
+	}()
+}
+
+// schedulePNG renders the PNG after d, then closes the overlay (DemoPNG).
+func (o *overlay) schedulePNG(d time.Duration) {
+	glib.TimeoutAdd(uint(d/time.Millisecond), func() bool {
+		if o.closed.Load() {
+			return false
+		}
+		if err := o.savePNG(o.opts.DemoPNG); err != nil {
+			fmt.Fprintln(os.Stderr, "pricerth/ui: png:", err)
+		}
+		o.close()
+		return false
+	})
 }
 
 // savePNG renders the window's content to a PNG file. Main loop only.
@@ -200,12 +318,28 @@ func (o *overlay) savePNG(path string) error {
 	// The frame clock may not have laid the window out (off-screen backends),
 	// so size the content explicitly at its natural size.
 	cw := gtk.BaseWidget(child)
-	_, w, _, _ := cw.Measure(gtk.OrientationHorizontal, -1)
-	_, h, _, _ := cw.Measure(gtk.OrientationVertical, w)
-	if w <= 0 || h <= 0 {
-		return fmt.Errorf("content has no size (%dx%d)", w, h)
+	layout := func() error {
+		_, w, _, _ := cw.Measure(gtk.OrientationHorizontal, -1)
+		_, h, _, _ := cw.Measure(gtk.OrientationVertical, w)
+		if w <= 0 || h <= 0 {
+			return fmt.Errorf("content has no size (%dx%d)", w, h)
+		}
+		cw.Allocate(w, h, -1, nil)
+		return nil
 	}
-	cw.Allocate(w, h, -1, nil)
+	if err := layout(); err != nil {
+		return err
+	}
+	// What a panel works out from its own layout (the Crafts fold) runs
+	// after layout, in an idle callback the snapshot would come before.
+	if len(o.afterLayout) > 0 {
+		for _, f := range o.afterLayout {
+			f()
+		}
+		if err := layout(); err != nil {
+			return err
+		}
+	}
 	snap := gtk.NewSnapshot()
 	o.window.SnapshotChild(child, snap)
 	rr := o.window.Renderer()
@@ -218,17 +352,31 @@ func (o *overlay) savePNG(path string) error {
 	return nil
 }
 
-// switchUnit shows every amount in u (no-op without rates). Main loop only.
+// switchUnit shows every amount in u (no-op without rates); the choice holds
+// for the life of the overlay. Main loop only.
 func (o *overlay) switchUnit(u price.Unit) {
-	if o.vm.setUnit(u) {
+	if o.vm.chooseUnit(u) {
 		o.render()
 	}
 }
 
-func (o *overlay) toggleListings() {
-	if o.vm.toggleListings() {
-		o.render()
+// togglePanel opens panel p (closing another) or closes it, at once (spec
+// §4.4). From the first panel on, the window keeps its top-left. Main loop
+// only.
+func (o *overlay) togglePanel(p panelKind) {
+	if !o.vm.togglePanel(p) {
+		return
 	}
+	if o.vm.Panel != panelNone {
+		o.panelOpened.Store(true)
+	}
+	if o.vm.Panel == panelCrafts {
+		o.startCrafts()
+	}
+	if o.vm.Panel == panelTargets {
+		o.startTargets()
+	}
+	o.render()
 }
 
 // build creates the window, its controllers and the first content.
@@ -246,26 +394,30 @@ func (o *overlay) build() {
 
 	keys := gtk.NewEventControllerKey()
 	keys.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
-		cmd, unit := keyAction(keyval)
-		switch cmd {
-		case keyClose:
-			o.close()
-			return true
-		case keyUnit:
-			o.switchUnit(unit)
-			return true
-		case keyListings:
-			o.toggleListings()
-			return true
-		case keyTradeSite:
-			if o.vm.Done && o.vm.TradeURL != "" {
-				o.openTradeSite()
+		if o.vm.Panel == panelTargets {
+			if keyval == gdk.KEY_Escape && state&chordMods == 0 {
+				if v := o.targetView; v != nil && v.search.Text() != "" {
+					v.search.SetText("")
+					return true
+				}
+				o.close()
 				return true
 			}
+			// While the search is open, letters and digits belong to the
+			// text field. Even a partially typed word must not open Trade.
+			return false
 		}
-		return false
+		return o.command(keyAction(keyval, state))
 	})
 	w.AddController(keys)
+
+	// The pointer over the window: a tooltip kept across a render needs
+	// it, and closes when the pointer leaves its row (view_tip.go).
+	pointer := gtk.NewEventControllerMotion()
+	pointer.ConnectEnter(o.pointerMoved)
+	pointer.ConnectMotion(o.pointerMoved)
+	pointer.ConnectLeave(o.pointerLeft)
+	w.AddController(pointer)
 
 	click := gtk.NewGestureClick()
 	click.SetButton(gdk.BUTTON_SECONDARY) // right-click closes; other buttons only reach widgets
@@ -277,13 +429,29 @@ func (o *overlay) build() {
 		surface.ConnectLayout(func(width, height int) { o.sizeChanged(width, height) })
 	})
 
+	o.motion = o.opts.DemoPNG == "" && animationsEnabled()
+	if o.vm.Done && o.opts.StartDetails && o.vm.togglePanel(panelDetails) {
+		// ShowError: no final result will come to open it (cmd/uidemo).
+		o.panelOpened.Store(true)
+	}
 	o.render()
 	w.Present()
+	if o.opts.DemoPNG != "" {
+		switch {
+		case o.opts.DemoPNGAt > 0:
+			o.schedulePNG(o.opts.DemoPNGAt)
+		case o.vm.Done: // ShowError: no final result will come
+			o.schedulePNG(300 * time.Millisecond)
+		}
+	}
 
 	go o.placer()
 	o.watchMouse()
 	if o.opts.AutoClose > 0 {
 		glib.TimeoutAdd(uint(o.opts.AutoClose/time.Millisecond), func() bool {
+			if (o.vm.Panel == panelCrafts || o.vm.Panel == panelTargets) && !o.closed.Load() {
+				return true // suspended while the Crafts panel is open
+			}
 			o.close()
 			return false
 		})
@@ -295,19 +463,27 @@ func (o *overlay) close() {
 	if o.closed.Swap(true) {
 		return
 	}
+	if o.cancel != nil {
+		o.cancel()
+	}
+	o.armTip() // a pending tooltip never opens on the closed overlay
+	o.hideTip()
 	if o.window != nil {
 		o.window.Close()
 	}
-	o.app.Quit()
+	if o.app != nil {
+		o.app.Quit()
+	}
 }
 
 // ---- placement ----
 
 // sizeEvent is a surface size for the placer; Final is set when it was laid
-// out after the final result was applied.
+// out after the final result was applied, Panel when a panel had been opened.
 type sizeEvent struct {
 	Size  [2]int
 	Final bool
+	Panel bool
 }
 
 // sizeChanged hands a new surface size to the placer (latest wins). Main loop
@@ -321,7 +497,7 @@ func (o *overlay) sizeChanged(w, h int) {
 	o.debugf("surface size %dx%d", w, h)
 	// final is read here, on the main loop, so it says whether this size was
 	// laid out after the final result was applied.
-	ev := sizeEvent{Size: sz, Final: o.finalSeen.Load()}
+	ev := sizeEvent{Size: sz, Final: o.finalSeen.Load(), Panel: o.panelOpened.Load()}
 	select {
 	case o.sizes <- ev:
 	default:
@@ -365,7 +541,11 @@ func (o *overlay) placer() {
 			if o.closed.Load() {
 				return
 			}
+			if ev.Panel {
+				o.sticky.panelOpened()
+			}
 			o.useSticky = o.sticky.step(ev.Final)
+			o.setPlacedSticky(o.useSticky)
 			if c, ok := o.hypr.client(pid); ok {
 				o.reconcile(sel, pid, c)
 			}
@@ -379,6 +559,7 @@ func (o *overlay) placer() {
 			// applyFinal and its layout event does not stick at the old size.
 			if act, sticky := o.sticky.idle(finalSettled(o.finalSeen.Load(), o.finalAt.Load(), time.Now(), len(o.sizes))); act {
 				o.useSticky = sticky
+				o.setPlacedSticky(sticky)
 				if c, ok := o.hypr.client(pid); ok {
 					o.reconcile(sel, pid, c)
 				}
@@ -417,28 +598,90 @@ func (o *overlay) reconcile(sel string, pid int, c clientWindow) {
 }
 
 // setWinRect records the window's current rectangle.
-func (o *overlay) setWinRect(c clientWindow) {
+func (o *overlay) setWinRect(c clientWindow) { o.setWinRectAt(c, time.Now()) }
+
+// setWinRectAt records the window's rectangle as seen at now. A shrink is
+// recorded only once placement is sticky: before that the window follows the
+// cursor and nothing closed under the pointer.
+func (o *overlay) setWinRectAt(c clientWindow, now time.Time) {
 	r := rect{c.At[0], c.At[1], c.Size[0], c.Size[1]}
 	o.winMu.Lock()
 	if !o.haveWin || r != o.winRect {
 		// Keep the rectangle from before a burst of changes (resize, then the
 		// placer's moves), not the intermediate ones.
-		if o.haveWin && (!o.havePrev || time.Since(o.changedAt) >= graceAfterMove) {
+		if o.haveWin && (!o.havePrev || now.Sub(o.changedAt) >= graceAfterMove) {
 			o.prevRect, o.havePrev = o.winRect, true
 		}
-		o.changedAt = time.Now()
+		// A grow keeps the area: it is forgotten once the cursor is inside
+		// the grown window (shrunkArea), not while it is still outside.
+		if o.haveWin && o.placedStuck {
+			o.shrunk, o.haveShrunk = shrinkArea(o.shrunk, o.haveShrunk, o.winRect, r)
+		}
+		o.changedAt = now
 	}
 	o.winRect = r
 	o.haveWin = true
 	o.winMu.Unlock()
 }
 
+// setPlacedSticky records whether the placer places sticky (placer goroutine).
+func (o *overlay) setPlacedSticky(v bool) {
+	o.winMu.Lock()
+	o.placedStuck = v
+	o.winMu.Unlock()
+}
+
 // windowState is the window rectangle, the one before its last change and the
 // time since it changed.
 func (o *overlay) windowState() (win rect, haveWin bool, prev rect, havePrev bool, since time.Duration) {
+	return o.windowStateAt(time.Now())
+}
+
+func (o *overlay) windowStateAt(now time.Time) (win rect, haveWin bool, prev rect, havePrev bool, since time.Duration) {
 	o.winMu.Lock()
 	defer o.winMu.Unlock()
-	return o.winRect, o.haveWin, o.prevRect, o.havePrev, time.Since(o.changedAt)
+	return o.winRect, o.haveWin, o.prevRect, o.havePrev, now.Sub(o.changedAt)
+}
+
+// settleTime is how long the window's rectangle must stay unchanged before a
+// cursor inside it counts as being in the window: Hyprland re-centres a
+// resized floating window before the placer moves it back (about 40 ms
+// later), and a cursor inside that passing rectangle, still or jittering,
+// has not entered the window.
+const settleTime = 300 * time.Millisecond
+
+// shrunkArea is the area the window covered before it shrank. It is
+// forgotten once the cursor (x, y) is inside the window and the window has
+// not changed for settleTime (since is the time since it last changed),
+// whether the cursor moved or not; a window that grew forgets it the same
+// way, its first rectangle possibly being Hyprland's re-centred one. While
+// the cursor is outside the window the area stays.
+func (o *overlay) shrunkArea(x, y int, since time.Duration) (rect, bool) {
+	o.winMu.Lock()
+	defer o.winMu.Unlock()
+	if o.haveShrunk && o.haveWin && since >= settleTime && o.winRect.contains(x, y) {
+		o.shrunk, o.haveShrunk = rect{}, false
+	}
+	return o.shrunk, o.haveShrunk
+}
+
+// cursorAt is the cursor at a watchMouse tick; Have is false before the first.
+type cursorAt struct {
+	X, Y int
+	Have bool
+}
+
+// mouseInput is the close decision's input for the cursor at (x, y) at now;
+// prev is the cursor at the previous tick.
+func (o *overlay) mouseInput(x, y int, prev cursorAt, now time.Time) closeInput {
+	win, haveWin, prevRect, havePrev, since := o.windowStateAt(now)
+	shrunk, haveShrunk := o.shrunkArea(x, y, since)
+	return closeInput{
+		CX: x, CY: y, PrevCX: prev.X, PrevCY: prev.Y, HavePrevCursor: prev.Have,
+		StartX: o.startX, StartY: o.startY, Win: win, HaveWin: haveWin,
+		Prev: prevRect, HavePrev: havePrev, SinceChange: since,
+		Shrunk: shrunk, HaveShrunk: haveShrunk, Dist: o.opts.CloseDistance,
+	}
 }
 
 // ---- closing ----
@@ -455,8 +698,7 @@ func (o *overlay) watchMouse() {
 	go func() {
 		began := time.Now()
 		pid := os.Getpid()
-		var prevX, prevY int
-		havePrevCursor := false
+		var prev cursorAt
 		t := time.NewTicker(100 * time.Millisecond)
 		defer t.Stop()
 		for range t.C {
@@ -470,14 +712,9 @@ func (o *overlay) watchMouse() {
 			if c, ok := o.hypr.client(pid); ok {
 				o.setWinRect(c)
 			}
-			win, haveWin, prev, havePrev, since := o.windowState()
-			in := closeInput{
-				CX: x, CY: y, PrevCX: prevX, PrevCY: prevY, HavePrevCursor: havePrevCursor,
-				StartX: o.startX, StartY: o.startY, Win: win, HaveWin: haveWin,
-				Prev: prev, HavePrev: havePrev, SinceChange: since, Dist: o.opts.CloseDistance,
-			}
-			prevX, prevY, havePrevCursor = x, y, true
-			if !haveWin && time.Since(began) < 2*time.Second {
+			in := o.mouseInput(x, y, prev, time.Now())
+			prev = cursorAt{x, y, true}
+			if !in.HaveWin && time.Since(began) < 2*time.Second {
 				continue
 			}
 			if closeDecision(in) {
@@ -490,13 +727,37 @@ func (o *overlay) watchMouse() {
 
 // ---- trade site ----
 
-// safeURL reports whether u may be handed to xdg-open.
-func safeURL(u string) bool {
-	return strings.HasPrefix(u, "https://") && !strings.ContainsAny(u, " \n\r\t")
+// command runs a key's command; it reports whether the key was used.
+func (o *overlay) command(cmd keyCommand, unit price.Unit) bool {
+	if cmd >= keyCraftFirst && cmd <= keyCraftLast {
+		if !o.vm.selectCraftPage(int(cmd - keyCraftFirst)) {
+			return false
+		}
+		o.scrollValue = 0
+		o.render()
+		return true
+	}
+	switch cmd {
+	case keyClose:
+		o.close()
+		return true
+	case keyUnit:
+		o.switchUnit(unit)
+		return true
+	case keyListings, keyDetails, keyCrafts, keyTargets:
+		o.togglePanel(panelFor(cmd))
+		return true
+	case keyTradeSite:
+		if safeURL(o.vm.tradeURL()) {
+			o.openTradeSite()
+			return true
+		}
+	}
+	return false
 }
 
 func (o *overlay) openTradeSite() {
-	u := o.vm.TradeURL
+	u := o.vm.tradeURL()
 	if o.urlOpened || !safeURL(u) {
 		return
 	}
@@ -509,336 +770,6 @@ func (o *overlay) openTradeSite() {
 		go cmd.Wait() //nolint:errcheck // reap
 	}
 	o.close()
-}
-
-// ---- rendering ----
-
-// render replaces the window content with a fresh widget tree built from vm.
-func (o *overlay) render() {
-	vm := o.vm
-	root := gtk.NewBox(gtk.OrientationVertical, 0)
-	root.AddCSSClass("overlay")
-	width := overlayWidth
-	if vm.ListingsOpen {
-		width = overlayWideWidth
-	}
-	root.SetSizeRequest(width, -1)
-
-	root.Append(o.header())
-
-	body := gtk.NewBox(gtk.OrientationVertical, 6)
-	body.AddCSSClass("body")
-	switch {
-	case vm.Error != "":
-		msg := label(vm.Error, "error-text")
-		msg.SetWrap(true)
-		msg.SetWrapMode(pango.WrapWordChar)
-		msg.SetMaxWidthChars(44)
-		body.Append(msg)
-	case vm.Done:
-		body.Append(o.headline())
-	default:
-		status := gtk.NewBox(gtk.OrientationHorizontal, 8)
-		status.AddCSSClass("status")
-		sp := gtk.NewSpinner()
-		sp.Start()
-		status.Append(sp)
-		status.Append(label("checking prices…", "status-text"))
-		body.Append(status)
-	}
-
-	if len(vm.Rows) > 0 {
-		body.Append(o.sourceGrid())
-	}
-
-	if vm.hasListings() {
-		body.Append(o.listings())
-	}
-
-	if len(vm.Warnings) > 0 {
-		warn := gtk.NewBox(gtk.OrientationVertical, 2)
-		warn.AddCSSClass("warnings")
-		for _, s := range vm.Warnings {
-			l := label("⚠ "+s, "warning")
-			l.SetWrap(true)
-			l.SetWrapMode(pango.WrapWordChar)
-			l.SetMaxWidthChars(52)
-			warn.Append(l)
-		}
-		body.Append(warn)
-	}
-
-	o.tradeButton = nil
-	if vm.Done && vm.Error == "" && safeURL(vm.TradeURL) {
-		b := gtk.NewButtonWithLabel("Open on trade site")
-		b.AddCSSClass("trade-button")
-		b.SetFocusable(false) // keep key focus on the window (Esc / O)
-		b.ConnectClicked(o.openTradeSite)
-		o.tradeButton = b
-		body.Append(b)
-	}
-	root.Append(body)
-
-	root.Append(o.footer())
-	o.window.SetChild(root)
-}
-
-func (o *overlay) header() gtk.Widgetter {
-	vm := o.vm
-	h := gtk.NewBox(gtk.OrientationVertical, 1)
-	h.AddCSSClass("header")
-
-	name := label(vm.Title, "item-name", rarityClass(vm.Rarity))
-	name.SetEllipsize(pango.EllipsizeEnd)
-	name.SetMaxWidthChars(34)
-	name.SetTooltipText(vm.Title)
-	h.Append(name)
-
-	if vm.Subtitle != "" || len(vm.Flags) > 0 {
-		line := gtk.NewBox(gtk.OrientationHorizontal, 6)
-		if vm.Subtitle != "" {
-			sub := label(vm.Subtitle, "item-sub")
-			sub.SetEllipsize(pango.EllipsizeEnd)
-			sub.SetMaxWidthChars(40)
-			line.Append(sub)
-		}
-		for _, f := range vm.Flags {
-			line.Append(label(f, "badge", "badge-"+strings.ToLower(strings.ReplaceAll(f, " ", "-"))))
-		}
-		h.Append(line)
-	}
-	return h
-}
-
-func (o *overlay) headline() gtk.Widgetter {
-	vm := o.vm
-	box := gtk.NewBox(gtk.OrientationVertical, 2)
-	box.AddCSSClass("headline")
-	if !vm.hasPrice() {
-		box.Append(label("No price found", "headline-none"))
-		return box
-	}
-	value, unit := headlineParts(vm.Headline)
-	row := gtk.NewBox(gtk.OrientationHorizontal, 8)
-	v := label(value, "headline-value")
-	v.SetVAlign(gtk.AlignBaseline)
-	row.Append(v)
-	if unit != "" {
-		u := label(unit, "headline-unit", "unit-"+unit)
-		u.SetVAlign(gtk.AlignBaseline)
-		row.Append(u)
-	}
-	box.Append(row)
-	if eq := equivalents(vm.Headline, vm.Rates); len(eq) > 0 {
-		line := gtk.NewBox(gtk.OrientationHorizontal, 4)
-		line.AddCSSClass("equivalents")
-		line.Append(label("≈", "equiv-sign"))
-		for i, a := range eq {
-			if i > 0 {
-				line.Append(label("·", "equiv-sign"))
-			}
-			unit := a.Unit
-			b := gtk.NewButtonWithLabel(a.String())
-			b.AddCSSClass("flat")
-			b.AddCSSClass("equiv-button")
-			b.SetFocusable(false) // keep key focus on the window
-			b.SetTooltipText("show prices in " + string(unit))
-			b.ConnectClicked(func() { o.switchUnit(unit) })
-			line.Append(b)
-		}
-		box.Append(line)
-	}
-	if vm.PerUnit != "" {
-		box.Append(label(vm.PerUnit, "per-unit"))
-	}
-
-	meta := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	if vm.Summary != "" {
-		meta.Append(label(vm.Summary, "summary"))
-	}
-	if ct := confidenceText(vm.Confidence); ct != "" {
-		prefix := ""
-		if vm.Summary != "" {
-			prefix = " · "
-		}
-		meta.Append(label(prefix, "summary"))
-		meta.Append(label(ct, "confidence", confidenceClass(vm.Confidence)))
-	}
-	box.Append(meta)
-	if v := verdictSummary(vm.entries, vm.mine, o.opts.DemoCompare, vm.Unit, vm.Rates); v != "" {
-		verdict := label(v, "verdict-summary")
-		verdict.SetWrap(true)
-		verdict.SetWrapMode(pango.WrapWordChar)
-		verdict.SetMaxWidthChars(46)
-		box.Append(verdict)
-	}
-	return box
-}
-
-func (o *overlay) sourceGrid() gtk.Widgetter {
-	g := gtk.NewGrid()
-	g.AddCSSClass("sources")
-	g.SetColumnSpacing(10)
-	g.SetRowSpacing(3)
-	line := 0
-	for _, r := range o.vm.Rows {
-		dot, dotClass := "●", confidenceClass(r.Confidence)
-		switch r.Status {
-		case rowFailed:
-			dot, dotClass = "✕", "dot-failed"
-		case rowEmpty:
-			dot, dotClass = "○", "dot-empty"
-		}
-		cells := []*gtk.Label{
-			label(dot, "dot", dotClass),
-			label(r.Label, "src-name"),
-			label(r.Price, "src-price"),
-			label(r.Detail, "src-detail"),
-		}
-		cells[2].SetXAlign(1)
-		if r.Status == rowFailed {
-			cells[3].AddCSSClass("src-error")
-		}
-		cells[3].SetEllipsize(pango.EllipsizeEnd)
-		cells[3].SetMaxWidthChars(24)
-		cells[3].SetHExpand(true)
-		for col, c := range cells {
-			if r.Tooltip != "" {
-				c.SetTooltipText(r.Tooltip)
-			}
-			g.Attach(c, col, line, 1, 1)
-		}
-		line++
-		if r.Note != "" {
-			// The note is often the most useful part ("mostly listed at 1
-			// Chaos Orb"): its own line under the row, wrapped, never cut.
-			note := label(r.Note, "src-note")
-			note.SetWrap(true)
-			note.SetWrapMode(pango.WrapWordChar)
-			note.SetMaxWidthChars(46)
-			g.Attach(note, 1, line, 3, 1)
-			line++
-		}
-	}
-	return g
-}
-
-// listings is the toggle button and, when open, the scrollable listing rows.
-func (o *overlay) listings() gtk.Widgetter {
-	vm := o.vm
-	box := gtk.NewBox(gtk.OrientationVertical, 4)
-	box.AddCSSClass("listings")
-	b := gtk.NewButtonWithLabel(listingsToggleText(len(vm.entries), vm.ListingsOpen))
-	b.AddCSSClass("flat")
-	b.AddCSSClass("listings-toggle")
-	b.SetHAlign(gtk.AlignStart)
-	b.SetFocusable(false)
-	b.ConnectClicked(o.toggleListings)
-	box.Append(b)
-	if !vm.ListingsOpen {
-		return box
-	}
-	if v := listingVerdict(vm.entries, vm.mine, o.opts.DemoCompare, vm.Unit, vm.Rates); v != "" {
-		verdict := label(v, "listing-verdict")
-		verdict.SetWrap(true)
-		verdict.SetWrapMode(pango.WrapWordChar)
-		verdict.SetMaxWidthChars(52)
-		box.Append(verdict)
-	}
-	g := gtk.NewGrid()
-	g.AddCSSClass("listing-grid")
-	g.SetColumnSpacing(14)
-	g.SetRowSpacing(3)
-	// Columns: price · match · arrow · age · tag.
-	head := listingHeaderFor(vm.entries)
-	for col, text := range []string{head[0], head[1], "", head[2]} {
-		h := label(text, "l-head")
-		if col == 0 {
-			h.SetXAlign(1)
-			h.SetWidthChars(15)
-		}
-		g.Attach(h, col, 0, 1, 1)
-	}
-	for i, r := range listingRows(vm.entries, vm.mine, o.opts.DemoCompare, vm.Unit, vm.Rates, time.Now()) {
-		line := i + 1
-		value := label(r.Value, "l-value")
-		value.SetXAlign(1)
-		value.SetWidthChars(15)
-		match := label(r.Match, "l-match", "match-"+r.MatchClass)
-		arrow := label(r.Arrow, "l-arrow", "arrow-"+r.ArrowClass)
-		arrow.SetXAlign(0.5)
-		age := label(r.Age, "l-age")
-		tag := label(r.Tag, "l-tag")
-		tag.SetHExpand(true)
-		tag.SetXAlign(1)
-		cells := []*gtk.Label{value, match, arrow, age, tag}
-		if r.Stock != "" { // bulk offers: stock instead of match + arrow
-			match.SetText(r.Stock)
-			match.AddCSSClass("l-stock")
-			g.Attach(match, 1, line, 2, 1)
-			g.Attach(value, 0, line, 1, 1)
-			g.Attach(age, 3, line, 1, 1)
-			g.Attach(tag, 4, line, 1, 1)
-			cells = []*gtk.Label{value, match, age, tag}
-		} else {
-			for col, c := range cells {
-				g.Attach(c, col, line, 1, 1)
-			}
-		}
-		for _, c := range cells {
-			if r.Dim {
-				c.AddCSSClass("l-dim")
-			}
-			if r.Strike {
-				c.AddCSSClass("l-strike")
-			}
-		}
-		if vm.entries[i].Item != nil {
-			entry := vm.entries[i]
-			for _, c := range cells {
-				c.SetHasTooltip(true)
-				c.ConnectQueryTooltip(func(x, y int, keyboard bool, tip *gtk.Tooltip) bool {
-					v := tooltipModelWith(o.opts.DemoCompare, entry, vm.mine, vm.Unit, vm.Rates, time.Now())
-					if !v.OK {
-						return false
-					}
-					tip.SetCustom(tooltipWidget(v))
-					return true
-				})
-			}
-		}
-	}
-	sw := gtk.NewScrolledWindow()
-	sw.SetPolicy(gtk.PolicyNever, gtk.PolicyAutomatic)
-	sw.SetPropagateNaturalHeight(true)
-	sw.SetMaxContentHeight(listingsMaxHeight)
-	sw.SetChild(g)
-	box.Append(sw)
-	if h := hiddenRowsText(hiddenRows(min(len(vm.entries), maxListingRows))); h != "" {
-		box.Append(label(h, "listing-more"))
-	}
-	if n := o.opts.DemoTooltip; n >= 1 && n <= len(vm.entries) {
-		v := tooltipModelWith(o.opts.DemoCompare, vm.entries[n-1], vm.mine, vm.Unit, vm.Rates, time.Now())
-		if v.OK {
-			frame := tooltipWidget(v)
-			frame.AddCSSClass("tip-inline")
-			box.Append(frame)
-		}
-	}
-	return box
-}
-
-func (o *overlay) footer() gtk.Widgetter {
-	f := gtk.NewBox(gtk.OrientationHorizontal, 8)
-	f.AddCSSClass("footer")
-	league := label(o.vm.League, "footer-text")
-	league.SetHExpand(true)
-	league.SetEllipsize(pango.EllipsizeEnd)
-	f.Append(league)
-	hint := label(footerHint(o.opts, o.vm.Done && o.vm.Error == "" && safeURL(o.vm.TradeURL)), "footer-text")
-	hint.SetXAlign(1)
-	f.Append(hint)
-	return f
 }
 
 // label makes a left-aligned label with CSS classes.
@@ -873,4 +804,15 @@ const finalLayoutGrace = 200 * time.Millisecond
 // finalLayoutGrace ago and no size event is waiting.
 func finalSettled(seen bool, atNano int64, now time.Time, pending int) bool {
 	return seen && pending == 0 && now.Sub(time.Unix(0, atNano)) >= finalLayoutGrace
+}
+
+func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Result, opts Options) {
+	defer claimDefault()()
+	registerFonts(opts.Debug)
+	o := newOverlay(vm, opts)
+	if updates == nil && final == nil {
+		o.run(nil)
+		return
+	}
+	o.run(func() { go o.consume(updates, final) })
 }

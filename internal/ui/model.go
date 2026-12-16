@@ -2,492 +2,671 @@ package ui
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
-	"math"
+	"net"
 	"net/url"
 	"strconv"
 	"strings"
-	"time"
 
+	"pricerth/internal/clipboard"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
+	"pricerth/internal/sources"
+	"pricerth/internal/trade"
 )
 
-// The overlay is rendered from a viewModel. Everything in this file is pure (no
-// GTK) so it can be unit-tested.
+// The overlay is rendered from a viewModel. Everything in the model files
+// (model, answer, listings, asks, details, actions, compare) is pure: no
+// GTK, so it can be unit-tested. The overlay formats; it does no pricing and
+// no comparing of its own (overlay spec §9).
 
-// rowStatus is the state of one source row.
-type rowStatus int
+// viewState is which of the overlay's states (spec §8) is shown.
+type viewState int
 
 const (
-	rowOK     rowStatus = iota // estimate available
-	rowEmpty                   // source answered but had no price
-	rowFailed                  // source returned an error
+	stateWaiting viewState = iota // no price yet
+	statePartial                  // a price from an update; searches still running
+	stateFinal                    // the final result, with a price
+	stateNoPrice                  // the final result, without a price
+	stateNoItem                   // ShowError: nothing was copied
+	stateError                    // ShowError: anything else ("The price check failed")
 )
 
-// sourceRow is one per-source line in the overlay.
-type sourceRow struct {
-	Source     string // price.Source* constant (or whatever the backend sent)
-	Label      string // display name
-	Status     rowStatus
-	Price      string // "1.50 divine", "—"
-	Detail     string // "14/63 listings", "no price", or a short error ("rate limited, retry in 40s")
-	Note       string // the source's note, shown in full on its own wrapped line under the row
-	Confidence price.Confidence
-	Tooltip    string // range or full error text
-}
+// panelKind is the panel open below the actions; one at a time.
+type panelKind int
+
+const (
+	panelNone panelKind = iota
+	panelListings
+	panelCrafts // the craft advisor (key S); opens only when offered
+	panelDetails
+	panelTargets
+)
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
-	// Header
-	Title    string // item name, or "pricerth" for errors
-	Subtitle string // base type / class line
-	Rarity   parser.Rarity
-	Flags    []string // "Corrupted", "Mirrored", ...
+	item   *parser.Item
+	league string // Options.League, until the result names one
 
-	// Progress
-	Rows  []sourceRow
-	Done  bool // final result arrived (or the check failed)
-	Error string
+	sources []price.SourceResult   // the latest answer of each source, canonical order
+	meta    map[string]interimMeta // what each source's latest update says about its estimate
+	res     *price.Result          // the final result, in its original units
 
-	// Final result
-	Headline   price.Amount
-	PerUnit    string // "≈ 228 per exalted" for very cheap items, else ""
-	Summary    string // "0.80–2.10 divine · 14 listings" or "via poe.ninja"
-	Confidence price.Confidence
-	Warnings   []string
-	TradeURL   string
+	Done    bool     // the final result arrived (or the check failed)
+	Error   string   // ShowError's message: the cause, shown in Details
+	errKind failKind // what kind of failure Error is
+	errCode int      // the HTTP status of a failHTTP
+	noItem  bool     // ShowError: nothing was copied
+	ended   bool     // the check ended without a result (final nil)
 
-	// Units: Unit is the display unit (set with the final result); Rates convert
-	// between units (zero = no switching).
-	Unit  price.Unit
-	Rates price.Rates
+	// Unit is the display unit: the headline's, or the player's pick
+	// (chosen: E, C, D or a click) once it can be shown. The pick holds for
+	// the overlay's life. Rates are the final result's.
+	Unit   price.Unit
+	chosen price.Unit
+	Rates  price.Rates
 
-	// Listings behind the estimate (primary source), shown on demand.
-	ListingsOpen bool
-	entries      []price.Listing
-	mine         *price.ItemSummary // the user's item, for the listing tooltips
-
-	// Footer
-	League string
-
-	item *parser.Item  // for the subtitle once the headline is known
-	res  *price.Result // the final result, in its original units
+	targets bool
+	target  targetState
+	Panel   panelKind
+	crafts  bool        // a craft advisor exists (Options.Crafts)
+	craft   craftState  // its run, for the Crafts panel
+	runs    int         // advisor runs started (numbers them)
+	cmp     compareFunc // price.Compare, or the demo's stand-in
 }
 
-// newViewModel returns the initial "checking…" state for item.
+// newViewModel returns the initial "checking prices" state for item.
 func newViewModel(item *parser.Item, league string) *viewModel {
-	vm := &viewModel{League: league}
-	if item == nil {
-		vm.Title = "pricerth"
-		return vm
-	}
-	vm.item = item
-	vm.Title = item.DisplayName()
-	if vm.Title == "" {
-		vm.Title = "Unknown item"
-	}
-	vm.Rarity = item.Rarity
-	vm.Subtitle = itemSubtitle(item, price.Amount{})
-	vm.Flags = itemFlags(item)
-	return vm
+	return &viewModel{item: item, league: league}
 }
 
 // errorViewModel is the state for ShowError.
 func errorViewModel(err error, league string) *viewModel {
-	vm := &viewModel{Title: "pricerth", Done: true, League: league}
-	if err == nil {
-		vm.Error = "unknown error"
-	} else {
+	vm := &viewModel{Done: true, league: league}
+	switch {
+	case err == nil:
+		vm.Error = "the price check failed for an unknown reason"
+	case isNoItemError(err):
+		vm.Error, vm.noItem = err.Error(), true
+	case copyFailKind(err) != failOther:
+		vm.Error, vm.errKind = err.Error(), copyFailKind(err)
+	default:
 		vm.Error = err.Error()
+		vm.errKind, vm.errCode = classifyError(err)
 	}
 	return vm
 }
 
-// applyUpdate adds or replaces the row for u's source.
+// failKind is what made a price check fail (spec §8, Check failed).
+type failKind int
+
+const (
+	failOther        failKind = iota // anything else: the cause is in Details
+	failNoConnection                 // DNS, dial, timeout
+	failHTTP                         // the trade site answered with an HTTP error
+	failSourceHTTP                   // a third-party price source (poe.ninja, poe2scout) did
+	failMaintenance                  // the trade site is down for maintenance
+	failCopy                         // Ctrl+C could not be sent (ydotool)
+	failClipboard                    // wl-paste or wl-copy is missing or failed
+)
+
+// copyFailKind tells the copy step's own failures apart, by the clipboard
+// package's error types: failOther for any other error.
+func copyFailKind(err error) failKind {
+	var ce *clipboard.CopyError
+	var re *clipboard.ReadError
+	switch {
+	case errors.As(err, &ce):
+		return failCopy
+	case errors.As(err, &re):
+		return failClipboard
+	}
+	return failOther
+}
+
+// textDown is what the backend's error text or note says when the trade site
+// is down for maintenance (matched case-insensitively).
+const textDown = "down for maintenance"
+
+// isMaintenance reports whether an error text or note says that the trade
+// site is down for maintenance.
+func isMaintenance(text string) bool { return strings.Contains(strings.ToLower(text), textDown) }
+
+// classifyError tells a connection problem from an HTTP error from anything
+// else, by the error types (wrapped errors included). A certificate or TLS
+// failure and an unsupported URL scheme are not connection problems: checking
+// the network would not help.
+func classifyError(err error) (failKind, int) {
+	if err != nil && isMaintenance(err.Error()) {
+		return failMaintenance, 0
+	}
+	var api *trade.APIError
+	if errors.As(err, &api) && api.Status > 0 {
+		return failHTTP, api.Status
+	}
+	var he *sources.HTTPError
+	if errors.As(err, &he) && he.Status > 0 {
+		return failSourceHTTP, he.Status
+	}
+	if isTLSError(err) || isSchemeError(err) {
+		return failOther, 0
+	}
+	var ne net.Error
+	if errors.Is(err, context.DeadlineExceeded) || errors.As(err, &ne) {
+		return failNoConnection, 0
+	}
+	return failOther, 0
+}
+
+// isTLSError reports whether err is a certificate or TLS failure.
+func isTLSError(err error) bool {
+	var (
+		verify    *tls.CertificateVerificationError
+		record    tls.RecordHeaderError
+		alert     tls.AlertError
+		authority x509.UnknownAuthorityError
+		invalid   x509.CertificateInvalidError
+		host      x509.HostnameError
+	)
+	return errors.As(err, &verify) || errors.As(err, &record) || errors.As(err, &alert) ||
+		errors.As(err, &authority) || errors.As(err, &invalid) || errors.As(err, &host)
+}
+
+// isSchemeError reports whether err is net/http refusing a URL's scheme.
+func isSchemeError(err error) bool {
+	var ue *url.Error
+	return errors.As(err, &ue) && ue.Err != nil && strings.Contains(ue.Err.Error(), "unsupported protocol scheme")
+}
+
+// isNoItemError reports whether err says that no item was copied: no item
+// text arrived after Ctrl+C (clipboard.ErrNoText), or main.go could not read
+// an item from the text that did (its parse error, matched by its text).
+func isNoItemError(err error) bool {
+	return errors.Is(err, clipboard.ErrNoText) || strings.Contains(strings.ToLower(err.Error()), "could not read item data")
+}
+
+// interimMeta is what an update says about its source's estimate (the trade
+// source's pool estimate): what the number means, the listings like yours
+// and why it is a bound. Empty without one. The update's ConfidenceReason is
+// not kept: the partial state's trust line reads "checking…" (spec §8).
+type interimMeta struct {
+	Basis       price.Basis
+	Like        int
+	BoundKind   price.BoundKind
+	BoundReason string
+}
+
+// applyUpdate records a source's answer. A trade price once shown stays
+// until the final result: a later update that could not be shown itself (low
+// confidence, no estimate, an error) only brings its progress, so the overlay
+// does not go back to waiting or close a panel.
 func (vm *viewModel) applyUpdate(u price.Update) {
-	vm.Rows = upsertRow(vm.Rows, rowFor(u.Source))
+	s := u.Source
+	meta := interimMeta{Basis: u.Basis, Like: u.Like, BoundKind: u.BoundKind, BoundReason: u.BoundReason}
+	if old, ok := vm.source(s.Source); ok && !vm.Done && showable(old) && !showable(s) {
+		old.Note, old.Tried, old.Pending, old.Elapsed = s.Note, s.Tried, s.Pending, s.Elapsed
+		s, meta = old, vm.meta[s.Source]
+	}
+	vm.sources = upsertSource(vm.sources, s)
+	if vm.meta == nil {
+		vm.meta = map[string]interimMeta{}
+	}
+	vm.meta[s.Source] = meta
+	vm.settle()
+}
+
+// settle brings the derived state up to date after a change: the display
+// unit, and a panel whose action has gone is closed (spec §7).
+func (vm *viewModel) settle() {
+	vm.Unit = vm.displayUnit()
+	if vm.Panel != panelNone && !vm.panelAvailable(vm.Panel) {
+		vm.Panel = panelNone
+	}
 }
 
 // applyFinal records the combined result. res == nil means the price check
 // ended without a result.
 func (vm *viewModel) applyFinal(res *price.Result) {
 	vm.Done = true
-	if res == nil {
-		vm.Error = "price check ended without a result"
-		return
-	}
-	for _, s := range res.Sources {
-		vm.Rows = upsertRow(vm.Rows, rowFor(s))
-	}
-	vm.res = res
-	vm.Rates = res.Rates
-	vm.Unit = res.Headline.Unit
-	vm.entries = primaryEntries(res.Sources)
-	vm.mine = res.Mine
-	vm.Confidence = res.Confidence
-	vm.refresh()
-	vm.Warnings = append([]string(nil), res.Warnings...)
-	vm.TradeURL = res.TradeURL
-	if vm.TradeURL == "" {
-		// Fall back to a trade source's own search page.
+	if res != nil {
 		for _, s := range res.Sources {
-			if (s.Source == price.SourceTrade || s.Source == price.SourceExchange) &&
-				strings.HasPrefix(s.URL, "https://www.pathofexile.com/trade2/") {
-				vm.TradeURL = s.URL
-				break
+			vm.sources = upsertSource(vm.sources, s)
+		}
+		vm.res = res
+		vm.Rates = res.Rates
+	} else {
+		vm.ended = true
+	}
+	vm.settle()
+}
+
+// chooseUnit records the player's unit, which holds for the overlay's life,
+// and shows it at once when it can be (in the partial state too). It reports
+// whether the display changed.
+func (vm *viewModel) chooseUnit(u price.Unit) bool {
+	if vm.Error != "" || u == "" {
+		return false
+	}
+	vm.chosen = u
+	was := vm.Unit
+	vm.Unit = vm.displayUnit()
+	return vm.Unit != was
+}
+
+// setUnit is chooseUnit.
+func (vm *viewModel) setUnit(u price.Unit) bool { return vm.chooseUnit(u) }
+
+// rawHeadline is the price shown big, in the unit it came in: the final
+// result's, or in the partial state the interim source's.
+func (vm *viewModel) rawHeadline() (price.Amount, bool) {
+	switch vm.state() {
+	case stateFinal:
+		return vm.res.Headline, true
+	case statePartial:
+		s, _ := vm.interim()
+		return s.Estimate, true
+	}
+	return price.Amount{}, false
+}
+
+// displayUnit is the unit amounts are shown in: the unit the headline is
+// printed in, in the player's pick when it can be converted (a value under
+// 0.01 of a unit is printed in a smaller one, spec §5), else in its own. Rows
+// and tooltips follow it, so they never use a third unit.
+func (vm *viewModel) displayUnit() price.Unit {
+	raw, ok := vm.rawHeadline()
+	if !ok {
+		return ""
+	}
+	if vm.chosen != "" {
+		if m, ok := vm.printedIn(vm.chosen); ok {
+			return m.Unit
+		}
+	}
+	if m, ok := vm.printedIn(raw.Unit); ok && m.Unit != "" {
+		return m.Unit
+	}
+	return raw.Unit
+}
+
+// printedIn is the headline as it prints when shown in unit u: converted,
+// then the 0.01 rule. ok is false without a headline or a rate to u.
+func (vm *viewModel) printedIn(u price.Unit) (money, bool) {
+	raw, ok := vm.rawHeadline()
+	if !ok {
+		return money{}, false
+	}
+	a := raw
+	if u != "" && u != raw.Unit {
+		c, ok := vm.rates().Convert(raw, u)
+		if !ok || !finite(c.Value) {
+			return money{}, false
+		}
+		a = c
+	}
+	return toMoney(a, shownSig(headlineSig(vm.headlineBasis()), a.Unit != raw.Unit), vm.rates()), true
+}
+
+// rates are the exchange rates amounts are converted with: the final
+// result's; before it, those implied by listings that carry both their price
+// and its divine value (so E, C and D work in the partial state when any
+// source sent listings).
+func (vm *viewModel) rates() price.Rates {
+	if vm.Rates.ExaltedPerDivine > 0 || vm.Rates.ChaosPerDivine > 0 {
+		return vm.Rates
+	}
+	var r price.Rates
+	for _, s := range vm.sources {
+		for _, l := range s.Entries {
+			if l.Divine <= 0 || l.Amount <= 0 {
+				continue
+			}
+			switch price.Unit(l.Currency) {
+			case price.UnitExalted:
+				if r.ExaltedPerDivine == 0 {
+					r.ExaltedPerDivine = l.Amount / l.Divine
+				}
+			case price.UnitChaos:
+				if r.ChaosPerDivine == 0 {
+					r.ChaosPerDivine = l.Amount / l.Divine
+				}
 			}
 		}
 	}
+	return r
 }
 
-// refresh recomputes every displayed amount from the final result in the
-// display unit.
-func (vm *viewModel) refresh() {
-	res := vm.res
-	if res == nil {
-		return
-	}
-	conv := func(a price.Amount) price.Amount {
-		if vm.Unit == "" {
-			return a
-		}
-		out, _ := vm.Rates.Convert(a, vm.Unit)
-		return out
-	}
-	shown := *res
-	shown.Headline, shown.Low, shown.High = conv(res.Headline), conv(res.Low), conv(res.High)
-	vm.Headline = shown.Headline
-	vm.PerUnit = perUnitText(shown.Headline)
-	vm.Summary = summaryLine(&shown)
-	if vm.item != nil {
-		vm.Subtitle = itemSubtitle(vm.item, shown.Headline)
-	}
-	for _, s := range res.Sources {
-		s.Estimate, s.Low, s.High = conv(s.Estimate), conv(s.Low), conv(s.High)
-		vm.Rows = upsertRow(vm.Rows, rowFor(s))
-	}
-}
-
-// setUnit switches the display unit. It returns false (changing nothing) when
-// there is no final result, no rates, the unit is already shown, or the
-// headline cannot be converted.
-func (vm *viewModel) setUnit(u price.Unit) bool {
-	if vm.res == nil || vm.Error != "" || u == "" || u == vm.Unit || vm.res.Headline.IsZero() {
+// canSwitchUnit reports whether E, C or D can change anything: the headline
+// as printed would change in another unit (a cheap item's "228 per exalted"
+// reads the same in all three).
+func (vm *viewModel) canSwitchUnit() bool {
+	cur, ok := vm.printedIn(vm.Unit)
+	if !ok {
 		return false
 	}
-	if _, ok := vm.Rates.Convert(vm.res.Headline, u); !ok || vm.Rates == (price.Rates{}) {
-		return false
-	}
-	vm.Unit = u
-	vm.refresh()
-	return true
-}
-
-// equivalents is a in the other two units, in the order exalted, chaos, divine.
-// Units without a rate are left out; nil when nothing converts.
-func equivalents(a price.Amount, r price.Rates) []price.Amount {
-	var out []price.Amount
-	for _, u := range []price.Unit{price.UnitExalted, price.UnitChaos, price.UnitDivine} {
-		if u == a.Unit {
-			continue
-		}
-		if c, ok := r.Convert(a, u); ok {
-			out = append(out, c)
+	for _, u := range unitOrder {
+		if m, ok := vm.printedIn(u); ok && m != cur {
+			return true
 		}
 	}
-	return out
+	return false
 }
 
-// ---- listings ----
-
-// maxListingRows bounds the listings shown.
-const maxListingRows = 20
-
-// listingRow is one line of the listings view.
-type listingRow struct {
-	Value      string
-	Match      string // "92%"; "" without a comparison
-	MatchClass string // "high" (>= 80), "mid" (50-79), "low"; "" without a comparison
-	Arrow      string // "▲" better than yours, "▼" worse, "=" about even
-	ArrowClass string // "better", "worse" or ""
-	Age        string
-	Stock      string // bulk exchange offers: "1,200 in stock"
-	Tag        string
-	Dim        bool
-	Strike     bool
-}
-
-// listingHeader is the dim header above the listing rows.
-func listingHeader() []string { return []string{"price", "match", "age"} }
-
-// listingHeaderFor is the header for these entries: bulk-exchange offers
-// (they carry a stock) show "stock" in place of "match".
-func listingHeaderFor(entries []price.Listing) []string {
-	for _, e := range entries {
-		if e.Stock > 0 {
-			return []string{"price", "stock", "age"}
-		}
-	}
-	return listingHeader()
-}
-
-// verdictCounts is how the used listings with an item compare with mine.
-type verdictCounts struct {
-	better, worse, even int
-	first, last         *price.Listing // cheapest and dearest counted (entries are cheapest first)
-}
-
-func (c verdictCounts) total() int { return c.better + c.worse + c.even }
-
-// lean is +1 when at least 75 % are better, -1 when at least 75 % are worse,
-// else 0 (also with fewer than 3 listings counted).
-func (c verdictCounts) lean() int {
-	n := c.total()
+// state is the overlay's current state (spec §8).
+func (vm *viewModel) state() viewState {
 	switch {
-	case n < 3:
-		return 0
-	case c.better*4 >= n*3:
-		return 1
-	case c.worse*4 >= n*3:
-		return -1
+	case vm.noItem:
+		return stateNoItem
+	case vm.Error != "":
+		return stateError
+	case vm.Done && vm.res != nil && !vm.res.Headline.IsZero():
+		return stateFinal
+	case vm.Done:
+		return stateNoPrice
+	}
+	if _, ok := vm.interim(); ok {
+		return statePartial
+	}
+	return stateWaiting
+}
+
+// interimOrder is which source's estimate a partial state shows: the trade
+// search first, then the bulk exchange, then the aggregators.
+var interimOrder = []string{price.SourceTrade, price.SourceExchange, price.SourceNinja, price.SourceScout}
+
+// interim is the source whose estimate a partial state shows: a market
+// source's price, or the trade search's when it has medium or high
+// confidence. A low-confidence trade price is not shown (spec §8: a
+// provisional number that then moves several-fold misleads); an interim
+// without a confidence counts as low.
+func (vm *viewModel) interim() (price.SourceResult, bool) {
+	for _, name := range interimOrder {
+		if s, ok := vm.source(name); ok && showable(s) {
+			return s, true
+		}
+	}
+	return price.SourceResult{}, false
+}
+
+// showable reports whether a source's answer can be shown before the check
+// is done: an estimate without an error, from a market source or with
+// medium or high confidence.
+func showable(s price.SourceResult) bool {
+	if s.Err != nil || s.Estimate.IsZero() {
+		return false
+	}
+	return s.Source != price.SourceTrade || confident(s.Confidence)
+}
+
+// confident reports whether a confidence is enough to show a price before
+// the check is done.
+func confident(c price.Confidence) bool {
+	return c == price.ConfidenceMedium || c == price.ConfidenceHigh
+}
+
+// provisional reports whether the trade search has a price so far that is
+// not shown because its confidence is low (the waiting state stays).
+func (vm *viewModel) provisional() bool {
+	if vm.Done {
+		return false
+	}
+	s, ok := vm.source(price.SourceTrade)
+	return ok && s.Err == nil && !s.Estimate.IsZero() && !confident(s.Confidence)
+}
+
+// source is the latest answer of the named source.
+func (vm *viewModel) source(name string) (price.SourceResult, bool) {
+	for _, s := range vm.sources {
+		if s.Source == name {
+			return s, true
+		}
+	}
+	return price.SourceResult{}, false
+}
+
+// headline is the price shown big, in the display unit, with its basis and
+// the number of listings behind it. ok is false without a price.
+func (vm *viewModel) headline() (a price.Amount, basis price.Basis, source string, listings int, ok bool) {
+	raw, ok := vm.rawHeadline()
+	if !ok {
+		return price.Amount{}, "", "", 0, false
+	}
+	a = raw
+	if vm.Unit != "" && vm.Unit != raw.Unit {
+		if c, ok := vm.rates().Convert(raw, vm.Unit); ok {
+			a = c
+		}
+	}
+	if vm.state() == stateFinal {
+		return a, resultBasis(vm.res), vm.res.HeadlineSource, vm.res.Listings, true
+	}
+	s, _ := vm.interim()
+	return a, vm.interimBasis(s), s.Source, s.Listings, true
+}
+
+// headlineBasis is what the headline means; "" without one.
+func (vm *viewModel) headlineBasis() price.Basis {
+	switch vm.state() {
+	case stateFinal:
+		return resultBasis(vm.res)
+	case statePartial:
+		s, _ := vm.interim()
+		return vm.interimBasis(s)
+	}
+	return price.BasisNone
+}
+
+// interimBasis is what a partial price means: what its update said (the
+// trade source's pool estimate, read like a final result), else the asks
+// of the trade search or a market price.
+func (vm *viewModel) interimBasis(s price.SourceResult) price.Basis {
+	if b := vm.meta[s.Source].Basis; b != price.BasisNone {
+		return b
+	}
+	if s.Source == price.SourceTrade {
+		return price.BasisAsks
+	}
+	return price.BasisMarket
+}
+
+// like is the number of listings like yours behind the headline: the final
+// result's, or the partial price's update's.
+func (vm *viewModel) like() int {
+	switch vm.state() {
+	case stateFinal:
+		return vm.res.Like
+	case statePartial:
+		s, _ := vm.interim()
+		return vm.meta[s.Source].Like
 	}
 	return 0
 }
 
-// countVerdict counts the ListingUsed entries that have an item (bait, dup and
-// above rows are excluded). Zero counts without mine.
-func countVerdict(entries []price.Listing, mine *price.ItemSummary, cmp compareFunc) verdictCounts {
-	var c verdictCounts
-	if mine == nil {
-		return c
+// headlineSig is the precision of the headline (spec §5): an estimate has
+// two significant digits, a market price three.
+func headlineSig(b price.Basis) int {
+	if b == price.BasisMarket {
+		return sigQuoted
 	}
-	if cmp == nil {
-		cmp = price.Compare
-	}
-	for i := range entries {
-		e := &entries[i]
-		if e.Status != price.ListingUsed || e.Item == nil {
-			continue
-		}
-		cc := cmp(mine, e.Item)
-		if cc.Incomparable {
-			continue
-		}
-		switch cc.Direction() {
-		case 1:
-			c.better++
-		case -1:
-			c.worse++
-		default:
-			c.even++
-		}
-		if c.first == nil {
-			c.first = e
-		}
-		c.last = e
-	}
-	return c
+	return sigEstimate
 }
 
-// listingVerdict summarises the used listings that have an item against
-// mine: "vs yours: 7 ▲ better · 0 ▼ worse · 0 = even", plus " — yours likely
-// under <cheapest>" / "over <dearest>" when at least 75 % are better / worse.
-// "" without mine or with fewer than 3 such listings.
-func listingVerdict(entries []price.Listing, mine *price.ItemSummary, cmp compareFunc, unit price.Unit, rates price.Rates) string {
-	c := countVerdict(entries, mine, cmp)
-	if c.total() < 3 {
+// resultBasis is res.Basis; an empty basis with a headline is asks, or market
+// when the headline does not come from the trade search (spec §9).
+func resultBasis(res *price.Result) price.Basis {
+	if res.Basis != price.BasisNone || res.Headline.IsZero() {
+		return res.Basis
+	}
+	if res.HeadlineSource == "" || res.HeadlineSource == price.SourceTrade {
+		return price.BasisAsks
+	}
+	return price.BasisMarket
+}
+
+// rarityQuest is the rarity of quest items ("Rarity: Quest"); the parser
+// has no constant for it.
+const rarityQuest parser.Rarity = "Quest"
+
+// quest reports whether the item is a quest item, which cannot be traded
+// (decided from its rarity, before and whatever the price check says).
+func (vm *viewModel) quest() bool { return vm.item != nil && vm.item.Rarity == rarityQuest }
+
+// tradeURL is the trade site search to open: Result.TradeURL, else a trade
+// source's own search page (also while the check is still running); none
+// for a quest item.
+func (vm *viewModel) tradeURL() string {
+	if vm.Error != "" || vm.quest() {
 		return ""
 	}
-	out := fmt.Sprintf("vs yours: %d ▲ better · %d ▼ worse · %d = even", c.better, c.worse, c.even)
-	switch c.lean() {
-	case 1:
-		out += " — yours likely under " + listingValue(*c.first, unit, rates)
-	case -1:
-		out += " — yours likely over " + listingValue(*c.last, unit, rates)
+	if vm.res != nil && vm.res.TradeURL != "" {
+		return vm.res.TradeURL
 	}
-	return out
-}
-
-// verdictSummary is the one-line verdict shown under the headline, only when
-// the listings lean 75 % one way: "most listings beat yours — likely under
-// 2.00 divine" / "yours beats most listings — likely over 10.0 divine".
-func verdictSummary(entries []price.Listing, mine *price.ItemSummary, cmp compareFunc, unit price.Unit, rates price.Rates) string {
-	c := countVerdict(entries, mine, cmp)
-	switch c.lean() {
-	case 1:
-		return "most listings beat yours — likely under " + listingValue(*c.first, unit, rates)
-	case -1:
-		return "yours beats most listings — likely over " + listingValue(*c.last, unit, rates)
+	for _, s := range vm.sources {
+		if (s.Source == price.SourceTrade || s.Source == price.SourceExchange) &&
+			strings.HasPrefix(s.URL, "https://www.pathofexile.com/trade2/") {
+			return s.URL
+		}
 	}
 	return ""
 }
 
-// Approximate pixel heights of the listing grid, to tell how many rows fit in
-// listingsMaxHeight without measuring.
-const (
-	listingRowPx  = 20
-	listingHeadPx = 14
-)
-
-// hiddenRows is how many of n listing rows are below the fold of the
-// scrolled list.
-func hiddenRows(n int) int {
-	fit := (listingsMaxHeight - listingHeadPx) / listingRowPx
-	if n <= fit {
-		return 0
+// mine is the user's item as compared with listings; nil before the result.
+func (vm *viewModel) mine() *price.ItemSummary {
+	if vm.res == nil {
+		return nil
 	}
-	return n - fit
+	return vm.res.Mine
 }
 
-func hiddenRowsText(n int) string {
-	if n <= 0 {
-		return ""
+// leagueName is the league the prices are for.
+func (vm *viewModel) leagueName() string {
+	if vm.res != nil && vm.res.League != "" {
+		return vm.res.League
 	}
-	return fmt.Sprintf("scroll for %d more", n)
+	return vm.league
 }
 
-// matchClass is the colour class of a match fraction.
-func matchClass(m float64) string {
-	switch p := math.Round(m * 100); {
-	case p >= 80:
-		return "high"
-	case p >= 50:
-		return "mid"
-	}
-	return "low"
+// newMode reports whether the result comes from a build that fills the
+// overlay's content model: it has a Basis, or no price (spec §9: only an
+// empty Basis with a headline is an older result; price.BasisNone also means
+// "no price"). Such a result shows only Cautions as cautions and only
+// Diagnostics in Details; an older one's Warnings stand in for cautions.
+func (vm *viewModel) newMode() bool {
+	return vm.res != nil && (vm.res.Basis != price.BasisNone || vm.res.Headline.IsZero())
 }
 
-// primaryEntries are the listings of the primary source: trade, else exchange.
-func primaryEntries(sources []price.SourceResult) []price.Listing {
-	for _, name := range []string{price.SourceTrade, price.SourceExchange} {
-		for _, s := range sources {
-			if s.Source == name && len(s.Entries) > 0 {
-				return s.Entries
-			}
-		}
-	}
-	return nil
+// ---- band ----
+
+// bandView is the header band (spec §6.1): the item's name in its rarity
+// colour and, at the right, what a trader needs to identify it.
+type bandView struct {
+	Title     string
+	Rarity    string   // CSS class: rare, unique, magic, normal, currency, gem
+	Base      string   // base type when Title is a name of its own; ellipsized first
+	Facts     []string // "level 75", "20% quality", "stack of 8", ...
+	Corrupted string   // "corrupted" / "twice corrupted", in Rust
+	Plain     bool     // no item: the band reads "pricerth" in Ash
 }
 
-func (vm *viewModel) hasListings() bool { return vm.Done && vm.Error == "" && len(vm.entries) > 0 }
-
-// toggleListings flips the listings view; false when there is nothing to show.
-func (vm *viewModel) toggleListings() bool {
-	if !vm.hasListings() {
-		return false
+// text is the right half as one comma list.
+func (b bandView) text() string {
+	var parts []string
+	if b.Base != "" {
+		parts = append(parts, b.Base)
 	}
-	vm.ListingsOpen = !vm.ListingsOpen
-	return true
+	parts = append(parts, b.Facts...)
+	if b.Corrupted != "" {
+		parts = append(parts, b.Corrupted)
+	}
+	return strings.Join(parts, ", ")
 }
 
-func listingsToggleText(n int, open bool) string {
-	if open {
-		return fmt.Sprintf("Listings (%d) ▾", n)
+func (vm *viewModel) band() bandView {
+	it := vm.item
+	if it == nil || vm.noItem {
+		return bandView{Title: "pricerth", Plain: true}
 	}
-	return fmt.Sprintf("Listings (%d) ▸", n)
-}
-
-// ageText is a compact age: now, 12m, 3h, 2d.
-func ageText(d time.Duration) string {
+	b := bandView{Title: it.DisplayName(), Rarity: rarityClass(it.Rarity)}
+	if b.Title == "" {
+		b.Title = "Unknown item"
+	}
+	if it.Name != "" && it.BaseType != "" && it.BaseType != it.Name {
+		b.Base = it.BaseType
+	}
 	switch {
-	case d < time.Minute:
-		return "now"
-	case d < time.Hour:
-		return fmt.Sprintf("%dm", int(d/time.Minute))
-	case d < 24*time.Hour:
-		return fmt.Sprintf("%dh", int(d/time.Hour))
+	case it.IsGem():
+		if it.GemLevel > 0 {
+			b.Facts = append(b.Facts, fmt.Sprintf("level %d", it.GemLevel))
+		}
+		if it.GemSockets > 0 { // support sockets, next to the level
+			b.Facts = append(b.Facts, plural(it.GemSockets, "socket", "sockets"))
+		}
+	case it.IsCurrency():
+	case it.IsWaystone() && it.WaystoneTier > 0 && !strings.Contains(it.BaseType, "(Tier "):
+		b.Facts = append(b.Facts, fmt.Sprintf("tier %d", it.WaystoneTier))
+	case it.ItemLevel > 0:
+		b.Facts = append(b.Facts, fmt.Sprintf("level %d", it.ItemLevel))
 	}
-	return fmt.Sprintf("%dd", int(d/(24*time.Hour)))
+	if it.Quality > 0 && !it.IsCurrency() {
+		b.Facts = append(b.Facts, fmt.Sprintf("%d%% quality", it.Quality))
+	}
+	// Sockets only above the class maximum (a Vaal Orb's or an exceptional
+	// drop's): an ordinary count is no fact worth the room.
+	if trade.ExtraSockets(it.Class, it.RuneSockets) > 0 {
+		b.Facts = append(b.Facts, plural(it.RuneSockets, "socket", "sockets"))
+	}
+	if n := trade.TabletUses(it); n > 0 {
+		b.Facts = append(b.Facts, plural(n, "use", "uses"))
+	}
+	if it.StackSize > 1 {
+		b.Facts = append(b.Facts, fmt.Sprintf("stack of %d", it.StackSize))
+	}
+	if it.Exceptional {
+		b.Facts = append(b.Facts, "exceptional")
+	}
+	if it.Unidentified {
+		b.Facts = append(b.Facts, "unidentified")
+	}
+	if it.Mirrored {
+		b.Facts = append(b.Facts, "mirrored")
+	}
+	if it.Sanctified {
+		b.Facts = append(b.Facts, "sanctified")
+	}
+	switch {
+	case it.TwiceCorrupted:
+		b.Corrupted = "twice corrupted"
+	case it.Corrupted:
+		b.Corrupted = "corrupted"
+	}
+	return b
 }
 
-// plainNumber formats a listed amount without trailing zeros.
-func plainNumber(v float64) string {
-	return strconv.FormatFloat(v, 'f', -1, 64)
+// rarityClass is the CSS class for an item's rarity. Cards and other
+// stackables share the currency colour; anything unknown is normal.
+func rarityClass(r parser.Rarity) string {
+	switch r {
+	case parser.RarityUnique:
+		return "unique"
+	case parser.RarityRare:
+		return "rare"
+	case parser.RarityMagic:
+		return "magic"
+	case parser.RarityGem:
+		return "gem"
+	case parser.RarityCurrency, parser.RarityCard:
+		return "currency"
+	}
+	return "normal"
 }
 
-// listingRows builds the listings view rows (at most maxListingRows) with
-// values in unit. With mine and an entry Item, cmp (price.Compare when nil)
-// gives the match % and the better/worse arrow.
-func listingRows(entries []price.Listing, mine *price.ItemSummary, cmp compareFunc, unit price.Unit, rates price.Rates, now time.Time) []listingRow {
-	if len(entries) > maxListingRows {
-		entries = entries[:maxListingRows]
-	}
-	if cmp == nil {
-		cmp = price.Compare
-	}
-	rows := make([]listingRow, 0, len(entries))
-	for _, e := range entries {
-		r := listingRow{Value: "—"}
-		if e.Status != price.ListingUnpriced {
-			r.Value = listingValue(e, unit, rates)
-		}
-		if !e.Indexed.IsZero() {
-			r.Age = ageText(now.Sub(e.Indexed))
-		}
-		if e.Stock > 0 {
-			r.Stock = thousands(int64(e.Stock)) + " in stock"
-		}
-		incomparable := e.Status == price.ListingIncomparable
-		if mine != nil && e.Item != nil {
-			c := cmp(mine, e.Item)
-			incomparable = incomparable || c.Incomparable
-			r.Match = fmt.Sprintf("%d%%", int(math.Round(c.Match*100)))
-			r.MatchClass = matchClass(c.Match)
-			switch c.Direction() {
-			case 1:
-				r.Arrow, r.ArrowClass = "▲", "better"
-			case -1:
-				r.Arrow, r.ArrowClass = "▼", "worse"
-			default:
-				r.Arrow = "="
-			}
-		}
-		if incomparable {
-			// Lacks a key mod of yours: not comparable, no direction.
-			r.Match, r.MatchClass, r.Arrow, r.ArrowClass = "✗", "low", "", ""
-			r.Dim, r.Tag = true, "no key mod"
-		}
-		switch e.Status {
-		case price.ListingAbove:
-			r.Dim = true
-		case price.ListingBait:
-			r.Dim, r.Strike, r.Tag = true, true, "bait"
-		case price.ListingDuplicate:
-			r.Dim, r.Tag = true, "dup"
-		case price.ListingUnpriced:
-			r.Dim, r.Tag = true, "?"
-		}
-		rows = append(rows, r)
-	}
-	return rows
-}
+// ---- sources ----
 
-// listingValue is the listing's price in unit; as listed when it cannot be
-// converted (no rate), "—" when it has no usable price.
-func listingValue(e price.Listing, unit price.Unit, rates price.Rates) string {
-	if e.Divine > 0 {
-		if unit == "" {
-			unit = price.UnitDivine
-		}
-		if a, ok := rates.FromDivine(e.Divine, unit); ok {
-			return a.String()
-		}
-	}
-	switch u := price.Unit(e.Currency); u {
-	case price.UnitDivine, price.UnitExalted, price.UnitChaos:
-		return price.Amount{Value: e.Amount, Unit: u}.String()
-	}
-	return "—"
-}
-
-// hasPrice reports whether a headline price is available.
-func (vm *viewModel) hasPrice() bool { return vm.Done && vm.Error == "" && !vm.Headline.IsZero() }
-
-// ---- rows ----
-
-// sourceOrder fixes the row order so rows do not jump around as updates arrive.
+// sourceOrder fixes the order of the sources so lines do not jump around as
+// updates arrive.
 var sourceOrder = map[string]int{
 	price.SourceTrade:    0,
 	price.SourceExchange: 1,
@@ -502,26 +681,26 @@ func orderOf(source string) int {
 	return len(sourceOrder)
 }
 
-// upsertRow replaces the row with the same source or inserts r at its
+// upsertSource replaces the answer of the same source or inserts s at its
 // canonical position (unknown sources go last, in arrival order).
-func upsertRow(rows []sourceRow, r sourceRow) []sourceRow {
-	for i := range rows {
-		if rows[i].Source == r.Source {
-			rows[i] = r
-			return rows
+func upsertSource(srcs []price.SourceResult, s price.SourceResult) []price.SourceResult {
+	for i := range srcs {
+		if srcs[i].Source == s.Source {
+			srcs[i] = s
+			return srcs
 		}
 	}
-	pos := len(rows)
-	for i := range rows {
-		if orderOf(rows[i].Source) > orderOf(r.Source) {
+	pos := len(srcs)
+	for i := range srcs {
+		if orderOf(srcs[i].Source) > orderOf(s.Source) {
 			pos = i
 			break
 		}
 	}
-	rows = append(rows, sourceRow{})
-	copy(rows[pos+1:], rows[pos:])
-	rows[pos] = r
-	return rows
+	srcs = append(srcs, price.SourceResult{})
+	copy(srcs[pos+1:], srcs[pos:])
+	srcs[pos] = s
+	return srcs
 }
 
 // sourceLabel is the display name of a source.
@@ -537,71 +716,15 @@ func sourceLabel(source string) string {
 		return "poe2scout"
 	case "":
 		return "?"
-	default:
-		return source
 	}
+	return source
 }
 
-// rowFor converts a source result into a row.
-func rowFor(s price.SourceResult) sourceRow {
-	r := sourceRow{Source: s.Source, Label: sourceLabel(s.Source), Confidence: s.Confidence, Note: s.Note}
-	switch {
-	case s.Err != nil:
-		r.Status = rowFailed
-		r.Price = "—"
-		r.Detail = shortError(s.Err, s.Source)
-		r.Tooltip = s.Err.Error()
-	case s.Estimate.IsZero():
-		r.Status = rowEmpty
-		r.Price = "—"
-		r.Detail = "no price"
-		if s.Total > 0 || s.Listings > 0 {
-			r.Detail = listingsText(s.Listings, s.Total)
-		}
-	default:
-		r.Status = rowOK
-		r.Price = s.Estimate.String()
-		if s.Listings > 0 || s.Total > 0 {
-			r.Detail = compactListings(s.Listings, s.Total)
-		}
-		if rng := rangeText(s.Low, s.High); rng != "" {
-			r.Tooltip = "range " + rng
-		}
-	}
-	return r
-}
-
-// listingsText formats "12 listings" or "12 of 340 listings".
-func listingsText(n, total int) string {
-	noun := "listings"
-	switch {
-	case total > n && n > 0:
-		return fmt.Sprintf("%d of %d %s", n, total, noun)
-	case n == 0 && total > 0:
-		if total == 1 {
-			noun = "listing"
-		}
-		return fmt.Sprintf("%d %s", total, noun)
-	}
-	if n == 1 {
-		noun = "listing"
-	}
-	return fmt.Sprintf("%d %s", n, noun)
-}
-
-// compactListings is the short form used in source rows: "14/63 listings".
-func compactListings(n, total int) string {
-	if total > n && n > 0 {
-		return fmt.Sprintf("%d/%d listings", n, total)
-	}
-	return listingsText(n, total)
-}
-
-// maxErrorChars bounds the error text shown in a row.
+// maxErrorChars bounds an error shown on one line.
 const maxErrorChars = 42
 
 // shortError returns the first line of err, without a redundant "source: "
-// prefix, trimmed to fit a row.
+// prefix, trimmed to fit a line.
 func shortError(err error, source string) string {
 	if err == nil {
 		return ""
@@ -638,213 +761,4 @@ func truncate(s string, n int) string {
 	return strings.TrimSpace(string(r[:n-1])) + "…"
 }
 
-// ---- final result ----
-
-// headlineParts splits an amount into the number and the unit for display,
-// e.g. "1.50 divine" -> ("1.50", "divine"). The text is Amount.String().
-func headlineParts(a price.Amount) (value, unit string) {
-	s := a.String()
-	if i := strings.IndexByte(s, ' '); i >= 0 {
-		return s[:i], s[i+1:]
-	}
-	return s, ""
-}
-
-// rangeText formats a low–high range: "0.80–2.10 divine" for one unit,
-// "50.0 exalted – 1.20 divine" across units, "" when unknown or degenerate.
-func rangeText(low, high price.Amount) string {
-	switch {
-	case low.IsZero() && high.IsZero():
-		return ""
-	case low.IsZero():
-		return "up to " + high.String()
-	case high.IsZero():
-		return "from " + low.String()
-	}
-	if low.Unit == high.Unit {
-		lv, _ := headlineParts(low)
-		hv, _ := headlineParts(high)
-		if lv == hv {
-			return ""
-		}
-		return lv + "–" + hv + " " + string(low.Unit)
-	}
-	return low.String() + " – " + high.String()
-}
-
-// summaryLine is the small line under the headline: the range, then the
-// listings backing the headline (Result.Listings). Sources that have no
-// listing count (poe.ninja, poe2scout) are named instead ("via poe.ninja");
-// the count of another source is never borrowed.
-func summaryLine(res *price.Result) string {
-	if res == nil {
-		return ""
-	}
-	var parts []string
-	if r := rangeText(res.Low, res.High); r != "" {
-		parts = append(parts, r)
-	}
-	switch {
-	case res.Listings > 0:
-		parts = append(parts, listingsText(res.Listings, 0))
-	case res.HeadlineSource != "" && !res.Headline.IsZero():
-		parts = append(parts, "via "+sourceLabel(res.HeadlineSource))
-	}
-	return strings.Join(parts, " · ")
-}
-
-// cheapThreshold is the exalted value below which the overlay also shows how
-// many items one exalted buys.
-const cheapThreshold = 0.1
-
-// maxPerUnit bounds the "per exalted" count; anything cheaper is noise.
-const maxPerUnit = 1e12
-
-// perUnitText is "≈ 228 per exalted" for items worth less than 0.1 exalted
-// (hard to read as 0.00438), else "".
-func perUnitText(a price.Amount) string {
-	v := a.Value
-	if a.Unit != price.UnitExalted || math.IsNaN(v) || math.IsInf(v, 0) || !(v > 0 && v < cheapThreshold) {
-		return ""
-	}
-	per := 1 / v
-	if math.IsInf(per, 0) || per > maxPerUnit {
-		return ""
-	}
-	return "≈ " + thousands(int64(math.Round(per))) + " per exalted"
-}
-
-// thousands formats n with "," separators: 1234567 -> "1,234,567". Safe for
-// every int64, including math.MinInt64.
-func thousands(n int64) string {
-	sign, u := "", uint64(n)
-	if n < 0 {
-		sign, u = "-", uint64(-(n+1))+1 // |n| without overflowing for MinInt64
-	}
-	s := strconv.FormatUint(u, 10)
-	for i := len(s) - 3; i > 0; i -= 3 {
-		s = s[:i] + "," + s[i:]
-	}
-	return sign + s
-}
-
-// stackTotal is the price of the whole stack in the headline's unit, e.g.
-// "≈ 0.035 exalted total" for 8 × 0.00438 exalted; "" when not applicable.
-func stackTotal(stack int, headline price.Amount) string {
-	if stack <= 1 || headline.IsZero() {
-		return ""
-	}
-	total := price.Amount{Value: headline.Value * float64(stack), Unit: headline.Unit}
-	return "≈ " + total.String() + " total"
-}
-
-// confidenceText is the label for a confidence level ("" for none).
-func confidenceText(c price.Confidence) string {
-	switch c {
-	case price.ConfidenceHigh:
-		return "high confidence"
-	case price.ConfidenceMedium:
-		return "medium confidence"
-	case price.ConfidenceLow:
-		return "low confidence"
-	}
-	return ""
-}
-
-// ---- header ----
-
-// itemSubtitle is the small line under the item name: the base type when the
-// name is a rare/unique name, plus class-specific facts. For a stack with a
-// known headline (price per item) it adds the stack's total.
-func itemSubtitle(item *parser.Item, headline price.Amount) string {
-	var parts []string
-	if item.Name != "" && item.BaseType != "" && item.BaseType != item.Name {
-		parts = append(parts, item.BaseType)
-	}
-	switch {
-	case item.IsWaystone() && item.WaystoneTier > 0 && !strings.Contains(item.BaseType, "(Tier "):
-		parts = append(parts, fmt.Sprintf("tier %d", item.WaystoneTier))
-	case item.IsGem() && item.GemLevel > 0:
-		parts = append(parts, fmt.Sprintf("level %d", item.GemLevel))
-	case item.StackSize > 1:
-		parts = append(parts, fmt.Sprintf("stack of %d", item.StackSize))
-		if t := stackTotal(item.StackSize, headline); t != "" {
-			parts = append(parts, t)
-		}
-	}
-	if item.ItemLevel > 0 && !item.IsCurrency() && !item.IsGem() {
-		parts = append(parts, fmt.Sprintf("ilvl %d", item.ItemLevel))
-	}
-	if item.Quality > 0 && !item.IsCurrency() {
-		parts = append(parts, fmt.Sprintf("%d%% quality", item.Quality))
-	}
-	return strings.Join(parts, " · ")
-}
-
-// itemFlags are the item states worth a badge.
-func itemFlags(item *parser.Item) []string {
-	var f []string
-	switch {
-	case item.TwiceCorrupted:
-		f = append(f, "Twice Corrupted")
-	case item.Corrupted:
-		f = append(f, "Corrupted")
-	}
-	if item.Sanctified {
-		f = append(f, "Sanctified")
-	}
-	if item.Mirrored {
-		f = append(f, "Mirrored")
-	}
-	if item.FracturedItem {
-		f = append(f, "Fractured")
-	}
-	if item.Unidentified {
-		f = append(f, "Unidentified")
-	}
-	return f
-}
-
-// rarityClass is the CSS class for an item's rarity.
-func rarityClass(r parser.Rarity) string {
-	switch r {
-	case parser.RarityUnique:
-		return "unique"
-	case parser.RarityRare:
-		return "rare"
-	case parser.RarityMagic:
-		return "magic"
-	case parser.RarityGem:
-		return "gem"
-	case parser.RarityCurrency:
-		return "currency"
-	case parser.RarityCard:
-		return "card"
-	case parser.RarityNormal:
-		return "normal"
-	}
-	return "plain"
-}
-
-// confidenceClass is the CSS class for a confidence level.
-func confidenceClass(c price.Confidence) string {
-	switch c {
-	case price.ConfidenceHigh:
-		return "conf-high"
-	case price.ConfidenceMedium:
-		return "conf-medium"
-	case price.ConfidenceLow:
-		return "conf-low"
-	}
-	return "conf-none"
-}
-
-// footerHint tells the user how to close the overlay.
-func footerHint(opts Options, hasURL bool) string {
-	parts := []string{"e/c/d units", "L listings"}
-	if hasURL {
-		parts = append(parts, "O trade site")
-	}
-	parts = append(parts, "Esc / right-click to close")
-	return strings.Join(parts, " · ")
-}
+func itoa(n int) string { return strconv.Itoa(n) }

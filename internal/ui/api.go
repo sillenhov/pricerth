@@ -1,9 +1,5 @@
 package ui
 
-// CONTRACT FILE — shared by the UX worker and the controller (main.go).
-// Owner: UX. Functions and fields may be ADDED. Do not rename or remove anything
-// here without telling the controller.
-
 import (
 	"fmt"
 	"os"
@@ -19,25 +15,48 @@ type Options struct {
 	CloseDistance    int    // pixels; 0 = 50
 	Position         string // "cursor" (default) or "fixed"
 	FixedX, FixedY   int    // used when Position == "fixed" (global layout coordinates, as hyprctl reports them)
-	League           string // shown in the footer
+	League           string // shown in the Details panel until the result names one
 
 	// AutoClose closes the overlay after this long; 0 = stay open until closed.
 	AutoClose time.Duration
 	// Debug logs the hyprctl commands used for positioning to stderr.
 	Debug bool
 
-	// StartUnit and StartListings show the overlay already switched to a unit
-	// and with the listings expanded, once the final result arrives (cmd/uidemo,
-	// for screenshots). Zero values leave the defaults.
-	StartUnit     price.Unit
-	StartListings bool
-	// DemoTooltip (1-based entry index, 0 = off) renders that listing's tooltip
-	// inline under the listings, for screenshots without hovering.
+	// StartUnit, StartListings, StartDetails and StartCrafts show the
+	// overlay already switched to a unit and with that panel open, once the
+	// final result arrives (cmd/uidemo, for screenshots). Zero values leave
+	// the defaults.
+	StartUnit      price.Unit
+	StartListings  bool
+	StartDetails   bool
+	StartCrafts    bool
+	StartCraftPage int // 1-based selection for a demo after the advisor finishes
+	// DemoTooltip (1-based, 0 = off) renders a tooltip beside the open
+	// panel, for screenshots without hovering: the n-th listing row's
+	// comparison (Listings, in panel order), or the n-th step row's details
+	// (Crafts, with StartCrafts).
 	DemoTooltip int
 	// DemoPNG, when set, renders the window content to this PNG file once the
 	// final result is shown, then closes the overlay (cmd/uidemo -png, run
 	// under GTK broadway so nothing appears on the desktop).
 	DemoPNG string
+	// DemoPNGAt, when set with DemoPNG, renders the PNG this long after the
+	// window opens instead of after the final result (or the craft
+	// advisor's answer): for the waiting and partial states, and crafts
+	// results so far.
+	DemoPNGAt time.Duration
+
+	// Crafts, when set, offers craft advice: the S action and the Crafts
+	// panel (overlay spec §7.3), once the check is done with a result. The
+	// overlay calls it in a goroutine when the panel opens and keeps its
+	// answer; it calls it again on a later opening only when the answer was
+	// empty or asked for a retry. See CraftsFunc.
+	Crafts       CraftsFunc
+	Targets      TargetsFunc
+	StartTargets bool     // open the desired-mod planner for an offline preview
+	DemoGoals    []string // initial search matches for StartTargets
+	DemoQuery    string
+	TargetBudget float64 // in divine orbs, zero for no cap
 	// DemoCompare replaces price.Compare (cmd/uidemo only).
 	DemoCompare func(mine, theirs *price.ItemSummary) price.Comparison
 }
@@ -64,17 +83,19 @@ const DefaultCloseDistance = 50
 // arrive on updates and the combined result arrives on final. It blocks until the
 // overlay is closed. Either channel may be closed by the sender when done.
 //
-// The window first shows the item name and "checking prices…", adds one row per
-// source as each Update arrives, and shows the headline price, range, listing
-// count, confidence, warnings and an "Open on trade site" button when the final
+// The window first shows the item's band and "Checking prices…", shows a
+// price as soon as a source has one, and the full answer (headline, meaning,
+// asking prices, trust, cautions) with its actions when the final
 // Result arrives. All GTK calls run on the GTK main loop.
 func Show(item *parser.Item, updates <-chan price.Update, final <-chan *price.Result, opts Options) {
 	if refusePNG(opts) {
 		return
 	}
-	defer claimDefault()()
-	o := newOverlay(newViewModel(item, opts.League), opts)
-	o.run(func() { go o.consume(updates, final) })
+	vm := newViewModel(item, opts.League)
+	vm.cmp = opts.DemoCompare
+	vm.crafts = opts.Crafts != nil
+	vm.targets = opts.Targets != nil
+	runUI(vm, updates, final, opts)
 }
 
 // ShowError shows an error-only overlay and blocks until it is closed.
@@ -82,7 +103,5 @@ func ShowError(err error, opts Options) {
 	if refusePNG(opts) {
 		return
 	}
-	defer claimDefault()()
-	o := newOverlay(errorViewModel(err, opts.League), opts)
-	o.run(nil)
+	runUI(errorViewModel(err, opts.League), nil, nil, opts)
 }

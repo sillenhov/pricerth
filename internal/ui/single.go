@@ -2,11 +2,6 @@ package ui
 
 import (
 	"math"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-	"syscall"
 	"time"
 )
 
@@ -42,7 +37,12 @@ type closeInput struct {
 	Prev           rect // window before its last change
 	HavePrev       bool
 	SinceChange    time.Duration // since the window rectangle last changed
-	Dist           int
+	// Shrunk is the area the window covered before it shrank (a panel
+	// closed under the pointer); it counts as inside until the pointer is in
+	// the window again (spec §7), with no time limit.
+	Shrunk     rect
+	HaveShrunk bool
+	Dist       int
 }
 
 // closeDecision decides whether the overlay closes this tick: only when the
@@ -60,13 +60,41 @@ func closeDecision(in closeInput) bool {
 		!shouldClose(in.CX, in.CY, in.StartX, in.StartY, in.Prev, true, in.Dist) {
 		return false
 	}
+	if in.HaveShrunk && !shouldClose(in.CX, in.CY, in.StartX, in.StartY, in.Shrunk, true, in.Dist) {
+		return false
+	}
 	return true
+}
+
+// shrinkArea keeps the area the window covered before it shrank: when the
+// window goes from before to after and gets narrower or shorter, before is
+// added to the area so far.
+func shrinkArea(area rect, have bool, before, after rect) (rect, bool) {
+	if after.W >= before.W && after.H >= before.H {
+		return area, have
+	}
+	if !have {
+		return before, true
+	}
+	return unionRect(area, before), true
+}
+
+// unionRect is the smallest rectangle holding a and b.
+func unionRect(a, b rect) rect {
+	x0, y0 := min(a.X, b.X), min(a.Y, b.Y)
+	x1, y1 := max(a.X+a.W, b.X+b.W), max(a.Y+a.H, b.Y+b.H)
+	return rect{x0, y0, x1 - x0, y1 - y0}
 }
 
 // stickyState decides when the window's placement becomes sticky (keep the
 // top-left, only clamp). Stickiness starts after the placement of a layout that
-// includes the final result; earlier placements follow the cursor.
+// includes the final result, or with the first panel opened (in any state);
+// earlier placements follow the cursor.
 type stickyState struct{ stuck bool }
+
+// panelOpened makes the placement sticky from now on: the layout with the
+// panel keeps the window's top-left (spec §7).
+func (s *stickyState) panelOpened() { s.stuck = true }
 
 // step handles a size event; final says the size was reported after the final
 // result was applied. It returns whether to place sticky.
@@ -86,51 +114,4 @@ func (s *stickyState) idle(finalSeen bool) (act, sticky bool) {
 		return false, s.stuck
 	}
 	return true, s.step(true)
-}
-
-// overlayPidDir is where the running overlay records its pid.
-func overlayPidDir() string {
-	if d := os.Getenv("XDG_RUNTIME_DIR"); d != "" {
-		return filepath.Join(d, "pricerth")
-	}
-	return filepath.Join(os.TempDir(), "pricerth-"+strconv.Itoa(os.Getuid()))
-}
-
-// isPricerthProcess reports whether pid is a running pricerth process.
-func isPricerthProcess(pid int) bool {
-	b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/comm")
-	return err == nil && strings.TrimSpace(string(b)) == "pricerth"
-}
-
-func killTerm(pid int) error { return syscall.Kill(pid, syscall.SIGTERM) }
-
-// claimOverlay makes this process the one open overlay: a previous overlay
-// recorded in dir/overlay.pid is terminated (only if isPricerth confirms it is
-// a pricerth process), then self is recorded. release removes the record while
-// it still names self.
-func claimOverlay(dir string, self int, isPricerth func(pid int) bool, kill func(pid int) error) (release func(), err error) {
-	file := filepath.Join(dir, "overlay.pid")
-	if b, rerr := os.ReadFile(file); rerr == nil {
-		if pid, perr := strconv.Atoi(strings.TrimSpace(string(b))); perr == nil && pid > 1 && pid != self && isPricerth(pid) {
-			_ = kill(pid)
-		}
-	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return func() {}, err
-	}
-	if err := os.WriteFile(file, []byte(strconv.Itoa(self)), 0o600); err != nil {
-		return func() {}, err
-	}
-	return func() {
-		if b, err := os.ReadFile(file); err == nil && strings.TrimSpace(string(b)) == strconv.Itoa(self) {
-			os.Remove(file)
-		}
-	}, nil
-}
-
-// claimDefault claims the overlay slot with the real process checks; errors are
-// ignored (a missing runtime dir must not stop the overlay).
-func claimDefault() (release func()) {
-	release, _ = claimOverlay(overlayPidDir(), os.Getpid(), isPricerthProcess, killTerm)
-	return release
 }

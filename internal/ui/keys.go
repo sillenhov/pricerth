@@ -1,3 +1,5 @@
+//go:build !windows
+
 package ui
 
 import (
@@ -6,32 +8,19 @@ import (
 	"pricerth/internal/price"
 )
 
-// keyCommand is what an overlay key press asks for.
-type keyCommand int
+// chordMods are the modifiers that make a key press a shortcut, not an
+// overlay command: the next check's Ctrl+C must not read as C (chaos).
+// Shift and Caps Lock do not count (Q and q both close).
+const chordMods = gdk.ControlMask | gdk.AltMask | gdk.SuperMask | gdk.MetaMask | gdk.HyperMask
 
-const (
-	keyNone keyCommand = iota
-	keyClose
-	keyTradeSite
-	keyUnit
-	keyListings
-)
-
-// keyAction maps a key press to a command; unit is set for keyUnit.
-func keyAction(keyval uint) (cmd keyCommand, unit price.Unit) {
-	switch keyval {
-	case gdk.KEY_Escape, gdk.KEY_q:
-		return keyClose, ""
-	case gdk.KEY_o, gdk.KEY_O: // not Enter: that is PoE2's chat key
-		return keyTradeSite, ""
-	case gdk.KEY_e, gdk.KEY_E:
-		return keyUnit, price.UnitExalted
-	case gdk.KEY_c, gdk.KEY_C:
-		return keyUnit, price.UnitChaos
-	case gdk.KEY_d, gdk.KEY_D:
-		return keyUnit, price.UnitDivine
-	case gdk.KEY_l, gdk.KEY_L:
-		return keyListings, ""
+// keyAction maps a key press, with the modifiers held, to a command; unit
+// is set for keyUnit. A press with Ctrl, Alt or Super held is keyNone.
+func keyAction(keyval uint, state gdk.ModifierType) (cmd keyCommand, unit price.Unit) {
+	if state&chordMods != 0 {
+		return keyNone, ""
 	}
-	return keyNone, ""
+	if keyval == gdk.KEY_Escape {
+		keyval = 27
+	}
+	return ordinaryKey(keyval)
 }

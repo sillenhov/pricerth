@@ -1,0 +1,412 @@
+//go:build !windows
+
+package ui
+
+import (
+	"pricerth/internal/price"
+	"strings"
+	"time"
+
+	"github.com/diamondburned/gotk4/pkg/glib/v2"
+	"github.com/diamondburned/gotk4/pkg/gtk/v4"
+	"github.com/diamondburned/gotk4/pkg/pango"
+)
+
+// GTK widget builders for the three blocks: band, answer, actions (overlay
+// spec §6). The window's content is rebuilt from the view model on every
+// change; the panels are in view_panels.go, the price table in view_asks.go.
+
+// animationsEnabled reports GTK's gtk-enable-animations setting.
+func animationsEnabled() bool {
+	s := gtk.SettingsGetDefault()
+	if s == nil {
+		return true
+	}
+	on, ok := s.ObjectProperty("gtk-enable-animations").(bool)
+	return !ok || on
+}
+
+// render replaces the window content with a fresh widget tree built from vm.
+func (o *overlay) render() {
+	vm := o.vm
+	// The open panel keeps its scroll position; another panel starts at
+	// the top. Only this render's scrolled window stores the position.
+	if vm.Panel != o.scrollPanel {
+		o.scrollPanel, o.scrollValue = vm.Panel, 0
+	}
+	o.scrollGen++
+	o.afterLayout = nil
+	o.forgetTip()
+	o.demoRow = nil
+	o.targetView = nil
+	root := gtk.NewBox(gtk.OrientationVertical, 0)
+	root.AddCSSClass("overlay")
+	o.tipParent = root
+	root.Append(o.bandWidget())
+	root.Append(o.answerWidget())
+	if acts := vm.actions(); len(acts) > 0 {
+		root.Append(o.actionsWidget(acts))
+	}
+	width := overlayWidth
+	if vm.Panel != panelNone {
+		width = overlayWideWidth
+		if vm.Panel == panelTargets {
+			width = o.targetsWidth()
+		}
+		_, header, _, _ := root.Measure(gtk.OrientationVertical, width)
+		root.Append(o.panelWidget(panelHeight(o.place, header)))
+	}
+	clamp := clampWidth(root, width)
+	var content gtk.Widgetter = clamp
+	if n := o.opts.DemoTooltip; n > 0 && vm.Panel != panelNone {
+		if tip := o.demoTooltip(n); tip != nil {
+			// Screenshots: the tooltip to the right of the window, level
+			// with the hovered row, as on hover; moved up to end with the
+			// window, as on a monitor (a row scrolled out of view).
+			// Measure each column at its own width. A horizontal box can
+			// overestimate the height of wrapped labels in the other column.
+			pair := gtk.NewGrid()
+			pair.SetColumnSpacing(tipGapPx)
+			pair.Attach(content, 0, 0, 1, 1)
+			tip.SetVAlign(gtk.AlignStart)
+			pair.Attach(tip, 1, 0, 1, 1)
+			content = pair
+			if row := o.demoRow; row != nil {
+				row.AddCSSClass("hovered")
+				o.afterLayout = append(o.afterLayout, func() {
+					if b, ok := row.ComputeBounds(clamp); ok {
+						_, h, _, _ := tip.Measure(gtk.OrientationVertical, tooltipWidth)
+						tip.SetMarginTop(max(min(int(b.Y()), clamp.Height()-h), 0))
+					}
+				})
+			}
+		}
+	}
+	o.window.SetChild(content)
+	if v := o.targetView; v != nil {
+		v.search.GrabFocusWithoutSelecting()
+	}
+}
+
+// clampWidth holds child at exactly width px (more only when its minimum
+// needs it): a scrolled window that never scrolls and does not pass the
+// child's natural width on, so long text ellipsizes or wraps instead of
+// widening the window.
+func clampWidth(child gtk.Widgetter, width int) *gtk.ScrolledWindow {
+	sw := gtk.NewScrolledWindow()
+	sw.AddCSSClass("clamp")
+	sw.SetPolicy(gtk.PolicyNever, gtk.PolicyNever)
+	sw.SetPropagateNaturalWidth(false)
+	sw.SetPropagateNaturalHeight(true)
+	sw.SetSizeRequest(width, -1)
+	sw.SetChild(child)
+	return sw
+}
+
+// ---- band ----
+
+// Keep short names and facts on one line. Measure the actual labels so a
+// long base or a substituted font can never squeeze out item state.
+func (o *overlay) bandWidget() gtk.Widgetter {
+	b := o.vm.band()
+	nameClass := b.Rarity
+	if b.Plain {
+		nameClass = "plain"
+	}
+	name := wrapped(b.Title, "item-name", nameClass)
+	facts := wrapped(b.text(), "band-facts")
+	if b.Corrupted != "" {
+		prefix := strings.TrimSuffix(b.text(), b.Corrupted)
+		facts.SetMarkup(glib.MarkupEscapeText(prefix) + `<span foreground="` + colRust + `" weight="600">` +
+			glib.MarkupEscapeText(b.Corrupted) + "</span>")
+	}
+	// Measure before wrapping to get the complete text width.
+	_, nw, _, _ := name.Measure(gtk.OrientationHorizontal, -1)
+	_, fw, _, _ := facts.Measure(gtk.OrientationHorizontal, -1)
+	stack := nw+fw+12 > overlayWidth-2*padX-2
+	box := gtk.NewBox(gtk.OrientationHorizontal, 12)
+	if stack {
+		box = gtk.NewBox(gtk.OrientationVertical, 1)
+	} else {
+		name.SetVAlign(gtk.AlignBaseline)
+		facts.SetVAlign(gtk.AlignBaseline)
+		facts.SetXAlign(1)
+		facts.SetHExpand(true)
+	}
+	box.AddCSSClass("band")
+	if b.Rarity != "" {
+		box.AddCSSClass(b.Rarity)
+	}
+	box.Append(name)
+	if b.text() != "" {
+		box.Append(facts)
+	}
+	return box
+}
+
+// ---- answer ----
+
+func (o *overlay) answerWidget() gtk.Widgetter {
+	a := o.vm.answer()
+	box := gtk.NewBox(gtk.OrientationVertical, 4)
+	box.AddCSSClass("answer")
+	switch a.Kind {
+	case answerChecking:
+		box.Append(o.progressLine())
+		l := label(a.Sentence, "checking")
+		l.SetMarginTop(8)
+		box.Append(l)
+		if a.Hint != "" { // the trade search's progress, Ash 14
+			box.Append(wrapped(a.Hint, "hint"))
+		}
+	case answerMessage:
+		head := gtk.NewBox(gtk.OrientationHorizontal, 12)
+		title := wrapped(a.Title, "small-headline")
+		title.SetHExpand(true)
+		head.Append(title)
+		closeHint := label("Esc to close", "hint")
+		closeHint.SetVAlign(gtk.AlignStart)
+		head.Append(closeHint)
+		box.Append(head)
+		box.Append(wrapped(a.Sentence, "message"))
+		if a.OwnListing != "" {
+			box.Append(wrapped(a.OwnListing, "meaning"))
+		}
+		if a.Hint != "" {
+			h := wrapped(a.Hint, "hint")
+			h.SetMarginTop(4)
+			box.Append(h)
+		}
+		for _, c := range a.Cautions { // a result without a price (spec §9)
+			box.Append(cautionWidget(c))
+		}
+	case answerPrice:
+		box.Append(o.headlineWidget(a))
+		if a.Meaning != "" {
+			box.Append(wrapped(a.Meaning, "meaning"))
+		}
+		if a.MeaningNext != "" { // the floor state: the meaning moved down a line
+			box.Append(wrapped(a.MeaningNext, "evidence"))
+		}
+		if a.Bound != "" { // a floor or a ceiling: what the "over" or "under" is
+			box.Append(cautionWidget(a.Bound))
+		}
+		if a.OwnListing != "" {
+			box.Append(wrapped(a.OwnListing, "own-ask"))
+		}
+		for _, e := range a.Evidence {
+			box.Append(wrapped(e, "evidence"))
+		}
+		if a.Hint != "" { // a partial price: the trade search's progress, Ash 14
+			box.Append(wrapped(a.Hint, "hint"))
+		}
+		// In Crafts, reserve the height of the comparison tables for the
+		// decision. Keep the current estimate, confidence and cautions.
+		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && len(a.Defences) > 0 {
+			box.Append(comparisonGrid(a.Defences))
+		}
+		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && len(a.Asks.Rows) > 0 {
+			box.Append(askWidget(a.Asks))
+		}
+		if o.vm.res != nil && o.vm.Panel == panelNone {
+			if p := o.vm.res.Suggestions; p != nil && o.vm.estimateText(p.Quick) != o.vm.estimateText(p.Patient) {
+				box.Append(o.priceGuide(p))
+			}
+		}
+		if a.Trust.Show {
+			box.Append(trustWidget(a.Trust))
+		}
+		for _, c := range a.Cautions {
+			box.Append(cautionWidget(c))
+		}
+	}
+	return box
+}
+
+func (o *overlay) priceGuide(p *price.ListingPrices) gtk.Widgetter {
+	row := gtk.NewBox(gtk.OrientationHorizontal, 10)
+	row.SetHomogeneous(true)
+	row.AddCSSClass("asks")
+	for _, pair := range []struct {
+		name   string
+		amount float64
+	}{
+		{"Quick sale", p.Quick}, {"Fair market", p.Fair}, {"Patient sale", p.Patient},
+	} {
+		col := gtk.NewBox(gtk.OrientationVertical, 2)
+		col.Append(wrapped(pair.name, "ask-heading"))
+		col.Append(wrapped(o.vm.estimateText(pair.amount), "ask-price"))
+		row.Append(col)
+	}
+	return row
+}
+
+// headlineWidget is "[qualifier] NUMBER unit" on one baseline, with the
+// other units right-aligned beside it.
+func (o *overlay) headlineWidget(a answerView) gtk.Widgetter {
+	row := gtk.NewBox(gtk.OrientationHorizontal, 8)
+	row.SetMarginBottom(4)
+	head := gtk.NewBox(gtk.OrientationHorizontal, 7)
+	head.SetHExpand(true)
+	head.SetVAlign(gtk.AlignCenter)
+	if a.Qualifier != "" {
+		q := label(a.Qualifier, "qualifier")
+		q.SetVAlign(gtk.AlignBaseline)
+		head.Append(q)
+	}
+	n := label(a.Numeral, "numeral")
+	n.SetVAlign(gtk.AlignBaseline)
+	if !o.priceShown {
+		o.priceShown = true
+		if o.motion {
+			n.AddCSSClass("fade-in")
+		}
+	}
+	head.Append(n)
+	u := label(a.UnitWord, "unit-word")
+	u.SetVAlign(gtk.AlignBaseline)
+	head.Append(u)
+	row.Append(head)
+
+	if len(a.Others) > 0 {
+		others := gtk.NewBox(gtk.OrientationVertical, 3)
+		others.SetHAlign(gtk.AlignEnd)
+		others.SetVAlign(gtk.AlignCenter)
+		for _, ou := range a.Others {
+			unit := ou.Unit
+			b := gtk.NewButton()
+			b.AddCSSClass("other-unit")
+			b.SetFocusable(false) // keep key focus on the window
+			l := label(ou.Text)
+			l.SetXAlign(1)
+			link := gtk.NewBox(gtk.OrientationHorizontal, 7)
+			link.Append(l)
+			key := label(strings.ToUpper(string(unit)[:1]), "keycap")
+			key.SetXAlign(0.5)
+			key.SetVAlign(gtk.AlignCenter)
+			link.Append(key)
+			b.SetChild(link)
+			b.SetHAlign(gtk.AlignEnd)
+			b.SetTooltipText("Show prices in " + string(unit))
+			b.ConnectClicked(func() { o.switchUnit(unit) })
+			others.Append(b)
+		}
+		row.Append(others)
+	}
+	return row
+}
+
+func trustWidget(t trustView) gtk.Widgetter {
+	row := gtk.NewBox(gtk.OrientationHorizontal, 8)
+	row.AddCSSClass("trust")
+	level := label(t.Text, "trust-level")
+	level.SetVAlign(gtk.AlignStart)
+	row.Append(level)
+	if t.Reason != "" {
+		l := wrapped(t.Reason, "trust-text")
+		l.SetHExpand(true)
+		l.SetXAlign(1)
+		row.Append(l)
+	}
+	return row
+}
+
+func cautionWidget(text string) gtk.Widgetter {
+	return markedLine(text, "caution-mark", "caution")
+}
+
+func markedLine(text, marker, style string) gtk.Widgetter {
+	row := gtk.NewBox(gtk.OrientationHorizontal, 9)
+	mark := gtk.NewBox(gtk.OrientationHorizontal, 0)
+	mark.AddCSSClass(marker)
+	mark.SetVAlign(gtk.AlignStart)
+	mark.SetHAlign(gtk.AlignStart)
+	mark.SetMarginTop(7) // centred on the first line of 14 px text
+	row.Append(mark)
+	l := wrapped(text, style)
+	l.SetHExpand(true)
+	row.Append(l)
+	return row
+}
+
+// progressLine is the 2 px Brass line that slides while waiting (static
+// when motion is off).
+func (o *overlay) progressLine() gtk.Widgetter {
+	da := gtk.NewDrawingArea()
+	da.SetContentHeight(2)
+	da.SetHExpand(true)
+	var start int64
+	pos := 0.0 // 0..1 of the way across
+	da.SetDrawFunc(func(_ *gtk.DrawingArea, cr *cairoContext, w, h int) {
+		seg := float64(w) / 3
+		x := -seg + pos*(float64(w)+seg)
+		if !o.motion {
+			x = 0
+		}
+		r, g, b := rgb01(colBrass)
+		cr.SetSourceRGB(r, g, b)
+		cr.Rectangle(x, 0, seg, float64(h))
+		cr.Fill()
+	})
+	if o.motion {
+		const period = 1400 * time.Millisecond
+		da.AddTickCallback(func(_ gtk.Widgetter, clock frameClocker) bool {
+			t := frameTime(clock)
+			if start == 0 {
+				start = t
+			}
+			pos = float64((t-start)%period.Microseconds()) / float64(period.Microseconds())
+			da.QueueDraw()
+			return true
+		})
+	}
+	return da
+}
+
+// ---- actions ----
+
+func (o *overlay) actionsWidget(acts []actionView) gtk.Widgetter {
+	row := gtk.NewBox(gtk.OrientationHorizontal, 4)
+	row.AddCSSClass("actions")
+	for _, a := range acts {
+		if a.Right {
+			spacer := gtk.NewBox(gtk.OrientationHorizontal, 0)
+			spacer.SetHExpand(true)
+			row.Append(spacer)
+		}
+		row.Append(o.actionButton(a))
+	}
+	return row
+}
+
+func (o *overlay) actionButton(a actionView) gtk.Widgetter {
+	b := gtk.NewButton()
+	b.AddCSSClass("action")
+	if a.Open {
+		b.AddCSSClass("open")
+	}
+	// Not focusable: Enter is PoE2's chat key and must never press an action.
+	b.SetFocusable(false)
+	inner := gtk.NewBox(gtk.OrientationHorizontal, 7)
+	cap := label(a.Key, "keycap")
+	cap.SetXAlign(0.5)
+	cap.SetVAlign(gtk.AlignCenter)
+	inner.Append(cap)
+	word := label(a.Label, "action-label")
+	word.SetVAlign(gtk.AlignCenter)
+	inner.Append(word)
+	b.SetChild(inner)
+	cmd := a.Cmd
+	b.ConnectClicked(func() { o.command(cmd, "") })
+	return b
+}
+
+// ---- helpers ----
+
+// wrapped is a label that wraps at word boundaries.
+func wrapped(text string, classes ...string) *gtk.Label {
+	l := label(text, classes...)
+	l.SetWrap(true)
+	l.SetWrapMode(pango.WrapWordChar)
+	return l
+}

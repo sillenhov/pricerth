@@ -1,9 +1,12 @@
+//go:build !windows
+
 package clipboard
 
 import (
 	"errors"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -17,6 +20,8 @@ type fakeClipboard struct {
 	clearOK   bool          // wl-copy --clear works
 	restore   bool          // a persistence daemon restores the old content right after a clear
 	copyErr   error         // ydotool fails
+	readErr   error         // wl-paste is missing or fails
+	clearErr  error         // wl-copy --clear's error when it fails (default: one that is not "not found")
 	itemText  string        // what the game copies on Ctrl+C ("" = nothing, e.g. no item hovered)
 	copyDelay time.Duration // how long the game takes to fill the clipboard
 
@@ -34,14 +39,17 @@ func (f *fakeClipboard) system() system {
 				f.content = f.itemText
 				f.copied = false
 			}
-			if f.content == "" {
-				return "", errors.New("Nothing is copied")
+			if f.readErr != nil {
+				return "", f.readErr
 			}
-			return f.content, nil
+			return f.content, nil // "" = empty: Read reports no error for it
 		},
 		clear: func() error {
 			if !f.clearOK {
-				return errors.New("wl-copy: not found")
+				if f.clearErr != nil {
+					return f.clearErr
+				}
+				return errors.New("wl-copy: exit status 1")
 			}
 			if !f.restore {
 				f.content = ""
@@ -186,5 +194,74 @@ func TestIsSocket(t *testing.T) {
 	}
 	if isSocket(filepath.Join(dir, "missing")) {
 		t.Error("missing path reported as socket")
+	}
+}
+
+// What failed is a typed error, so the overlay can say it.
+func TestCopyAndReadErrorTypes(t *testing.T) {
+	notFound := func(name string) error { return &exec.Error{Name: name, Err: exec.ErrNotFound} }
+	tests := []struct {
+		name string
+		f    fakeClipboard
+		want string // "copy", "read", "none" (ErrNoText), "" (no error)
+	}{
+		{"ydotool fails", fakeClipboard{content: oldItem, clearOK: true, copyErr: errors.New("failed to connect socket")}, "copy"},
+		{"wl-paste is missing", fakeClipboard{clearOK: true, itemText: newItem, readErr: notFound("wl-paste")}, "read"},
+		{"wl-paste fails", fakeClipboard{clearOK: true, itemText: newItem,
+			readErr: errors.New("Failed to connect to a Wayland server")}, "read"},
+		{"wl-copy is missing, empty clipboard, nothing new", fakeClipboard{clearOK: false, clearErr: notFound("wl-copy")}, "read"},
+		{"wl-copy is missing, old text, nothing new: the old text (M10)", fakeClipboard{content: oldItem, clearOK: false,
+			clearErr: notFound("wl-copy")}, ""},
+		{"wl-copy is missing, a new item still arrives", fakeClipboard{content: oldItem, clearOK: false, clearErr: notFound("wl-copy"),
+			itemText: newItem, copyDelay: 20 * time.Millisecond}, ""},
+		{"nothing hovered", fakeClipboard{content: oldItem, clearOK: true}, "none"},
+		{"cannot clear, nothing changes: the old text (M10)", fakeClipboard{content: newItem, clearOK: false, itemText: newItem}, ""},
+	}
+	for _, tt := range tests {
+		f := tt.f
+		f.t = time.Unix(1000, 0)
+		_, err := copyAndRead(f.system())
+		var ce *CopyError
+		var re *ReadError
+		got := ""
+		switch {
+		case err == nil:
+		case errors.As(err, &ce):
+			got = "copy"
+		case errors.As(err, &re):
+			got = "read"
+		case errors.Is(err, ErrNoText):
+			got = "none"
+		default:
+			got = "untyped: " + err.Error()
+		}
+		if got != tt.want {
+			t.Errorf("%s: %q (err %v), want %q", tt.name, got, err, tt.want)
+		}
+	}
+}
+
+// wl-paste with an empty clipboard exits 1 saying so: that is no text, not
+// a failure.
+func TestReadOutput(t *testing.T) {
+	exit := func(stderr string) error { return &exec.ExitError{Stderr: []byte(stderr)} }
+	tests := []struct {
+		name    string
+		out     string
+		err     error
+		want    string
+		wantErr bool
+	}{
+		{"text", "Rarity: Rare\nSkull Whorl\n", nil, "Rarity: Rare\nSkull Whorl", false},
+		{"empty", "", exit("Nothing is copied\n"), "", false},
+		{"no selection", "", exit("No selection\n"), "", false},
+		{"no Wayland", "", exit("Failed to connect to a Wayland server\n"), "", true},
+		{"missing", "", &exec.Error{Name: "wl-paste", Err: exec.ErrNotFound}, "", true},
+	}
+	for _, tt := range tests {
+		got, err := readOutput([]byte(tt.out), tt.err)
+		if got != tt.want || (err != nil) != tt.wantErr {
+			t.Errorf("%s: %q, %v", tt.name, got, err)
+		}
 	}
 }

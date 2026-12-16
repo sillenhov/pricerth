@@ -78,28 +78,35 @@ func TestCloseDecision(t *testing.T) {
 			in.CX, in.CY = 1030, 100
 		}, false},
 	}
+	// Spec §7: the cursor was low in an open panel (window 1000,500 540x700),
+	// the panel closed (now 1000,500 400x300). 2 s later, a move towards the
+	// window does not close; a move that leaves both the old area and the
+	// window does.
+	shrunk := rect{1000, 500, 540, 700}
+	tests = append(tests, []struct {
+		name string
+		mod  func(in *closeInput)
+		want bool
+	}{
+		{"after a shrink, 2 s later, moving towards the window", func(in *closeInput) {
+			in.PrevCX, in.PrevCY, in.HavePrevCursor = 1200, 1150, true
+			in.CX, in.CY = 1200, 1100
+			in.Prev, in.HavePrev, in.SinceChange = shrunk, true, 2*time.Second
+			in.Shrunk, in.HaveShrunk = shrunk, true
+		}, false},
+		{"after a shrink, leaving the old area and the window", func(in *closeInput) {
+			in.PrevCX, in.PrevCY, in.HavePrevCursor = 1200, 1150, true
+			in.CX, in.CY = 1700, 1150
+			in.Prev, in.HavePrev, in.SinceChange = shrunk, true, 2*time.Second
+			in.Shrunk, in.HaveShrunk = shrunk, true
+		}, true},
+	}...)
 	for _, tt := range tests {
 		in := base
 		tt.mod(&in)
 		if got := closeDecision(in); got != tt.want {
 			t.Errorf("%s: closeDecision = %v, want %v", tt.name, got, tt.want)
 		}
-	}
-}
-
-func TestHiddenRows(t *testing.T) {
-	fit := (listingsMaxHeight - listingHeadPx) / listingRowPx
-	if got := hiddenRows(fit); got != 0 {
-		t.Errorf("fit rows: %d", got)
-	}
-	if got := hiddenRows(fit + 5); got != 5 {
-		t.Errorf("hidden: %d", got)
-	}
-	if got := hiddenRows(0); got != 0 {
-		t.Errorf("none: %d", got)
-	}
-	if hiddenRowsText(3) != "scroll for 3 more" || hiddenRowsText(0) != "" {
-		t.Error("text")
 	}
 }
 
@@ -139,5 +146,49 @@ func TestStickyStateFinalWithUnchangedSize(t *testing.T) {
 	}
 	if act, _ := st.idle(true); act {
 		t.Error("idle must not act again once stuck")
+	}
+}
+
+// Spec §7: opening a panel makes the placement sticky in every state, also
+// before the final result.
+func TestStickyStateToggleBeforeFinal(t *testing.T) {
+	var st stickyState
+	if st.step(false) {
+		t.Fatal("the first placement follows the cursor")
+	}
+	st.panelOpened()
+	if !st.step(false) {
+		t.Error("the layout with the panel must keep the top-left")
+	}
+	if !st.step(true) {
+		t.Error("the final result after a panel must stay sticky")
+	}
+	if act, _ := st.idle(true); act {
+		t.Error("idle must not act once stuck")
+	}
+}
+
+// The area before a shrink: kept over a burst of changes, grown by later
+// shrinks, unchanged by growth or moves.
+func TestShrinkArea(t *testing.T) {
+	big := rect{1000, 500, 540, 700}
+	small := rect{1000, 500, 440, 300}
+	a, ok := shrinkArea(rect{}, false, big, small)
+	if !ok || a != big {
+		t.Fatalf("shrink: %+v %v", a, ok)
+	}
+	// Hyprland keeps the centre on a resize, then the placer moves it back:
+	// a move of the same size changes nothing.
+	if a2, ok2 := shrinkArea(a, ok, rect{1050, 700, 440, 300}, small); a2 != big || !ok2 {
+		t.Errorf("move: %+v", a2)
+	}
+	// Growing changes nothing.
+	if a2, _ := shrinkArea(rect{}, false, small, big); a2 != (rect{}) {
+		t.Errorf("growth: %+v", a2)
+	}
+	// A second shrink from a window elsewhere adds to the area.
+	a3, _ := shrinkArea(a, ok, rect{900, 400, 540, 400}, rect{900, 400, 440, 300})
+	if a3 != (rect{900, 400, 640, 800}) {
+		t.Errorf("union: %+v", a3)
 	}
 }

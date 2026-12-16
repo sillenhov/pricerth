@@ -1,0 +1,193 @@
+# Reading the price overlay
+
+Hover an item in the English game client and press **Super+F**. Read the word beside
+the large number first. Use the other listings and the confidence line to decide how
+much weight to give the estimate.
+
+| What you see | How to read it |
+| --- | --- |
+| **about 7 divine** | An estimate based on other items. |
+| **under 3 divine** | An upper limit. A stronger item may already be available for that price. |
+| **over 5 divine** | A lower limit. The closest items may have fewer sockets or weaker stats. |
+| **196 exalted** | A market quote per item. A stack total appears below it when applicable. |
+| **228 per exalted** | The rate runs the other way. One exalted buys about 228 units. |
+| **Not worth listing.** | The non-currency trade estimate rounds below 1 exalted. A lower limit still reads `over`. |
+
+The header shows the name in its rarity colour, then the base, level, quality and
+other relevant facts. Long lines wrap. Look here for corruption, exceptional items,
+extra sockets, a gem's support sockets or a tablet's remaining uses.
+
+## Reading a tablet
+
+Suppose your tablet has 10 uses left. The estimate reads **about 1.5 divine**.
+
+| Other tablets | Listings | Asking prices |
+| --- | ---: | ---: |
+| 10 uses (same as yours) | 2 | 1.5–1.7 div |
+| 7 uses | 2 | 0.8–0.9 div |
+| 3 uses | 1 | 0.4 div |
+
+The 0.4-divine tablet has only three uses left. Compare yours with the two
+10-use tablets first. The prices shown here are sellers' asks for whole tablets.
+The estimate adjusts for the number of uses and other differences.
+
+The row matching your use count comes first. With more than three distinct counts,
+the other tablets are grouped into ranges above and below your count. Press **L**
+to see individual asks in the same groups and order. If the use
+counts are missing or all match yours, the table compares item strength.
+
+## Comparing equipment
+
+Read the table as a comparison of overall strength. Look first at **Similar
+strength**. The other rows separate stronger, slightly weaker and weaker items.
+The range gives the lowest and highest seller asks in each group. A single price
+means all the asks in that row display at that price. Press **L** for the same
+groups with individual prices.
+
+On mixed armour, **Defences** puts your ratings beside the listing used to
+calculate the estimate. The heading **25 div ask** means the seller is asking
+25 divine. Your headline can be lower or higher after stat adjustments. Press
+**L** and hover that listing to check the individual rolls. **At 20% quality**
+means the comparison adjusted for quality.
+
+**Close matches** count items with few stat differences in either direction.
+Two rings can be similar in strength even if one has more cold damage and
+the other has more life. That can give a **Similar strength** row alongside
+**No close stat matches**. A price based on different stats depends more on
+the adjustments made by the estimator.
+
+Confidence can also flag a specific reason to be cautious, such as a similar item
+that has been sitting unsold. These comparisons concern asking prices. Actual
+sales can differ.
+
+When the check identifies the [copied item's listing](pricing.md#listed-items),
+it shows the original ask and the age if known. With no price note, the
+label **Exact copy** means the item's properties and rolls matched. The
+seller's identity is unknown. That listing appears under
+**Left out** and contributes nothing to the estimate. If the item has been
+unsold for at least 12 hours at half the estimate or less, confidence is low.
+
+A price limit has its own explanation. Up to two cautions follow the answer.
+If more apply, press **I** to see all of them at the top of Details.
+
+## Setting an asking price
+
+When enough sellers agree, read the three amounts below the comparison table.
+**Quick sale** is the low end of the range. **Fair market** is the headline.
+**Patient sale** is the upper end. The same price can suit two strategies.
+Press **I** for the seller count and your previous local estimates. Press
+**E**, **C** or **D** to convert the guide and history together. All three
+prices come from asks. There is no guarantee of a sale time.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| **L** | Open Listings or bulk Offers. Hover a listing for a side-by-side comparison. |
+| **S** | Open Crafts. Press a tab number or click the tab. Hover a step for the breakdown. |
+| **P** | Open Plan. Type to filter modifiers, then choose Keep, Remove or Add. |
+| **I** | Open Details for cautions, price drivers, searches, sources, rates, league, notes and active keys. An error's cause appears here. |
+| **O** | Open the corresponding trade search and close the overlay. |
+| **E**, **C**, **D** | Convert the estimate, listings and crafting amounts. The excluded ask stays in its original currency. |
+| **Esc**, **Q**, right-click | Close the overlay. |
+
+In Plan, letters and digits go to the modifier search. Esc clears the search
+before closing. Click Plan to return to the price. For other panels, press
+the same key again to close them. You can also click an action or an
+alternate price. Only available actions appear. Currency switching needs rates
+and a change in the printed price. The choice lasts for the current overlay,
+including during a search. Converted prices are rounded. Headline estimates
+use two significant digits and quoted prices normally use three. Whole asks
+below 100,000 keep their digits in their original currency. Values below 0.01
+move to a smaller unit or appear as a reciprocal rate.
+
+One panel opens at a time. The window widens from 440 to 540 pixels and panels
+scroll to fit the monitor's available height. On a shorter screen, keep scrolling
+past **More below** to reach the last line. The hint has its own space. The
+price and controls stay visible. A panel keeps its scroll position during updates.
+
+## Listings and comparisons
+
+Listings are ordered by price within each group. A brass bar marks the listing
+that sets the estimate. **Difference from yours** names the largest difference,
+**Match** shows how much of your item the listing covers and **Age** gives time
+since indexing. A 100% match can still have stronger rolls. On tablets, a
+difference in remaining uses reduces the match. **Unsold** flags an unusually
+cheap listing still present after a long time.
+
+**Left out** includes the copied item, extra listings from the same seller,
+unpriced listings and items missing a key mod. When there are usable listings,
+the button counts those. The list can still open when only the checked item
+was found. Offers show the seller's stock and have no item comparison.
+
+Hover a listing to see **yours** and **theirs**. A dash means that side lacks
+the stat. Green and red indicate higher and lower values. A modifier with no
+numeric value reads `yes`. A damage range reads `3–66`. Independent rolls read
+`12% / 8%`. **Key** and **ignored** appear beside the relevant stat names.
+
+The comparison starts with socket or use differences when relevant, then
+properties and modifiers. It ends with open prefixes and suffixes when both
+sides are known. A local mod already included in a property is counted there
+once. Defences and physical DPS are compared at 20% quality unless the item is
+corrupted. A missing key modifier explains why comparison was impossible.
+
+In Details, longer bars indicate greater influence on the estimate.
+**Ignored** means a stat contributes no value. Notes report problems such
+as unreadable listings, search limits or failure to save the rate-limit state.
+
+## Craft advice
+
+**S** opens on Advice. Read the verdict first. On a magic item with a low
+resale ceiling, saving currency may be sensible even when a cheap upgrade
+is available for personal use. **Cost per use** is the price of the materials.
+**Average net** is the average gain or loss in item value after paying for them.
+A chance of getting a highly rated stat uses your modifier preferences.
+
+On a rare item, **Best plan** gives the next step for each possible removal.
+Check the maximum spend before starting. **One possible outcome** compares
+one modeled value with independent asks when available. Scroll Rolls for
+alternatives. Marks covers permanent league replacements. Finish explains
+the costs and risks of irreversible changes. Some items only have finishing
+options. An already corrupted item can show double corruption directly.
+
+## Planning a craft
+
+Press **P**. The right side shows prefixes above suffixes. Scroll the two
+lists separately. Choose **Keep** to lock a current roll or **Remove** to
+require it gone. Type a stat such as `fire res` and choose **Add**. Use
+the tier button to narrow acceptable rolls. T2+ accepts T2 or T1. A hybrid
+with several lines occupies a single slot. Choose a selected action again
+to clear it.
+
+Read the left column in order. A conditional second step applies only to
+the stated first roll. The cost per attempt includes failed rolls and the
+chance of reaching step two. A partial plan estimates progress toward a
+longer goal. [Read the examples and limitations](crafting.md) before
+spending currency. The overlay never crafts the item for you.
+
+## Waiting, failures and closing
+
+The hotkey closes the previous overlay and waits briefly for focus to return
+before sending Ctrl+C through `ydotool`. It clears the clipboard and waits up
+to 600 ms for item text through `wl-paste`. Both plain text and advanced
+modifier headers work. You can repeat the check without moving the mouse.
+The overlay ignores keys pressed with Ctrl, Alt or Super.
+
+- **Checking prices…** means the check is running. A wait with a countdown
+  continues automatically. A provisional estimate stays in view while the
+  search refines it. Low-confidence trade results are held back initially.
+- **No price found** can mean no other usable listing, an unknown base,
+  an unidentified item or a source failure. A completed check that says
+  **Try again in 40 s** requires another press after the wait.
+- **No item copied** means no item text arrived. Hover an item and try again.
+  **Could not copy the item** means the key injection failed. **Could not
+  read the clipboard** points to the clipboard tools. See
+  [troubleshooting](../README.md#troubleshooting).
+- **Cannot be traded** appears for quest items. No search runs.
+- During maintenance another market source can still provide a price. See
+  Details for each source's status and any age warning on a cached quote.
+
+By default the overlay stays open within 50 pixels of the starting pointer
+position or the window. Moving away from both closes it. Opening a panel
+anchors the window where possible. Shrinking it under the pointer does
+not close it.

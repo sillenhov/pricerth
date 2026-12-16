@@ -1,291 +1,322 @@
 package ui
 
-// cssStyle is the overlay's GTK4 stylesheet: a dark, bronze-framed panel in the
-// spirit of Path of Exile's item tooltips, with the price as the largest text.
-const cssStyle = `
-window.pricerth {
-    background-color: transparent;
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// Design tokens (overlay spec §4) and the GTK4 stylesheet built from them.
+
+// Colours.
+const (
+	colSoot      = "#15181C" // panel background
+	colSlate     = "#1E2329" // raised surfaces: band base, hovered row, key-caps, tooltip
+	colSeam      = "#2E353D" // the two hairlines, key-cap outline
+	colBone      = "#E6DFD0" // primary text, the price numeral
+	colAsh       = "#C5BEAF" // secondary text
+	colBrass     = "#DFB969" // unit word, key-cap letters, open panel's underline, focus ring
+	colVerdigris = "#83CEAB" // a compared value higher than yours
+	colRust      = "#F08C78" // a compared value lower than yours, cautions' marker
+)
+
+// rarityColours are the item name colours, by rarityClass.
+var rarityColours = []struct{ class, hex string }{
+	{"normal", "#D4D4D4"},
+	{"magic", "#AEAFFF"},
+	{"rare", "#FFFF77"},
+	{"unique", "#F39956"},
+	{"currency", "#D2C29C"},
+	{"gem", "#52CEC7"},
 }
 
-.overlay {
-    background-color: rgba(13, 11, 9, 0.98);
-    border: 1px solid #6b5634;
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.05);
-    color: #d8cfbd;
-    font-family: "Noto Sans", "DejaVu Sans", "Cantarell", sans-serif;
+// bandTint is how much of the rarity colour is mixed into the band's Slate.
+const bandTint = 0.10
+
+// Font stacks (spec §4.2): Vollkorn (and its small-caps cut) for names and
+// the numeral, Barlow Semi Condensed for everything else. Both are bundled.
+const (
+	fontSerifSC = `"Vollkorn SC", "Vollkorn", serif`
+	fontSerif   = `"Vollkorn", serif`
+	fontSans    = `"Barlow Semi Condensed", "Noto Sans", sans-serif`
+)
+
+// Widths (spec §4.3).
+const (
+	overlayWidth     = 440 // the window
+	overlayWideWidth = 540 // while a panel is open
+	padX             = 18  // left and right padding of every block
+)
+
+// Motion (spec §4.4): the price fades in once; panels open and close at
+// once.
+const priceFadeMs = 150
+
+func hexRGB(hex string) (r, g, b float64) {
+	v, _ := strconv.ParseUint(strings.TrimPrefix(hex, "#"), 16, 32)
+	return float64(v >> 16 & 0xff), float64(v >> 8 & 0xff), float64(v & 0xff)
 }
 
-/* ---- header: item name in its rarity colour ---- */
-
-.header {
-    padding: 10px 14px 8px 14px;
-    background-image: linear-gradient(to bottom, rgba(70, 52, 30, 0.45), rgba(13, 11, 9, 0));
-    border-bottom: 1px solid #3a2e1e;
-    border-radius: 6px 6px 0 0;
+// rgb01 is a colour as cairo wants it.
+func rgb01(hex string) (r, g, b float64) {
+	r, g, b = hexRGB(hex)
+	return r / 255, g / 255, b / 255
 }
 
-.item-name {
-    font-family: "Fontin SmallCaps", "Fontin", "Noto Serif", "DejaVu Serif", serif;
-    font-size: 16px;
-    font-weight: bold;
-    color: #c8c8c8;
-}
-.item-name.unique   { color: #af6025; }
-.item-name.rare     { color: #ffff77; }
-.item-name.magic    { color: #8888ff; }
-.item-name.gem      { color: #1ba29b; }
-.item-name.currency { color: #aa9e82; }
-.item-name.card     { color: #0ebaff; }
-.item-name.normal   { color: #c8c8c8; }
-.item-name.plain    { color: #d8cfbd; }
-
-.item-sub {
-    font-size: 11px;
-    color: #8f8574;
+// mixHex is base mixed with t of over: mixHex(Slate, rare, bandTint).
+func mixHex(base, over string, t float64) string {
+	br, bg, bb := hexRGB(base)
+	or, og, ob := hexRGB(over)
+	mix := func(a, b float64) int { return int(math.Round(a*(1-t) + b*t)) }
+	return fmt.Sprintf("#%02X%02X%02X", mix(br, or), mix(bg, og), mix(bb, ob))
 }
 
-.badge {
-    font-size: 9px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    padding: 0 4px;
-    border-radius: 3px;
-    border: 1px solid #4a3f30;
-    color: #b8ab92;
-}
-.badge-corrupted, .badge-twice-corrupted { color: #e0453a; border-color: #7a2620; }
-.badge-sanctified { color: #e8d48a; border-color: #6b5a26; }
-.badge-mirrored   { color: #9fd0ff; border-color: #2e5070; }
-.badge-fractured  { color: #a29162; border-color: #5a4e30; }
-.badge-unidentified { color: #d0644f; border-color: #6a3228; }
+// cssStyle is the stylesheet. GTK's CSS: content-box sizes, no flexbox.
+var cssStyle = buildCSS()
 
-/* ---- body ---- */
-
-.body {
-    padding: 10px 14px 10px 14px;
+func buildCSS() string {
+	var b strings.Builder
+	r := strings.NewReplacer(
+		"SOOT", colSoot, "SLATE", colSlate, "SEAM", colSeam, "BONE", colBone, "ASH", colAsh,
+		"BRASS", colBrass, "VERDIGRIS", colVerdigris, "RUST", colRust,
+		"SERIFSC", fontSerifSC, "SERIF", fontSerif, "SANS", fontSans,
+		"PADX", strconv.Itoa(padX), "FADEMS", strconv.Itoa(priceFadeMs),
+	)
+	b.WriteString(r.Replace(baseCSS + targetCSS))
+	for _, c := range rarityColours {
+		fmt.Fprintf(&b, ".band.%s { background-color: %s; }\n", c.class, mixHex(colSlate, c.hex, bandTint))
+		fmt.Fprintf(&b, ".item-name.%s, .tip-title.%s { color: %s; }\n", c.class, c.class, c.hex)
+	}
+	return b.String()
 }
 
-.status-text {
-    font-size: 13px;
-    font-style: italic;
-    color: #9a8f7c;
-}
-
-.headline {
-    margin-bottom: 4px;
-}
-
-.headline-value {
-    font-family: "Fontin SmallCaps", "Fontin", "Noto Serif", "DejaVu Serif", serif;
-    font-size: 34px;
-    font-weight: bold;
-    color: #f4e7c5;
-}
-
-.headline-unit {
-    font-family: "Fontin SmallCaps", "Fontin", "Noto Serif", "DejaVu Serif", serif;
-    font-size: 17px;
-    color: #c9a961;
-}
-.headline-unit.unit-divine  { color: #e2c06a; }
-.headline-unit.unit-exalted { color: #cbbfa6; }
-.headline-unit.unit-chaos   { color: #c98d5a; }
-
-.headline-none {
-    font-family: "Fontin SmallCaps", "Fontin", "Noto Serif", "DejaVu Serif", serif;
-    font-size: 20px;
-    color: #9a8f7c;
-}
-
-.per-unit {
-    font-size: 12px;
-    color: #b8a57a;
-}
-
-.summary {
-    font-size: 12px;
-    color: #9a8f7c;
-}
-
-.confidence { font-size: 12px; font-weight: bold; }
-.conf-high   { color: #7fbf6a; }
-.conf-medium { color: #d9a441; }
-.conf-low    { color: #d0644f; }
-.conf-none   { color: #7a7266; }
-
-.error-text {
-    font-size: 13px;
-    color: #e07060;
-}
-
-/* ---- per-source rows ---- */
-
-.sources {
-    margin-top: 4px;
-    padding-top: 7px;
-    border-top: 1px solid #2c241a;
-}
-
-.dot { font-size: 10px; }
-.dot-failed { color: #d0644f; font-weight: bold; }
-.dot-empty  { color: #6b6356; }
-
-.src-name {
-    font-size: 12px;
-    color: #cfc6b4;
-}
-
-.src-price {
-    font-size: 12px;
-    font-weight: bold;
-    color: #ebdfc3;
-    font-feature-settings: "tnum";
-}
-
-.src-detail {
-    font-size: 11px;
-    color: #857c6d;
-}
-.src-detail.src-error { color: #c86a58; }
-
-.src-note {
-    font-size: 11px;
-    font-style: italic;
-    color: #918775;
-    margin-top: -2px;
-    margin-bottom: 2px;
-}
-
-/* ---- warnings ---- */
-
-.warnings {
-    margin-top: 4px;
-}
-
-.warning {
-    font-size: 11px;
-    color: #c99a4a;
-}
-
-/* ---- button ---- */
-
-button.trade-button {
-    margin-top: 6px;
-    padding: 4px 10px;
-    min-height: 0;
-    background-image: none;
-    background-color: #2a2117;
-    border: 1px solid #6b5634;
-    border-radius: 4px;
-    box-shadow: none;
-    color: #ead9ad;
-    font-size: 12px;
-    font-weight: bold;
-}
-button.trade-button:hover {
-    background-color: #3b2e1e;
-    border-color: #9a7c48;
-    color: #fff1cc;
-}
-button.trade-button:active {
-    background-color: #1c160f;
-}
-
-/* ---- equivalents and listings ---- */
-
-.equiv-sign { font-size: 12px; color: #8f8574; }
-
-button.equiv-button, button.listings-toggle {
-    padding: 0 3px;
-    min-height: 0;
-    min-width: 0;
-    background-image: none;
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    color: #c9a961;
-    font-size: 12px;
-}
-button.equiv-button:hover, button.listings-toggle:hover {
-    background-color: #2a2117;
-    color: #fff1cc;
-}
-button.listings-toggle { font-weight: bold; padding-left: 0; }
-
-.listings {
-    margin-top: 2px;
-}
-
-.verdict-summary { font-size: 12px; font-weight: bold; color: #d9a441; margin-top: 2px; }
-.listing-more { font-size: 10px; font-style: italic; color: #6b6356; }
-.listing-verdict { font-size: 11px; font-weight: bold; color: #cfc6b4; }
-.l-head { font-size: 9px; letter-spacing: 1px; color: #6b6356; }
-.l-value {
-    font-size: 12px;
-    font-weight: bold;
-    color: #ebdfc3;
-    font-feature-settings: "tnum";
-}
-.l-match { font-size: 12px; font-weight: bold; font-feature-settings: "tnum"; }
-.match-high { color: #7fbf6a; }
-.match-mid  { color: #d9a441; }
-.match-low  { color: #d0644f; }
-.l-arrow { font-size: 11px; color: #d8cfbd; }
-.arrow-better { color: #7fbf6a; }
-.arrow-worse  { color: #d0644f; }
-.l-age, .l-stock { font-size: 11px; color: #857c6d; }
-.l-tag { font-size: 9px; font-weight: bold; color: #c99a4a; }
-.l-dim { opacity: 0.5; }
-.l-strike { text-decoration: line-through; }
-
+const baseCSS = `
+window.pricerth { background-color: transparent; }
+scrolledwindow.clamp, scrolledwindow.clamp > viewport { background: none; }
 scrolledwindow undershoot, scrolledwindow overshoot { background: none; }
 
-/* ---- listing tooltip ---- */
-
-.tip { padding: 8px 10px; color: #d8cfbd; font-size: 11px; }
-.tip-inline { margin-top: 6px; border: 1px solid #3a2e1e; border-radius: 4px; }
-.tip-title { font-size: 14px; font-weight: bold; color: #c8c8c8; }
-.tip-title.unique { color: #af6025; }
-.tip-title.rare   { color: #ffff77; }
-.tip-title.magic  { color: #8888ff; }
-.tip-sub, .tip-meta { font-size: 11px; color: #8f8574; }
-.tip-meta { color: #b8a57a; }
-.tip-summary { font-size: 12px; font-weight: bold; color: #e2c06a; margin-top: 2px; }
-.tip-props { margin-top: 4px; padding-top: 4px; border-top: 1px solid #2c241a; }
-.tip-mods  { margin-top: 4px; padding-top: 4px; border-top: 1px solid #2c241a; }
-.tip-prop-name { color: #9a8f7c; }
-.tip-prop-mine { color: #857c6d; font-feature-settings: "tnum"; }
-.tip-prop-theirs { font-weight: bold; font-feature-settings: "tnum"; }
-.tip-mod { color: #d8cfbd; }
-.tip-tag { font-size: 9px; color: #c99a4a; border: 1px solid #4a3f30; border-radius: 3px; padding: 0 3px; }
-.tip-delta { font-feature-settings: "tnum"; }
-.tip-banner { font-size: 12px; font-weight: bold; color: #d0644f; }
-.tip-tag-key { color: #e2a83a; border-color: #8a6a28; font-weight: bold; }
-.tip-tag-trash { color: #6b6356; }
-.tip-trash { opacity: 0.45; text-decoration: line-through; }
-.tip-dim { opacity: 0.5; }
-.diff-better { color: #7fbf6a; }
-.diff-worse, .diff-missing { color: #d0644f; }
-.diff-extra { color: #6fb0d8; }
-.diff-same { color: #d8cfbd; }
-.diff-absent { color: #6b6356; }
-
-/* ---- footer ---- */
-
-.footer {
-    padding: 5px 14px 7px 14px;
-    border-top: 1px solid #2a241c;
+.overlay {
+    background-color: SOOT;
+    border: 1px solid SEAM;
+    border-radius: 6px;
+    color: BONE;
+    font-family: SANS;
+    font-size: 15px;
+    font-weight: 400;
 }
 
-.footer-text {
-    font-size: 10px;
-    color: #6b6356;
+/* ---- band ---- */
+.band {
+    background-color: SLATE;
+    border-bottom: 1px solid SEAM;
+    border-radius: 6px 6px 0 0;
+    padding: 10px PADXpx 10px PADXpx;
+}
+.item-name { font-family: SERIFSC; font-weight: 600; font-size: 18px; }
+.item-name.plain { color: ASH; font-family: SERIF; } /* "pricerth": lower case, not small caps */
+.band-facts { color: ASH; font-family: SANS; font-size: 15px; }
+
+/* ---- answer ---- */
+.answer { padding: 10px PADXpx 10px PADXpx; }
+.qualifier { color: BONE; font-size: 18px; font-weight: 600; }
+.numeral {
+    font-family: SERIF;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1.0;
+    color: BONE;
+    font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.unit-word { color: BRASS; font-size: 18px; font-weight: 600; }
+@keyframes pricefade { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: pricefade FADEMSms ease-out; }
+
+button.other-unit {
+    background: none; border: none; box-shadow: none; border-radius: 0;
+    padding: 0; margin: 0; min-height: 0; min-width: 0;
+}
+button.other-unit label {
+    color: ASH; font-size: 16px; font-weight: 500;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+}
+button.other-unit:hover label { color: BONE; }
+
+.meaning { color: BONE; font-size: 16px; font-weight: 500; line-height: 1.25; }
+.evidence { color: ASH; font-size: 15px; line-height: 1.25; font-feature-settings: "tnum" 1; }
+.checking { color: ASH; font-size: 16px; font-weight: 500; }
+.small-headline { font-family: SERIF; font-weight: 700; font-size: 24px; color: BONE; }
+.message { color: BONE; font-size: 16px; font-weight: 500; line-height: 1.25; }
+.hint { color: ASH; font-size: 15px; line-height: 1.25; }
+
+.asks { border-top: 1px solid SEAM; padding-top: 7px; padding-bottom: 4px; }
+.ask-heading { color: ASH; font-size: 15px; font-weight: 500; padding-bottom: 2px; }
+.ask-label, .ask-count { color: BONE; font-size: 16px; font-feature-settings: "tnum" 1; }
+.ask-price { color: BONE; font-size: 17px; font-weight: 600; font-feature-settings: "tnum" 1; }
+.own-ask { color: VERDIGRIS; font-size: 16px; font-weight: 500; }
+.trust { border-top: 1px solid SEAM; padding-top: 7px; margin-top: 2px; }
+.trust-level { color: BRASS; font-size: 16px; font-weight: 600; }
+.trust-text { color: ASH; font-size: 16px; }
+
+.caution { color: BONE; font-size: 15px; line-height: 1.25; }
+.caution-mark { background-color: RUST; min-width: 5px; min-height: 5px; }
+
+/* ---- actions ---- */
+.actions {
+    border-top: 1px solid SEAM;
+    min-height: 40px;
+    padding: 0 10px 0 10px;
+}
+button.action {
+    background: none; border: none; box-shadow: none; border-radius: 0;
+    padding: 0 8px; margin: 0; min-height: 40px; min-width: 0;
+}
+button.action .action-label { color: ASH; font-size: 15px; font-weight: 500; }
+button.action:hover .action-label, button.action.open .action-label { color: BONE; }
+button.action.open { box-shadow: inset 0 -2px BRASS; }
+.keycap {
+    min-width: 16px; min-height: 16px;
+    background-color: SLATE;
+    border: 1px solid SEAM;
+    border-radius: 3px;
+    color: BRASS;
+    font-size: 14px;
+    font-weight: 500;
 }
 
-tooltip, tooltip.background {
-    background-color: rgba(13, 11, 9, 0.97);
-    border: 1px solid #6b5634;
-    color: #d8cfbd;
+/* ---- panels ---- */
+.panel { padding: 8px 0 12px 0; }
+.group-heading { color: BRASS; font-size: 15px; font-weight: 600; }
+.lhead { min-height: 26px; padding: 0 PADXpx 0 PADXpx; }
+.lrow { min-height: 26px; padding: 0 PADXpx 0 0; }
+.lrow:hover, .lrow.hovered { background-color: SLATE; } /* .hovered: the row a screenshot shows the tooltip of */
+.sets-bar { min-width: 3px; margin-right: 15px; }
+.sets-bar.on { background-color: BRASS; }
+.l-price { color: BONE; font-size: 16px; font-weight: 600; font-feature-settings: "lnum" 1, "tnum" 1; }
+.l-unit { color: ASH; font-size: 14px; }
+.l-gap, .l-match, .l-age { color: ASH; }
+.l-match, .l-age { font-weight: 500; font-feature-settings: "lnum" 1, "tnum" 1; }
+.l-age.stuck { color: BONE; }
+.l-unsold { color: ASH; font-size: 14px; }
+.lrow.left-out label { color: ASH; }
+.more-below { color: ASH; min-height: 26px; padding: 0 PADXpx 0 PADXpx; }
+.more-below.fold { background-color: SOOT; } /* over the bottom of the scrolled area */
+
+.details { padding: 0 PADXpx 0 PADXpx; }
+.detail-heading { color: BRASS; font-size: 15px; font-weight: 600; margin-top: 8px; }
+.detail-text { color: ASH; font-size: 15px; line-height: 1.25; font-feature-settings: "tnum" 1; }
+
+.drv-label { color: BONE; font-size: 15px; }
+.drv-key { color: BRASS; font-size: 14px; }
+.drv-amount { color: ASH; font-size: 15px; font-feature-settings: "lnum" 1, "tnum" 1; }
+.drv-ignored { color: ASH; font-size: 14px; }
+
+.crafts { padding: 0; } /* each line has padX itself; a step row (lrow) spans the panel for its hover band */
+.craft-nav { padding: 0 16px 10px 16px; }
+button.craft-tab {
+    background: none; box-shadow: none; border: 1px solid SEAM;
+    border-radius: 4px; padding: 0 4px; margin: 0; min-height: 30px; min-width: 0;
 }
+button.craft-tab:hover, button.craft-tab.selected { background-color: SLATE; }
+button.craft-tab.selected { border-color: BRASS; }
+.craft-tab-label { font-size: 15px; font-weight: 500; color: ASH; }
+button.craft-tab:hover .craft-tab-label { color: BONE; }
+button.craft-tab.selected .craft-tab-label { color: BRASS; font-weight: 600; }
+.craft-hint { color: ASH; font-size: 15px; line-height: 1.22; }
+.craft-verdict { color: BONE; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.craft-progress { color: ASH; font-size: 16px; }
+.craft-status { color: ASH; font-size: 15px; }
+.craft-heading { color: BRASS; font-size: 15px; font-weight: 600; }
+.craft-step { color: BONE; font-size: 16px; font-weight: 500; line-height: 1.24; }
+.craft-fact { color: ASH; font-size: 15px; }
+.craft-detail { color: ASH; font-size: 15px; line-height: 1.25; }
+.craft-note { color: ASH; font-size: 14px; line-height: 1.25; }
+.craft-value { color: BONE; font-size: 15px; font-feature-settings: "lnum" 1, "tnum" 1; }
+.craft-cost { color: BONE; font-size: 16px; font-weight: 500; font-feature-settings: "lnum" 1, "tnum" 1; }
+.craft-value.gain, .craft-cost.gain { color: VERDIGRIS; }
+.craft-value.loss, .craft-cost.loss { color: RUST; }
+.craft-tip-line { color: ASH; font-size: 15px; }
+.craft-tip-value { color: BONE; font-size: 15px; font-feature-settings: "lnum" 1, "tnum" 1; }
+
+/* ---- comparison tooltip ---- */
+/* The hover popover only places the frame: no theme box around it. */
+popover.hover-tip, popover.hover-tip > contents {
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+}
+popover.hover-tip > arrow { background: none; border: none; min-width: 0; min-height: 0; }
+.tip {
+    background-color: SLATE;
+    padding: 12px 14px 12px 14px;
+    font-family: SANS;
+    font-size: 15px;
+    color: BONE;
+}
+.tip-inline { border: 1px solid SEAM; }
+.tip-title { font-family: SERIFSC; font-weight: 600; font-size: 16px; }
+.tip-price { color: BONE; font-feature-settings: "lnum" 1, "tnum" 1; }
+.tip-info { color: ASH; }
+.tip-table { margin-top: 10px; }
+.tip-colhead { color: BRASS; font-weight: 600; font-size: 14px; }
+.tip-label { color: BONE; }
+.tip-yours { color: ASH; font-feature-settings: "lnum" 1, "tnum" 1; }
+.tip-theirs { color: ASH; font-feature-settings: "lnum" 1, "tnum" 1; }
+.tip-theirs.higher, .tip-theirs.lower { font-weight: 600; }
+.tip-theirs.higher { color: VERDIGRIS; }
+.tip-theirs.lower { color: RUST; }
+.tip-reason { color: BONE; margin-top: 10px; }
+.listing-header { padding: 0 PADXpx 4px PADXpx; border-bottom: 1px solid SEAM; }
+.listing-header label { color: ASH; font-size: 14px; font-weight: 600; }
+button.other-unit .keycap { font-size: 14px; color: BRASS; }
+.craft-summary .craft-fact { color: BONE; font-weight: 500; }
+.craft-summary .craft-value { font-size: 16px; font-weight: 600; }
+.craft-summary-end { border-bottom: 1px solid SEAM; padding-bottom: 5px; margin-bottom: 4px; }
+.more-below.fold { color: BRASS; font-weight: 500; }
+.tip-note { color: ASH; font-size: 14px; margin-top: 8px; }
+`
+
+const targetCSS = `
+.target-panel { border-top: 1px solid SEAM; }
+.target-left { padding: 10px 0 0 18px; border-right: 1px solid SEAM; }
+.target-right { padding: 10px 12px 0 14px; }
+.target-body { padding-right: 16px; }
+.target-title { color: BONE; font-size: 19px; font-weight: 600; }
+.target-head, .target-side { color: BRASS; font-size: 16px; font-weight: 600; margin-top: 4px; }
+.target-caption { color: ASH; font-size: 15px; line-height: 1.24; }
+.target-amount { color: BONE; font-size: 16px; font-weight: 600; font-feature-settings: "tnum" 1; }
+.target-index { min-width: 22px; min-height: 22px; color: BRASS; background: SLATE; border-radius: 4px; font-weight: 600; }
+.target-step { padding: 3px 0; }
+.target-step-text { color: BONE; font-weight: 500; font-size: 16px; line-height: 1.23; }
+.target-facts { background-color: SLATE; border-radius: 4px; padding: 9px 10px; margin: 4px 0; }
+.target-warning { color: BRASS; font-size: 15px; line-height: 1.2; }
+entry.target-search {
+  background: SLATE; color: BONE; border: 1px solid SEAM; border-radius: 5px;
+  padding: 0 9px; min-height: 34px; font: inherit; outline: none; box-shadow: none;
+}
+entry.target-search:focus-within { border-color: BRASS; }
+entry.target-search text { color: BONE; }
+entry.target-search placeholder { color: ASH; }
+button.target-button {
+  background: none; border: 1px solid transparent; padding: 2px 6px; border-radius: 4px; box-shadow: none; min-height: 24px; min-width: 0;
+}
+button.target-button { border-color: SEAM; background-color: SLATE; }
+button.target-button:hover, button.target-grade.active { border-color: BRASS; background-color: SLATE; }
+.target-button-label { color: BONE; font-size: 15px; font-weight: 500; }
+.target-tier .target-button-label,.target-grade.active .target-button-label { color: BRASS; }
+.target-picked { background-color: SLATE; border-radius: 4px; padding: 3px 5px 3px 0; }
+.target-choice { padding: 2px 3px 2px 7px; border-bottom: 1px solid SEAM; }
+button.intent-keep { border-color: VERDIGRIS; }
+button.intent-keep .target-button-label { color: VERDIGRIS; }
+button.intent-remove { border-color: RUST; }
+button.intent-remove .target-button-label { color: RUST; }
+button.intent-add { border-color: BRASS; }
+button.intent-add .target-button-label { color: BRASS; }
+.target-text { color: BONE; font-size: 15px; line-height: 1.18; }
+.target-current { color: VERDIGRIS; font-size: 14px; font-weight: 500; }
 `

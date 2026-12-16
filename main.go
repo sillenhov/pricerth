@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -15,90 +16,188 @@ import (
 	"pricerth/internal/auth"
 	"pricerth/internal/clipboard"
 	"pricerth/internal/gamedata"
+	"pricerth/internal/htc"
 	"pricerth/internal/modvalue"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 	"pricerth/internal/stats"
+	"pricerth/internal/trade"
 	"pricerth/internal/ui"
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		printUsage()
-		os.Exit(1)
+	if code, handled := platformCommand(os.Args[1:]); handled {
+		os.Exit(code)
 	}
-	switch os.Args[1] {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, runCheck))
+}
+
+// usageLine is the check's synopsis, printed after a bad argument.
+const usageLine = "usage: pricerth check [--debug [--crafts] | --json | --dry-run] [--ui-debug] [--no-history] [--file PATH] [--exclude-item ID[,ID...]]"
+
+// run dispatches the command line (without the program name) and returns the exit code. Help
+// (`help`, `-h`, `--help`, and either flag anywhere after `check`) goes to stdout with 0; a bad
+// argument of the check (an unknown one, a flag without its value, a value that does not parse,
+// flags that do not go together) is one line on stderr naming it and the usage line, with 2. In
+// both cases check is not called: it reads the config and the clipboard and may open a window.
+func run(args []string, stdout, stderr io.Writer, check func(checkFlags)) int {
+	if len(args) == 0 {
+		printUsage(stdout)
+		return 1
+	}
+	switch args[0] {
 	case "check":
-		runCheck(os.Args[2:])
+		if slices.Contains(args[1:], "-h") || slices.Contains(args[1:], "--help") {
+			printUsage(stdout)
+			return 0
+		}
+		flags, err := parseCheckFlags(args[1:])
+		if err == nil {
+			err = flagError(flags)
+		}
+		if err != nil {
+			fmt.Fprintf(stderr, "pricerth check: %v\n%s\n", err, usageLine)
+			return 2
+		}
+		check(flags)
+		return 0
 	case "help", "-h", "--help":
-		printUsage()
+		printUsage(stdout)
+		return 0
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown command: %s\n", os.Args[1])
-		printUsage()
-		os.Exit(1)
+		fmt.Fprintf(stderr, "Unknown command: %s\n", args[0])
+		printUsage(stdout)
+		return 1
 	}
 }
 
-func printUsage() {
-	fmt.Printf(`pricerth - Path of Exile 2 price checker for Hyprland
+func printUsage(w io.Writer) {
+	fmt.Fprintf(w, `pricerth - Path of Exile 2 price checker for %s
 
 Usage:
-  pricerth check [--debug] [--ui-debug] [--file item.txt]
+  pricerth check [--debug [--crafts] | --json | --dry-run] [--ui-debug] [--no-history] [--file PATH]
+                 [--exclude-item ID[,ID...]]
 
-  Hover an item in PoE2 and press your hotkey (e.g. Super+F): pricerth sends
-  Ctrl+C, reads the item text and shows a price overlay at the cursor.
+%s
 
 Flags:
   --debug       print the parsed item, stat matches and every source's answer
                 instead of opening the overlay
-  --ui-debug    log the Hyprland positioning commands to stderr
-  --file PATH   price item text from a file instead of the clipboard
+  --crafts      with --debug: print the craft advice and its odds
+  --json        print the result as JSON (no overlay); for scripts
+  --dry-run     show the searches that would run, without pricing
+  --exclude-item ID[,ID...]
+                ignore these listed items (by trade item id) when pricing; for testing
+  --no-history  skip reading and recording local price history for this check
+  --ui-debug    log overlay diagnostics to stderr
+  --file PATH   read an item from a file or use - for standard input
+  -h, --help    print this help
 
 Config: %s
 Cache:  %s
 
-See README.md for setup (Hyprland binds and window rules).
-`, config.Path(), config.CacheDir())
+See %s for setup.
+`, platformName, platformGuide, config.Path(), config.CacheDir(), setupDoc)
 }
 
 type checkFlags struct {
-	debug   bool
-	uiDebug bool
-	file    string
-	png     string // hidden: render the overlay to this PNG and exit (run under GTK broadway)
-	tooltip int    // hidden, with png: show this listing's tooltip inline (1-based)
+	noHistory    bool
+	debug        bool
+	crafts       bool     // with debug: print the craft advice (craft spec §10)
+	json         bool     // print the result as one JSON object (no overlay)
+	dryRun       bool     // print the searches, price nothing
+	excludeItems []string // trade item ids to ignore when pricing
+	uiDebug      bool
+	file         string
+	png          string // hidden: render the overlay to this PNG and exit (run under GTK broadway)
+	tooltip      int    // hidden, with png: show this listing's tooltip inline (1-based)
 }
 
-func parseFlags(args []string) checkFlags {
+// parseCheckFlags parses the check's arguments. The error names the first argument it cannot
+// take: an unknown one, a flag without its value (none, empty, or the next flag), or a --tooltip
+// that is not a listing number; or two of --debug, --json and --dry-run.
+func parseCheckFlags(args []string) (checkFlags, error) {
 	var f checkFlags
 	for i := 0; i < len(args); i++ {
-		switch args[i] {
+		arg := args[i]
+		value := func() (string, error) {
+			if i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" || strings.HasPrefix(args[i+1], "--") {
+				return "", fmt.Errorf("%s needs a value", arg)
+			}
+			i++
+			return args[i], nil
+		}
+		switch arg {
 		case "--debug":
 			f.debug = true
+		case "--no-history":
+			f.noHistory = true
+		case "--crafts":
+			f.crafts = true
+		case "--json":
+			f.json = true
+		case "--dry-run":
+			f.dryRun = true
+		case "--exclude-item":
+			v, err := value()
+			n := len(f.excludeItems)
+			for _, id := range strings.Split(v, ",") {
+				if id = strings.TrimSpace(id); id != "" {
+					f.excludeItems = append(f.excludeItems, id)
+				}
+			}
+			if err == nil && len(f.excludeItems) == n {
+				err = fmt.Errorf("%s needs a value", arg)
+			}
+			if err != nil {
+				return f, err
+			}
 		case "--ui-debug":
 			f.uiDebug = true
-		case "--file":
-			if i+1 < len(args) {
-				f.file = args[i+1]
-				i++
+		case "--file", "--png":
+			v, err := value()
+			if err != nil {
+				return f, err
 			}
-		case "--png":
-			if i+1 < len(args) {
-				f.png = args[i+1]
-				i++
+			if arg == "--file" {
+				f.file = v
+			} else {
+				f.png = v
 			}
 		case "--tooltip":
-			if i+1 < len(args) {
-				f.tooltip, _ = strconv.Atoi(args[i+1])
-				i++
+			v, err := value()
+			if err != nil {
+				return f, err
 			}
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 0 {
+				return f, fmt.Errorf("%s: %q is not a listing number", arg, v)
+			}
+			f.tooltip = n
+		default:
+			return f, fmt.Errorf("unknown argument %q", arg)
 		}
 	}
-	return f
+	// One output at a time: the first two of --debug, --json and --dry-run given are named.
+	var outputs []string
+	for _, o := range []struct {
+		on   bool
+		name string
+	}{{f.debug, "--debug"}, {f.json, "--json"}, {f.dryRun, "--dry-run"}} {
+		if o.on {
+			outputs = append(outputs, o.name)
+		}
+	}
+	if len(outputs) > 1 {
+		return f, fmt.Errorf("%s and %s exclude each other", outputs[0], outputs[1])
+	}
+	return f, nil
 }
 
-func runCheck(args []string) {
-	flags := parseFlags(args)
+// runCheck runs a check with flags (run has parsed and checked them).
+func runCheck(flags checkFlags) {
+	// Text modes open no overlay: errors go to stderr.
+	cli := flags.debug || flags.json || flags.dryRun
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -117,14 +216,19 @@ func runCheck(args []string) {
 		DemoTooltip:      flags.tooltip,
 	}
 
+	if flags.file == "" && !flags.dryRun {
+		// An overlay left open has the keyboard: end it first, so the
+		// copy's Ctrl+C reaches the game.
+		ui.EndPrevious()
+	}
 	text, err := readItemText(flags.file)
 	if err != nil {
-		fail(flags.debug, uiOpts, err)
+		fail(cli, uiOpts, err)
 		return
 	}
 	item, err := parser.Parse(text)
 	if err != nil || item == nil {
-		fail(flags.debug, uiOpts, fmt.Errorf("could not read item data: hover an item in game, then press the hotkey"))
+		fail(cli, uiOpts, fmt.Errorf("could not read item data: hover an item in game, then press the hotkey"))
 		return
 	}
 
@@ -134,79 +238,174 @@ func runCheck(args []string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
 
-	// The league is cached for 6h, so this is normally instant; it is needed
-	// before the overlay opens because the footer shows it.
-	league := cfg.League
-	if league == "" {
-		l, err := game.DefaultLeague(ctx)
-		if err != nil {
-			fail(flags.debug, uiOpts, fmt.Errorf("could not detect the current league (set \"league\" in %s): %w", config.Path(), err))
-			return
-		}
-		league = l
-	}
-	uiOpts.League = league
-
-	opts := price.Options{
-		League:       league,
-		PreferUnit:   price.Unit(cfg.Unit),
-		DisableNinja: !config.Enabled(cfg.Sources.PoeNinja),
-		DisableScout: !config.Enabled(cfg.Sources.Poe2Scout),
-	}
-
-	// prepare loads the stat index and static game data (both disk-cached) and
-	// the optional session cookie. It runs after the overlay is already open.
-	prepare := func() (price.Deps, []string) {
+	// detected is the league when it was auto-detected (below).
+	detected := ""
+	// loadDeps loads the stat index and static game data (both disk-cached)
+	// and, with session, the optional session cookie.
+	loadDeps := func(session bool) (price.Deps, notes) {
 		var (
-			wg       sync.WaitGroup
-			idx      *stats.Index
-			idxErr   error
-			poesess  string
-			warnings []string
+			wg      sync.WaitGroup
+			idx     *stats.Index
+			idxErr  error
+			poesess string
 		)
-		wg.Add(3)
+		wg.Add(2)
 		go func() { defer wg.Done(); idx, idxErr = stats.LoadContext(ctx, cacheDir) }()
 		go func() { defer wg.Done(); _ = game.LoadStatic(ctx) }()
-		go func() {
-			defer wg.Done()
-			if s, err := auth.GetPOESESSID(); err == nil {
-				poesess = s
-			}
-		}()
-		wg.Wait()
-		if idxErr != nil {
-			warnings = append(warnings, "stat data unavailable: mods were not matched ("+idxErr.Error()+")")
+		if session {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if s, err := auth.GetPOESESSID(); err == nil {
+					poesess = s
+				}
+			}()
 		}
+		wg.Wait()
 		if idx == nil {
 			idx = &stats.Index{}
 		}
 		// After a failed load idx is empty and matches nothing: price.Run then
 		// does not load the stat data a second time (the warning above says
 		// why mods were not matched).
-		rules, ruleWarnings := modvalue.New(cfg.Mods.Key, cfg.Mods.Trash, cfg.Mods.Normal, cfg.Mods.OpenSlotValue)
-		warnings = append(warnings, ruleWarnings...)
+		rules, ruleWarnings := modvalue.NewFromLists(modvalue.Lists{Key: cfg.Mods.Key, Valuable: cfg.Mods.Valuable, Minor: cfg.Mods.Minor, Trash: cfg.Mods.Trash, Normal: cfg.Mods.Normal, OpenSlotValue: cfg.Mods.OpenSlotValue})
 		deps := price.Deps{Game: game, Stats: idx, CacheDir: cacheDir, UserAgent: cfg.UserAgent(), POESESSID: poesess, Mods: rules}
-		return deps, append(warnings, cfg.Warnings...)
+		return deps, ownNotes(cfg.Warnings, ruleWarnings, idxErr, detected)
 	}
 
-	if flags.debug {
-		runDebug(ctx, item, opts, prepare)
+	// A dry run prices nothing: no league, no session, no price request.
+	if flags.dryRun {
+		runDryRun(item, loadDeps)
 		return
 	}
+
+	// A cached league list answers at once whatever its age (one older than 6 h is refreshed in
+	// the background for the next check); only a first check without one waits for it. It is
+	// needed before the overlay opens because the footer shows it.
+	league := cfg.League
+	if league == "" && !price.IsQuestItem(item) { // a quest item is not searched: no league needed
+
+		l, err := game.DefaultLeague(ctx)
+		if err != nil {
+			fail(cli, uiOpts, fmt.Errorf("could not detect the current league (set \"league\" in %s): %w", config.Path(), err))
+			return
+		}
+		league, detected = l, l
+	}
+	uiOpts.League = league
+
+	opts := price.Options{
+		RecordHistory: !flags.noHistory && config.Enabled(cfg.History),
+		League:        league,
+		PreferUnit:    price.Unit(cfg.Unit),
+		DisableNinja:  !config.Enabled(cfg.Sources.PoeNinja),
+		DisableScout:  !config.Enabled(cfg.Sources.Poe2Scout),
+		ExcludeItems:  flags.excludeItems,
+	}
+
+	// prepare loads what pricing needs. It runs after the overlay is already open.
+	// The craft advisor reuses what it loaded: checkDeps is set before the
+	// final result is sent, and the advisor runs only after it (on S).
+	var (
+		depsMu    sync.Mutex
+		checkDeps price.Deps
+	)
+	loaded := prepareFor(item, cfg.Warnings, func() (price.Deps, notes) { return loadDeps(true) })
+	prepare := func() (price.Deps, notes) {
+		deps, own := loaded()
+		depsMu.Lock()
+		checkDeps = deps
+		depsMu.Unlock()
+		return deps, own
+	}
+	// The crafting engine is built on the first S (or with --crafts), never here.
+	crafts := newCrafter(opts, func() price.Deps {
+		depsMu.Lock()
+		defer depsMu.Unlock()
+		return checkDeps
+	}, htc.New)
+	crafts.budget = cfg.Crafts.BudgetDivine
+	crafts.market = config.Enabled(cfg.Crafts.CheckMarket)
+
+	switch {
+	case flags.json:
+		runJSON(ctx, item, opts, prepare)
+		return
+	case flags.debug:
+		var c *crafter
+		if flags.crafts {
+			c = crafts
+		}
+		runDebug(ctx, item, opts, prepare, c)
+		return
+	}
+	uiOpts.Crafts = craftsFor(item, crafts)
+	uiOpts.Targets = targetsFor(item, crafts)
+	uiOpts.TargetBudget = crafts.budget
 
 	updates := make(chan price.Update, 8)
 	final := make(chan *price.Result, 1)
 	go func() {
-		deps, warnings := prepare()
+		deps, own := prepare()
 		res := price.Run(ctx, item, opts, deps, updates)
 		close(updates)
 		if res != nil {
-			res.Warnings = append(res.Warnings, warnings...)
+			own.addTo(res)
 		}
 		final <- res
 		close(final)
 	}()
 	ui.Show(item, updates, final, uiOpts)
+}
+
+// prepareFor is prepare, except for an item that is never searched (a quest
+// item, R3-2): nothing is loaded and nothing is sent; only the config's
+// warnings are kept.
+func prepareFor(item *parser.Item, cfgWarnings []string, prepare func() (price.Deps, notes)) func() (price.Deps, notes) {
+	if price.IsQuestItem(item) {
+		return func() (price.Deps, notes) { return price.Deps{}, ownNotes(cfgWarnings, nil, nil, "") }
+	}
+	return prepare
+}
+
+// notes are main's own messages for a result, as price.Result sorts its own.
+type notes struct{ cautions, diagnostics []string }
+
+// configCaution is the one caution for any number of mistakes in the
+// user's config or mod lists (estimator spec 8.6, caution 5).
+const configCaution = "config.json has a mistake; see Details."
+
+// ownNotes sorts main's own messages (estimator spec 8.6): the mod lists'
+// ruleWarnings and the config's cfgWarnings are diagnostics, with
+// configCaution once when there is any; a failed stat data load (statErr;
+// price.Run gives its caution, as main passes it the empty index) and the
+// auto-detected league (detected; "" = set in the config) are diagnostics.
+func ownNotes(cfgWarnings, ruleWarnings []string, statErr error, detected string) notes {
+	var n notes
+	if len(cfgWarnings)+len(ruleWarnings) > 0 {
+		n.cautions = append(n.cautions, configCaution)
+	}
+	n.diagnostics = append(n.diagnostics, ruleWarnings...)
+	n.diagnostics = append(n.diagnostics, cfgWarnings...)
+	if statErr != nil {
+		n.diagnostics = append(n.diagnostics, "stat data unavailable: mods were not matched ("+statErr.Error()+")")
+	}
+	if detected != "" {
+		n.diagnostics = append(n.diagnostics, "league auto-detected: "+detected)
+	}
+	return n
+}
+
+// all is the cautions, then the diagnostics.
+func (n notes) all() []string { return append(slices.Clone(n.cautions), n.diagnostics...) }
+
+// addTo adds n to res; res.Warnings stays its cautions followed by its
+// diagnostics.
+func (n notes) addTo(res *price.Result) {
+	price.DumpPoolFromEnv(res, os.Stderr) // every check path passes here: PRICERTH_DUMP_POOL records the pool for tests
+	res.Cautions = append(res.Cautions, n.cautions...)
+	res.Diagnostics = append(res.Diagnostics, n.diagnostics...)
+	res.Warnings = append(slices.Clone(res.Cautions), res.Diagnostics...)
 }
 
 // printConfigWarnings prints config.Validate's warnings, which already start
@@ -226,6 +425,17 @@ func newGameData(cacheDir, userAgent string) *gamedata.Data {
 }
 
 func readItemText(file string) (string, error) {
+	if file == "-" {
+		const maxSize = 1 << 20
+		b, err := io.ReadAll(io.LimitReader(os.Stdin, maxSize+1))
+		if len(b) > maxSize {
+			return "", fmt.Errorf("item text from standard input exceeds 1 MiB")
+		}
+		if err == nil && len(b) == 0 {
+			return "", clipboard.ErrNoText
+		}
+		return string(b), err
+	}
 	if file != "" {
 		b, err := os.ReadFile(file)
 		if err != nil {
@@ -240,7 +450,8 @@ func readItemText(file string) (string, error) {
 	return text, nil
 }
 
-func runDebug(ctx context.Context, item *parser.Item, opts price.Options, prepare func() (price.Deps, []string)) {
+// printItem prints the item's header line and flags.
+func printItem(item *parser.Item) {
 	fmt.Printf("=== item ===\n%s | %s | %s | %s | ilvl %d | advanced=%v\n", item.Class, item.Rarity, item.Name, item.BaseType, item.ItemLevel, item.Advanced)
 	flags := []string{}
 	for name, on := range map[string]bool{"corrupted": item.Corrupted, "twice corrupted": item.TwiceCorrupted, "sanctified": item.Sanctified, "mirrored": item.Mirrored, "unidentified": item.Unidentified, "fractured item": item.FracturedItem} {
@@ -251,8 +462,13 @@ func runDebug(ctx context.Context, item *parser.Item, opts price.Options, prepar
 	if len(flags) > 0 {
 		fmt.Printf("flags: %v\n", flags)
 	}
+}
+
+// prepareAndPrintMods runs prepare and prints the item's mods with their trade
+// stat ids.
+func prepareAndPrintMods(item *parser.Item, prepare func() (price.Deps, notes)) (price.Deps, notes) {
 	start := time.Now()
-	deps, warnings := prepare()
+	deps, own := prepare()
 	statsLoaded := false
 	if ix, ok := deps.Stats.(*stats.Index); ok {
 		statsLoaded = ix.Len() > 0
@@ -271,18 +487,87 @@ func runDebug(ctx context.Context, item *parser.Item, opts price.Options, prepar
 		}
 		fmt.Println(line)
 	}
+	return deps, own
+}
+
+// runDryRun prints the item, its mods and the searches a check would run,
+// without contacting any price source.
+func runDryRun(item *parser.Item, loadDeps func(session bool) (price.Deps, notes)) {
+	printItem(item)
+	if price.IsQuestItem(item) {
+		printDryRunPlan(os.Stdout, item, nil)
+		return
+	}
+	deps, own := prepareAndPrintMods(item, func() (price.Deps, notes) { return loadDeps(false) })
+	var matcher stats.Matcher
+	if ix, ok := deps.Stats.(*stats.Index); ok && ix.Len() > 0 {
+		matcher = ix
+	}
+	printDryRunPlan(os.Stdout, item, func() *trade.Plan { return trade.BuildQueryWith(item, matcher, deps.Game, deps.Mods) })
+	for _, w := range own.all() {
+		fmt.Printf("warning: %s\n", w)
+	}
+}
+
+// runJSON prices the item without the overlay and prints the result as one
+// JSON object on stdout (see jsonResult); progress and errors go to stderr.
+func runJSON(ctx context.Context, item *parser.Item, opts price.Options, prepare func() (price.Deps, notes)) {
+	deps, own := prepare()
+	updates := make(chan price.Update, 8)
+	done := make(chan struct{})
+	go func() {
+		for u := range updates {
+			s := u.Source
+			switch {
+			case s.Err != nil:
+				fmt.Fprintf(os.Stderr, "%s: error: %v\n", s.Source, s.Err)
+			case s.Pending:
+				fmt.Fprintf(os.Stderr, "%s: %s\n", s.Source, s.Note)
+			default:
+				fmt.Fprintf(os.Stderr, "%s: %s (%d listings)\n", s.Source, s.Estimate, s.Listings)
+			}
+		}
+		close(done)
+	}()
+	res := price.Run(ctx, item, opts, deps, updates)
+	close(updates)
+	<-done
+	if res == nil {
+		fmt.Fprintln(os.Stderr, "error: the price check ended without a result")
+		os.Exit(1)
+	}
+	own.addTo(res)
+	b, err := json.MarshalIndent(jsonResult(res), "", "  ")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+	fmt.Printf("%s\n", b)
+}
+
+// runDebug prints the debug output; with c (--crafts) the craft advice after it.
+func runDebug(ctx context.Context, item *parser.Item, opts price.Options, prepare func() (price.Deps, notes), c *crafter) {
+	printItem(item)
+	deps, own := prepareAndPrintMods(item, prepare)
 
 	updates := make(chan price.Update, 8)
 	done := make(chan struct{})
 	go func() {
 		for u := range updates {
 			s := u.Source
-			if s.Err != nil {
+			switch {
+			case s.Err != nil:
 				fmt.Printf("\n=== source %s: ERROR %v (%s)\n", s.Source, s.Err, s.Elapsed.Round(time.Millisecond))
+			case s.Pending:
+				fmt.Printf("--- %s (searching): %s %s\n", s.Source, s.Estimate, s.Note)
 				continue
+			default:
+				fmt.Printf("\n=== source %s: %s [%s .. %s] listings=%d total=%d confidence=%s (%s)\n    note: %s\n    url: %s\n",
+					s.Source, s.Estimate, s.Low, s.High, s.Listings, s.Total, s.Confidence, s.Elapsed.Round(time.Millisecond), s.Note, s.URL)
 			}
-			fmt.Printf("\n=== source %s: %s [%s .. %s] listings=%d total=%d confidence=%s (%s)\n    note: %s\n    url: %s\n",
-				s.Source, s.Estimate, s.Low, s.High, s.Listings, s.Total, s.Confidence, s.Elapsed.Round(time.Millisecond), s.Note, s.URL)
+			for _, t := range s.Tried {
+				fmt.Printf("    tried: %s\n", t)
+			}
 		}
 		close(done)
 	}()
@@ -291,9 +576,12 @@ func runDebug(ctx context.Context, item *parser.Item, opts price.Options, prepar
 	<-done
 	if res == nil {
 		fmt.Println("\n=== result: none ===")
+		if c != nil {
+			printCrafts(os.Stdout, ctx, c, nil) // says there is no result to value with
+		}
 		return
 	}
-	res.Warnings = append(res.Warnings, warnings...)
+	own.addTo(res)
 	out := struct {
 		Headline, Low, High string
 		Listings            int
@@ -301,10 +589,19 @@ func runDebug(ctx context.Context, item *parser.Item, opts price.Options, prepar
 		Rates               price.Rates
 		TradeURL            string
 		Warnings            []string
-	}{res.Headline.String(), res.Low.String(), res.High.String(), res.Listings, res.Confidence, res.Rates, res.TradeURL, res.Warnings}
+		Untradeable         bool `json:",omitempty"`
+	}{res.Headline.String(), res.Low.String(), res.High.String(), res.Listings, res.Confidence, res.Rates, res.TradeURL, res.Warnings, res.Untradeable}
 	b, _ := json.MarshalIndent(out, "", "  ")
 	fmt.Printf("\n=== result ===\n%s\n", b)
+	support, slope := price.PoolFit(res)
+	printOutcome(os.Stdout, res, support, slope, time.Now())
 	printListings(res)
+	if c != nil {
+		// The check's own context may be spent: the advice gets its own.
+		ctx2, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+		defer cancel()
+		printCrafts(os.Stdout, ctx2, c, res)
+	}
 }
 
 // printListings prints every source's listings and, for the cheapest listing
@@ -329,14 +626,14 @@ func printListings(res *price.Result) {
 			if !e.Indexed.IsZero() {
 				age = time.Since(e.Indexed).Round(time.Minute).String()
 			}
-			fmt.Printf("  %-9s %8.4g %-10s div=%-8.4g %-8s %-16.16s %s\n", e.Status, e.Amount, e.Currency, e.Divine, age, e.Seller, name)
+			fmt.Printf("  %-9s %8.4g %-10s div=%-8.4g %-8s %-8s %s\n", e.Status, e.Amount, e.Currency, e.Divine, age, shortItemID(e.ID), name)
 		}
 		if first == nil || res.Mine == nil {
 			continue
 		}
 		c := price.Compare(res.Mine, first.Item)
 		fmt.Printf("\n=== compare: yours vs %s (%g %s): %d better, %d worse, %d missing, %d extra, %d trash ===\n",
-			first.Seller, first.Amount, first.Currency, c.Better, c.Worse, c.Missing, c.Extra, c.Trash)
+			shortItemID(first.ID), first.Amount, first.Currency, c.Better, c.Worse, c.Missing, c.Extra, c.Trash)
 		fmt.Printf("  match %.0f%%  score %+.2f  direction %+d  incomparable %v %s\n", c.Match*100, c.Score, c.Direction(), c.Incomparable, c.Reason)
 		if res.Mine.SlotsKnown && first.Item.SlotsKnown {
 			fmt.Printf("  open slots: yours %dP %dS · theirs %dP %dS\n", res.Mine.OpenPrefixes, res.Mine.OpenSuffixes, first.Item.OpenPrefixes, first.Item.OpenSuffixes)

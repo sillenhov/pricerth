@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"reflect"
 	"testing"
 	"time"
@@ -9,367 +10,277 @@ import (
 	"pricerth/internal/price"
 )
 
-func TestCompareSummaryText(t *testing.T) {
+// Spec §7.2: labels and values from the mod text, first matching rule wins.
+func TestModLabelValue(t *testing.T) {
 	tests := []struct {
-		c    price.Comparison
-		want string
+		text, label, value string
 	}{
-		{price.Comparison{Better: 3, Worse: 1, Missing: 2, Extra: 1}, "vs yours: 3 better · 1 worse · 2 missing · 1 extra"},
-		{price.Comparison{Better: 2, Extra: 1}, "vs yours: 2 better · 1 extra"},
-		{price.Comparison{Worse: 4}, "vs yours: 4 worse"},
-		{price.Comparison{}, "same as yours"},
+		// The spec's examples.
+		{"+158 to maximum Mana", "Maximum Mana", "158"},
+		{"14% increased Rarity of Items found", "Rarity of Items found", "14%"},
+		{"+83% total Elemental Resistance", "Total Elemental Resistance", "83%"},
+		{"Adds 3 to 66 Lightning damage to Attacks", "Lightning damage to Attacks", "3–66"},
+		{"Grants 1 additional Skill Slot", "Grants additional Skill Slot", "1"},
+		{"Immobilise enemies at 12% buildup instead of 100%", "Immobilise enemies at #% buildup instead of #%", "12% / 100%"},
+		// More of each rule.
+		{"+30% to Fire Resistance", "Fire Resistance", "30%"},
+		{"-10% to Chaos Resistance", "Chaos Resistance", "−10%"},
+		{"+1 to Level of all Spell Skills", "Level of all Spell Skills", "1"},
+		{"10% reduced Attribute Requirements", "Attribute Requirements", "−10%"},
+		{"16% increased Cast Speed", "Cast Speed", "16%"},
+		{"Adds 1.5 to 3 Fire Damage", "Fire Damage", "1.5–3"},
+		{"Gain 10% of Damage as Extra Fire Damage", "Gain #% of Damage as Extra Fire Damage", "10%"},
+		{"Leeches 5.5% of Physical Damage as Life", "Leeches #% of Physical Damage as Life", "5.5%"},
+		{"Cannot be Frozen", "Cannot be Frozen", ""},
+		{"+2 to 4 Physical Thorns damage", "# to # Physical Thorns damage", "+2–4"},
 	}
 	for _, tt := range tests {
-		if got := compareSummaryText(tt.c); got != tt.want {
-			t.Errorf("%+v = %q, want %q", tt.c, got, tt.want)
+		label, value := modLabelValue(tt.text)
+		if label != tt.label || value != tt.value {
+			t.Errorf("modLabelValue(%q) = %q, %q; want %q, %q", tt.text, label, value, tt.label, tt.value)
 		}
 	}
 }
 
-func TestDeltaText(t *testing.T) {
+// B: the fallback writes the text as a template (every number, with a "+" or "−" directly before
+// it, as "#"; a "%" after it stays). One "#" that can go without leaving a gap is dropped with
+// its "%"; otherwise the template is the label, the trade site's wording. A text that already
+// has "#" is read the same way. The value column keeps the numbers.
+func TestLabelFallback(t *testing.T) {
 	tests := []struct {
-		a, b float64
-		want string
+		text, label, value string
 	}{
-		{74, 81, "74 → 81 (+7)"},
-		{81, 74, "81 → 74 (−7)"},
-		{1.5, 2.25, "1.5 → 2.25 (+0.75)"},
-		{10, 12.5, "10 → 12.5 (+2.5)"},
-		{-5, 3, "-5 → 3 (+8)"},
+		// One number that can go: dropped, rolled or as "#".
+		{"Grants 1 additional Skill Slot", "Grants additional Skill Slot", "1"},
+		{"Grants # additional Skill Slot", "Grants additional Skill Slot", ""},
+		{"Has 2 Charm Slots", "Has Charm Slots", "2"},
+		{"Has # Charm Slots", "Has Charm Slots", ""},
+		{"Flasks gain 0.17 charges per Second", "Flasks gain charges per Second", "0.17"},
+		{"Flasks gain # charges per Second", "Flasks gain charges per Second", ""},
+		// First word: dropped, the label capitalised.
+		{"12% chance to revive one of your Persistent Minions when you kill an",
+			"Chance to revive one of your Persistent Minions when you kill an", "12%"},
+		// Two numbers or more: the template.
+		{"Increases Movement Speed by 25%, plus 1% per 12 Evasion Rating, up to a maximum of 75%",
+			"Increases Movement Speed by #%, plus #% per # Evasion Rating, up to a maximum of #%", "25% / 1% / 12 / 75%"},
+		{"Increases Movement Speed by #%, plus #% per # Evasion Rating, up to a maximum of #%",
+			"Increases Movement Speed by #%, plus #% per # Evasion Rating, up to a maximum of #%", ""},
+		{"Immobilise enemies at 12% buildup instead of 100%", "Immobilise enemies at #% buildup instead of #%", "12% / 100%"},
+		{"12% chance to gain Onslaught for 3 seconds when you kill an",
+			"#% chance to gain Onslaught for # seconds when you kill an", "12% / 3"},
+		{"+2 to 4 Physical Thorns damage", "# to # Physical Thorns damage", "+2–4"},
+		{"# to # Physical Thorns damage", "# to # Physical Thorns damage", ""},
+		// The last word: the template.
+		{"Enemies in your Presence are Slowed by 12%", "Enemies in your Presence are Slowed by #%", "12%"},
+		{"Enemies in your Presence are Slowed by #%", "Enemies in your Presence are Slowed by #%", ""},
+		{"Your Hits can Penetrate Elemental Resistances down to a minimum of -50%",
+			"Your Hits can Penetrate Elemental Resistances down to a minimum of #%", "−50%"},
+		// After one of the words that needs its number: the template.
+		{"Gain Onslaught for every 10 Rage", "Gain Onslaught for every # Rage", "10"},
+		// Inside a word, or a letter right after it: kept.
+		{"Gains x3 Rage on Hit", "Gains x# Rage on Hit", "3"},
+		{"Deals 2x Damage to Rare Monsters", "Deals #x Damage to Rare Monsters", "2"},
+		// "equal" needs the number after it.
+		{"Grants Armour equal 10 times your Strength", "Grants Armour equal # times your Strength", "10"},
+		{"Trigger a Skill with 20 Power", "Trigger a Skill with # Power", "20"},
+		{"Deals damage equal to 12 Life", "Deals damage equal to # Life", "12"},
+		// Not followed by a space and a letter: the template.
+		{"Has 2, sometimes 3 Sockets", "Has #, sometimes # Sockets", "2 / 3"},
+		{"Gains 5%, then more", "Gains #%, then more", "5%"},
+		{"Has 3: Charm Slots", "Has #: Charm Slots", "3"},
+		// Before one of those words: the template (decision, report).
+		{"Gain 10% of Damage as Extra Fire Damage", "Gain #% of Damage as Extra Fire Damage", "10%"},
+		{"12% of Damage taken Recouped as Life", "#% of Damage taken Recouped as Life", "12%"},
+		{"#% of Damage taken Recouped as Life", "#% of Damage taken Recouped as Life", ""},
+		// Clean before, unchanged (the named rules).
+		{"+30% to Fire Resistance", "Fire Resistance", "30%"},
+		{"+158 to maximum Mana", "Maximum Mana", "158"},
+		{"14% increased Rarity of Items found", "Rarity of Items found", "14%"},
+		{"Adds 3 to 66 Lightning damage to Attacks", "Lightning damage to Attacks", "3–66"},
+		{"Cannot be Frozen", "Cannot be Frozen", ""},
+		{"+#% to Fire Resistance", "Fire Resistance", ""},
+		{"#% increased Cast Speed", "Cast Speed", ""},
 	}
 	for _, tt := range tests {
-		if got := deltaText(tt.a, tt.b); got != tt.want {
-			t.Errorf("deltaText(%v,%v) = %q, want %q", tt.a, tt.b, got, tt.want)
+		label, value := modLabelValue(tt.text)
+		if label != tt.label || value != tt.value {
+			t.Errorf("modLabelValue(%q) = %q, %q; want %q, %q", tt.text, label, value, tt.label, tt.value)
 		}
 	}
 }
 
 var (
-	tipNow  = time.Date(2026, 12, 13, 12, 0, 0, 0, time.UTC)
-	tipMine = &price.ItemSummary{BaseType: "Archon Crown", ItemLevel: 82}
-	tipItem = &price.ItemSummary{
-		Name: "Doom Visor", BaseType: "Archon Crown", Rarity: "Rare", ItemLevel: 84, Quality: 20, Corrupted: true,
-		Props: []price.ItemProp{{Name: "Energy Shield", Value: 120}},
-		Mods:  []price.ItemMod{{Text: "+81 to maximum Life", Domain: "explicit", Value: 81, Tier: "P2"}},
-	}
-	tipEntry = price.Listing{
-		Amount: 2, Currency: "divine", Divine: 2, Seller: "alice", Indexed: tipNow.Add(-12 * time.Minute),
-		Status: price.ListingUsed, Item: tipItem,
-	}
+	tipMine = &price.ItemSummary{Name: "Skull Whorl", BaseType: "Topaz Ring", Rarity: "Rare", ItemLevel: 75,
+		OpenPrefixes: 1, OpenSuffixes: 1, SlotsKnown: true}
+	tipItem = &price.ItemSummary{Name: "Bramble Quill", BaseType: "Topaz Ring", Rarity: "Rare", ItemLevel: 82,
+		OpenPrefixes: 0, OpenSuffixes: 2, SlotsKnown: true}
+	tipEntry = price.Listing{Amount: 19.3, Currency: "exalted", Divine: 19.3 / 195.8, Status: price.ListingUsed,
+		Indexed: testNow.Add(-14 * time.Hour), Item: tipItem}
 )
 
+func m(text string, v float64) *price.ItemMod {
+	return &price.ItemMod{Text: text, Domain: "explicit", Value: v}
+}
+
+// The spec's example tooltip, in the spec's row order: lower, higher, only
+// theirs, equal, ignored.
 func tipComparison() price.Comparison {
-	life := &price.ItemMod{Text: "+74 to maximum Life", Domain: "explicit", Value: 74, Tier: "P3"}
-	theirLife := &tipItem.Mods[0]
-	rune_ := &price.ItemMod{Text: "+10% to Fire Resistance", Domain: "rune", Value: 10}
-	mana := &price.ItemMod{Text: "+30 to maximum Mana", Domain: "explicit", Value: 30}
-	only := &price.ItemMod{Text: "+12% to Chaos Resistance", Domain: "desecrated", Value: 12, Tier: "S1"}
+	key := m("+1 to Level of all Spell Skills", 1)
+	key.Role = modvalue.Key
+	light := m("15% increased Light Radius", 15)
+	light.Role = modvalue.Trash
 	return price.Comparison{
 		Props: []price.PropDiff{
-			{Name: "Item Level", Mine: 82, Theirs: 84, Kind: price.DiffBetter},
-			{Name: "Quality", Mine: 20, Theirs: 20, Kind: price.DiffSame},
+			{Name: "Item Level", Mine: 75, Theirs: 82, Kind: price.DiffBetter},
 			{Name: "Energy Shield", Mine: 130, Theirs: 120, Kind: price.DiffWorse},
-			{Name: "Spirit", Mine: 0, Theirs: 30, Kind: price.DiffExtra},
-			{Name: "Armour", Mine: 40, Theirs: 0, Kind: price.DiffMissing},
 		},
 		Mods: []price.ModDiff{
-			{Mine: life, Theirs: theirLife, Kind: price.DiffBetter, Delta: 7},
-			{Mine: rune_, Kind: price.DiffMissing},
-			{Mine: mana, Theirs: mana, Kind: price.DiffSame},
-			{Theirs: only, Kind: price.DiffExtra},
+			{Mine: m("+158 to maximum Mana", 158), Theirs: m("+177 to maximum Mana", 177), Kind: price.DiffBetter},
+			{Mine: m("+83% total Elemental Resistance", 83), Theirs: m("+72% total Elemental Resistance", 72), Kind: price.DiffWorse},
+			{Mine: key, Theirs: key, Kind: price.DiffSame},
+			{Mine: m("14% increased Rarity of Items found", 27), Theirs: m("28% increased Rarity of Items found", 28), Kind: price.DiffBetter},
+			{Mine: light, Kind: price.DiffMissing},
+			{Mine: m("+20 to Strength", 20), Kind: price.DiffMissing},
+			{Mine: m("Adds 3 to 66 Lightning damage to Attacks", 34.5), Theirs: m("Adds 3 to 66 Lightning damage to Attacks", 34.5), Kind: price.DiffSame},
+			{Theirs: m("16% increased Cast Speed", 16), Kind: price.DiffExtra},
 		},
-		Better: 1, Missing: 1, Extra: 1, Match: 0.92,
+		Match: 0.61, Better: 2, Worse: 1, Missing: 1, Extra: 1,
+		Note: price.QualityNote,
 	}
 }
 
-func TestTooltipModel(t *testing.T) {
-	v := buildTooltip(tipEntry, tipMine, tipComparison(), price.UnitDivine, testRates, tipNow)
-	if !v.OK || v.Title != "Doom Visor" || v.RarityClass != "rare" || v.Base != "Archon Crown" {
-		t.Fatalf("header: %+v", v)
+func rowsText(rows []tipRow) []string {
+	var out []string
+	for _, r := range rows {
+		s := fmt.Sprintf("%s | %s | %s | %s", r.Label, r.Yours, r.Theirs, r.Class)
+		if r.Key {
+			s += " key"
+		}
+		if r.Ignored {
+			s += " ignored"
+		}
+		out = append(out, s)
 	}
-	if v.Info != "ilvl 84 · 20% quality · Corrupted" {
-		t.Errorf("info %q", v.Info)
+	return out
+}
+
+func TestTooltip(t *testing.T) {
+	v := buildTooltip(tipEntry, tipMine, tipComparison(), true, price.UnitExalted, testRates, testNow)
+	if !v.OK || v.Title != "Bramble Quill" || v.RarityClass != "rare" || v.Price != "19.3 ex" {
+		t.Fatalf("header %+v", v)
 	}
-	if v.Meta != "2.00 divine · 12m · alice" {
-		t.Errorf("meta %q", v.Meta)
+	if v.Info != "Topaz Ring, level 82, listed 14 h ago" || v.Match != "61% match" {
+		t.Errorf("info %q match %q", v.Info, v.Match)
 	}
-	if v.Summary != "92% match · vs yours: 1 better · 1 missing · 1 extra" {
-		t.Errorf("summary %q", v.Summary)
+	want := []string{
+		"Energy Shield | 130 | 120 | lower",
+		"Total Elemental Resistance | 83% | 72% | lower",
+		"Strength | 20 | – | lower",
+		"Maximum Mana | 158 | 177 | higher",
+		"Rarity of Items found | 14% | 28% | higher",
+		"Cast Speed | – | 16% | higher",
+		"Level of all Spell Skills | 1 | 1 | equal key",
+		"Lightning damage to Attacks | 3–66 | 3–66 | equal",
+		"Light Radius | 15% | – |  ignored",
 	}
-	// Props.
-	wantProps := []tipProp{
-		{"Item Level", "82", "84", "better"},
-		{"Quality", "20", "20", "same"},
-		{"Energy Shield", "130", "120", "worse"},
-		{"Spirit", "—", "30", "absent"},
-		{"Armour", "40", "—", "absent"},
+	if got := rowsText(v.Rows); !reflect.DeepEqual(got, want) {
+		t.Errorf("rows:\n got %q\nwant %q", got, want)
 	}
-	if !reflect.DeepEqual(v.Props, wantProps) {
-		t.Errorf("props %+v", v.Props)
+	// Open prefix and suffix counts each have their own row.
+	if got := rowsText(v.Slots); !reflect.DeepEqual(got, []string{"Open prefixes | 1 | 0 | ", "Open suffixes | 1 | 2 | "}) {
+		t.Errorf("slots %q", got)
 	}
-	if len(v.Mods) != 4 {
-		t.Fatalf("mods %+v", v.Mods)
-	}
-	m := v.Mods[0]
-	if m.Text != "+81 to maximum Life" || m.Class != "better" || m.Delta != "74 → 81 (+7)" || !reflect.DeepEqual(m.Tags, []string{"P2"}) {
-		t.Errorf("mod0 %+v", m)
-	}
-	m = v.Mods[1] // missing: the user's text, dimmed
-	if m.Text != "+10% to Fire Resistance" || m.Class != "missing" || !m.Dim || m.Delta != "" ||
-		!reflect.DeepEqual(m.Tags, []string{"rune", "not on theirs"}) {
-		t.Errorf("mod1 %+v", m)
-	}
-	if m = v.Mods[2]; m.Class != "same" || m.Delta != "30 → 30" || len(m.Tags) != 0 {
-		t.Errorf("mod2 %+v", m)
-	}
-	m = v.Mods[3]
-	if m.Class != "extra" || !reflect.DeepEqual(m.Tags, []string{"desecrated", "S1", "only theirs"}) {
-		t.Errorf("mod3 %+v", m)
+	if v.Note != "defences and physical DPS compared at 20% quality" {
+		t.Errorf("note %q", v.Note)
 	}
 }
 
-func TestTooltipModelWithoutMine(t *testing.T) {
-	v := buildTooltip(tipEntry, nil, price.Comparison{}, price.UnitDivine, testRates, tipNow)
-	if !v.OK || v.Summary != "" {
-		t.Fatalf("%+v", v)
+func TestTooltipIncomparable(t *testing.T) {
+	c := price.Comparison{Incomparable: true, Reason: "+1 to Level of all Spell Skills", Match: 0.3, Mods: tipComparison().Mods}
+	v := buildTooltip(tipEntry, tipMine, c, true, price.UnitExalted, testRates, testNow)
+	if v.Reason != "Cannot be compared: it lacks +1 to Level of all Spell Skills." || v.Rows != nil || v.Slots != nil || v.Match != "" {
+		t.Errorf("%+v", v)
 	}
-	if !reflect.DeepEqual(v.Props, []tipProp{{"Energy Shield", "", "120", ""}}) {
-		t.Errorf("props %+v", v.Props)
+	e := tipEntry
+	e.Status = price.ListingIncomparable
+	v = buildTooltip(e, tipMine, price.Comparison{Match: 0.3}, true, price.UnitExalted, testRates, testNow)
+	if v.Reason != "Cannot be compared: it lacks a key mod of yours." {
+		t.Errorf("by status: %q", v.Reason)
 	}
-	if len(v.Mods) != 1 || v.Mods[0].Class != "" || v.Mods[0].Delta != "" || v.Mods[0].Text != "+81 to maximum Life" {
-		t.Errorf("mods %+v", v.Mods)
+}
+
+func TestTooltipWithoutMine(t *testing.T) {
+	it := *tipItem
+	it.Props = []price.ItemProp{{Name: "Energy Shield", Value: 120}}
+	it.Mods = []price.ItemMod{*m("+177 to maximum Mana", 177)}
+	e := tipEntry
+	e.Item = &it
+	v := buildTooltip(e, nil, price.Comparison{}, false, price.UnitExalted, testRates, testNow)
+	if v.Match != "" || v.Slots != nil {
+		t.Errorf("%+v", v)
 	}
-	// tooltipModel itself: the stub/real Compare must not panic with or without mine.
-	_ = tooltipModel(tipEntry, nil, price.UnitDivine, testRates, tipNow)
-	_ = tooltipModel(tipEntry, tipMine, price.UnitDivine, testRates, tipNow)
+	want := []string{"Energy Shield |  | 120 | ", "Maximum Mana |  | 177 | "}
+	if got := rowsText(v.Rows); !reflect.DeepEqual(got, want) {
+		t.Errorf("rows %q", got)
+	}
 }
 
 func TestTooltipNoItem(t *testing.T) {
 	e := tipEntry
 	e.Item = nil
-	if v := tooltipModel(e, tipMine, price.UnitDivine, testRates, tipNow); v.OK {
-		t.Error("entry without Item must have no tooltip")
+	if v := tooltipFor(nil, e, tipMine, price.UnitExalted, testRates, testNow); v.OK {
+		t.Error("entry without an item must have no tooltip")
 	}
 }
 
-func TestTooltipWidthBudget(t *testing.T) {
-	// Every line of the tooltip is bounded in characters; at the widest
-	// glyph width plus padding that stays within tooltipMaxWidth.
-	if px := int(float64(tipCharBudget)*tipWidestCharPx) + tipPaddingPx; px > tooltipMaxWidth {
-		t.Fatalf("budget %d chars = %d px > %d", tipCharBudget, px, tooltipMaxWidth)
+// A listing in a currency without a rate shows its price as listed.
+func TestTooltipUnpricedListing(t *testing.T) {
+	e := tipEntry
+	e.Status, e.Amount, e.Currency, e.CurrencyName, e.Divine = price.ListingUnpriced, 2, "mirror", "Mirror of Kalandra", 0
+	if v := tooltipFor(nil, e, tipMine, price.UnitExalted, testRates, testNow); v.Price != "2 Mirror of Kalandra" {
+		t.Errorf("price %q", v.Price)
 	}
-	worst := tipMod{
-		Text:  "+12% to Chaos Resistance",
-		Tags:  []string{"desecrated", "S1"},
-		Delta: deltaText(1200.25, 1500),
-	}
-	if n := tipLineChars(worst); n > tipCharBudget {
-		t.Errorf("tags+delta line is %d chars, budget %d", n, tipCharBudget)
-	}
-	long := tipMod{Tags: []string{"desecrated", "S1", "not on theirs"}} // extra/missing mods have no delta
-	if n := tipLineChars(long); n > tipCharBudget {
-		t.Errorf("long line is %d chars, budget %d", n, tipCharBudget)
-	}
-	if tipTitleChars > tipCharBudget {
-		t.Error("title budget")
+	e.CurrencyName = ""
+	if v := tooltipFor(nil, e, tipMine, price.UnitExalted, testRates, testNow); v.Price != "2 mirror" {
+		t.Errorf("price without a currency name %q", v.Price)
 	}
 }
 
-func TestTooltipPassesMineAndItemToCompare(t *testing.T) {
-	var gotMine, gotTheirs *price.ItemSummary
+// The estimator's comparison (Listing.Cmp) is used when present; otherwise
+// the listing is compared on hover.
+func TestTooltipUsesListingCmp(t *testing.T) {
 	calls := 0
 	spy := func(mine, theirs *price.ItemSummary) price.Comparison {
-		gotMine, gotTheirs = mine, theirs
 		calls++
-		return price.Comparison{Better: 1}
+		return price.Comparison{Match: 0.5}
 	}
-	v := tooltipModelWith(spy, tipEntry, tipMine, price.UnitDivine, testRates, tipNow)
-	if calls != 1 || gotMine != tipMine || gotTheirs != tipEntry.Item {
-		t.Errorf("calls=%d mine=%p theirs=%p", calls, gotMine, gotTheirs)
+	e := tipEntry
+	c := tipComparison()
+	e.Cmp = &c
+	if v := tooltipFor(spy, e, tipMine, price.UnitExalted, testRates, testNow); calls != 0 || v.Match != "61% match" {
+		t.Errorf("calls %d match %q", calls, v.Match)
 	}
-	if v.Summary != "0% match · vs yours: 1 better" {
-		t.Errorf("summary %q", v.Summary)
+	e.Cmp = nil
+	if v := tooltipFor(spy, e, tipMine, price.UnitExalted, testRates, testNow); calls != 1 || v.Match != "50% match" {
+		t.Errorf("calls %d match %q", calls, v.Match)
 	}
-	// Without mine the compare function is not called.
-	calls = 0
-	tooltipModelWith(spy, tipEntry, nil, price.UnitDivine, testRates, tipNow)
-	if calls != 0 {
+	if tooltipFor(spy, e, nil, price.UnitExalted, testRates, testNow); calls != 1 {
 		t.Error("compare called without mine")
 	}
 }
 
-func glanceEntries() []price.Listing {
-	return []price.Listing{
-		{Amount: 1, Currency: "divine", Divine: 1, Seller: "a", Status: price.ListingUsed, Item: tipItem},
-		{Amount: 2, Currency: "divine", Divine: 2, Seller: "b", Status: price.ListingUsed, Item: tipItem},
-		{Amount: 3, Currency: "divine", Divine: 3, Seller: "c", Status: price.ListingUsed, Item: tipItem},
-		{Amount: 4, Currency: "divine", Divine: 4, Seller: "d", Status: price.ListingUsed, Item: tipItem},
-		{Amount: 5, Currency: "divine", Divine: 5, Seller: "e", Status: price.ListingUsed}, // no item
-	}
-}
-
-func TestListingRowsMatch(t *testing.T) {
-	results := []price.Comparison{
-		{Match: 0.92, Better: 3, Worse: 1},
-		{Match: 0.6, Worse: 2},
-		{Match: 0.3, Missing: 2},
-		{Match: 1}, // identical: even
-	}
-	i := 0
-	cmp := func(mine, theirs *price.ItemSummary) price.Comparison { c := results[i]; i++; return scored(c) }
-	rows := listingRows(glanceEntries(), tipMine, cmp, price.UnitDivine, testRates, tipNow)
-	want := []struct{ match, class, arrow string }{
-		{"92%", "high", "▲"}, {"60%", "mid", "▼"}, {"30%", "low", "▼"}, {"100%", "high", "="}, {"", "", ""},
-	}
-	for k, w := range want {
-		r := rows[k]
-		if r.Match != w.match || r.MatchClass != w.class || r.Arrow != w.arrow {
-			t.Errorf("row %d: %+v, want %+v", k, r, w)
-		}
-	}
-	// Seller and "listed as" are not part of the row any more.
-	if rows[0].Value != "1.00 divine" {
-		t.Errorf("value %q", rows[0].Value)
-	}
-	// Without Result.Mine: blank cells, compare not consulted.
-	for _, r := range listingRows(glanceEntries(), nil, cmp, price.UnitDivine, testRates, tipNow) {
-		if r.Match != "" || r.Arrow != "" {
-			t.Errorf("no mine: %+v", r)
-		}
-	}
-	// Exchange offers show stock instead.
-	ex := listingRows([]price.Listing{{Amount: 1, Currency: "exalted", Divine: 0.01, Stock: 1200, Seller: "x"}}, tipMine, cmp, price.UnitDivine, testRates, tipNow)
-	if ex[0].Stock != "1,200 in stock" || ex[0].Match != "" {
-		t.Errorf("exchange %+v", ex[0])
-	}
-}
-
-func TestListingHeader(t *testing.T) {
-	if got := listingHeader(); !reflect.DeepEqual(got, []string{"price", "match", "age"}) {
-		t.Errorf("%q", got)
-	}
-}
-
-func TestTooltipHeaderListedAs(t *testing.T) {
+func TestTooltipAge(t *testing.T) {
 	e := tipEntry
-	e.Currency, e.CurrencyName, e.Amount = "exalted", "Exalted Orb", 100
-	v := buildTooltip(e, tipMine, tipComparison(), price.UnitDivine, testRates, tipNow)
-	if v.Listed != "listed as 100 Exalted Orb" || v.Meta != "2.00 divine · 12m · alice" {
-		t.Errorf("listed %q meta %q", v.Listed, v.Meta)
+	e.Indexed = testNow.Add(-10 * time.Second)
+	if v := buildTooltip(e, tipMine, price.Comparison{}, true, price.UnitExalted, testRates, testNow); v.Info != "Topaz Ring, level 82, listed just now" {
+		t.Errorf("%q", v.Info)
 	}
-	v = buildTooltip(tipEntry, tipMine, tipComparison(), price.UnitDivine, testRates, tipNow) // listed in divine
-	if v.Listed != "" {
-		t.Errorf("same currency: %q", v.Listed)
-	}
-}
-
-func TestTooltipSummaryWithMatch(t *testing.T) {
-	c := price.Comparison{Match: 0.92, Better: 3, Worse: 1}
-	v := buildTooltip(tipEntry, tipMine, c, price.UnitDivine, testRates, tipNow)
-	if v.Summary != "92% match · vs yours: 3 better · 1 worse" {
-		t.Errorf("%q", v.Summary)
-	}
-	v = buildTooltip(tipEntry, tipMine, price.Comparison{Match: 1}, price.UnitDivine, testRates, tipNow)
-	if v.Summary != "100% match · same as yours" {
-		t.Errorf("%q", v.Summary)
-	}
-}
-
-func verdictEntries(n int, status price.ListingStatus) []price.Listing {
-	var out []price.Listing
-	for i := 0; i < n; i++ {
-		out = append(out, price.Listing{Amount: float64(2 + i), Currency: "divine", Divine: float64(2 + i), Status: status, Item: tipItem})
-	}
-	return out
-}
-
-func fixedCmp(c price.Comparison) compareFunc {
-	c = scored(c)
-	return func(mine, theirs *price.ItemSummary) price.Comparison { return c }
-}
-
-// scored sets c.Score from its counts (unit weights, no slots), as the backend's
-// weighted Score would for normal mods, so Direction() agrees with the counts.
-func scored(c price.Comparison) price.Comparison {
-	if c.Score == 0 {
-		c.Score = float64(c.Better + c.Extra - c.Worse - c.Missing)
-	}
-	return c
-}
-
-func TestListingVerdict(t *testing.T) {
-	better := fixedCmp(price.Comparison{Better: 3})
-	worse := fixedCmp(price.Comparison{Worse: 3})
-	even := fixedCmp(price.Comparison{})
-	e7 := verdictEntries(7, price.ListingUsed)
-	if got := listingVerdict(e7, tipMine, better, price.UnitDivine, testRates); got != "vs yours: 7 ▲ better · 0 ▼ worse · 0 = even — yours likely under 2.00 divine" {
-		t.Errorf("better: %q", got)
-	}
-	if got := listingVerdict(e7, tipMine, worse, price.UnitDivine, testRates); got != "vs yours: 0 ▲ better · 7 ▼ worse · 0 = even — yours likely over 8.00 divine" {
-		t.Errorf("worse: %q", got)
-	}
-	// Unit switch: the price follows the display unit.
-	if got := listingVerdict(e7, tipMine, better, price.UnitChaos, testRates); got != "vs yours: 7 ▲ better · 0 ▼ worse · 0 = even — yours likely under 33.1 chaos" {
-		t.Errorf("chaos: %q", got)
-	}
-	if got := listingVerdict(e7, tipMine, even, price.UnitDivine, testRates); got != "vs yours: 0 ▲ better · 0 ▼ worse · 7 = even" {
-		t.Errorf("even: %q", got)
-	}
-	// Mixed: 4 better of 7 = 57 % -> no suffix.
-	i := 0
-	mixed := func(mine, theirs *price.ItemSummary) price.Comparison {
-		i++
-		if i <= 4 {
-			return scored(price.Comparison{Better: 1})
-		}
-		return scored(price.Comparison{Worse: 1})
-	}
-	if got := listingVerdict(e7, tipMine, mixed, price.UnitDivine, testRates); got != "vs yours: 4 ▲ better · 3 ▼ worse · 0 = even" {
-		t.Errorf("mixed: %q", got)
-	}
-	// Fewer than 3 used, or no Mine: no line.
-	if got := listingVerdict(verdictEntries(2, price.ListingUsed), tipMine, better, price.UnitDivine, testRates); got != "" {
-		t.Errorf("2 used: %q", got)
-	}
-	if got := listingVerdict(e7, nil, better, price.UnitDivine, testRates); got != "" {
-		t.Errorf("no mine: %q", got)
-	}
-	// Bait, dup and above rows are not counted.
-	mix := append(verdictEntries(2, price.ListingUsed), verdictEntries(3, price.ListingBait)...)
-	mix = append(mix, verdictEntries(2, price.ListingDuplicate)...)
-	if got := listingVerdict(mix, tipMine, better, price.UnitDivine, testRates); got != "" {
-		t.Errorf("excluded rows counted: %q", got)
-	}
-	// Entries without an item are not counted.
-	noItem := verdictEntries(5, price.ListingUsed)
-	for k := range noItem {
-		noItem[k].Item = nil
-	}
-	if got := listingVerdict(noItem, tipMine, better, price.UnitDivine, testRates); got != "" {
-		t.Errorf("no items: %q", got)
-	}
-}
-
-func TestTooltipSameModShowsValues(t *testing.T) {
-	m := &price.ItemMod{Text: "18% increased Cast Speed", Domain: "explicit", Value: 18}
-	c := price.Comparison{Match: 1, Mods: []price.ModDiff{{Mine: m, Theirs: m, Kind: price.DiffSame}}}
-	v := buildTooltip(tipEntry, tipMine, c, price.UnitDivine, testRates, tipNow)
-	if len(v.Mods) != 1 || v.Mods[0].Delta != "18 → 18" || v.Mods[0].Class != "same" {
-		t.Errorf("%+v", v.Mods)
-	}
-	z := &price.ItemMod{Text: "Cannot be Frozen", Domain: "explicit"}
-	c = price.Comparison{Mods: []price.ModDiff{{Mine: z, Theirs: z, Kind: price.DiffSame}}}
-	if v = buildTooltip(tipEntry, tipMine, c, price.UnitDivine, testRates, tipNow); v.Mods[0].Delta != "" {
-		t.Errorf("valueless mod: %q", v.Mods[0].Delta)
-	}
-}
-
-func TestListingHeaderFor(t *testing.T) {
-	if got := listingHeaderFor([]price.Listing{{Stock: 200}}); !reflect.DeepEqual(got, []string{"price", "stock", "age"}) {
-		t.Errorf("exchange %q", got)
-	}
-	if got := listingHeaderFor(glanceEntries()); !reflect.DeepEqual(got, []string{"price", "match", "age"}) {
-		t.Errorf("trade %q", got)
+	e.Indexed = time.Time{}
+	it := *tipItem
+	it.Quality, it.Corrupted = 20, true
+	e.Item = &it
+	if v := buildTooltip(e, tipMine, price.Comparison{}, true, price.UnitExalted, testRates, testNow); v.Info != "Topaz Ring, level 82, 20% quality, corrupted" {
+		t.Errorf("%q", v.Info)
 	}
 }
 
@@ -386,185 +297,5 @@ func TestPNGAllowed(t *testing.T) {
 		if got := pngAllowed(tt.png, tt.backend); got != tt.want {
 			t.Errorf("pngAllowed(%q,%q) = %v, want %v", tt.png, tt.backend, got, tt.want)
 		}
-	}
-}
-
-// seqCmp returns a compare func whose k-th call yields dirs[k] (+1, -1, 0).
-func seqCmp(dirs ...int) compareFunc {
-	i := 0
-	return func(mine, theirs *price.ItemSummary) price.Comparison {
-		d := dirs[i%len(dirs)]
-		i++
-		switch {
-		case d > 0:
-			return scored(price.Comparison{Better: 1})
-		case d < 0:
-			return scored(price.Comparison{Worse: 1})
-		}
-		return price.Comparison{}
-	}
-}
-
-func TestVerdictBoundary(t *testing.T) {
-	e4 := verdictEntries(4, price.ListingUsed)
-	// 3 of 4 better = 75 %: suffix.
-	if got := listingVerdict(e4, tipMine, seqCmp(1, 1, 1, -1), price.UnitDivine, testRates); got != "vs yours: 3 ▲ better · 1 ▼ worse · 0 = even — yours likely under 2.00 divine" {
-		t.Errorf("3/4 better: %q", got)
-	}
-	// 3 of 4 worse: suffix, dearest used price.
-	if got := listingVerdict(e4, tipMine, seqCmp(-1, -1, -1, 1), price.UnitDivine, testRates); got != "vs yours: 1 ▲ better · 3 ▼ worse · 0 = even — yours likely over 5.00 divine" {
-		t.Errorf("3/4 worse: %q", got)
-	}
-	// 2 of 4: none. 2 of 3 (67 %): none.
-	if got := listingVerdict(e4, tipMine, seqCmp(1, 1, -1, -1), price.UnitDivine, testRates); got != "vs yours: 2 ▲ better · 2 ▼ worse · 0 = even" {
-		t.Errorf("2/4: %q", got)
-	}
-	if got := listingVerdict(verdictEntries(3, price.ListingUsed), tipMine, seqCmp(1, 1, -1), price.UnitDivine, testRates); got != "vs yours: 2 ▲ better · 1 ▼ worse · 0 = even" {
-		t.Errorf("2/3: %q", got)
-	}
-}
-
-func TestVerdictSummary(t *testing.T) {
-	e7 := verdictEntries(7, price.ListingUsed)
-	if got := verdictSummary(e7, tipMine, seqCmp(1), price.UnitDivine, testRates); got != "most listings beat yours — likely under 2.00 divine" {
-		t.Errorf("better: %q", got)
-	}
-	if got := verdictSummary(e7, tipMine, seqCmp(-1), price.UnitDivine, testRates); got != "yours beats most listings — likely over 8.00 divine" {
-		t.Errorf("worse: %q", got)
-	}
-	// Follows the display unit.
-	if got := verdictSummary(e7, tipMine, seqCmp(1), price.UnitChaos, testRates); got != "most listings beat yours — likely under 33.1 chaos" {
-		t.Errorf("chaos: %q", got)
-	}
-	if got := verdictSummary(e7, tipMine, seqCmp(1, -1), price.UnitDivine, testRates); got != "" {
-		t.Errorf("mixed: %q", got)
-	}
-	if got := verdictSummary(e7, tipMine, seqCmp(0), price.UnitDivine, testRates); got != "" {
-		t.Errorf("even: %q", got)
-	}
-	if got := verdictSummary(verdictEntries(2, price.ListingUsed), tipMine, seqCmp(1), price.UnitDivine, testRates); got != "" {
-		t.Errorf("<3: %q", got)
-	}
-	if got := verdictSummary(e7, nil, seqCmp(1), price.UnitDivine, testRates); got != "" {
-		t.Errorf("no mine: %q", got)
-	}
-}
-
-func TestListingRowsIncomparable(t *testing.T) {
-	entries := []price.Listing{
-		{Amount: 1, Currency: "divine", Divine: 1, Status: price.ListingIncomparable, Item: tipItem},
-		{Amount: 2, Currency: "divine", Divine: 2, Status: price.ListingUsed, Item: tipItem},
-		{Amount: 3, Currency: "divine", Divine: 3, Status: price.ListingUsed, Item: tipItem},
-	}
-	// Entry 1 is incomparable by status; entry 2 by its Comparison.
-	cmp := func(mine, theirs *price.ItemSummary) price.Comparison { return price.Comparison{Match: 0.9, Better: 2} }
-	calls := 0
-	cmp2 := func(mine, theirs *price.ItemSummary) price.Comparison {
-		calls++
-		if calls == 2 {
-			return price.Comparison{Incomparable: true, Reason: "+2 to Level of all Spell Skills", Match: 0.4}
-		}
-		return cmp(mine, theirs)
-	}
-	rows := listingRows(entries, tipMine, cmp2, price.UnitDivine, testRates, tipNow)
-	for i, r := range rows[:2] {
-		if !r.Dim || r.Match != "✗" || r.MatchClass != "low" || r.Arrow != "" || r.ArrowClass != "" || r.Tag != "no key mod" {
-			t.Errorf("row %d: %+v", i, r)
-		}
-	}
-	if rows[2].Match != "90%" || rows[2].Tag != "" || rows[2].Dim {
-		t.Errorf("comparable row: %+v", rows[2])
-	}
-	// Without Mine the status alone still marks the row.
-	rows = listingRows(entries[:1], nil, nil, price.UnitDivine, testRates, tipNow)
-	if rows[0].Match != "✗" || rows[0].Tag != "no key mod" || !rows[0].Dim {
-		t.Errorf("no mine: %+v", rows[0])
-	}
-	// Excluded from the verdict counts, by status and by Comparison.
-	three := verdictEntries(3, price.ListingUsed)
-	inc := func(mine, theirs *price.ItemSummary) price.Comparison { return price.Comparison{Incomparable: true} }
-	if got := listingVerdict(three, tipMine, inc, price.UnitDivine, testRates); got != "" {
-		t.Errorf("incomparable counted: %q", got)
-	}
-	three[0].Status = price.ListingIncomparable
-	if got := listingVerdict(three, tipMine, better3(), price.UnitDivine, testRates); got != "" {
-		t.Errorf("incomparable status counted: %q", got)
-	}
-}
-
-func better3() compareFunc { return fixedCmp(price.Comparison{Better: 3}) }
-
-func TestTooltipIncomparableBanner(t *testing.T) {
-	c := price.Comparison{Incomparable: true, Reason: "+2 to Level of all Spell Skills", Match: 0.3}
-	v := buildTooltip(tipEntry, tipMine, c, price.UnitDivine, testRates, tipNow)
-	if v.Banner != "✗ lacks +2 to Level of all Spell Skills — not comparable" {
-		t.Errorf("banner %q", v.Banner)
-	}
-	if v := buildTooltip(tipEntry, tipMine, price.Comparison{Match: 1}, price.UnitDivine, testRates, tipNow); v.Banner != "" {
-		t.Errorf("banner on a comparable listing: %q", v.Banner)
-	}
-}
-
-func TestTooltipRoleTags(t *testing.T) {
-	key := &price.ItemMod{Text: "+2 to Level of all Spell Skills", Domain: "explicit", Value: 2, Role: modvalue.Key, Tier: "P1"}
-	trash := &price.ItemMod{Text: "+1 to Light Radius", Domain: "explicit", Value: 1, Role: modvalue.Trash}
-	missingTrash := &price.ItemMod{Text: "+5% to Quality", Domain: "explicit", Role: modvalue.Trash}
-	c := price.Comparison{Mods: []price.ModDiff{
-		{Mine: key, Theirs: key, Kind: price.DiffSame},
-		{Theirs: trash, Kind: price.DiffExtra},
-		{Mine: missingTrash, Kind: price.DiffMissing},
-	}}
-	v := buildTooltip(tipEntry, tipMine, c, price.UnitDivine, testRates, tipNow)
-	if !reflect.DeepEqual(v.Mods[0].Tags, []string{"P1", "key"}) || v.Mods[0].Trash {
-		t.Errorf("key %+v", v.Mods[0])
-	}
-	if !reflect.DeepEqual(v.Mods[1].Tags, []string{"trash", "only theirs"}) || !v.Mods[1].Trash {
-		t.Errorf("trash %+v", v.Mods[1])
-	}
-	if !v.Mods[2].Trash || v.Mods[2].Tags[0] != "trash" {
-		t.Errorf("missing trash %+v", v.Mods[2])
-	}
-	// Without mine the roles still show.
-	it := *tipItem
-	it.Mods = []price.ItemMod{*key, *trash}
-	e := tipEntry
-	e.Item = &it
-	v = buildTooltip(e, nil, price.Comparison{}, price.UnitDivine, testRates, tipNow)
-	if !v.Mods[0].Key || !v.Mods[1].Trash || !reflect.DeepEqual(v.Mods[1].Tags, []string{"trash"}) {
-		t.Errorf("no mine %+v", v.Mods)
-	}
-}
-
-func TestTooltipSlotsLine(t *testing.T) {
-	mine := &price.ItemSummary{OpenPrefixes: 1, OpenSuffixes: 1, SlotsKnown: true}
-	it := *tipItem
-	it.SlotsKnown = true
-	e := tipEntry
-	e.Item = &it
-	v := buildTooltip(e, mine, price.Comparison{Match: 1}, price.UnitDivine, testRates, tipNow)
-	if v.Slots != "open slots: yours 1P 1S · theirs 0P 0S" {
-		t.Errorf("slots %q", v.Slots)
-	}
-	mine.SlotsKnown = false
-	if v = buildTooltip(e, mine, price.Comparison{Match: 1}, price.UnitDivine, testRates, tipNow); v.Slots != "" {
-		t.Errorf("mine unknown: %q", v.Slots)
-	}
-	mine.SlotsKnown, it.SlotsKnown = true, false
-	if v = buildTooltip(e, mine, price.Comparison{Match: 1}, price.UnitDivine, testRates, tipNow); v.Slots != "" {
-		t.Errorf("theirs unknown: %q", v.Slots)
-	}
-}
-
-func TestCompareSummaryTrash(t *testing.T) {
-	c := price.Comparison{Better: 1, Missing: 2, Extra: 3, Trash: 1}
-	if got := compareSummaryText(c); got != "vs yours: 1 better · 2 missing · 3 extra · 1 trash" {
-		t.Errorf("%q", got)
-	}
-	if got := compareSummaryText(price.Comparison{Better: 1}); got != "vs yours: 1 better" {
-		t.Errorf("no trash: %q", got)
-	}
-	v := buildTooltip(tipEntry, tipMine, price.Comparison{Match: 0.44, Better: 1, Missing: 2, Extra: 3, Trash: 1}, price.UnitDivine, testRates, tipNow)
-	if v.Summary != "44% match · vs yours: 1 better · 2 missing · 3 extra · 1 trash" {
-		t.Errorf("%q", v.Summary)
 	}
 }

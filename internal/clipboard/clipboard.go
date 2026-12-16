@@ -1,3 +1,5 @@
+//go:build !windows
+
 // Package clipboard copies the hovered item in game (Ctrl+C via ydotool) and
 // reads the item text back from the Wayland clipboard (wl-clipboard).
 package clipboard
@@ -21,21 +23,78 @@ const (
 	pollInterval = 20 * time.Millisecond
 )
 
-// Read reads the current clipboard text using wl-paste.
+// ErrNoText is CopyAndRead's error when Ctrl+C went out but no item text
+// arrived: no item was hovered, or the game was too slow.
+var ErrNoText = errors.New("no item text on the clipboard after Ctrl+C (hover an item in game; make the hotkey fire on key release; is ydotoold running?)")
+
+// CopyError is CopyAndRead's error when Ctrl+C could not be sent with
+// ydotool (ydotool missing, ydotoold not running) and no new text arrived.
+type CopyError struct{ Err error }
+
+func (e *CopyError) Error() string {
+	return "sending Ctrl+C with ydotool failed (is ydotoold running?): " + e.Err.Error()
+}
+
+func (e *CopyError) Unwrap() error { return e.Err }
+
+// ReadError is CopyAndRead's error when wl-paste or wl-copy is missing or
+// fails, and no text came back.
+type ReadError struct {
+	Tool string // "wl-paste" or "wl-copy"
+	Err  error
+}
+
+func (e *ReadError) Error() string {
+	tool := e.Tool
+	if tool == "" {
+		tool = "wl-paste"
+	}
+	return "reading the clipboard with " + tool + " failed: " + e.Err.Error()
+}
+
+func (e *ReadError) Unwrap() error { return e.Err }
+
+// Read reads the current clipboard text using wl-paste. An empty clipboard
+// (or one without text) is "" with no error.
 func Read() (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 
-	output, err := exec.CommandContext(ctx, "wl-paste", "--no-newline").Output()
+	return readOutput(exec.CommandContext(ctx, "wl-paste", "--no-newline").Output())
+}
+
+// readOutput is Read's result from wl-paste's stdout and error: wl-paste
+// exits 1 saying "Nothing is copied" for an empty clipboard, which is no text,
+// not a failure.
+func readOutput(output []byte, err error) (string, error) {
 	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) {
+			msg := string(exit.Stderr)
+			if strings.Contains(msg, "Nothing is copied") || strings.Contains(msg, "No selection") ||
+				strings.Contains(msg, "No suitable type of content copied") {
+				return "", nil
+			}
+			if s := strings.TrimSpace(msg); s != "" {
+				return "", fmt.Errorf("%w: %s", err, s)
+			}
+		}
 		return "", err
 	}
 	return strings.TrimSpace(string(output)), nil
 }
 
 // CopyAndRead clears the clipboard, sends Ctrl+C with ydotool and waits up to
-// 600 ms for the game to put the hovered item's text on the clipboard, so an
-// old clipboard content is never priced by mistake.
+// 600 ms for the game to put the hovered item's text on the clipboard.
+//
+// Text that arrives after the clipboard was cleared, or that differs from
+// what was there before, is the copy. When the clipboard could not be cleared
+// (wl-copy failed, or a clipboard manager put the old text back) and no
+// different text arrived, the unchanged text is returned: most often the same
+// item copied again, but it may be the previously copied item, priced again;
+// only the item name in the overlay's band shows which. When nothing came
+// back, the error says why: *CopyError (Ctrl+C was not sent), *ReadError
+// (wl-paste or wl-copy is missing or failed) or ErrNoText.
 func CopyAndRead() (string, error) {
 	return copyAndRead(realSystem())
 }
@@ -66,7 +125,8 @@ func copyAndRead(s system) (string, error) {
 	// Some setups restore the clipboard right away (clipboard persistence
 	// daemons); then fall back to waiting for text that differs from before.
 	cleared := false
-	if err := s.clear(); err == nil {
+	clearErr := s.clear()
+	if clearErr == nil {
 		cur, _ := s.read()
 		cleared = cur == ""
 	}
@@ -75,9 +135,10 @@ func copyAndRead(s system) (string, error) {
 
 	deadline := s.now().Add(pollTimeout)
 	last := ""
+	var readErr error
 	for {
-		text, _ := s.read()
-		last = text
+		text, err := s.read()
+		last, readErr = text, err
 		if text != "" && (cleared || text != prev) {
 			return text, nil
 		}
@@ -89,14 +150,20 @@ func copyAndRead(s system) (string, error) {
 	if copyErr != nil {
 		// Nothing new was copied and Ctrl+C never went out: whatever is on
 		// the clipboard is old text, never the hovered item.
-		return "", fmt.Errorf("sending Ctrl+C with ydotool failed (is ydotoold running?): %w", copyErr)
+		return "", &CopyError{Err: copyErr}
+	}
+	if readErr != nil {
+		return "", &ReadError{Tool: "wl-paste", Err: readErr}
 	}
 	if last != "" {
-		// The clipboard could not be cleared and did not change: most likely
-		// the same item was copied again.
+		// The clipboard could not be cleared and did not change: the same
+		// item copied again, or the previous one (see CopyAndRead).
 		return last, nil
 	}
-	return "", errors.New("no item text on the clipboard after Ctrl+C (hover an item in game; make the hotkey fire on key release; is ydotoold running?)")
+	if clearErr != nil {
+		return "", &ReadError{Tool: "wl-copy", Err: clearErr}
+	}
+	return "", ErrNoText
 }
 
 // clearClipboard empties the clipboard with wl-copy --clear.
