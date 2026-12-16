@@ -236,3 +236,45 @@ func TestExplicitID(t *testing.T) {
 		t.Error("nil index maps")
 	}
 }
+
+// PseudoContributions: what one mod adds to each pseudo total, the direct
+// parts first in table order, then what other totals add (life and mana
+// count Strength and Intelligence twice).
+// pp is a pseudo part without its text.
+func pp(id string, v float64, direct bool) PseudoPart {
+	return PseudoPart{ID: id, Value: v, Direct: direct}
+}
+
+func TestPseudoContributions(t *testing.T) {
+	for _, c := range []struct {
+		text   string
+		armour bool
+		want   []PseudoPart
+	}{
+		{"+24% to Lightning Resistance", false, []PseudoPart{pp("pseudo.pseudo_total_elemental_resistance", 24, true)}},
+		{"+10% to all Elemental Resistances", false, []PseudoPart{pp("pseudo.pseudo_total_elemental_resistance", 30, true)}},
+		{"+12% to Fire and Chaos Resistances", false, []PseudoPart{
+			pp("pseudo.pseudo_total_elemental_resistance", 12, true), pp("pseudo.pseudo_total_chaos_resistance", 12, true)}},
+		{"+17 to Strength", false, []PseudoPart{pp("pseudo.pseudo_total_strength", 17, true), pp("pseudo.pseudo_total_life", 34, false)}},
+		{"+5 to all Attributes", false, []PseudoPart{
+			pp("pseudo.pseudo_total_strength", 5, true), pp("pseudo.pseudo_total_dexterity", 5, true), pp("pseudo.pseudo_total_intelligence", 5, true),
+			pp("pseudo.pseudo_total_life", 10, false), pp("pseudo.pseudo_total_mana", 10, false)}},
+		{"+30 to maximum Life", false, []PseudoPart{pp("pseudo.pseudo_total_life", 30, true)}},
+		{"+23 to maximum Energy Shield", true, nil},
+		{"+23 to maximum Energy Shield", false, []PseudoPart{pp("pseudo.pseudo_total_energy_shield", 23, true)}},
+		{"13% increased Rarity of Items found", false, nil},
+	} {
+		got := PseudoContributions(c.text, c.armour)
+		for i := range got {
+			got[i].Text = ""
+		}
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("PseudoContributions(%q, %v) = %v, want %v", c.text, c.armour, got, c.want)
+		}
+	}
+	// Each part carries its total's trade text.
+	got := PseudoContributions("+17 to Strength", false)
+	if len(got) != 2 || got[0].Text != "+# total to Strength" || got[1].Text != "+# total maximum Life" {
+		t.Errorf("texts = %+v", got)
+	}
+}

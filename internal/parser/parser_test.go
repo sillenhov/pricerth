@@ -352,9 +352,9 @@ func TestParseRepresentativeFixtures(t *testing.T) {
 				{tDes, aPre, "Gain 9% of Maximum Mana as Armour"},
 				{tExp, aPre, "136 to 154 Physical Thorns damage"},
 				{tCra, aPre, "22% increased Explicit Resistance Modifier magnitudes"},
-				{tExp, aSuf, "+33% to Lightning Resistance"},
-				{tExp, aSuf, "+29% to Fire Resistance"},
-				{tExp, aSuf, "+13% to Chaos Resistance"},
+				{tExp, aSuf, "+40% to Lightning Resistance"}, // +33(31-35)% under "— 22% Increased"
+				{tExp, aSuf, "+35% to Fire Resistance"},      // +29(26-30)%
+				{tExp, aSuf, "+15% to Chaos Resistance"},     // +13(12-15)%
 			},
 			check: func(t *testing.T, it *Item) {
 				expect(t, "Tags", it.Mods[5].Tags, []string{"Elemental", "Lightning", "Resistance"})

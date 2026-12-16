@@ -25,7 +25,11 @@ func TestParseHeader(t *testing.T) {
 		{`{ Prefix Modifier "Breeding" }`, header{typ: tExp, affix: aPre, name: "Breeding"}},
 		{`{ Suffix Modifier "of Pain" (Tier: 2) (Rank: 3) }`, header{typ: tExp, affix: aSuf, name: "of Pain", tier: 2}},
 		{`{ Suffix Modifier "of the Maelstrom" (Tier: 3) — Elemental, Lightning, Resistance — 22% Increased }`,
-			header{typ: tExp, affix: aSuf, name: "of the Maelstrom", tier: 3, tags: []string{"Elemental", "Lightning", "Resistance"}}},
+			header{typ: tExp, affix: aSuf, name: "of the Maelstrom", tier: 3, tags: []string{"Elemental", "Lightning", "Resistance"}, incr: 22}},
+		{`{ Prefix Modifier "Vigorous" (Tier: 4) — 20% Increased }`, header{typ: tExp, affix: aPre, name: "Vigorous", tier: 4, incr: 20}},
+		{`{ Prefix Modifier "X" — 0% Increased }`, header{typ: tExp, affix: aPre, name: "X"}},
+		{`{ Prefix Modifier "Vigorous" (Tier: 4) — Life — 0% Increased }`, header{typ: tExp, affix: aPre, name: "Vigorous", tier: 4, tags: []string{"Life"}}},
+		{`{ Prefix Modifier "Vigorous" (Tier: 4) — Life — Increased }`, header{typ: tExp, affix: aPre, name: "Vigorous", tier: 4, tags: []string{"Life"}}},
 		{`{{ Implicit Modifier }}`, header{typ: tImp, affix: aImpl}},
 	}
 	for _, tt := range tests {

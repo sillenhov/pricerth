@@ -11,10 +11,12 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"pricerth/config"
 )
 
 // DefaultUserAgent is sent on /api/trade2/data requests unless Data.UserAgent is set.
-const DefaultUserAgent = "pricerth/2.0 (PoE2 price checker for Linux)"
+var DefaultUserAgent = config.Default().UserAgent()
 
 var defaultClient = &http.Client{Timeout: 20 * time.Second}
 

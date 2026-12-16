@@ -713,6 +713,20 @@
       "explicit/unique: 193% increased bonuses gained from Equipped Quiver"
     ]
   },
+  "rebuilt/gear_Exceptional_Warlord_Cuirass.txt": {
+    "class": "Body Armours",
+    "rarity": "Normal",
+    "base": "Warlord Cuirass",
+    "ilvl": 81,
+    "flags": [
+      "advanced",
+      "corrupted",
+      "exceptional"
+    ],
+    "mods": [
+      "implicit/implicit: +19% of Armour also applies to Elemental Damage"
+    ]
+  },
   "thirdparty/ee2_Blasted_Control_f0f2d040.txt": {
     "class": "Waystones",
     "rarity": "Rare",
@@ -1439,9 +1453,9 @@
       "desecrated/prefix: Gain 9% of Maximum Mana as Armour",
       "explicit/prefix: 136 to 154 Physical Thorns damage",
       "crafted/prefix: 22% increased Explicit Resistance Modifier magnitudes",
-      "explicit/suffix: +33% to Lightning Resistance",
-      "explicit/suffix: +29% to Fire Resistance",
-      "explicit/suffix: +13% to Chaos Resistance"
+      "explicit/suffix: +40% to Lightning Resistance",
+      "explicit/suffix: +35% to Fire Resistance",
+      "explicit/suffix: +15% to Chaos Resistance"
     ]
   },
   "thirdparty/sidekick_Hale_Wooden_Buckler_926b5884.txt": {

@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -14,15 +15,17 @@ type header struct {
 	name  string
 	tier  int
 	tags  []string
+	incr  int // N of "— N% Increased"; 0 without it
 }
 
 var (
 	headerRe     = regexp.MustCompile(`^\{+\s*(.*?)\s*\}+$`)
 	headerHeadRe = regexp.MustCompile(`^([^"(]+?)(?:\s+"([^"]*)")?(?:\s*\(Tier: (\d+)\))?(?:\s*\(Rank: (\d+)\))?$`)
+	increasedRe  = regexp.MustCompile(`^(\d+)% Increased$`)
 )
 
-// parseHeader recognizes an advanced-format header line. Anything after a
-// second " — " (e.g. "— 22% Increased") is ignored.
+// parseHeader recognizes an advanced-format header line: the kind, name and tier, then " — " and
+// the tags, then " — N% Increased" (second when the header has no tags). Any other part is ignored.
 func parseHeader(line string) (header, bool) {
 	m := headerRe.FindStringSubmatch(line)
 	if m == nil {
@@ -36,8 +39,16 @@ func parseHeader(line string) (header, bool) {
 		h.tier, _ = strconv.Atoi(hm[3])
 	}
 	h.typ, h.affix = classifyHeader(kind)
-	if len(parts) > 1 {
-		for _, tag := range strings.Split(parts[1], ",") {
+	for i, part := range parts[1:] {
+		part = strings.TrimSpace(part)
+		if im := increasedRe.FindStringSubmatch(part); im != nil {
+			h.incr, _ = strconv.Atoi(im[1])
+			continue
+		}
+		if i > 0 {
+			continue
+		}
+		for _, tag := range strings.Split(part, ",") {
 			if tag = strings.TrimSpace(tag); tag != "" {
 				h.tags = append(h.tags, tag)
 			}
@@ -100,7 +111,16 @@ type cleanLine struct {
 	typ        ModType // from a "(rune)"-style suffix; "" if none
 	unscalable bool
 	values     []float64
-	ranges     []Range // aligned with values; trailing values without a range are omitted
+	ranges     []Range    // aligned with values; trailing values without a range are omitted
+	nums       []numberAt // where each value is written in text
+}
+
+// numberAt is where a value is written in a cleanLine's text, whether the copy printed a range with
+// it, v(lo-hi), and whether its roll (the value or a bound of its range) was written with decimals.
+type numberAt struct {
+	start, end int
+	ranged     bool
+	decimal    bool
 }
 
 var (
@@ -139,6 +159,7 @@ func cleanModLine(raw string) cleanLine {
 	for _, m := range rollRe.FindAllStringSubmatchIndex(s, -1) {
 		b.WriteString(s[last:m[0]])
 		num := s[m[2]:m[3]]
+		c.nums = append(c.nums, numberAt{start: b.Len(), end: b.Len() + len(num), ranged: m[4] >= 0, decimal: strings.Contains(s[m[0]:m[1]], ".")})
 		b.WriteString(num)
 		last = m[1]
 		v, _ := strconv.ParseFloat(num, 64)
@@ -167,22 +188,94 @@ func cleanModLine(raw string) cleanLine {
 	return c
 }
 
+// increased is the line with every roll increased by n percent: a value the copy printed with a
+// range, v(lo-hi), and the range's bounds, each v + v × n / 100 truncated toward zero to an integer,
+// or to two decimals for a roll written with decimals. This is the reference overlay's rule (Exiled
+// Exchange 2, advanced-mod-desc.ts incrRoll), its epsilon included. A number printed without a range
+// is not a roll the line can tell from a constant of its wording ("retain 40% of Glory", "per 100
+// maximum Life", "6m"), and stays as printed. A "+" the line printed stays.
+func (c cleanLine) increased(n int) cleanLine {
+	out := c
+	out.values = make([]float64, len(c.values))
+	out.ranges = nil
+	out.nums = nil
+	var b strings.Builder
+	last := 0
+	for i, at := range c.nums {
+		dp := 0
+		if at.decimal {
+			dp = 2
+		}
+		printed := c.text[at.start:at.end]
+		v, num := c.values[i], printed
+		if at.ranged {
+			v = incrRoll(c.values[i], n, dp)
+			num = strconv.FormatFloat(v, 'f', -1, 64)
+			if strings.HasPrefix(printed, "+") && v >= 0 {
+				num = "+" + num
+			}
+		}
+		out.values[i] = v
+		b.WriteString(c.text[last:at.start])
+		out.nums = append(out.nums, numberAt{start: b.Len(), end: b.Len() + len(num), ranged: at.ranged, decimal: at.decimal})
+		b.WriteString(num)
+		last = at.end
+		if i < len(c.ranges) {
+			r := c.ranges[i]
+			if at.ranged {
+				r = Range{Min: incrRoll(r.Min, n, dp), Max: incrRoll(r.Max, n, dp)}
+			}
+			out.ranges = append(out.ranges, r)
+		}
+	}
+	b.WriteString(c.text[last:])
+	out.text = b.String()
+	return out
+}
+
+// incrRoll is v increased by p percent, truncated toward zero at dp decimals after adding
+// Number.EPSILON, as the reference overlay's incrRoll computes it.
+func incrRoll(v float64, p, dp int) float64 {
+	res := v + v*float64(p)/100
+	rounding := math.Pow(10, float64(dp))
+	return math.Trunc((res+0x1p-52)*rounding) / rounding
+}
+
+// appendRolls appends a line's values and ranges to a mod's, keeping ranges aligned with values.
+func appendRolls(values *[]float64, ranges *[]Range, l cleanLine) {
+	if l.ranges != nil {
+		for len(*ranges) < len(*values) {
+			*ranges = append(*ranges, Range{})
+		}
+		*ranges = append(*ranges, l.ranges...)
+	}
+	*values = append(*values, l.values...)
+}
+
 // buildMod combines one or more cleaned lines of one stat (all with the same
 // suffix type) into a Mod. h may be nil for lines outside an advanced header.
+// Under a header with "— N% Increased", every line but an Unscalable one is
+// increased (see Mod.Increased).
 func buildMod(raws []string, lines []cleanLine, h *header) Mod {
 	var m Mod
 	var texts []string
-	for _, l := range lines {
-		texts = append(texts, l.text)
-		m.Unscalable = m.Unscalable || l.unscalable
-		if l.ranges != nil {
-			for len(m.Ranges) < len(m.Values) {
-				m.Ranges = append(m.Ranges, Range{})
-			}
-			m.Ranges = append(m.Ranges, l.ranges...)
-		}
-		m.Values = append(m.Values, l.values...)
+	incr := 0
+	if h != nil {
+		incr = h.incr
 	}
+	for _, l := range lines {
+		shown := l
+		if incr > 0 && !l.unscalable {
+			shown = l.increased(incr)
+		}
+		texts = append(texts, shown.text)
+		m.Unscalable = m.Unscalable || l.unscalable
+		appendRolls(&m.Values, &m.Ranges, shown)
+		if incr > 0 {
+			appendRolls(&m.PrintedValues, &m.PrintedRanges, l)
+		}
+	}
+	m.Increased = incr
 	m.Text = strings.Join(texts, "\n")
 	m.Raw = strings.Join(raws, "\n")
 
@@ -209,8 +302,9 @@ func buildMod(raws []string, lines []cleanLine, h *header) Mod {
 // modsFromLines turns consecutive raw mod lines (all under header h, or all
 // outside a header when h is nil) into mods, joining multi-line stats. With
 // typedOnly, lines without a "(rune)"-style suffix are dropped: in the advanced
-// format every real mod outside a header carries one.
-func modsFromLines(raws []string, h *header, typedOnly bool) []Mod {
+// format every real mod outside a header carries one. The raw lines dropped are
+// appended to *dropped.
+func modsFromLines(raws []string, h *header, typedOnly bool, dropped *[]string) []Mod {
 	lines := make([]cleanLine, len(raws))
 	texts := make([]string, len(raws))
 	for i, r := range raws {
@@ -222,17 +316,18 @@ func modsFromLines(raws []string, h *header, typedOnly bool) []Mod {
 		if !sameType(lines[g[0]:g[1]]) {
 			// A multi-line template never mixes suffix types; treat the lines separately.
 			for i := g[0]; i < g[1]; i++ {
-				mods = appendMod(mods, raws[i:i+1], lines[i:i+1], h, typedOnly)
+				mods = appendMod(mods, raws[i:i+1], lines[i:i+1], h, typedOnly, dropped)
 			}
 			continue
 		}
-		mods = appendMod(mods, raws[g[0]:g[1]], lines[g[0]:g[1]], h, typedOnly)
+		mods = appendMod(mods, raws[g[0]:g[1]], lines[g[0]:g[1]], h, typedOnly, dropped)
 	}
 	return mods
 }
 
-func appendMod(mods []Mod, raws []string, lines []cleanLine, h *header, typedOnly bool) []Mod {
+func appendMod(mods []Mod, raws []string, lines []cleanLine, h *header, typedOnly bool, dropped *[]string) []Mod {
 	if typedOnly && lines[0].typ == "" && !strings.HasPrefix(lines[0].text, "Grants Skill:") {
+		*dropped = append(*dropped, raws...)
 		return mods
 	}
 	return append(mods, buildMod(raws, lines, h))

@@ -156,6 +156,49 @@ func PseudoParts(class string, m parser.Mod) []string {
 	return out
 }
 
+// PseudoPart is what one mod adds to a pseudo total: Direct when the mod is
+// one of the total's parts, false when it counts through another total (the
+// life a Strength mod adds).
+type PseudoPart struct {
+	ID     string
+	Value  float64
+	Direct bool
+	Text   string // the total's trade text, e.g. "+#% total Elemental Resistance"
+}
+
+// PseudoContributions lists what the mod text adds to each pseudo total (the
+// table Pseudo totals by), the direct parts first in table order, then the
+// totals that count others (life: twice the Strength, mana: twice the
+// Intelligence). With armour, the global-only totals (maximum Energy Shield)
+// are left out. nil when the mod feeds no total.
+func PseudoContributions(text string, armour bool) []PseudoPart {
+	var out []PseudoPart
+	direct := map[string]float64{}
+	for i := range pseudoStats {
+		p := &pseudoStats[i]
+		if v, ok := p.partValue(text); ok && p.applies(armour) {
+			out = append(out, PseudoPart{ID: p.id, Value: v, Direct: true, Text: p.text})
+			direct[p.id] = v
+		}
+	}
+	for i := range pseudoStats {
+		p := &pseudoStats[i]
+		if _, fed := direct[p.id]; fed || !p.applies(armour) {
+			continue
+		}
+		total, via := 0.0, false
+		for _, t := range p.plus {
+			if v, ok := direct[t.from]; ok {
+				total, via = total+t.factor*v, true
+			}
+		}
+		if via {
+			out = append(out, PseudoPart{ID: p.id, Value: total, Text: p.text})
+		}
+	}
+	return out
+}
+
 // directTotal sums the parts of p over the item's mods (every type).
 func directTotal(p *pseudoStat, item *parser.Item) (total float64, fed bool) {
 	for _, m := range item.Mods {

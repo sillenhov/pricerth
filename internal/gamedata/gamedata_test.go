@@ -124,11 +124,18 @@ func TestLeaguesRefetchAfterSixHours(t *testing.T) {
 	if err := os.Chtimes(path, stale, stale); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := srv.data(dir).Leagues(ctx); err != nil {
+	// The old list answers at once; the refetch runs in the background and renews the file for
+	// the next check.
+	d := srv.data(dir)
+	if _, err := d.Leagues(ctx); err != nil {
 		t.Fatal(err)
 	}
+	d.refresh.Wait()
 	if n := srv.hits["leagues"].Load(); n != 2 {
 		t.Errorf("7h old cache: fetched %d times in total, want 2", n)
+	}
+	if fi, err := os.Stat(path); err != nil || time.Since(fi.ModTime()) > time.Hour {
+		t.Errorf("7h old cache not renewed: %v", err)
 	}
 }
 

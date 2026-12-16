@@ -1,20 +1,17 @@
 package config
 
-// CONTRACT FILE — shared by all workers.
-// Owner: backend. Fields may be ADDED. Do not rename or remove fields without
-// telling the controller.
-
 import (
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
-// Config holds the application configuration, read from
-// ~/.config/pricerth/config.json. A missing file means all defaults.
+// Config holds the application configuration read from Path().
+// A missing file means all defaults.
 type Config struct {
 	// League is the trade league id. Empty = auto-detect the current challenge league.
 	League string `json:"league"`
@@ -25,13 +22,21 @@ type Config struct {
 	Contact string `json:"contact"`
 	// Sources toggles third-party price sources.
 	Sources SourcesConfig `json:"sources"`
+	// History controls local, anonymized estimate snapshots.
+	History *bool        `json:"history"`
+	Crafts  CraftsConfig `json:"crafts"`
 	// UI holds overlay options.
 	UI UIConfig `json:"ui"`
-	// Mods extends the built-in key / trash mod rules (internal/modvalue).
+	// Mods extends the built-in key / valuable / minor / trash mod rules (internal/modvalue).
 	Mods ModsConfig `json:"mods"`
 
 	// Warnings lists values Load had to correct (see Validate). Not part of the file.
 	Warnings []string `json:"-"`
+}
+
+type CraftsConfig struct {
+	BudgetDivine float64 `json:"budget_divine"` // zero means unlimited
+	CheckMarket  *bool   `json:"check_market"`
 }
 
 // SourcesConfig toggles price sources.
@@ -55,16 +60,29 @@ type UIConfig struct {
 
 // ModsConfig tunes how mods are valued (see internal/modvalue). Patterns are
 // mod texts with numbers written "#" ("*" matches any text; an optional
-// "Class: " prefix limits one to an item class). Pass them to modvalue.New.
+// "Class: " or "Class, Class: " prefix limits one to item classes, "!Class: "
+// to every other class). A pattern here beats a built-in one; between these
+// lists normal beats key (so normal can carve an exception out of a wider key
+// pattern), key beats trash, trash beats valuable and valuable beats minor.
+// Pass them to modvalue.NewFromLists.
 type ModsConfig struct {
 	// Key mods are mandatory when comparing and always searched (extends the built-ins).
 	Key []string `json:"key"`
 	// Trash mods are worth less than an open slot and never searched (extends the built-ins).
 	Trash []string `json:"trash"`
-	// Normal removes mods from both lists (overrides the built-ins).
+	// Normal makes mods normal, overriding the built-in lists and the other
+	// lists here.
 	Normal []string `json:"normal"`
-	// OpenSlotValue is the worth of an empty affix slot; 0 = default (0.5).
+	// OpenSlotValue is the worth of an empty affix slot; 0 = default (0.3).
 	OpenSlotValue float64 `json:"open_slot_value"`
+	// Valuable mods are ones the market pays for well beyond their tier: they
+	// count two tiers better when deciding whether a mod is too weak to
+	// search, come first in the search and are given up last (extends the
+	// built-ins).
+	Valuable []string `json:"valuable"`
+	// Minor mods are real stats with little demand: searched last and given
+	// up first, half weight when comparing (extends the built-ins).
+	Minor []string `json:"minor"`
 }
 
 // Enabled reports whether an optional toggle is on (nil = default on).
@@ -85,7 +103,7 @@ func Path() string {
 	return filepath.Join(dir, "pricerth", "config.json")
 }
 
-// CacheDir returns the cache directory (~/.cache/pricerth).
+// CacheDir returns the application's directory in the user's cache.
 func CacheDir() string {
 	dir, err := os.UserCacheDir()
 	if err != nil {
@@ -126,6 +144,10 @@ var unitAliases = map[string]string{
 func (c *Config) Validate() []string {
 	var warnings []string
 	c.League = strings.TrimSpace(c.League)
+	if c.Crafts.BudgetDivine < 0 {
+		c.Crafts.BudgetDivine = 0
+		warnings = append(warnings, "config: crafts.budget_divine must be non-negative. No budget applied.")
+	}
 
 	u := strings.ToLower(strings.TrimSpace(c.Unit))
 	if id, ok := unitAliases[u]; ok {
@@ -168,7 +190,11 @@ func (c *Config) Validate() []string {
 
 // UserAgent returns the User-Agent to send.
 func (c *Config) UserAgent() string {
-	ua := "pricerth/2.0 (PoE2 price checker for Linux"
+	platform := "Linux"
+	if runtime.GOOS == "windows" {
+		platform = "Windows"
+	}
+	ua := "pricerth/2.0 (PoE2 price checker for " + platform
 	if c.Contact != "" {
 		ua += "; contact: " + c.Contact
 	}

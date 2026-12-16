@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -11,6 +12,7 @@ func writeConfig(t *testing.T, body string) {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("APPDATA", dir)
 	if body == "" {
 		return
 	}
@@ -50,7 +52,11 @@ func TestLoadValid(t *testing.T) {
 	if cfg.UI.Position != "fixed" || cfg.UI.FixedX != 10 || cfg.UI.CloseDistance != 80 {
 		t.Errorf("ui = %+v", cfg.UI)
 	}
-	if ua := cfg.UserAgent(); ua != "pricerth/2.0 (PoE2 price checker for Linux; contact: me@example.com)" {
+	platform := "Linux"
+	if runtime.GOOS == "windows" {
+		platform = "Windows"
+	}
+	if ua := cfg.UserAgent(); ua != "pricerth/2.0 (PoE2 price checker for "+platform+"; contact: me@example.com)" {
 		t.Errorf("UserAgent = %q", ua)
 	}
 }
@@ -127,9 +133,38 @@ func TestLoadMods(t *testing.T) {
 	if len(m.Key) != 1 || m.Key[0] != "#% increased Spirit" || len(m.Trash) != 1 || len(m.Normal) != 1 || m.OpenSlotValue != 0.7 || len(cfg.Warnings) != 0 {
 		t.Errorf("mods = %+v, warnings %v", m, cfg.Warnings)
 	}
+	writeConfig(t, `{"mods":{"valuable":["x"]}}`)
+	cfg, _ = Load()
+	if len(cfg.Mods.Valuable) != 1 || cfg.Mods.Valuable[0] != "x" || len(cfg.Warnings) != 0 {
+		t.Errorf("valuable mods = %+v, warnings %v", cfg.Mods, cfg.Warnings)
+	}
+	writeConfig(t, `{"mods":{"minor":["# to Accuracy Rating","y"]}}`)
+	cfg, _ = Load()
+	if len(cfg.Mods.Minor) != 2 || cfg.Mods.Minor[0] != "# to Accuracy Rating" || len(cfg.Warnings) != 0 {
+		t.Errorf("minor mods = %+v, warnings %v", cfg.Mods, cfg.Warnings)
+	}
 	writeConfig(t, `{"mods":{"open_slot_value":-2}}`)
 	cfg, _ = Load()
 	if cfg.Mods.OpenSlotValue != 0 || len(cfg.Warnings) != 1 || !strings.Contains(cfg.Warnings[0], "open_slot_value") {
 		t.Errorf("mods = %+v, warnings %v", cfg.Mods, cfg.Warnings)
+	}
+}
+
+func TestPlannerAndHistorySettings(t *testing.T) {
+	cfg := Config{}
+	if !Enabled(cfg.History) || !Enabled(cfg.Crafts.CheckMarket) || cfg.Crafts.BudgetDivine != 0 {
+		t.Fatal("unexpected defaults")
+	}
+	cfg.Crafts.BudgetDivine = -.2
+	if len(cfg.Validate()) == 0 || cfg.Crafts.BudgetDivine != 0 {
+		t.Fatal("negative budget")
+	}
+}
+
+func TestLoadPlannerControls(t *testing.T) {
+	writeConfig(t, `{"history":false,"crafts":{"budget_divine":0.25,"check_market":false}}`)
+	cfg, err := Load()
+	if err != nil || Enabled(cfg.History) || Enabled(cfg.Crafts.CheckMarket) || cfg.Crafts.BudgetDivine != .25 {
+		t.Fatalf("config %+v err %v", cfg, err)
 	}
 }

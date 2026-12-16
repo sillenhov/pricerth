@@ -1,9 +1,5 @@
 package parser
 
-// CONTRACT FILE — shared by the datamining, backend and UX workers.
-// Owner: datamining. Fields and methods may be ADDED. Do not rename or remove
-// anything here without telling the controller: other packages depend on it.
-
 // Rarity represents item rarity.
 type Rarity string
 
@@ -59,11 +55,34 @@ type Mod struct {
 	Name       string    // affix name from the advanced header, e.g. "Hoarder's"
 	Tier       int       // tier from the advanced header; 0 if unknown
 	Tags       []string  // tags from the advanced header, e.g. ["Elemental","Fire","Resistance"]
-	Values     []float64 // rolled numbers in order of appearance
-	Ranges     []Range   // per value; may be shorter than Values or empty
+	Values     []float64 // rolled numbers in order of appearance; increased under "— N% Increased" (see Increased)
+	Ranges     []Range   // per value; may be shorter than Values or empty; increased like Values
 	Header     int       // 1-based number of the advanced "{ ... }" header the mod sits under (a hybrid affix is several mods with one Header); 0 when it has none
 	Unscalable bool      // line carried "— Unscalable Value"
 	ItemClass  string    // "Item Class:" of the item the mod is on (set by Parse); lets the matcher pick item-specific stat variants ("(Local)", "(Charm)", ...)
+
+	// Increased is N of the advanced header's "— N% Increased" (a catalyst's quality, or a crafted
+	// modifier that raises others' magnitudes); 0 when the header has none. The game prints such a
+	// modifier's roll and range before the increase, "+33(31-35)%" under "— 22% Increased": Values,
+	// Ranges and Text above are the effective numbers, as the reference overlay computes them.
+	//   - Only a roll is increased: a number the copy prints with a range, v(lo-hi), and the range's
+	//     bounds, each v + v × N / 100 truncated toward zero (40, 37–42). A number printed without a
+	//     range stays as printed, Values[j] == PrintedValues[j] with a zero Ranges[j]: the line cannot
+	//     tell a constant of its wording ("retain 40% of Glory", "per 100 maximum Life", "6m") from a
+	//     roll, and an increased constant would no longer match its trade stat. The cost: a stat whose
+	//     tier has a single value is printed without a range and reads low once the increase reaches a
+	//     whole step ("Adds 2(1-2) to 3" at 40 % is worth "to 4", and reads "to 3").
+	//   - Decimals are decided per roll as printed: two when the value or a bound of its range is
+	//     written with a decimal point, else none. A decimal stat whose roll prints none
+	//     ("Regenerate 2(1-2) Life per second") is truncated to an integer, where the overlay, which
+	//     knows the stat, keeps two decimals.
+	//   - A line "— Unscalable Value" is not increased.
+	//
+	// PrintedValues and PrintedRanges are the numbers as printed (33, 31–35), in Values' and Ranges'
+	// order; nil when Increased is 0.
+	Increased     int
+	PrintedValues []float64
+	PrintedRanges []Range
 }
 
 // PriceNote is a "Note: ~b/o 5 chaos" line (present on items copied from the Market or a priced stash).
@@ -101,6 +120,12 @@ type Item struct {
 	RuneSockets  int // count of "S" in "Sockets: S S"
 	GemSockets   int // count of "G" in "Sockets: G G" (gems)
 
+	// CatalystQuality and CatalystType are a catalyst's quality line, "Quality (Lightning Modifiers):
+	// +20%": 20 and "Lightning", the type as printed (zero values when the item has none). Quality is
+	// the ordinary "Quality: +20%" line's only.
+	CatalystQuality int
+	CatalystType    string
+
 	Requirements Requirements
 
 	Corrupted      bool
@@ -108,6 +133,11 @@ type Item struct {
 	Sanctified     bool
 	Mirrored       bool
 	Unidentified   bool
+	// Exceptional: the base line began with "Exceptional " (a drop with a socket more than its class
+	// allows, or quality above 20 %), which the game prints until the item is identified as Magic or
+	// Rare. The word is removed from BaseType on a Normal or unidentified item, as the reference
+	// overlay does (the trade site's baseType has no such word); an identified item is left alone.
+	Exceptional bool
 	// UnidentifiedTier is N from "Unidentified (Tier N)"; 0 if not shown.
 	UnidentifiedTier int
 	FracturedItem    bool
@@ -122,18 +152,11 @@ type Item struct {
 	Properties map[string]float64
 
 	Mods []Mod
-	Note *PriceNote
-}
-
-// ModsOfType returns the mods with the given type.
-func (i *Item) ModsOfType(t ModType) []Mod {
-	var out []Mod
-	for _, m := range i.Mods {
-		if m.Type == t {
-			out = append(out, m)
-		}
-	}
-	return out
+	// Dropped holds the explicit-section lines of an advanced copy that the parser
+	// discarded: lines outside any modifier header that carry no "(rune)"-style mark.
+	// It is empty for a plain copy, which keeps every line.
+	Dropped []string
+	Note    *PriceNote
 }
 
 // IsCurrency returns true for stackable currency-like items (currency, omens, runes, essences, ...).

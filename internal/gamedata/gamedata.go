@@ -1,9 +1,5 @@
 package gamedata
 
-// CONTRACT FILE — shared by the datamining and backend workers.
-// Owner: datamining. Functions and fields may be ADDED. Do not rename or remove
-// anything here without telling the controller.
-
 import (
 	"context"
 	"encoding/json"
@@ -19,7 +15,10 @@ const DefaultBaseURL = "https://www.pathofexile.com/api/trade2/data"
 
 const (
 	leaguesMaxAge = 6 * time.Hour
-	staticMaxAge  = 24 * time.Hour
+	// leaguesRefreshTimeout bounds the background refresh of an old league
+	// list (Leagues).
+	leaguesRefreshTimeout = 20 * time.Second
+	staticMaxAge          = 24 * time.Hour
 	// lazyLoadTimeout bounds the implicit static-data load done by ExchangeID and
 	// CurrencyName, which take no context; after a failure they use the built-in
 	// fallback for lazyRetryAfter instead of blocking every lookup on the network.
@@ -44,8 +43,9 @@ type Data struct {
 
 	mu             sync.Mutex
 	leagues        []League
-	static         *staticTable // nil until loaded
-	staticFailedAt time.Time    // last failed static load
+	static         *staticTable   // nil until loaded
+	staticFailedAt time.Time      // last failed static load
+	refresh        sync.WaitGroup // background refreshes of an old league list (tests wait on it)
 }
 
 // staticTable is the name<->id index built from /api/trade2/data/static.
@@ -59,25 +59,57 @@ type staticTable struct {
 // New returns a Data using cacheDir for its disk cache.
 func New(cacheDir string) *Data { return &Data{CacheDir: cacheDir} }
 
-// Leagues returns the current trade leagues (cached; refreshed every 6h).
+// Leagues returns the current trade leagues. A cached list is used at once, whatever its age, so
+// the league never delays the overlay; one older than leaguesMaxAge is refreshed in the
+// background (written atomically) and serves the next check. Only without a cached list is it
+// fetched first.
 func (d *Data) Leagues(ctx context.Context) ([]League, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.leagues != nil {
 		return d.leagues, nil
 	}
+	if path := d.cachePath("leagues"); path != "" {
+		if b, fi, err := readCache(path); err == nil {
+			if leagues, err := parseLeagues(b); err == nil {
+				d.leagues = leagues
+				if time.Since(fi.ModTime()) >= leaguesMaxAge {
+					d.refresh.Add(1)
+					go d.refreshLeagues()
+				}
+				return d.leagues, nil
+			}
+		}
+	}
 	body, err := d.fetch(ctx, "leagues", leaguesMaxAge)
 	if err != nil {
 		return nil, err
 	}
+	leagues, err := parseLeagues(body)
+	if err != nil {
+		return nil, err
+	}
+	d.leagues = leagues
+	return d.leagues, nil
+}
+
+// refreshLeagues fetches the league list into the disk cache (CachedGet
+// writes it atomically; on failure the old file stays).
+func (d *Data) refreshLeagues() {
+	defer d.refresh.Done()
+	ctx, cancel := context.WithTimeout(context.Background(), leaguesRefreshTimeout)
+	defer cancel()
+	_, _ = d.fetch(ctx, "leagues", 0)
+}
+
+func parseLeagues(body []byte) ([]League, error) {
 	var resp struct {
 		Result []League `json:"result"`
 	}
 	if err := json.Unmarshal(body, &resp); err != nil {
 		return nil, err
 	}
-	d.leagues = resp.Result
-	return d.leagues, nil
+	return resp.Result, nil
 }
 
 // DefaultLeague returns the current softcore challenge league: the first league
@@ -232,9 +264,13 @@ func (d *Data) fetch(ctx context.Context, endpoint string, maxAge time.Duration)
 	if base == "" {
 		base = DefaultBaseURL
 	}
-	cachePath := ""
-	if d.CacheDir != "" {
-		cachePath = filepath.Join(d.CacheDir, "data", endpoint+".json")
+	return CachedGet(ctx, d.HTTPClient, d.UserAgent, strings.TrimRight(base, "/")+"/"+endpoint, d.cachePath(endpoint), maxAge)
+}
+
+// cachePath is endpoint's disk cache file; "" without a cache directory.
+func (d *Data) cachePath(endpoint string) string {
+	if d.CacheDir == "" {
+		return ""
 	}
-	return CachedGet(ctx, d.HTTPClient, d.UserAgent, strings.TrimRight(base, "/")+"/"+endpoint, cachePath, maxAge)
+	return filepath.Join(d.CacheDir, "data", endpoint+".json")
 }

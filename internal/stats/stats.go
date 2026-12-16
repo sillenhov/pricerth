@@ -1,9 +1,5 @@
 package stats
 
-// CONTRACT FILE — shared by the datamining and backend workers.
-// Owner: datamining. Fields and methods may be ADDED. Do not rename or remove
-// anything here without telling the controller.
-
 import (
 	"context"
 	"fmt"
@@ -18,7 +14,7 @@ import (
 
 // UserAgent is sent on stat data requests. The backend may overwrite it at startup
 // with the configured User-Agent.
-var UserAgent = "pricerth/2.0 (PoE2 price checker for Linux)"
+var UserAgent = gamedata.DefaultUserAgent
 
 // statsURL is a variable so tests can point it at httptest.
 var statsURL = gamedata.DefaultBaseURL + "/stats"

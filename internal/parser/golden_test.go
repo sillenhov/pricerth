@@ -36,6 +36,7 @@ func summarize(it *Item) fixtureSummary {
 		{it.Advanced, "advanced"}, {it.Corrupted, "corrupted"}, {it.TwiceCorrupted, "twice-corrupted"},
 		{it.Sanctified, "sanctified"}, {it.Mirrored, "mirrored"}, {it.Unidentified, "unidentified"},
 		{it.FracturedItem, "fractured"}, {it.Unmodifiable, "unmodifiable"}, {it.Note != nil, "note"},
+		{it.Exceptional, "exceptional"},
 	} {
 		if f.on {
 			s.Flags = append(s.Flags, f.name)
@@ -50,7 +51,7 @@ func summarize(it *Item) fixtureSummary {
 func fixtureFiles(t *testing.T) []string {
 	t.Helper()
 	var files []string
-	for _, dir := range []string{"game", "thirdparty"} {
+	for _, dir := range []string{"game", "rebuilt", "thirdparty"} {
 		matches, err := filepath.Glob(filepath.Join(fixtureDir, dir, "*.txt"))
 		if err != nil {
 			t.Fatal(err)
@@ -59,7 +60,7 @@ func fixtureFiles(t *testing.T) []string {
 			if filepath.Base(m) == "THIRD_PARTY_NOTICES.txt" {
 				continue
 			}
-			files = append(files, filepath.Join(dir, filepath.Base(m)))
+			files = append(files, filepath.ToSlash(filepath.Join(dir, filepath.Base(m))))
 		}
 	}
 	sort.Strings(files)
@@ -71,8 +72,8 @@ func fixtureFiles(t *testing.T) []string {
 // parser change.
 func TestParseAllFixtures(t *testing.T) {
 	files := fixtureFiles(t)
-	if len(files) != 152 {
-		t.Fatalf("found %d fixtures, want 152", len(files))
+	if len(files) != 153 {
+		t.Fatalf("found %d fixtures, want 153", len(files))
 	}
 	got := map[string]fixtureSummary{}
 	for _, f := range files {

@@ -95,6 +95,10 @@ func splitSections(text string) [][]string {
 
 const cannotUse = "You cannot use this item. Its stats will be ignored"
 
+// exceptionalPrefix leads the base line of an Exceptional drop on a Normal or unidentified item (see
+// Item.Exceptional).
+const exceptionalPrefix = "Exceptional "
+
 // parseHead fills class, rarity, name and base type from the first section and
 // returns the index of the first body section.
 func parseHead(it *Item, sections [][]string) (int, error) {
@@ -184,6 +188,11 @@ func parseProperties(it *Item, lines []string) {
 		if inRequirements {
 			setRequirement(&it.Requirements, label, firstInt(value))
 			continue
+		}
+		if kind, ok := strings.CutPrefix(label, "Quality ("); ok {
+			if kind, ok := strings.CutSuffix(kind, " Modifiers)"); ok {
+				it.CatalystType, it.CatalystQuality = kind, firstInt(value)
+			}
 		}
 		switch label {
 		case "Requires":
@@ -302,7 +311,7 @@ func parseModSection(it *Item, lines []string) {
 		if isProse(lines) {
 			return
 		}
-		it.Mods = append(it.Mods, modsFromLines(lines, nil, it.Advanced)...)
+		it.Mods = append(it.Mods, modsFromLines(lines, nil, it.Advanced, &it.Dropped)...)
 		return
 	}
 	var h *header
@@ -310,7 +319,7 @@ func parseModSection(it *Item, lines []string) {
 	ordinal := 0 // number of the current header among the item's headers
 	flush := func() {
 		if len(block) > 0 {
-			mods := modsFromLines(block, h, h == nil)
+			mods := modsFromLines(block, h, h == nil, &it.Dropped)
 			if h != nil {
 				for i := range mods {
 					mods[i].Header = ordinal
@@ -381,6 +390,10 @@ var (
 
 // finish derives values that come from the name and stamps mods with the item class.
 func finish(it *Item) {
+	// "Exceptional " is known to lead the base line only once the flags (Unidentified) are read.
+	if (it.Rarity == RarityNormal || it.Unidentified) && strings.HasPrefix(it.BaseType, exceptionalPrefix) {
+		it.BaseType, it.Exceptional = strings.TrimPrefix(it.BaseType, exceptionalPrefix), true
+	}
 	if it.WaystoneTier == 0 && strings.Contains(it.BaseType, "Waystone") {
 		if m := waystoneTierRe.FindStringSubmatch(it.BaseType); m != nil {
 			it.WaystoneTier, _ = strconv.Atoi(m[1])
