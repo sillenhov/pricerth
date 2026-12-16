@@ -1,0 +1,91 @@
+{
+  "rarity": "rare",
+  "class": "Rings",
+  "baseType": "Topaz Ring",
+  "level": 75,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": true,
+  "groups": [
+    {
+      "header": 2,
+      "side": "prefix",
+      "tierName": "Electrocuting",
+      "tier": 1,
+      "lines": [
+        "Adds 3 to 66 Lightning damage to Attacks"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 3,
+      "side": "prefix",
+      "tierName": "Blue",
+      "tier": 2,
+      "lines": [
+        "+158 to maximum Mana"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 4,
+      "side": "prefix",
+      "tierName": "Collector's",
+      "tier": 2,
+      "lines": [
+        "14% increased Rarity of Items found"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 5,
+      "side": "suffix",
+      "tierName": "of the Thunderhead",
+      "tier": 5,
+      "lines": [
+        "+24% to Lightning Resistance"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 6,
+      "side": "suffix",
+      "tierName": "of the Ice",
+      "tier": 2,
+      "lines": [
+        "+36% to Cold Resistance"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 7,
+      "side": "suffix",
+      "tierName": "of Raiding",
+      "tier": 2,
+      "lines": [
+        "13% increased Rarity of Items found"
+      ],
+      "fractured": false,
+      "desecrated": true,
+      "crafted": false
+    }
+  ],
+  "plain": [],
+  "effects": [
+    {
+      "line": "+23% to Lightning Resistance",
+      "kind": "implicit"
+    }
+  ],
+  "dropped": []
+}

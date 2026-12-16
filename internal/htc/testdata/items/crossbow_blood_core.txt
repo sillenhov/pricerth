@@ -1,0 +1,37 @@
+Item Class: Crossbows
+Rarity: Rare
+Blood Core
+Esoteric Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 35-104 (augmented)
+Fire Damage: 144-205 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.45
+Reload Time: 0.95
+--------
+Requires: Level 61, 60 Str, 60 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 76
+--------
+Forged by the Passion of Aldur (rune)
+40% increased Ignite Magnitude (rune)
+Bonded: 25% increased Fire Damage (rune)
+--------
+{ Implicit Modifier }
+19(15-20)% chance to double Projectiles of Merging Skills
+--------
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 32(27-34) to 46(41-52) Fire Damage
+{ Prefix Modifier "Cremating" (Tier: 2) }
+Adds 112(93-119) to 159(142-182) Fire Damage
+{ Prefix Modifier "Unleashed" (Tier: 3) }
+93(86-99)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of the Marksman" (Tier: 2) }
++4 to Level of all Projectile Skills
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.21(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit

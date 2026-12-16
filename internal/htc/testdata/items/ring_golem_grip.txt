@@ -1,0 +1,20 @@
+Item Class: Rings
+Rarity: Rare
+Golem Grip
+Sapphire Ring
+--------
+Requires: Level 12
+--------
+Item Level: 12
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++28(20-30)% to Cold Resistance
+--------
+{ Prefix Modifier "Agile" (Tier: 9) — Evasion }
++9(8-17) to Evasion Rating
+{ Prefix Modifier "Reliable" (Tier: 7) — Attack }
++59(33-60) to Accuracy Rating
+{ Suffix Modifier "of the Whelpling" (Tier: 8) — Elemental, Fire, Resistance }
++9(6-10)% to Fire Resistance
+{ Suffix Modifier "of the Brute" (Tier: 8) — Attribute }
++5(5-8) to Strength

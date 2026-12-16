@@ -1,0 +1,18 @@
+{
+  "rarity": "normal",
+  "class": "Rings",
+  "baseType": "Sapphire Ring",
+  "level": 12,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": false,
+  "groups": [],
+  "plain": [],
+  "effects": [
+    {
+      "line": "+26% to Cold Resistance",
+      "kind": "implicit"
+    }
+  ],
+  "dropped": []
+}

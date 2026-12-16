@@ -1,0 +1,2 @@
+# ring_dire_nail_plain: every step the engine evaluates, listed or withheld and why (golden_test.go).
+refused

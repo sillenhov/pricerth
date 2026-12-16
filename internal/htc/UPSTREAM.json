@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/Dboire9/POE2_HTC",
+  "commit": "9ff1ada19e035e4a93675ce6bd92e908933b7481",
+  "commitDate": "2026-12-16T00:13:46Z",
+  "patch": "1.0.0",
+  "license": "AGPL-3.0",
+  "esbuild": "0.25.12",
+  "entry": "tools/htc/entry.ts",
+  "sources": {
+    "data/patches/1.0.0/mods.json": "d6a0aa1afc7173c8f2e53bf569d41c8cf9440cf79e7d0b61c46b75fad489fb6d",
+    "data/patches/1.0.0/base_items.json": "696702b59715652142c49a9195a892f7cfdd828d035fd7d63d557d466aef199d",
+    "data/patches/1.0.0/essences.json": "dda45cad9f149f5e5b5efa4318dbba3edd4b86be5097fc0eaf51bda3f2fae1f7",
+    "LICENSE": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f"
+  },
+  "files": {
+    "engine.js": "ec422eaac814bba5c7fdd2640fe29a2cc5a3b3a3e327e602d0fa580cccd3605d",
+    "data/mods.json.gz": "492cf6858753e473c334569d3559b7afef2dd29db521967fce9d88667500fc0a",
+    "data/base_items.json.gz": "5555e07988fdac230932a537dd3db8d83b3b0678cf5fd9f6fbba47b29c1b5fe7",
+    "data/essences.json.gz": "04bb3181b2787c9c21e89d29cfba8997e3d5bf1e1c4347ae6e002d36ce46eb21",
+    "LICENSE": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f"
+  }
+}

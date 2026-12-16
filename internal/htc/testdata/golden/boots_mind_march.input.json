@@ -1,0 +1,87 @@
+{
+  "rarity": "rare",
+  "class": "Boots",
+  "baseType": "Sandsworn Sandals",
+  "level": 80,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": true,
+  "groups": [
+    {
+      "header": 1,
+      "side": "prefix",
+      "tierName": "Cheetah's",
+      "tier": 2,
+      "lines": [
+        "30% increased Movement Speed"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 2,
+      "side": "prefix",
+      "tierName": "Naga's",
+      "tier": 3,
+      "lines": [
+        "28% increased Energy Shield",
+        "+58 to Stun Threshold"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 3,
+      "side": "prefix",
+      "tierName": "Rotund",
+      "tier": 3,
+      "lines": [
+        "+101 to maximum Life"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 4,
+      "side": "suffix",
+      "tierName": "of the Worthy",
+      "tier": 5,
+      "lines": [
+        "15% reduced Attribute Requirements"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 5,
+      "side": "suffix",
+      "tierName": "of Magma",
+      "tier": 2,
+      "lines": [
+        "+38% to Fire Resistance"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 6,
+      "side": "suffix",
+      "tierName": "of the Yeti",
+      "tier": 5,
+      "lines": [
+        "+24% to Cold Resistance"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    }
+  ],
+  "plain": [],
+  "effects": [],
+  "dropped": []
+}

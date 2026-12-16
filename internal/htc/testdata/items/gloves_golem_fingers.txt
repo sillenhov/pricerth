@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Golem Fingers
+Spiral Wraps
+--------
+Evasion Rating: 43
+Energy Shield: 15
+--------
+Requires: Level 33, 24 Dex, 24 Int
+--------
+Item Level: 43
+--------
+{ Prefix Modifier "Focused" (Tier: 7) }
++79(61-84) to Accuracy Rating
+{ Prefix Modifier "Robust" (Tier: 4) }
++84(80-99) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+12(11-13)% increased Attack Speed
+{ Suffix Modifier "of Triumph" (Tier: 6) }
+Gain 15(10-18) Life per enemy killed

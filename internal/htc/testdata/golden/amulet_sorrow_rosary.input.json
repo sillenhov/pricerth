@@ -1,0 +1,67 @@
+{
+  "rarity": "rare",
+  "class": "Amulets",
+  "baseType": "Solar Amulet",
+  "level": 79,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": true,
+  "groups": [
+    {
+      "header": 2,
+      "side": "prefix",
+      "tierName": "Impregnable",
+      "tier": 1,
+      "lines": [
+        "45% increased Armour"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 3,
+      "side": "prefix",
+      "tierName": "Virile",
+      "tier": 2,
+      "lines": [
+        "+121 to maximum Life"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 4,
+      "side": "suffix",
+      "tierName": "of the Augur",
+      "tier": 5,
+      "lines": [
+        "+18 to Intelligence"
+      ],
+      "fractured": true,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 5,
+      "side": "suffix",
+      "tierName": "of the Sharpshooter",
+      "tier": 1,
+      "lines": [
+        "+3 to Level of all Projectile Skills"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    }
+  ],
+  "plain": [],
+  "effects": [
+    {
+      "line": "+12 to Spirit",
+      "kind": "implicit"
+    }
+  ],
+  "dropped": []
+}

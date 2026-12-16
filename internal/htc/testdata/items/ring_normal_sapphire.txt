@@ -1,0 +1,11 @@
+Item Class: Rings
+Rarity: Normal
+Sapphire Ring
+--------
+Requires: Level 12
+--------
+Item Level: 12
+--------
++26% to Cold Resistance (implicit)
+--------
+Note: ~b/o 1 alch

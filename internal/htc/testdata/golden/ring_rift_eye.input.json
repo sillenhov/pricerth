@@ -1,0 +1,79 @@
+{
+  "rarity": "rare",
+  "class": "Rings",
+  "baseType": "Pearl Ring",
+  "level": 70,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": true,
+  "groups": [
+    {
+      "header": 2,
+      "side": "prefix",
+      "tierName": "Robust",
+      "tier": 3,
+      "lines": [
+        "+85 to maximum Life"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 3,
+      "side": "prefix",
+      "tierName": "Teal",
+      "tier": 9,
+      "lines": [
+        "+46 to maximum Mana"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 4,
+      "side": "suffix",
+      "tierName": "of the Lion",
+      "tier": 5,
+      "lines": [
+        "+17 to Strength"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 5,
+      "side": "suffix",
+      "tierName": "of Variegation",
+      "tier": 2,
+      "lines": [
+        "+13% to all Elemental Resistances"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 6,
+      "side": "suffix",
+      "tierName": "of the Polar Bear",
+      "tier": 3,
+      "lines": [
+        "+32% to Cold Resistance"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": true
+    }
+  ],
+  "plain": [],
+  "effects": [
+    {
+      "line": "10% increased Cast Speed",
+      "kind": "implicit"
+    }
+  ],
+  "dropped": []
+}

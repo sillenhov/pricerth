@@ -1,0 +1,113 @@
+{
+ "what": "Live trade2 fetch, 2026-12-16 04:40 CET: rings with crafted.stat_789117908 >= 50 (the only essence that grants mana regeneration on Rings in essences.json.gz is Hysteria, tier PERFECT, mod Rings/PerfectEssence_ManaRegeneration). The trade site names the crafted modifier after the ordinary tier.",
+ "rings": [
+  {
+   "base": "Pearl Ring",
+   "ilvl": 79,
+   "text": "56% increased Mana Regeneration Rate",
+   "mods": [
+    {
+     "name": "of Euphoria",
+     "tier": "S2",
+     "level": 55,
+     "magnitudes": [
+      {
+       "min": "50",
+       "max": "59"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "base": "Ruby Ring",
+   "ilvl": 78,
+   "text": "59% increased Mana Regeneration Rate",
+   "mods": [
+    {
+     "name": "of Euphoria",
+     "tier": "S2",
+     "level": 55,
+     "magnitudes": [
+      {
+       "min": "50",
+       "max": "59"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "base": "Gold Ring",
+   "ilvl": 81,
+   "text": "57% increased Mana Regeneration Rate",
+   "mods": [
+    {
+     "name": "of Euphoria",
+     "tier": "S2",
+     "level": 55,
+     "magnitudes": [
+      {
+       "min": "50",
+       "max": "59"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "base": "Lazuli Ring",
+   "ilvl": 80,
+   "text": "51% increased Mana Regeneration Rate",
+   "mods": [
+    {
+     "name": "of Euphoria",
+     "tier": "S2",
+     "level": 55,
+     "magnitudes": [
+      {
+       "min": "50",
+       "max": "59"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "base": "Prismatic Ring",
+   "ilvl": 79,
+   "text": "58% increased Mana Regeneration Rate",
+   "mods": [
+    {
+     "name": "of Euphoria",
+     "tier": "S2",
+     "level": 55,
+     "magnitudes": [
+      {
+       "min": "50",
+       "max": "59"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "base": "Gold Ring",
+   "ilvl": 81,
+   "text": "52% increased Mana Regeneration Rate",
+   "mods": [
+    {
+     "name": "of Euphoria",
+     "tier": "S2",
+     "level": 55,
+     "magnitudes": [
+      {
+       "min": "50",
+       "max": "59"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

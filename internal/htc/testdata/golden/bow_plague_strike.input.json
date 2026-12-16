@@ -1,0 +1,96 @@
+{
+  "rarity": "rare",
+  "class": "Bows",
+  "baseType": "Fanatic Bow",
+  "level": 82,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": true,
+  "groups": [
+    {
+      "header": 1,
+      "side": "prefix",
+      "tierName": "Tyrannical",
+      "tier": 2,
+      "lines": [
+        "168% increased Physical Damage"
+      ],
+      "fractured": true,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 2,
+      "side": "prefix",
+      "tierName": "Electrocuting",
+      "tier": 2,
+      "lines": [
+        "Adds 7 to 167 Lightning Damage"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 3,
+      "side": "prefix",
+      "tierName": "Dictator's",
+      "tier": 1,
+      "lines": [
+        "76% increased Physical Damage",
+        "+188 to Accuracy Rating"
+      ],
+      "fractured": false,
+      "desecrated": true,
+      "crafted": false
+    },
+    {
+      "header": 4,
+      "side": "suffix",
+      "tierName": "of the Phantom",
+      "tier": 1,
+      "lines": [
+        "+32 to Dexterity"
+      ],
+      "fractured": true,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 5,
+      "side": "suffix",
+      "tierName": "of Regrowth",
+      "tier": 2,
+      "lines": [
+        "Grants 4 Life per Enemy Hit"
+      ],
+      "fractured": true,
+      "desecrated": false,
+      "crafted": false
+    },
+    {
+      "header": 6,
+      "side": "suffix",
+      "tierName": "of the Desperate",
+      "tier": 1,
+      "lines": [
+        "Leeches 8.35% of Physical Damage as Mana"
+      ],
+      "fractured": true,
+      "desecrated": false,
+      "crafted": false
+    }
+  ],
+  "plain": [],
+  "effects": [
+    {
+      "line": "60% increased Physical Damage",
+      "kind": "rune"
+    },
+    {
+      "line": "Bonded: 60% increased effect of Fully Broken Armour",
+      "kind": "rune"
+    }
+  ],
+  "dropped": []
+}

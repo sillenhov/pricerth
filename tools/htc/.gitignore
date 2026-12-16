@@ -1,0 +1,2 @@
+# build.sh clones upstream here for the length of one run and removes it on exit.
+/.upstream/

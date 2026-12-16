@@ -1,0 +1,31 @@
+{
+  "rarity": "magic",
+  "class": "Rings",
+  "baseType": "Stout Topaz Ring",
+  "level": 51,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": true,
+  "groups": [
+    {
+      "header": 2,
+      "side": "prefix",
+      "tierName": "Stout",
+      "tier": 4,
+      "lines": [
+        "+74 to maximum Life"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false
+    }
+  ],
+  "plain": [],
+  "effects": [
+    {
+      "line": "+27% to Lightning Resistance",
+      "kind": "implicit"
+    }
+  ],
+  "dropped": []
+}

@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Horror Keep
+Cryptic Helm
+--------
+Quality: +7% (augmented)
+Armour: 249 (augmented)
+Evasion Rating: 227 (augmented)
+--------
+Requires: Level 70, 54 Str, 54 Dex
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Chimeral's" (Tier: 4) }
+24(21-26)% increased Armour and Evasion
++17(17-20) to maximum Mana
+{ Prefix Modifier "Hunter's" (Tier: 3) }
++291(237-346) to Accuracy Rating
+{ Prefix Modifier "Virile" (Tier: 3) }
++131(120-139) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills

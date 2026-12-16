@@ -1,0 +1,4 @@
+# ring_normal_sapphire: every step the engine evaluates, listed or withheld and why (golden_test.go).
+listed       transmute
+no-effect    transmute/greater
+no-effect    transmute/perfect

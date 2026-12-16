@@ -1,0 +1,187 @@
+{"read": {
+ "item": {
+  "baseId": "Rings",
+  "baseIds": [
+   "Rings"
+  ],
+  "classKnown": true,
+  "category": "Rings",
+  "placed": [
+   {
+    "header": 0,
+    "modId": "Rings/IncreasedLife",
+    "family": "IncreasedLife",
+    "groups": [
+     "IncreasedLife"
+    ],
+    "side": "prefix",
+    "source": "normal",
+    "text": "+# to maximum Life",
+    "tierName": "Stout",
+    "tier": 4,
+    "tiers": 8,
+    "engineTier": "Stout",
+    "essence": "",
+    "itemLevel": 33,
+    "ranges": [
+     [
+      60,
+      79
+     ]
+    ],
+    "lines": [
+     "+74 to maximum Life"
+    ],
+    "fractured": false,
+    "desecrated": false,
+    "crafted": false,
+    "sanctified": false
+   },
+   {
+    "header": 0,
+    "modId": "Rings/ColdResistance",
+    "family": "ColdResistance",
+    "groups": [
+     "ColdResistance"
+    ],
+    "side": "suffix",
+    "source": "normal",
+    "text": "+#% to Cold Resistance",
+    "tierName": "of the Yeti",
+    "tier": 5,
+    "tiers": 8,
+    "engineTier": "of the Yeti",
+    "essence": "",
+    "itemLevel": 38,
+    "ranges": [
+     [
+      21,
+      25
+     ]
+    ],
+    "lines": [
+     "+25% to Cold Resistance"
+    ],
+    "fractured": false,
+    "desecrated": false,
+    "crafted": false,
+    "sanctified": false
+   },
+   {
+    "header": 0,
+    "modId": "Rings/IncreasedCastSpeed",
+    "family": "IncreasedCastSpeed",
+    "groups": [
+     "IncreasedCastSpeed"
+    ],
+    "side": "suffix",
+    "source": "normal",
+    "text": "#% increased Cast Speed",
+    "tierName": "of Sortilege",
+    "tier": 2,
+    "tiers": 5,
+    "engineTier": "of Sortilege",
+    "essence": "",
+    "itemLevel": 51,
+    "ranges": [
+     [
+      17,
+      18
+     ]
+    ],
+    "lines": [
+     "18% increased Cast Speed"
+    ],
+    "fractured": false,
+    "desecrated": false,
+    "crafted": false,
+    "sanctified": false
+   }
+  ],
+  "ambiguous": [
+   {
+    "header": 0,
+    "lines": [
+     "13% increased Rarity of Items found"
+    ],
+    "kind": "modifier",
+    "candidates": [
+     {
+      "header": 0,
+      "modId": "Rings/ItemFoundRarityIncreasePrefix",
+      "family": "ItemFoundRarityIncreasePrefix",
+      "groups": [
+       "ItemFoundRarityIncreasePrefix"
+      ],
+      "side": "prefix",
+      "source": "normal",
+      "text": "#% increased Rarity of Items found",
+      "tierName": "Collector's",
+      "tier": 2,
+      "tiers": 3,
+      "engineTier": "Collector's",
+      "essence": "",
+      "itemLevel": 29,
+      "ranges": [
+       [
+        12,
+        15
+       ]
+      ],
+      "lines": [
+       "13% increased Rarity of Items found"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false,
+      "sanctified": false
+     },
+     {
+      "header": 0,
+      "modId": "Rings/ItemFoundRarityIncrease",
+      "family": "ItemFoundRarityIncrease",
+      "groups": [
+       "ItemFoundRarityIncrease"
+      ],
+      "side": "suffix",
+      "source": "normal",
+      "text": "#% increased Rarity of Items found",
+      "tierName": "of Raiding",
+      "tier": 2,
+      "tiers": 3,
+      "engineTier": "of Raiding",
+      "essence": "",
+      "itemLevel": 24,
+      "ranges": [
+       [
+        11,
+        14
+       ]
+      ],
+      "lines": [
+       "13% increased Rarity of Items found"
+      ],
+      "fractured": false,
+      "desecrated": false,
+      "crafted": false,
+      "sanctified": false
+     }
+    ]
+   }
+  ],
+  "unresolved": [],
+  "problems": [
+   "The copy has no modifier headers (a plain Ctrl+C copy): it does not say which side each modifier is on or its tier. Copy the item with Ctrl+Alt+C."
+  ],
+  "runes": [],
+  "unreadEffects": [],
+  "maxPrefixes": 3,
+  "maxSuffixes": 3,
+  "maxCrafted": 1,
+  "weightsAssumed": false,
+  "weightSources": [],
+  "state": null
+ }
+},
+"mods": null,
+"steps": null}

@@ -1,0 +1,35 @@
+{
+  "rarity": "rare",
+  "class": "Rings",
+  "baseType": "Topaz Ring",
+  "level": 51,
+  "corrupted": false,
+  "unidentified": false,
+  "advanced": false,
+  "groups": [],
+  "plain": [
+    {
+      "line": "+74 to maximum Life",
+      "kind": "explicit"
+    },
+    {
+      "line": "13% increased Rarity of Items found",
+      "kind": "explicit"
+    },
+    {
+      "line": "+25% to Cold Resistance",
+      "kind": "explicit"
+    },
+    {
+      "line": "18% increased Cast Speed",
+      "kind": "explicit"
+    }
+  ],
+  "effects": [
+    {
+      "line": "+27% to Lightning Resistance",
+      "kind": "implicit"
+    }
+  ],
+  "dropped": []
+}
