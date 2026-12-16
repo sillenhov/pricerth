@@ -1,0 +1,34 @@
+Item Class: Bows
+Rarity: Rare
+Skull Mark
+Warmonger Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 255-421 (augmented)
+Lightning Damage: 7-180 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.20
+--------
+Requires: Level 77, 114 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+147(135-154)% increased Physical Damage
+{ Desecrated Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 7(1-10) to 180(157-196) Lightning Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 19(16-24) to 40(28-42) Physical Damage
+{ Fractured Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+{ Fractured Suffix Modifier "of Legend" (Tier: 1) }
+Gain 69(69-84) Life per enemy killed
+{ Fractured Suffix Modifier "of Assimilation" (Tier: 1) }
+Gain 41(36-45) Mana per enemy killed
+--------
+Fractured Item

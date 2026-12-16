@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Cataclysm Wrap
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 731 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++94(91-96) to maximum Energy Shield
+{ Prefix Modifier "Marchioness'" (Tier: 5) }
++44(43-46) to Spirit
+{ Desecrated Prefix Modifier "Unassailable" (Tier: 2) }
+94(92-100)% increased Energy Shield
+{ Suffix Modifier "of Immortality" (Tier: 2) }
+29.8(29.1-33) Life Regeneration per second
+{ Suffix Modifier "of Platinum Skin" (Tier: 4) }
++128(125-163) to Stun Threshold
+{ Crafted Suffix Modifier "of the Maelstrom" (Tier: 3) }
++34(31-35)% to Lightning Resistance

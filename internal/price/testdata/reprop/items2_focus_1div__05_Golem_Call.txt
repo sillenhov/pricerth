@@ -1,0 +1,27 @@
+Item Class: Foci
+Rarity: Rare
+Golem Call
+Tasalian Focus
+--------
+Quality: +2% (augmented)
+Energy Shield: 205 (augmented)
+--------
+Requires: Level 80, 115 Int
+--------
+Item Level: 82
+--------
+{ Fractured Prefix Modifier "Mazarine" (Tier: 2) }
++141(125-149) to maximum Mana
+{ Prefix Modifier "Angel's" (Tier: 1) }
+42(39-42)% increased Energy Shield
++34(33-39) to maximum Mana
+{ Prefix Modifier "Dauntless" (Tier: 3) }
+79(68-79)% increased Energy Shield
+{ Fractured Suffix Modifier "of the Philosopher" (Tier: 4) }
++23(21-24) to Intelligence
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++39(36-40)% to Cold Resistance
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++32(31-35)% to Fire Resistance
+--------
+Fractured Item

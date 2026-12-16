@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Mind Hide
+Corsair Coat
+--------
+Evasion Rating: 1087 (augmented)
+--------
+Requires: Level 80, 121 Dex
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+5% increased Movement Speed
+--------
+{ Prefix Modifier "Vaporous" (Tier: 5) }
++170(147-176) to Evasion Rating
+{ Prefix Modifier "Phantasm's" (Tier: 4) }
+75(68-79)% increased Evasion Rating
+{ Prefix Modifier "Prime" (Tier: 1) }
++228(225-250) to maximum Life
+{ Suffix Modifier "of the Falcon" (Tier: 5) }
++19(17-20) to Dexterity
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++24(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++39(36-40)% to Lightning Resistance

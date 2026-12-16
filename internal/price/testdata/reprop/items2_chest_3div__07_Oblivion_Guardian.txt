@@ -1,0 +1,27 @@
+Item Class: Body Armours
+Rarity: Rare
+Oblivion Guardian
+Vile Robe
+--------
+Energy Shield: 383 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Divine" (Tier: 1) }
++29(26-30) to maximum Energy Shield
+42(39-42)% increased Energy Shield
+{ Prefix Modifier "Shining" (Tier: 11) }
++14(10-17) to maximum Energy Shield
+{ Prefix Modifier "Exarch's" (Tier: 2) }
+37(33-38)% increased Energy Shield
++36(33-41) to maximum Life
+{ Suffix Modifier "of Magma" (Tier: 2) }
++38(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++28(26-30)% to Cold Resistance
+{ Suffix Modifier "of Damping" (Tier: 5) }
+38(36-40)% reduced Ignite Duration on you

@@ -1,0 +1,24 @@
+Item Class: Spears
+Rarity: Rare
+Corpse Edge
+Grand Spear
+--------
+Physical Damage: 137-205 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 79, 68 Str, 109 Dex
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+25% increased Melee Strike Range with this weapon
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+144(135-154)% increased Physical Damage
+{ Prefix Modifier "Overpowering" (Tier: 2) }
+80(73-86)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Legend" (Tier: 1) }
+Gain 71(69-84) Life per enemy killed
+{ Suffix Modifier "of Devouring" (Tier: 2) }
+Gain 33(28-35) Mana per enemy killed

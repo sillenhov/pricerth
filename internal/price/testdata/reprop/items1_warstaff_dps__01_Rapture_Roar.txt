@@ -1,0 +1,34 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Rapture Roar
+Dreaming Quarterstaff
+--------
+Physical Damage: 97-131
+Elemental Damage: 48-55, 85-128, 3-141 (fire)
+Critical Hit Chance: 0.00% (augmented)
+Attacks per Second: 1.69 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+Adds 2 to 60 Lightning Damage (rune)
+Bonded: 60% increased Magnitude of Shock you inflict (rune)
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 48(36-49) to 55(54-74) Fire Damage
+{ Prefix Modifier "Entombing" (Tier: 2) }
+Adds 85(77-98) to 128(115-148) Cold Damage
+{ Desecrated Prefix Modifier "Sparking" (Tier: 6) }
+Adds 1(1-4) to 81(73-81) Lightning Damage
+{ Suffix Modifier "of Fame" (Tier: 3) }
+21(20-22)% increased Attack Speed
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of Disaster" (Tier: 4) }
+28(27-36)% increased Critical Hit Chance

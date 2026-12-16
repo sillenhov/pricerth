@@ -1,0 +1,30 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Pain Pillar
+Dreaming Quarterstaff
+--------
+Physical Damage: 232-338 (augmented)
+Cold Damage: 40-59 (cold)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.63 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+105(85-109)% increased Physical Damage
+{ Prefix Modifier "Gleaming" (Tier: 5) }
+Adds 16(13-20) to 34(23-34) Physical Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 40(29-40) to 59(45-61) Cold Damage
+{ Suffix Modifier "of Shining" (Tier: 3) }
++10(10-20) to Accuracy Rating
+5% increased Light Radius
+{ Suffix Modifier "of Renown" (Tier: 5) }
+16(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Combatant" (Tier: 3) }
+Causes 56(51-60)% increased Stun Buildup

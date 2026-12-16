@@ -1,0 +1,35 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Pain Roar
+Massive Greathammer
+--------
+Quality: +15% (augmented)
+Physical Damage: 320-431 (augmented)
+Lightning Damage: 3-80 (lightning)
+Critical Hit Chance: 6.60% (augmented)
+Attacks per Second: 1.10
+--------
+Requires: Level 77, 163 Str
+--------
+Sockets: S S 
+--------
+Item Level: 77
+--------
+18% increased Physical Damage (rune)
+Leeches 7% of Physical Damage as Life (rune)
+Bonded: 5% increased maximum Life (rune)
+Bonded: 20% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Wicked" (Tier: 6) }
+78(65-84)% increased Physical Damage
+{ Prefix Modifier "Sparking" (Tier: 6) }
+Adds 3(1-4) to 80(73-81) Lightning Damage
+{ Desecrated Prefix Modifier "Conqueror's" (Tier: 3) }
+59(55-64)% increased Physical Damage
++135(124-149) to Accuracy Rating
+{ Suffix Modifier "of Victory" (Tier: 7) }
+Gain 7(7-9) Life per enemy killed
+{ Suffix Modifier "of the Gladiator" (Tier: 2) }
+Causes 68(61-70)% increased Stun Buildup
+{ Suffix Modifier "of Disaster" (Tier: 4) }
+32(27-36)% increased Critical Hit Chance

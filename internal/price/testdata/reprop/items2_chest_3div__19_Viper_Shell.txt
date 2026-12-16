@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Viper Shell
+Wyrmscale Coat
+--------
+Evasion Rating: 1185 (augmented)
+--------
+Requires: Level 75, 121 Dex
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+40(30-40)% increased Elemental Ailment Threshold
+--------
+{ Prefix Modifier "Phased" (Tier: 6) }
++124(117-146) to Evasion Rating
+{ Prefix Modifier "Illusion's" (Tier: 1) }
+106(101-110)% increased Evasion Rating
+{ Prefix Modifier "Fecund" (Tier: 4) }
++176(160-179) to maximum Life
+{ Suffix Modifier "of the Jaguar" (Tier: 2) }
++30(28-30) to Dexterity
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++26(26-30)% to Fire Resistance
+{ Suffix Modifier "of Assuaging" (Tier: 2) }
+53(-55--51)% reduced Duration of Bleeding on You

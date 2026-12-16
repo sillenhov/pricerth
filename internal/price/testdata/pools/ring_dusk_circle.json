@@ -1,0 +1,5484 @@
+{
+ "Name": "ring_dusk_circle",
+ "Class": "Rings",
+ "Mine": {
+  "Name": "Dusk Circle",
+  "BaseType": "Lazuli Ring",
+  "Rarity": "Rare",
+  "ItemLevel": 80,
+  "Quality": 0,
+  "Corrupted": false,
+  "Props": null,
+  "Mods": [
+   {
+    "Text": "+30 to maximum Mana",
+    "Domain": "implicit",
+    "StatID": "implicit.stat_1050105434",
+    "Value": 30,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "32% increased Lightning Damage",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_2231156303",
+    "Value": 32,
+    "Tier": "P2",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+124 to maximum Life",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3299347043",
+    "Value": 124,
+    "Tier": "P1",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+122 to maximum Mana",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_1050105434",
+    "Value": 122,
+    "Tier": "P4",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+14% to all Elemental Resistances",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_2901986750",
+    "Value": 14,
+    "Tier": "S2",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "+30% to Fire Resistance",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3372524247",
+    "Value": 30,
+    "Tier": "S4",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "14.4 Life Regeneration per second",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3325883026",
+    "Value": 14.4,
+    "Tier": "S1",
+    "Role": 0,
+    "Affix": "S"
+   }
+  ],
+  "OpenPrefixes": 0,
+  "OpenSuffixes": 0,
+  "SlotsKnown": true,
+  "OpenSlotValue": 0.5
+ },
+ "Listings": [
+  {
+   "ID": "7d86aa506373bd26",
+   "Amount": 30,
+   "Currency": "chaos",
+   "Divine": 0.973078,
+   "AgeHours": 3.31,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Grim Twirl",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "31% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 31,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+130 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 130,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "13% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 13,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+32% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d3676a06037b3683",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 6.77,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Agony Whorl",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 32,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+122 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 122,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+74 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 74,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+23% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+32% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d74bee526e0072b1",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 3.14,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Gale Nail",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+27% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 39 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 20,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+128 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 128,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0c10bd3a307db34d",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 3.44,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Empyrean Knot",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "36% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 36,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+112 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 112,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+40% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+118 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 118,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6a2b8af02e9f77fc",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 5.99,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Loath Nail",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+30% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 32 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 16.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+133 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 133,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+13% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 13,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "955638a4f976ae28",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 0.84,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Vengeance Spiral",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+30% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "31% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 31,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Chaos Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_736967255",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+136 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 136,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.7 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.7,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4220027924",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9b505ed0f9164022",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 14.83,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Loath Eye",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 83,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "33% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 33,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+41 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 41,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+124 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 124,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18% increased Cast Speed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2891184298",
+      "Value": 18,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 44,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1f6ee48fdadfedf9",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 4.34,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Corruption Knot",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 17 to 28 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 22.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+114 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 114,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 44,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.1,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1ebc9e2be68cdfc0",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 54.5,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Hypnotic Grip",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 6 to 9 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 7.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "40% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 40,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+14% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 14,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.9,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2eab8bbbc0ac577b",
+   "Amount": 8,
+   "Currency": "divine",
+   "Divine": 8,
+   "AgeHours": 3.21,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Victory Whorl",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+166 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 166,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+126 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 126,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+12 to all Attributes",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1379411836",
+      "Value": 12,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+14% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 14,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "372bb23ec4132e81",
+   "Amount": 10,
+   "Currency": "divine",
+   "Divine": 10,
+   "AgeHours": 2.41,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Morbid Spiral",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "39% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 39,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Chaos Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_736967255",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+132 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 132,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.9,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "94f101801b366b71",
+   "Amount": 14,
+   "Currency": "divine",
+   "Divine": 14,
+   "AgeHours": 1.97,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Vengeance Finger",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "34% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Chaos Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_736967255",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+27 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+16% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8ec32aa130752632",
+   "Amount": 15,
+   "Currency": "divine",
+   "Divine": 15,
+   "AgeHours": 3.95,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Gloom Band",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Quality (Life Modifiers)",
+      "Value": 20
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "+30% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "40% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 40,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "33% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 33,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+150 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 150,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2923486259",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "16.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8eef0b009e80539e",
+   "Amount": 20,
+   "Currency": "divine",
+   "Divine": 20,
+   "AgeHours": 34.53,
+   "Search": "without +152 total maximum Mana",
+   "Item": {
+    "Name": "Bramble Eye",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "40% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 40,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+126 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 126,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+45% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 45,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Adds 1 to 61 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1754445556",
+      "Value": 31,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "97bc7a25535be779",
+   "Amount": 6,
+   "Currency": "exalted",
+   "Divine": 0.030644,
+   "AgeHours": 4.23,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Corpse Knot",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "7% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "35% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 35,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+134 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 134,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+138 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 138,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.4,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5fc82baa03e5f022",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 4.19,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Pandemonium Loop",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 32,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+138 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 138,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+97 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 97,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.4,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "27% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 27,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "725d3a5de1d3a500",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 46.35,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Foe Twirl",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+20 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 11 to 16 Fire damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1573130764",
+      "Value": 13.5,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+103 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 103,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 16,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f19113b1c4bbf3aa",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 15.87,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Glyph Eye",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+151 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 151,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 20 to 30 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 25,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+30% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 30,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 21 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 21,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7e791ff13897e0f0",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 60.77,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Dusk Grip",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "7% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+112 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 112,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+12 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 12,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8eb83bd4688b8a4e",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 0.65,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Brood Circle",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 12 to 20 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 16,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "38% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 38,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+139 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 139,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 32,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "415542fcde864b99",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 29.32,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Rage Grip",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "38% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 38,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+70 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 70,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "12% increased Cast Speed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2891184298",
+      "Value": 12,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.4,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6fe2638de380e803",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 3.86,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Ghoul Twirl",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+103 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 103,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+116 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 116,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "539531b1b42d951b",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 2.31,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Agony Grip",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 6 to 10 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 8,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "36% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 36,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+130 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 130,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+21 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 21,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "62% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 62,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "36faed6a577f04d9",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 1.65,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Blight Spiral",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 7 to 13 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 10,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+64 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 64,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "12% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 12,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 31,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3e583c54f2e0404c",
+   "Amount": 25,
+   "Currency": "exalted",
+   "Divine": 0.127681,
+   "AgeHours": 1.69,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Tempest Twirl",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+139 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 139,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "33% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 33,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+342 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 342,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+132 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 132,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 33,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d1be7cb3815ffd5a",
+   "Amount": 4,
+   "Currency": "chaos",
+   "Divine": 0.129744,
+   "AgeHours": 18.36,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Hate Loop",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "37% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 37,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+207 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 207,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+91 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 91,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+22 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 22,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.4,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "269d9b3b629dee70",
+   "Amount": 30,
+   "Currency": "exalted",
+   "Divine": 0.153218,
+   "AgeHours": 35.66,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Doom Loop",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+160 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 160,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "40% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 40,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+117 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 117,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "14.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.1,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Leech 7.65% of Physical Attack Damage as Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2557965901",
+      "Value": 7.65,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 21 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 21,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3ac01cd0e63bdacf",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 3.04,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Loath Grip",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "8% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 8,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "40% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 40,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+119 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 119,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+90 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 90,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "15 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "73d103dbbc6ffb23",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 0.91,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Tempest Eye",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+24 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "34% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+119 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 119,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+21 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 21,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+30% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 30,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.7 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.7,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f107105f292e4a89",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 27.79,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Glyph Spiral",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+134 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 134,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+119 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 119,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+87 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 87,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+18 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 18,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "16.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.6,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "54033ebdcc0f88e6",
+   "Amount": 6,
+   "Currency": "chaos",
+   "Divine": 0.194616,
+   "AgeHours": 4.46,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Dusk Spiral",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "14% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 14,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 32,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+119 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 119,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+13 to all Attributes",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1379411836",
+      "Value": 13,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.4,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1f5ecb16e0580dcf",
+   "Amount": 6,
+   "Currency": "chaos",
+   "Divine": 0.194616,
+   "AgeHours": 7.33,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Hate Whorl",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "39% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 39,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 34,
+      "Tier": "P10",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+11 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 20,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a2e8bce1f0938451",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 0.64,
+   "Search": "without +72% total Elemental Resistance, +152 total maximum Mana",
+   "Item": {
+    "Name": "Miracle Twirl",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 32,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+123 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 123,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 32,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ec724404a112287d",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 0.71,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Rage Eye",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "9% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 3 Fire damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1573130764",
+      "Value": 2.5,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+84 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 84,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+140 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 140,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b45301d0e9db8a93",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 2.25,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Hypnotic Finger",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "36% increased Cold Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3291658075",
+      "Value": 36,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+102 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 102,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+114 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 114,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 33,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "16.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "61ba824a2108d634",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 6.24,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Dragon Grasp",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 19 to 26 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 22.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 19,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+55 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 55,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+18 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 18,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.6,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1f85421a5a5b8214",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 10.11,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Sol Twirl",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+24% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 10 to 15 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 12.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+134 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 134,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+53 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 53,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.6,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7a8a73eb60f5638e",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 7.47,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Chimeric Twirl",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 15 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 8,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "27% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 27,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+73 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 73,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+23 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 23,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4b63a57a567a397b",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 6.38,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Blood Grasp",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "7% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "26% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+124 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 124,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "dabfc2b9d5d11b1b",
+   "Amount": 5,
+   "Currency": "exalted",
+   "Divine": 0.025536,
+   "AgeHours": 6.84,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Demon Turn",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "9% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 3 to 4 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 3.5,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+65 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 65,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+122 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 122,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+6% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 6,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "16.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Leech 6.35% of Physical Attack Damage as Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2557965901",
+      "Value": 6.35,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6ce0d36aecbec986",
+   "Amount": 5,
+   "Currency": "exalted",
+   "Divine": 0.025536,
+   "AgeHours": 37.55,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Oblivion Circle",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "9% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "26% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+51 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 51,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+107 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 107,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+5 to all Attributes",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1379411836",
+      "Value": 5,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+6% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 6,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13.5 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.5,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "c90a755f77dde4b2",
+   "Amount": 5,
+   "Currency": "exalted",
+   "Divine": 0.025536,
+   "AgeHours": 1.42,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Doom Gyre",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+145 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 145,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+130 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 130,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "13.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.3,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% increased Light Radius",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1263695895",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2250bb3ed18352f9",
+   "Amount": 5,
+   "Currency": "exalted",
+   "Divine": 0.025536,
+   "AgeHours": 0.82,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Cataclysm Knot",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+115 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 115,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+116 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 116,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+127 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 127,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.1,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e3b76653130194fa",
+   "Amount": 6,
+   "Currency": "exalted",
+   "Divine": 0.030644,
+   "AgeHours": 5.61,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Torment Loop",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 7 to 13 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 10,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+123 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 123,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+17 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 17,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+7% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 7,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.9,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "cc46d31176fc013f",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 21.99,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Sorrow Grasp",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "22% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 22,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+115 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 115,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+17% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 17,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.6,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0881793305f508b5",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 59.15,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Doom Whorl",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+216 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 216,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+119 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 119,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Cast Speed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2891184298",
+      "Value": 15,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "38% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 38,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4b401fd06ef70efe",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 8.28,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Sol Twirl",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+12% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 12,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 14 to 24 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 19,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+394 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 394,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+124 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 124,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "13.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7a59978dbb15a20a",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 35.95,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Armageddon Circle",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+40 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 40,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+54 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 54,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+31 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 31,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.7 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.7,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "71417c152e0fbc0e",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 5.63,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Foe Grasp",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+30 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+197 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 197,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+121 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 121,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+84 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 84,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 26 Mana per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1368271171",
+      "Value": 26,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a6b9100c6fef46be",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 49.98,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Agony Band",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "7% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 7,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+173 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 173,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+113 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 113,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "14.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b6846558d43c6675",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 10.07,
+   "Search": "only +124 total maximum Life, 14.4 Life Regeneration per second",
+   "Item": {
+    "Name": "Brood Grasp",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+437 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 437,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+134 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 134,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "12% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 12,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+19% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "16.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.1,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9b134bf8882c049e",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 7.21,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Armageddon Circle",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+11 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 11,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+120 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 120,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0e0efe2fc74d3f0e",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 6.47,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Ghoul Knot",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+175 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 175,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+117 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 117,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 24,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 24 Mana per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1368271171",
+      "Value": 24,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ba8cbe97196e3c97",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 1.06,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Bramble Spiral",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+126 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 126,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+98 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 98,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 24,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 43 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 43,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d9758b66fe8e49bb",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 23.29,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Blight Grasp",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+197 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 197,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+117 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 117,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+11% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "16cd1ba6f11c19c2",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 3.8,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Dragon Twirl",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "8% increased Cold Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3291658075",
+      "Value": 8,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+138 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 138,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 16,
+      "Tier": "P11",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+19 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 19,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "bf1347362e11e75c",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 39.03,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "",
+    "BaseType": "Unset Ring",
+    "Rarity": "Magic",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+114 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 114,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "864401e206217e68",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 34.49,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Magic",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "7% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+6 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 6,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5f4deee0073cb328",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 2.68,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Rage Loop",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "8% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 8,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+129 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 129,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "70% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 70,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "5% increased Light Radius",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1263695895",
+      "Value": 5,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "daf715a67275d90a",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 15.4,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Phoenix Circle",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+145 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 145,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+125 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 125,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+111 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 111,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+17 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 17,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+24 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 24,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "c11cd69196b69d38",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.35,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Kraken Grip",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "9% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+19 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 19,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+127 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 127,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 28,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Leech 5.45% of Physical Attack Damage as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_707457662",
+      "Value": 5.45,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3d139f18fcbdb8d8",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.62,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Soul Grip",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 16 to 26 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 21,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+179 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 179,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+66 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 66,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 53 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 53,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "229dbbfa2580d3ca",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 4.33,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "",
+    "BaseType": "Unset Ring",
+    "Rarity": "Magic",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+126 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 126,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 20,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1c375b037cccd9d8",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.88,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Corpse Finger",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "10% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 8 to 13 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 10.5,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+47 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 47,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 33,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "59% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 59,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "56f83d9ee4464839",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.11,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Empyrean Grip",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 23 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 12,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+123 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 123,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+115 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 115,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "11 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 11,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5d00919559ad9491",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.87,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Mind Knot",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 4 to 11 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 7.5,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+132 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 132,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+107 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 107,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "8.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 8.6,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5d7e8a0173966b3b",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.93,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Corruption Grasp",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 32,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+121 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 121,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 15,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 20,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+7% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 7,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 4 Mana per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1368271171",
+      "Value": 4,
+      "Tier": "S5",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ce2cbfa37a54a1ed",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 1.44,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Rage Grasp",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "10% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 10,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+28 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 28,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+127 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 127,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "3.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 3.9,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 9 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 9,
+      "Tier": "S5",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "29e46d13ec909f2a",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 8.63,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Brimstone Twirl",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "8% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+90 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 90,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 29,
+      "Tier": "P10",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+11 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "14fc08df4d2a2eb2",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 26.85,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "Brood Finger",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "12% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 12,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+127 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 127,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+8 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 8,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+6% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 6,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ec312248034f0bf9",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 40.06,
+   "Search": "only +124 total maximum Life",
+   "Item": {
+    "Name": "",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Magic",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+131 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 131,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Gain 9 Mana per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1368271171",
+      "Value": 9,
+      "Tier": "S4",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  }
+ ]
+}

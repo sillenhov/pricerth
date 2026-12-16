@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Ghoul League
+Bladed Shoes
+--------
+Evasion Rating: 115
+Energy Shield: 35
+--------
+Requires: Level 61, 45 Dex, 45 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++140(140-159) to maximum Life
+{ Prefix Modifier "Gentian" (Tier: 2) }
++98(90-104) to maximum Mana
+{ Desecrated Prefix Modifier "Gazelle's" (Tier: 3) }
+25% increased Movement Speed
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++28(26-30)% to Fire Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++23(20-23)% to Chaos Resistance
+{ Suffix Modifier "of Corundum Skin" (Tier: 3) }
++250(207-253) to Stun Threshold

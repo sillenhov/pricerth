@@ -1,0 +1,31 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Mind Blow
+Pointed Maul
+--------
+Physical Damage: 81-124 (augmented)
+Lightning Damage: 6-193 (lightning)
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.10
+--------
+Requires: Level 48, 80 Str
+--------
+Sockets: S S 
+--------
+Item Level: 69
+--------
+Adds 2 to 60 Lightning Damage (rune)
+Bonded: 60% increased Magnitude of Shock you inflict (rune)
+--------
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 19(17-27) to 31(30-45) Physical Damage
+{ Prefix Modifier "Shocking" (Tier: 4) }
+Adds 4(1-8) to 133(117-149) Lightning Damage
+{ Prefix Modifier "Empowering" (Tier: 4) }
+80(72-85)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Battle" (Tier: 2) }
++4 to Level of all Melee Skills
+{ Suffix Modifier "of the Remora" (Tier: 3) }
+Leeches 7.72(7-7.9)% of Physical Damage as Life
+{ Suffix Modifier "of the Arena" (Tier: 2) }
+Generate 1 Glory when you kill an enemy

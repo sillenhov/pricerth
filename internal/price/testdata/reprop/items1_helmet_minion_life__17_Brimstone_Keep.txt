@@ -1,0 +1,19 @@
+Item Class: Helmets
+Rarity: Rare
+Brimstone Keep
+Masked Greathelm
+--------
+Armour: 341
+--------
+Requires: Level 70, 99 Str
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Consistent" (Tier: 5) }
++142(124-167) to Accuracy Rating
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++141(140-159) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Troll" (Tier: 3) }
+12.5(9.1-13) Life Regeneration per second

@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Vengeance Jack
+Adorned Coat
+--------
+Evasion Rating: 1199 (augmented)
+--------
+Requires: Level 73, 78 Dex
+--------
+Item Level: 77
+--------
+{ Implicit Modifier }
+You are Immune to Bleeding
+--------
+{ Prefix Modifier "Adroit" (Tier: 3) }
++234(208-234) to Evasion Rating
+{ Prefix Modifier "Phantasm's" (Tier: 4) }
+75(68-79)% increased Evasion Rating
+{ Prefix Modifier "Vigorous" (Tier: 3) }
++193(180-199) to maximum Life
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of Magma" (Tier: 2) }
++36(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++27(26-30)% to Cold Resistance

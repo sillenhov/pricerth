@@ -1,0 +1,29 @@
+Item Class: Body Armours
+Rarity: Rare
+Carrion Coat
+Vile Robe
+--------
+Energy Shield: 597 (augmented)
+--------
+Requires: Level 65, 78 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++91(91-96) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 2) }
+92(92-100)% increased Energy Shield
+{ Prefix Modifier "Princess'" (Tier: 2) }
++55(54-56) to Spirit
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of Immortality" (Tier: 2) }
+31.3(29.1-33) Life Regeneration per second
+{ Desecrated Suffix Modifier "of the Yeti" (Tier: 5) }
++23(21-25)% to Cold Resistance

@@ -1,0 +1,32 @@
+Item Class: Bows
+Rarity: Rare
+Vengeance Siege
+Cavalry Bow
+--------
+Physical Damage: 197-344 (augmented)
+Lightning Damage: 2-94 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.36 (augmented)
+--------
+Requires: Level 72, 149 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+153(135-154)% increased Physical Damage
+{ Prefix Modifier "Shocking" (Tier: 4) }
+Adds 2(1-6) to 94(85-107) Lightning Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 19(16-24) to 37(28-42) Physical Damage
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of Legend" (Tier: 1) }
+Gain 69(69-84) Life per enemy killed
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+13(12-18)% increased Attack Speed
+Companions have 13(12-18)% increased Attack Speed

@@ -1,0 +1,26 @@
+Item Class: Boots
+Rarity: Rare
+Bramble Hoof
+Bound Sandals
+--------
+Energy Shield: 79 (augmented)
+--------
+Requires: Level 65, 86 Int
+--------
+Sockets: S 
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Gremlin's" (Tier: 5) }
+16(14-20)% increased Energy Shield
++19(14-24) to Stun Threshold
+{ Prefix Modifier "Rotund" (Tier: 3) }
++116(100-119) to maximum Life
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++28(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++37(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Convalescence" (Tier: 2) }
+17.9(13.1-18) Life Regeneration per second

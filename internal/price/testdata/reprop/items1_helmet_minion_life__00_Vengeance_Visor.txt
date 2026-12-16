@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Vengeance Visor
+Covert Hood
+--------
+Evasion Rating: 308 (augmented)
+--------
+Requires: Level 57, 81 Dex
+--------
+Sockets: S 
+--------
+Item Level: 68
+--------
+{ Prefix Modifier "Drifter's" (Tier: 5) }
+18(14-20)% increased Evasion Rating
++10(9-16) to maximum Mana
+{ Prefix Modifier "Rotund" (Tier: 4) }
++112(100-119) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Banishment" (Tier: 5) }
++10(8-11)% to Chaos Resistance

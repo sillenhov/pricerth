@@ -1,0 +1,23 @@
+Item Class: Boots
+Rarity: Rare
+Apocalypse League
+Ornate Greaves
+--------
+Armour: 256
+--------
+Requires: Level 70, 93 Str
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Robust" (Tier: 4) }
++89(80-99) to maximum Life
+{ Prefix Modifier "Cerulean" (Tier: 5) }
++59(55-64) to maximum Mana
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++21(21-25)% to Lightning Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++20(20-23)% to Chaos Resistance
+{ Suffix Modifier "of Obsidian Skin" (Tier: 2) }
++257(254-304) to Stun Threshold

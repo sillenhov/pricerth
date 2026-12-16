@@ -1,0 +1,34 @@
+Item Class: Bows
+Rarity: Rare
+Dread Rain
+Fanatic Bow
+--------
+Physical Damage: 163-260 (augmented)
+Lightning Damage: 3-194 (lightning)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.35 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+150(135-154)% increased Physical Damage
+{ Prefix Modifier "Honed" (Tier: 6) }
+Adds 12(8-12) to 16(14-21) Physical Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 3(1-10) to 194(157-196) Lightning Damage
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++56(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Arid" (Tier: 3) }
+Leeches 6.9(6-6.9)% of Physical Damage as Mana
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+12(12-18)% increased Attack Speed
+Companions have 18(12-18)% increased Attack Speed

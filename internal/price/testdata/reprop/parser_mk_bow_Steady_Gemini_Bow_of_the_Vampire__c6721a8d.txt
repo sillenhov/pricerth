@@ -1,0 +1,18 @@
+Item Class: Bows
+Rarity: Magic
+Steady Gemini Bow of the Vampire
+--------
+Physical Damage: 39-72
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.15
+--------
+Requires: Level 78, 163 Dex
+--------
+Item Level: 79
+--------
+Bow Attacks have +50% Surpassing chance to fire an additional Projectile (implicit)
+--------
++224 to Accuracy Rating
+Leeches 9.61% of Physical Damage as Life
+--------
+Note: ~b/o 3 chance

@@ -1,0 +1,3178 @@
+{
+ "note": "Corrupted bows at 0 % quality (probe cq_bow_q0, 2026-12-16; ids and listing data dropped): extended.pdps is the trade site's own physical DPS.",
+ "query": {
+  "query": {
+   "filters": {
+    "equipment_filters": {
+     "filters": {
+      "pdps": {
+       "min": 300
+      }
+     }
+    },
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "true"
+      }
+     }
+    },
+    "type_filters": {
+     "filters": {
+      "category": {
+       "option": "weapon.bow"
+      },
+      "quality": {
+       "max": 0
+      },
+      "rarity": {
+       "option": "nonunique"
+      }
+     }
+    }
+   },
+   "stats": [
+    {
+     "filters": [],
+     "type": "and"
+    }
+   ],
+   "status": {
+    "option": "securable"
+   }
+  },
+  "sort": {
+   "price": "asc"
+  }
+ },
+ "result": [
+  {
+   "item": {
+    "baseType": "Warmonger Bow",
+    "typeLine": "Warmonger Bow",
+    "name": "Soul Bane",
+    "rarity": "Rare",
+    "ilvl": 78,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "194-289",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Cold Damage",
+      "type": 10,
+      "values": [
+       [
+        "8-13",
+        5
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.35",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 340.2,
+     "edps": 14.18,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_299996",
+        [
+         0
+        ]
+       ]
+      ],
+      "enchant": [
+       [
+        "enchant.stat_1037193709",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1,
+         3
+        ]
+       ],
+       [
+        "explicit.stat_691932474",
+        [
+         0,
+         3
+        ]
+       ],
+       [
+        "explicit.stat_821021828",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1263695895",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 326.03
+    },
+    "explicitMods": [
+     {
+      "description": "113% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 33,
+        "magnitudes": [
+         {
+          "max": "109",
+          "min": "85"
+         }
+        ],
+        "name": "Vicious",
+        "tier": "P5"
+       },
+       {
+        "level": 8,
+        "magnitudes": [
+         {
+          "max": "19",
+          "min": "15"
+         }
+        ],
+        "name": "Squire's",
+        "tier": "P8"
+       }
+      ]
+     },
+     {
+      "description": "+75 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_691932474",
+      "mods": [
+       {
+        "level": 30,
+        "magnitudes": [
+         {
+          "max": "60",
+          "min": "41"
+         }
+        ],
+        "name": "of Radiance",
+        "tier": "S1"
+       },
+       {
+        "level": 8,
+        "magnitudes": [
+         {
+          "max": "20",
+          "min": "16"
+         }
+        ],
+        "name": "Squire's",
+        "tier": "P8"
+       }
+      ]
+     },
+     {
+      "description": "Grants 2 Life per Enemy [Hit]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_821021828",
+      "mods": [
+       {
+        "level": 8,
+        "magnitudes": [
+         {
+          "max": "2",
+          "min": "2"
+         }
+        ],
+        "name": "of Rejuvenation",
+        "tier": "S4"
+       }
+      ]
+     },
+     {
+      "description": "15% increased [LightRadius|Light Radius]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1263695895",
+      "mods": [
+       {
+        "level": 30,
+        "magnitudes": [
+         {
+          "max": "15",
+          "min": "15"
+         }
+        ],
+        "name": "of Radiance",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "12% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_210067635",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "13",
+          "min": "8"
+         }
+        ],
+        "name": "of Ulaman",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "8% increased [Attack] Speed while your [Companion] is in your [Presence]",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_299996",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "13",
+          "min": "8"
+         }
+        ],
+        "name": "of Ulaman",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Adds 22 to 32 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "enchantMods": [
+     {
+      "description": "Adds 8 to 13 [Cold|Cold] Damage",
+      "domain": "enchant",
+      "hash": "stat.enchant.stat_1037193709",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "12",
+          "min": "8"
+         },
+         {
+          "max": "19",
+          "min": "13"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "36% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 40% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 10,
+    "currency": "chaos",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Obliterator Bow",
+    "typeLine": "Obliterator Bow",
+    "name": "Demon Mark",
+    "rarity": "Rare",
+    "ilvl": 80,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "188-331",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.21",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 314,
+     "edps": 0,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_1509134228",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_691932474",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_210067635",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_55876295",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_821021828",
+        [
+         2
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_625824234",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 314
+    },
+    "explicitMods": [
+     {
+      "description": "87% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 33,
+        "magnitudes": [
+         {
+          "max": "109",
+          "min": "85"
+         }
+        ],
+        "name": "Vicious",
+        "tier": "P5"
+       }
+      ]
+     },
+     {
+      "description": "5% increased [Attack] Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_210067635",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "7",
+          "min": "5"
+         }
+        ],
+        "name": "of Skill",
+        "tier": "S5"
+       }
+      ]
+     },
+     {
+      "description": "[LifeLeech|Leeches] 9.83% of [Physical|Physical] Damage as Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_55876295",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "9.9",
+          "min": "9"
+         }
+        ],
+        "name": "of the Vampire",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Grants 5 Life per Enemy [Hit]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_821021828",
+      "mods": [
+       {
+        "level": 40,
+        "magnitudes": [
+         {
+          "max": "5",
+          "min": "5"
+         }
+        ],
+        "name": "of Nourishment",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "24% increased [Physical] Damage",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_1509134228",
+      "mods": [
+       {
+        "level": 14,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "20"
+         }
+        ],
+        "name": "Journeyman's",
+        "tier": "P7"
+       }
+      ]
+     },
+     {
+      "description": "+38 to [Accuracy|Accuracy] Rating",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_691932474",
+      "mods": [
+       {
+        "level": 14,
+        "magnitudes": [
+         {
+          "max": "46",
+          "min": "21"
+         }
+        ],
+        "name": "Journeyman's",
+        "tier": "P7"
+       }
+      ]
+     },
+     {
+      "description": "Adds 22 to 34 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "54% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 60% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Bow [Rain] Skills fire 50% increased number of [Projectile|Projectiles]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_625824234",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "50",
+          "min": "50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     },
+     {
+      "group": 2,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 12,
+    "currency": "chaos",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Warmonger Bow",
+    "typeLine": "Warmonger Bow",
+    "name": "Carrion Stinger",
+    "rarity": "Rare",
+    "ilvl": 81,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "210-346",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.20",
+        0
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 333.6,
+     "edps": 0,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_1509134228",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_691932474",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_669069897",
+        [
+         1
+        ]
+       ]
+      ],
+      "fractured": [
+       [
+        "fractured.stat_3639275092",
+        [
+         0
+        ]
+       ],
+       [
+        "fractured.stat_3695891184",
+        [
+         1
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 333.6
+    },
+    "explicitMods": [
+     {
+      "description": "35% reduced [Attributes|Attribute] Requirements",
+      "domain": "fractured",
+      "flags": {
+       "forgemarked": true,
+       "fractured": true
+      },
+      "hash": "stat.fractured.stat_3639275092",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "-35",
+          "min": "-35"
+         }
+        ],
+        "name": "of the Proficient",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Gain 54 Life per enemy killed",
+      "domain": "fractured",
+      "flags": {
+       "forgemarked": true,
+       "fractured": true
+      },
+      "hash": "stat.fractured.stat_3695891184",
+      "mods": [
+       {
+        "level": 66,
+        "magnitudes": [
+         {
+          "max": "68",
+          "min": "54"
+         }
+        ],
+        "name": "of Glory",
+        "tier": "S2"
+       }
+      ]
+     },
+     {
+      "description": "70% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 70,
+        "magnitudes": [
+         {
+          "max": "74",
+          "min": "65"
+         }
+        ],
+        "name": "Emperor's",
+        "tier": "P2"
+       }
+      ]
+     },
+     {
+      "description": "+156 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_691932474",
+      "mods": [
+       {
+        "level": 70,
+        "magnitudes": [
+         {
+          "max": "174",
+          "min": "150"
+         }
+        ],
+        "name": "Emperor's",
+        "tier": "P2"
+       }
+      ]
+     },
+     {
+      "description": "[ManaLeech|Leeches] 6.89% of [Physical|Physical] Damage as Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_669069897",
+      "mods": [
+       {
+        "level": 38,
+        "magnitudes": [
+         {
+          "max": "6.9",
+          "min": "6"
+         }
+        ],
+        "name": "of the Arid",
+        "tier": "S3"
+       }
+      ]
+     },
+     {
+      "description": "82% increased [Physical] Damage",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_1509134228",
+      "mods": [
+       {
+        "level": 16,
+        "magnitudes": [
+         {
+          "max": "84",
+          "min": "65"
+         }
+        ],
+        "name": "Wicked",
+        "tier": "P6"
+       }
+      ]
+     },
+     {
+      "description": "Adds 17 to 36 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "36% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 40% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 16,
+    "currency": "chaos",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Obliterator Bow",
+    "typeLine": "Obliterator Bow",
+    "name": "Vortex Siege",
+    "rarity": "Rare",
+    "ilvl": 82,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "174-322",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.31",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 324.88,
+     "edps": 0,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3261801346",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_669069897",
+        [
+         1
+        ]
+       ]
+      ],
+      "fractured": [
+       [
+        "fractured.stat_691932474",
+        [
+         0
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_625824234",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 324.88
+    },
+    "explicitMods": [
+     {
+      "description": "+478 to [Accuracy|Accuracy] Rating",
+      "domain": "fractured",
+      "flags": {
+       "forgemarked": true,
+       "fractured": true
+      },
+      "hash": "stat.fractured.stat_691932474",
+      "mods": [
+       {
+        "level": 76,
+        "magnitudes": [
+         {
+          "max": "550",
+          "min": "451"
+         }
+        ],
+        "name": "Amazon's",
+        "tier": "P2"
+       }
+      ]
+     },
+     {
+      "description": "112% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "134",
+          "min": "110"
+         }
+        ],
+        "name": "Bloodthirsty",
+        "tier": "P4"
+       }
+      ]
+     },
+     {
+      "description": "+30 to [Dexterity|Dexterity]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3261801346",
+      "mods": [
+       {
+        "level": 66,
+        "magnitudes": [
+         {
+          "max": "30",
+          "min": "28"
+         }
+        ],
+        "name": "of the Jaguar",
+        "tier": "S2"
+       }
+      ]
+     },
+     {
+      "description": "[ManaLeech|Leeches] 8.62% of [Physical|Physical] Damage as Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_669069897",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "8.9",
+          "min": "8"
+         }
+        ],
+        "name": "of the Desperate",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "14% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_210067635",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "[Companion|Companions] have 12% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_666077204",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Adds 21 to 39 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "36% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 40% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Bow [Rain] Skills fire 50% increased number of [Projectile|Projectiles]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_625824234",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "50",
+          "min": "50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 1,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Obliterator Bow",
+    "typeLine": "Obliterator Bow",
+    "name": "Pain Strike",
+    "rarity": "Rare",
+    "ilvl": 81,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "181-348",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Fire Damage",
+      "type": 10,
+      "values": [
+       [
+        "24-33",
+        4
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.30",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 380.9,
+     "edps": 37.05,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_709508406",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3261801346",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3695891184",
+        [
+         0
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_625824234",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 343.85
+    },
+    "explicitMods": [
+     {
+      "description": "116% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "134",
+          "min": "110"
+         }
+        ],
+        "name": "Bloodthirsty",
+        "tier": "P4"
+       }
+      ]
+     },
+     {
+      "description": "Adds 24 to 33 [Fire|Fire] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_709508406",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "20"
+         },
+         {
+          "max": "37",
+          "min": "32"
+         }
+        ],
+        "name": "Flaming",
+        "tier": "P6"
+       }
+      ]
+     },
+     {
+      "description": "+30 to [Dexterity|Dexterity]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3261801346",
+      "mods": [
+       {
+        "level": 66,
+        "magnitudes": [
+         {
+          "max": "30",
+          "min": "28"
+         }
+        ],
+        "name": "of the Jaguar",
+        "tier": "S2"
+       }
+      ]
+     },
+     {
+      "description": "Gain 45 Life per enemy killed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3695891184",
+      "mods": [
+       {
+        "level": 55,
+        "magnitudes": [
+         {
+          "max": "53",
+          "min": "41"
+         }
+        ],
+        "name": "of Valour",
+        "tier": "S3"
+       }
+      ]
+     },
+     {
+      "description": "13% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_210067635",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "[Companion|Companions] have 16% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_666077204",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Adds 18 to 38 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "54% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 60% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Bow [Rain] Skills fire 50% increased number of [Projectile|Projectiles]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_625824234",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "50",
+          "min": "50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     },
+     {
+      "group": 2,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 1,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Warmonger Bow",
+    "typeLine": "Warmonger Bow",
+    "name": "Plague Thunder",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "172-279",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.43",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 322.47,
+     "edps": 0,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_1509134228",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_691932474",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_2694482655",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3261801346",
+        [
+         2
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 322.47
+    },
+    "explicitMods": [
+     {
+      "description": "63% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 8,
+        "magnitudes": [
+         {
+          "max": "64",
+          "min": "50"
+         }
+        ],
+        "name": "Serrated",
+        "tier": "P7"
+       }
+      ]
+     },
+     {
+      "description": "+20% to [CriticalDamageBonus|Critical Damage Bonus]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2694482655",
+      "mods": [
+       {
+        "level": 59,
+        "magnitudes": [
+         {
+          "max": "22",
+          "min": "20"
+         }
+        ],
+        "name": "of Ferocity",
+        "tier": "S2"
+       }
+      ]
+     },
+     {
+      "description": "19% increased [Attack] Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_210067635",
+      "mods": [
+       {
+        "level": 37,
+        "magnitudes": [
+         {
+          "max": "19",
+          "min": "17"
+         }
+        ],
+        "name": "of Acclaim",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "+21 to [Dexterity|Dexterity]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3261801346",
+      "mods": [
+       {
+        "level": 44,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "21"
+         }
+        ],
+        "name": "of the Panther",
+        "tier": "S4"
+       }
+      ]
+     },
+     {
+      "description": "30% increased [Physical] Damage",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_1509134228",
+      "mods": [
+       {
+        "level": 23,
+        "magnitudes": [
+         {
+          "max": "34",
+          "min": "25"
+         }
+        ],
+        "name": "Reaver's",
+        "tier": "P6"
+       }
+      ]
+     },
+     {
+      "description": "+47 to [Accuracy|Accuracy] Rating",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_691932474",
+      "mods": [
+       {
+        "level": 23,
+        "magnitudes": [
+         {
+          "max": "72",
+          "min": "47"
+         }
+        ],
+        "name": "Reaver's",
+        "tier": "P6"
+       }
+      ]
+     },
+     {
+      "description": "Adds 19 to 38 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "36% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 40% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 1,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Ironwood Shortbow",
+    "typeLine": "Ironwood Shortbow",
+    "name": "Kraken Blast",
+    "rarity": "Rare",
+    "ilvl": 68,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "158-273",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Fire Damage",
+      "type": 10,
+      "values": [
+       [
+        "22-34",
+        4
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.41",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 343.34,
+     "edps": 39.48,
+     "hashes": {
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_1940865751",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_709508406",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_669069897",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_1368271171",
+        [
+         2
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 303.85
+    },
+    "explicitMods": [
+     {
+      "description": "119% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "134",
+          "min": "110"
+         }
+        ],
+        "name": "Bloodthirsty",
+        "tier": "P4"
+       }
+      ]
+     },
+     {
+      "description": "Adds 21 to 31 [Physical|Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     },
+     {
+      "description": "Adds 22 to 34 [Fire|Fire] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_709508406",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "20"
+         },
+         {
+          "max": "37",
+          "min": "32"
+         }
+        ],
+        "name": "Flaming",
+        "tier": "P6"
+       }
+      ]
+     },
+     {
+      "description": "[ManaLeech|Leeches] 5.64% of [Physical|Physical] Damage as Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_669069897",
+      "mods": [
+       {
+        "level": 21,
+        "magnitudes": [
+         {
+          "max": "5.9",
+          "min": "5"
+         }
+        ],
+        "name": "of the Parched",
+        "tier": "S4"
+       }
+      ]
+     },
+     {
+      "description": "Gain 27 Mana per enemy killed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1368271171",
+      "mods": [
+       {
+        "level": 56,
+        "magnitudes": [
+         {
+          "max": "27",
+          "min": "21"
+         }
+        ],
+        "name": "of Siphoning",
+        "tier": "S3"
+       }
+      ]
+     },
+     {
+      "description": "13% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_210067635",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "[Companion|Companions] have 16% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_666077204",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "36% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 40% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 1,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Obliterator Bow",
+    "typeLine": "Obliterator Bow",
+    "name": "Dire Blast",
+    "rarity": "Rare",
+    "ilvl": 81,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "200-350",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.38",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 379.5,
+     "edps": 0,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ],
+      "enchant": [
+       [
+        "enchant.stat_210067635",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_691932474",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_669069897",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2590797182",
+        [
+         2
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_625824234",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 379.5
+    },
+    "explicitMods": [
+     {
+      "description": "158% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 75,
+        "magnitudes": [
+         {
+          "max": "169",
+          "min": "155"
+         }
+        ],
+        "name": "Tyrannical",
+        "tier": "P2"
+       }
+      ]
+     },
+     {
+      "description": "+433 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_691932474",
+      "mods": [
+       {
+        "level": 67,
+        "magnitudes": [
+         {
+          "max": "450",
+          "min": "347"
+         }
+        ],
+        "name": "Ranger's",
+        "tier": "P3"
+       }
+      ]
+     },
+     {
+      "description": "[ManaLeech|Leeches] 8.59% of [Physical|Physical] Damage as Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_669069897",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "8.9",
+          "min": "8"
+         }
+        ],
+        "name": "of the Desperate",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "10% reduced Movement Speed Penalty from using Skills while moving",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2590797182",
+      "mods": [
+       {
+        "level": 55,
+        "magnitudes": [
+         {
+          "max": "-10",
+          "min": "-20"
+         }
+        ],
+        "name": "of Unencumbrance",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "13% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_210067635",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "[Companion|Companions] have 18% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_666077204",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Adds 19 to 28 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "enchantMods": [
+     {
+      "description": "7% increased [Attack] Speed",
+      "domain": "enchant",
+      "hash": "stat.enchant.stat_210067635",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "8",
+          "min": "6"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "36% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 40% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Bow [Rain] Skills fire 50% increased number of [Projectile|Projectiles]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_625824234",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "50",
+          "min": "50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 2,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Obliterator Bow",
+    "typeLine": "Obliterator Bow",
+    "name": "Plague Barrage",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "182-342",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Lightning Damage",
+      "type": 10,
+      "values": [
+       [
+        "3-58",
+        6
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "7.25%",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.15",
+        0
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 336.38,
+     "edps": 35.07,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_3336890334",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3261801346",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_669069897",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2375316951",
+        [
+         2
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_625824234",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 301.3
+    },
+    "explicitMods": [
+     {
+      "description": "128% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "134",
+          "min": "110"
+         }
+        ],
+        "name": "Bloodthirsty",
+        "tier": "P4"
+       }
+      ]
+     },
+     {
+      "description": "+25 to [Dexterity|Dexterity]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3261801346",
+      "mods": [
+       {
+        "level": 55,
+        "magnitudes": [
+         {
+          "max": "27",
+          "min": "25"
+         }
+        ],
+        "name": "of the Leopard",
+        "tier": "S3"
+       }
+      ]
+     },
+     {
+      "description": "[ManaLeech|Leeches] 8.36% of [Physical|Physical] Damage as Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_669069897",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "8.9",
+          "min": "8"
+         }
+        ],
+        "name": "of the Desperate",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "45% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2375316951",
+      "mods": [
+       {
+        "level": 44,
+        "magnitudes": [
+         {
+          "max": "46",
+          "min": "37"
+         }
+        ],
+        "name": "of Calamity",
+        "tier": "S3"
+       }
+      ]
+     },
+     {
+      "description": "Adds 3 to 58 [Lightning|Lightning] Damage",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_3336890334",
+      "mods": [
+       {
+        "level": 46,
+        "magnitudes": [
+         {
+          "max": "3",
+          "min": "1"
+         },
+         {
+          "max": "60",
+          "min": "55"
+         }
+        ],
+        "name": "Sparking",
+        "tier": "P6"
+       }
+      ]
+     },
+     {
+      "description": "Adds 17 to 33 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "48% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 60% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Bow [Rain] Skills fire 50% increased number of [Projectile|Projectiles]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_625824234",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "50",
+          "min": "50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     },
+     {
+      "group": 2,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 3,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  },
+  {
+   "item": {
+    "baseType": "Warmonger Bow",
+    "typeLine": "Warmonger Bow",
+    "name": "Maelstr\u00f6m Thirst",
+    "rarity": "Rare",
+    "ilvl": 78,
+    "corrupted": true,
+    "properties": [
+     {
+      "displayMode": 0,
+      "name": "[Bow]",
+      "type": 109,
+      "values": []
+     },
+     {
+      "displayMode": 0,
+      "name": "[Physical] Damage",
+      "type": 9,
+      "values": [
+       [
+        "210-317",
+        1
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "[Critical|Critical Hit] Chance",
+      "type": 12,
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ]
+     },
+     {
+      "displayMode": 0,
+      "name": "Attacks per Second",
+      "type": 13,
+      "values": [
+       [
+        "1.37",
+        1
+       ]
+      ]
+     }
+    ],
+    "extended": {
+     "dps": 361,
+     "edps": 0,
+     "hashes": {
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ],
+       [
+        "crafted.stat_3035140377",
+        [
+         1
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ],
+      "enchant": [
+       [
+        "enchant.stat_387439868",
+        [
+         0
+        ]
+       ]
+      ],
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_387439868",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3695891184",
+        [
+         2
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1963398329",
+        null
+       ],
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ]
+     },
+     "pdps": 361
+    },
+    "explicitMods": [
+     {
+      "description": "155% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "level": 75,
+        "magnitudes": [
+         {
+          "max": "169",
+          "min": "155"
+         }
+        ],
+        "name": "Tyrannical",
+        "tier": "P2"
+       }
+      ]
+     },
+     {
+      "description": "84% increased [ElementalDamage|Elemental] Damage with [Attack|Attacks]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_387439868",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "86",
+          "min": "73"
+         }
+        ],
+        "name": "Overpowering",
+        "tier": "P2"
+       }
+      ]
+     },
+     {
+      "description": "Gain 80 Life per enemy killed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3695891184",
+      "mods": [
+       {
+        "level": 77,
+        "magnitudes": [
+         {
+          "max": "84",
+          "min": "69"
+         }
+        ],
+        "name": "of Legend",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "14% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_210067635",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "[Companion|Companions] have 16% increased [Attack] Speed",
+      "domain": "desecrated",
+      "flags": {
+       "desecrated": true
+      },
+      "hash": "stat.desecrated.stat_666077204",
+      "mods": [
+       {
+        "level": 65,
+        "magnitudes": [
+         {
+          "max": "18",
+          "min": "12"
+         }
+        ],
+        "name": "of Amanamu",
+        "tier": "S1"
+       }
+      ]
+     },
+     {
+      "description": "Adds 21 to 32 [Physical|Physical] Damage",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_1940865751",
+      "mods": [
+       {
+        "level": 60,
+        "magnitudes": [
+         {
+          "max": "24",
+          "min": "16"
+         },
+         {
+          "max": "42",
+          "min": "28"
+         }
+        ],
+        "name": "Razor-sharp",
+        "tier": "P3"
+       }
+      ]
+     },
+     {
+      "description": "+2 to Level of all [Attack] Skills",
+      "domain": "crafted",
+      "flags": {
+       "crafted": true
+      },
+      "hash": "stat.crafted.stat_3035140377",
+      "mods": [
+       {
+        "level": 72,
+        "magnitudes": [
+         {
+          "max": "2",
+          "min": "2"
+         }
+        ],
+        "name": "of the Essence",
+        "tier": "S1"
+       }
+      ]
+     }
+    ],
+    "enchantMods": [
+     {
+      "description": "27% increased [ElementalDamage|Elemental] Damage with [Attack|Attacks]",
+      "domain": "enchant",
+      "hash": "stat.enchant.stat_387439868",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "max": "30",
+          "min": "20"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "runeMods": [
+     {
+      "description": "Can have 1 additional Crafted Modifier",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1963398329"
+     },
+     {
+      "description": "18% increased [Physical] Damage",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1509134228"
+     },
+     {
+      "description": "[ShamanOnlyMods|Bonded]: 20% increased effect of [ArmourBreak|Fully Broken Armour]",
+      "domain": "rune",
+      "hash": "stat.rune.stat_1039491398"
+     }
+    ],
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     }
+    ]
+   },
+   "price": {
+    "amount": 10,
+    "currency": "divine",
+    "type": "~b/o"
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Spirit Trail
+Drakeskin Boots
+--------
+Evasion Rating: 342 (augmented)
+--------
+Requires: Level 80, 108 Dex
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Dragonfly's" (Tier: 2) }
+34(33-38)% increased Evasion Rating
++83(64-94) to Stun Threshold
+{ Prefix Modifier "Virile" (Tier: 2) }
++131(120-139) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++34(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++30(26-30)% to Cold Resistance
+{ Suffix Modifier "of Earthing" (Tier: 5) }
+36(36-40)% reduced Shock duration on you

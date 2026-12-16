@@ -1,0 +1,25 @@
+Item Class: Spears
+Rarity: Rare
+Dragon Edge
+Flying Spear
+--------
+Physical Damage: 66-117 (augmented)
+Lightning Damage: 9-175 (lightning)
+Critical Hit Chance: 8.05% (augmented)
+Attacks per Second: 1.55
+--------
+Requires: Level 78, 35 Str, 88 Dex
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+28(25-35)% increased Projectile Speed with this Weapon
+--------
+{ Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 19(16-24) to 38(28-42) Physical Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 9(1-10) to 175(157-196) Lightning Damage
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+{ Suffix Modifier "of Unmaking" (Tier: 1) }
+61(57-66)% increased Critical Hit Chance

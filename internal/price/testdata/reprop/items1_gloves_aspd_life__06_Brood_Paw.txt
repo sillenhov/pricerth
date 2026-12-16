@@ -1,0 +1,30 @@
+Item Class: Gloves
+Rarity: Rare
+Brood Paw
+Grand Bracers
+--------
+Evasion Rating: 215 (augmented)
+--------
+Requires: Level 70, 73 Dex
+--------
+Sockets: S 
+--------
+Item Level: 82
+--------
++18% to Lightning Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Stag's" (Tier: 1) }
+39(39-42)% increased Evasion Rating
++46(42-49) to maximum Life
+{ Prefix Modifier "Virile" (Tier: 2) }
++130(120-139) to maximum Life
+{ Prefix Modifier "Cerulean" (Tier: 5) }
++55(55-64) to maximum Mana
+{ Suffix Modifier "of the Worthy" (Tier: 5) }
+15% reduced Attribute Requirements
+{ Suffix Modifier "of Renown" (Tier: 1) }
+16(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Drake" (Tier: 6) }
++19(16-20)% to Fire Resistance

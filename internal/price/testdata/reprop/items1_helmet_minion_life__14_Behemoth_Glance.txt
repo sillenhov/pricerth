@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Behemoth Glance
+Guardian Greathelm
+--------
+Armour: 422 (augmented)
+--------
+Requires: Level 61, 86 Str
+--------
+Item Level: 62
+--------
+{ Prefix Modifier "Chieftain's" (Tier: 2) }
+38(33-38)% increased Armour
++31(27-32) to maximum Mana
+{ Prefix Modifier "Rotund" (Tier: 4) }
++101(100-119) to maximum Life
+{ Prefix Modifier "Cobalt" (Tier: 9) }
++21(15-24) to maximum Mana
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Drake" (Tier: 6) }
++19(16-20)% to Fire Resistance

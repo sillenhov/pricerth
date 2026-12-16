@@ -1,0 +1,35 @@
+Item Class: Bows
+Rarity: Rare
+Agony Mark
+Obliterator Bow
+--------
+Physical Damage: 168-302 (augmented)
+Fire Damage: 68-124 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.33 (augmented)
+--------
+Requires: Level 78, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Bow Rain Skills fire 50% increased number of Projectiles
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+118(110-134)% increased Physical Damage
+{ Prefix Modifier "Cremating" (Tier: 2) }
+Adds 68(62-85) to 124(101-129) Fire Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 17(16-24) to 28(28-42) Physical Damage
+{ Suffix Modifier "of Fury" (Tier: 3) }
++19(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+16(12-18)% increased Attack Speed
+Companions have 18(12-18)% increased Attack Speed

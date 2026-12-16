@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Loath Call
+Dreaming Quarterstaff
+--------
+Physical Damage: 163-220 (augmented)
+Elemental Damage: 86-102, 3-78 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.71 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Wicked" (Tier: 6) }
+68(65-84)% increased Physical Damage
+{ Prefix Modifier "Blasting" (Tier: 3) }
+Adds 86(67-89) to 102(102-137) Fire Damage
+{ Prefix Modifier "Sparking" (Tier: 6) }
+Adds 3(1-4) to 78(73-81) Lightning Damage
+{ Suffix Modifier "of Fame" (Tier: 3) }
+22(20-22)% increased Attack Speed
+{ Suffix Modifier "of the Panther" (Tier: 4) }
++24(21-24) to Dexterity
+{ Suffix Modifier "of Siphoning" (Tier: 3) }
+Gain 26(21-27) Mana per enemy killed

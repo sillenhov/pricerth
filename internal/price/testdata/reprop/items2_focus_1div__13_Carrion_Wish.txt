@@ -1,0 +1,30 @@
+Item Class: Foci
+Rarity: Rare
+Carrion Wish
+Radiant Focus
+--------
+Quality: +17% (augmented)
+Energy Shield: 245 (augmented)
+--------
+Requires: Level 57, 81 Int
+--------
+Sockets: S 
+--------
+Item Level: 69
+--------
++14% to Cold Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Dazzling" (Tier: 3) }
++66(61-73) to maximum Energy Shield
+{ Prefix Modifier "Cobalt" (Tier: 10) }
++18(15-24) to maximum Mana
+{ Crafted Prefix Modifier "Dauntless" (Tier: 3) }
+79(68-79)% increased Energy Shield
+{ Suffix Modifier "of Calamity" (Tier: 2) }
+53(47-53)% increased Critical Hit Chance for Spells
+{ Suffix Modifier "of the Salamander" (Tier: 7) }
++12(11-15)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++29(26-30)% to Lightning Resistance

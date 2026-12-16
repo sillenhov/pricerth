@@ -1,0 +1,28 @@
+Item Class: Boots
+Rarity: Rare
+Havoc Dash
+Pelt Leggings
+--------
+Armour: 73
+Energy Shield: 22
+--------
+Requires: Level 39, 26 Str, 26 Int
+--------
+Sockets: S 
+--------
+Item Level: 51
+--------
++18% to Lightning Resistance (rune)
+--------
+{ Prefix Modifier "Aqua" (Tier: 4) — Mana }
++79(65-79) to maximum Mana
+{ Prefix Modifier "Stalwart" (Tier: 6) — Life }
++45(40-59) to maximum Life
+{ Prefix Modifier "Gazelle's" (Tier: 3) — Speed }
+25% increased Movement Speed
+{ Suffix Modifier "of the Tempest" (Tier: 4) — Elemental, Lightning, Resistance }
++28(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Buffering" (Tier: 1) — Energy Shield }
+18(16-19)% increased Energy Shield Recharge Rate
+{ Suffix Modifier "of Convalescence" (Tier: 2) — Life }
+17.1(13.1-18) Life Regeneration per second

@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Havoc Beam
+Dreaming Quarterstaff
+--------
+Physical Damage: 268-376 (augmented)
+Cold Damage: 38-50 (cold)
+Critical Hit Chance: 0.00% (augmented)
+Attacks per Second: 1.51 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+144(135-154)% increased Physical Damage
+{ Prefix Modifier "Gleaming" (Tier: 5) }
+Adds 13(13-20) to 23(23-34) Physical Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 38(29-40) to 50(45-61) Cold Damage
+{ Suffix Modifier "of Ease" (Tier: 7) }
+8(8-10)% increased Attack Speed
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.15(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of Havoc" (Tier: 5) }
+25(17-26)% increased Critical Hit Chance

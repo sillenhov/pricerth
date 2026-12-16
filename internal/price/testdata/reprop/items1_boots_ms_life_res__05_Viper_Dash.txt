@@ -1,0 +1,30 @@
+Item Class: Boots
+Rarity: Rare
+Viper Dash
+Elaborate Sandals
+--------
+Quality: +20% (augmented)
+Energy Shield: 118 (augmented)
+--------
+Requires: Level 61, 60 Int
+--------
+Sockets: S 
+--------
+Item Level: 76
+--------
++18% to Cold Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Resolute" (Tier: 5) }
+53(43-55)% increased Energy Shield
+{ Prefix Modifier "Virile" (Tier: 2) }
++133(120-139) to maximum Life
+{ Suffix Modifier "of the Talented" (Tier: 3) }
+25% reduced Attribute Requirements
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++23(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Narwhal" (Tier: 6) }
++19(16-20)% to Cold Resistance

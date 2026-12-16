@@ -1,0 +1,30 @@
+Item Class: Crossbows
+Rarity: Rare
+Fate Core
+Elegant Crossbow
+--------
+Physical Damage: 48-154 (augmented)
+Elemental Damage: 36-74, 62-108 (fire)
+Critical Hit Chance: 11.30% (augmented)
+Attacks per Second: 1.77 (augmented)
+Reload Time: 0.75 (augmented)
+--------
+Requires: Level 78, 89 Str, 89 Dex
+--------
+Item Level: 78
+--------
+{ Implicit Modifier }
+Bolts Pierce 1 additional target
+--------
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 24(17-27) to 43(30-45) Physical Damage
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 36(36-49) to 74(54-74) Fire Damage
+{ Prefix Modifier "Polar" (Tier: 3) }
+Adds 62(55-74) to 108(84-111) Cold Damage
+{ Suffix Modifier "of Renown" (Tier: 2) }
+14(14-16)% increased Attack Speed
+{ Suffix Modifier "of Regrowth" (Tier: 2) }
+Grants 4 Life per Enemy Hit
+{ Suffix Modifier "of Disaster" (Tier: 4) }
+33(27-36)% increased Critical Hit Chance

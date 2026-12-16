@@ -1,0 +1,34 @@
+Item Class: Bows
+Rarity: Rare
+Plague Thunder
+Fanatic Bow
+--------
+Physical Damage: 207-331 (augmented)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.36 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+Can have 1 additional Crafted Modifier (rune)
+18% increased Physical Damage (rune)
+Bonded: 20% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+125(110-134)% increased Physical Damage
+{ Prefix Modifier "Conqueror's" (Tier: 3) }
+61(55-64)% increased Physical Damage
++148(124-149) to Accuracy Rating
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 23(16-24) to 34(28-42) Physical Damage
+{ Suffix Modifier "of the Panther" (Tier: 4) }
++22(21-24) to Dexterity
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+13(12-18)% increased Attack Speed
+Companions have 17(12-18)% increased Attack Speed
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
++2 to Level of all Attack Skills

@@ -1,0 +1,30 @@
+Item Class: Boots
+Rarity: Rare
+Loath Pace
+Bound Sandals
+--------
+Energy Shield: 92 (augmented)
+--------
+Requires: Level 65, 86 Int
+--------
+Sockets: S 
+--------
+Item Level: 65
+--------
++18% to Lightning Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Djinn's" (Tier: 2) }
+35(33-38)% increased Energy Shield
++75(64-94) to Stun Threshold
+{ Prefix Modifier "Virile" (Tier: 2) }
++120(120-139) to maximum Life
+{ Suffix Modifier "of the Penguin" (Tier: 7) }
++14(11-15)% to Cold Resistance
+{ Suffix Modifier "of Corundum Skin" (Tier: 3) }
++223(207-253) to Stun Threshold
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++34(31-35)% to Fire Resistance

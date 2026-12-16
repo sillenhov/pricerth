@@ -1,0 +1,19 @@
+Item Class: Gloves
+Rarity: Rare
+Kraken Vise
+Grim Gloves
+--------
+Energy Shield: 45
+--------
+Requires: Level 65, 80 Int
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Frosted" (Tier: 9) }
+Adds 1 to 3(2-3) Cold damage to Attacks
+{ Prefix Modifier "Virile" (Tier: 2) }
++125(120-139) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Remora" (Tier: 3) }
+Leech 7.47(7-7.9)% of Physical Attack Damage as Life

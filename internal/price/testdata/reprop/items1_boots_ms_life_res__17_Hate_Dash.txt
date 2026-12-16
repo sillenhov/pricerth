@@ -1,0 +1,23 @@
+Item Class: Boots
+Rarity: Rare
+Hate Dash
+Elaborate Sandals
+--------
+Energy Shield: 64
+--------
+Requires: Level 61, 52 Int
+--------
+Sockets: S 
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Virile" (Tier: 2) }
++122(120-139) to maximum Life
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++27(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++34(31-35)% to Cold Resistance

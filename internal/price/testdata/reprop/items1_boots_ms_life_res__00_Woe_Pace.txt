@@ -1,0 +1,29 @@
+Item Class: Boots
+Rarity: Rare
+Woe Pace
+Bound Sandals
+--------
+Energy Shield: 68
+--------
+Requires: Level 65, 86 Int
+--------
+Sockets: S 
+--------
+Item Level: 67
+--------
++18% to Fire Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Rotund" (Tier: 3) }
++118(100-119) to maximum Life
+{ Prefix Modifier "Cerulean" (Tier: 5) }
++64(55-64) to maximum Mana
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++29(26-30)% to Cold Resistance
+{ Suffix Modifier "of the Storm" (Tier: 6) }
++19(16-20)% to Lightning Resistance
+{ Suffix Modifier "of Buffering" (Tier: 1) }
+16(16-19)% increased Energy Shield Recharge Rate

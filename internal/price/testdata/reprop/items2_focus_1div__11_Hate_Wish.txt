@@ -1,0 +1,23 @@
+Item Class: Foci
+Rarity: Rare
+Hate Wish
+Whorl Focus
+--------
+Energy Shield: 137 (augmented)
+--------
+Requires: Level 51, 62 Int
+--------
+Item Level: 51
+--------
+{ Prefix Modifier "Radiating" (Tier: 6) }
++40(36-41) to maximum Energy Shield
+{ Prefix Modifier "Fearless" (Tier: 4) }
+58(56-67)% increased Energy Shield
+{ Prefix Modifier "Cerulean" (Tier: 7) }
++64(55-64) to maximum Mana
+{ Suffix Modifier "of the Worthy" (Tier: 5) }
+15% reduced Attribute Requirements
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++23(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++27(26-30)% to Lightning Resistance

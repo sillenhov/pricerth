@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Vengeance Ward
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 738 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++93(91-96) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 2) }
+97(92-100)% increased Energy Shield
+{ Desecrated Prefix Modifier "Marchioness'" (Tier: 5) }
++44(43-46) to Spirit
+{ Suffix Modifier "of Granite Skin" (Tier: 5) }
++104(98-124) to Stun Threshold
+{ Suffix Modifier "of Staunching" (Tier: 1) }
+58(-60--56)% reduced Duration of Bleeding on You
+{ Crafted Suffix Modifier "of the Polar Bear" (Tier: 3) }
++33(31-35)% to Cold Resistance

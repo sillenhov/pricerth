@@ -1,0 +1,30 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Apocalypse Spell
+Dreaming Quarterstaff
+--------
+Quality: +19% (augmented)
+Physical Damage: 245-330 (augmented)
+Elemental Damage: 35-60, 2-247 (cold)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 78
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+112(110-134)% increased Physical Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 35(29-40) to 60(45-61) Cold Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 2(1-15) to 247(219-275) Lightning Damage
+{ Suffix Modifier "of the Champion" (Tier: 1) }
+Causes 73(71-80)% increased Stun Buildup
+{ Desecrated Suffix Modifier "of Consumption" (Tier: 4) }
+Gain 18(15-20) Mana per enemy killed
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
+20(20-25)% chance to gain Onslaught on Killing Hits with this Weapon

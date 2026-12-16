@@ -1,0 +1,23 @@
+Item Class: Helmets
+Rarity: Rare
+Loath Dome
+Cryptic Helm
+--------
+Armour: 235 (augmented)
+Evasion Rating: 214 (augmented)
+--------
+Requires: Level 70, 54 Str, 54 Dex
+--------
+Sockets: S 
+--------
+Item Level: 76
+--------
+{ Prefix Modifier "Chimeral's" (Tier: 4) }
+25(21-26)% increased Armour and Evasion
++20(17-20) to maximum Mana
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++159(140-159) to maximum Life
+{ Suffix Modifier "of Archaeology" (Tier: 1) }
+15(15-18)% increased Rarity of Items found
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills

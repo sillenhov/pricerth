@@ -1,0 +1,28 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Corpse Ram
+Giant Maul
+--------
+Physical Damage: 244-394 (augmented)
+Fire Damage: 36-62 (fire)
+Critical Hit Chance: 6.05% (augmented)
+Attacks per Second: 1.00
+--------
+Requires: Level 61, 108 Str
+--------
+Sockets: S 
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+102(85-109)% increased Physical Damage
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 17(17-27) to 39(30-45) Physical Damage
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 36(36-49) to 62(54-74) Fire Damage
+{ Suffix Modifier "of Restoration" (Tier: 3) }
+Grants 3 Life per Enemy Hit
+{ Suffix Modifier "of Havoc" (Tier: 5) }
+21(17-26)% increased Critical Hit Chance
+{ Suffix Modifier "of Earthshattering" (Tier: 1) }
+Skills which create Fissures have a 40(40-60)% chance to create an additional Fissure

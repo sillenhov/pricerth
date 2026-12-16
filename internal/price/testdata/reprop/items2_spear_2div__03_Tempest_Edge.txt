@@ -1,0 +1,30 @@
+Item Class: Spears
+Rarity: Rare
+Tempest Edge
+Flying Spear
+--------
+Physical Damage: 126-216 (augmented)
+Cold Damage: 40-72 (cold)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.77 (augmented)
+--------
+Requires: Level 78, 50 Str, 127 Dex
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+26(25-35)% increased Projectile Speed with this Weapon
+--------
+{ Prefix Modifier "Conqueror's" (Tier: 3) }
+64(55-64)% increased Physical Damage
++140(124-149) to Accuracy Rating
+{ Prefix Modifier "Flaring" (Tier: 1) }
+Adds 30(26-39) to 53(44-66) Physical Damage
+{ Desecrated Prefix Modifier "Polar" (Tier: 3) }
+Adds 40(40-53) to 72(62-80) Cold Damage
+{ Suffix Modifier "of Renown" (Tier: 5) }
+14(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Falcon" (Tier: 5) }
++20(17-20) to Dexterity
+{ Suffix Modifier "of Enveloping" (Tier: 5) }
+Gain 11(10-14) Mana per enemy killed

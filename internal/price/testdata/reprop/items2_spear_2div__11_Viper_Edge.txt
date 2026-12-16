@@ -1,0 +1,26 @@
+Item Class: Spears
+Rarity: Rare
+Viper Edge
+Soaring Spear
+--------
+Physical Damage: 91-170 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.60
+--------
+Requires: Level 70, 41 Str, 115 Dex
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Wicked" (Tier: 6) }
+83(65-84)% increased Physical Damage
+{ Prefix Modifier "Conqueror's" (Tier: 3) }
+64(55-64)% increased Physical Damage
++128(124-149) to Accuracy Rating
+{ Prefix Modifier "Overpowering" (Tier: 2) }
+75(73-86)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Glory" (Tier: 2) }
+Gain 65(54-68) Life per enemy killed
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.52(7-7.9)% of Physical Damage as Mana
+{ Suffix Modifier "of the Gladiator" (Tier: 2) }
+Causes 64(61-70)% increased Stun Buildup

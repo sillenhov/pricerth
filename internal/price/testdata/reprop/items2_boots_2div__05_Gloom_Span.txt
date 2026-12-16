@@ -1,0 +1,31 @@
+Item Class: Boots
+Rarity: Rare
+Gloom Span
+Cryptic Leggings
+--------
+Quality: +8% (augmented)
+Armour: 246 (augmented)
+Energy Shield: 68 (augmented)
+--------
+Requires: Level 80, 59 Str, 59 Int
+--------
+Sockets: S 
+--------
+Item Level: 82
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Hellion's" (Tier: 1) }
+35% increased Movement Speed
+{ Prefix Modifier "Chalybeous" (Tier: 1) }
++111(105-124) to maximum Mana
+{ Desecrated Prefix Modifier "Instilled" (Tier: 5) }
+52(43-55)% increased Armour and Energy Shield
+{ Suffix Modifier "of the Leviathan" (Tier: 2) }
++28(28-30) to Strength
+{ Suffix Modifier "of the Salamander" (Tier: 7) }
++11(11-15)% to Fire Resistance
+{ Crafted Suffix Modifier "of the Maelstrom" (Tier: 3) }
++31(31-35)% to Lightning Resistance

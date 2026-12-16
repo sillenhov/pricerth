@@ -1,0 +1,21 @@
+Item Class: Helmets
+Rarity: Rare
+Horror Brow
+Goliath Greathelm
+--------
+Armour: 486 (augmented)
+--------
+Requires: Level 58, 82 Str
+--------
+Sockets: S 
+--------
+Item Level: 65
+--------
+{ Prefix Modifier "Buttressed" (Tier: 4) }
+66(56-67)% increased Armour
+{ Prefix Modifier "Robust" (Tier: 5) }
++94(80-99) to maximum Life
+{ Prefix Modifier "Gentian" (Tier: 3) }
++100(90-104) to maximum Mana
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills

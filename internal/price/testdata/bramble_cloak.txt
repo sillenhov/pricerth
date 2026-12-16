@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Bramble Cloak
+Assassin Garb
+--------
+Quality: +20% (augmented)
+Evasion Rating: 1439 (augmented)
+Energy Shield: 451 (augmented)
+--------
+Requires: Level 73, 67 (unmet) Dex, 67 Int
+--------
+Sockets: S S
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+--------
+{ Prefix Modifier "Banshee's" (Tier: 1) — Evasion, Energy Shield }
++147(142-161) to Evasion Rating
++46(43-48) to maximum Energy Shield
+{ Prefix Modifier "Rogue's" (Tier: 2) — Evasion, Energy Shield }
++31(30-39) to Evasion Rating
++12(11-12) to maximum Energy Shield
+35(33-38)% increased Evasion and Energy Shield
+{ Desecrated Prefix Modifier "Unreal" (Tier: 3) — Evasion, Energy Shield }
+88(80-91)% increased Evasion and Energy Shield
+{ Suffix Modifier "of Dousing" (Tier: 1) — Elemental, Fire, Ailment }
+58(56-60)% reduced Ignite Duration on you
+{ Suffix Modifier "of the Jaguar" (Tier: 2) — Attribute }
++28(28-30) to Dexterity
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) — Elemental, Lightning, Resistance }
++33(31-35)% to Lightning Resistance

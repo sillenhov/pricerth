@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Carrion Touch
+Barbed Bracers
+--------
+Evasion Rating: 272 (augmented)
+--------
+Requires: Level 75, 94 Dex
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Wraith's" (Tier: 4) }
+67(56-67)% increased Evasion Rating
+{ Prefix Modifier "Hunter's" (Tier: 3) }
++257(237-346) to Accuracy Rating
+{ Prefix Modifier "Virile" (Tier: 2) }
++121(120-139) to maximum Life
+{ Suffix Modifier "of Menace" (Tier: 5) }
+13(10-14)% increased Critical Hit Chance
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++23(21-25)% to Fire Resistance

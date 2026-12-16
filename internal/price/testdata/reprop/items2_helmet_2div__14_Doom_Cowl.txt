@@ -1,0 +1,26 @@
+Item Class: Helmets
+Rarity: Rare
+Doom Cowl
+Covert Hood
+--------
+Evasion Rating: 465 (augmented)
+--------
+Requires: Level 57, 81 Dex
+--------
+Sockets: S 
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Wraith's" (Tier: 4) }
+57(56-67)% increased Evasion Rating
+{ Prefix Modifier "Traveller's" (Tier: 4) }
+21(21-26)% increased Evasion Rating
++17(17-20) to maximum Mana
+{ Prefix Modifier "Rotund" (Tier: 4) }
++119(100-119) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++31(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Flexure" (Tier: 1) }
+Gain Deflection Rating equal to 21(21-23)% of Evasion Rating

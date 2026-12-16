@@ -1,0 +1,24 @@
+Item Class: Foci
+Rarity: Rare
+Kraken Song
+Druidic Focus
+--------
+Energy Shield: 128 (augmented)
+--------
+Requires: Level 65, 91 Int
+--------
+Item Level: 83
+--------
+{ Prefix Modifier "Pulsing" (Tier: 5) }
++42(42-47) to maximum Energy Shield
+{ Prefix Modifier "Sacred" (Tier: 4) }
+23(21-26)% increased Energy Shield
++19(17-20) to maximum Mana
+{ Prefix Modifier "Chalybeous" (Tier: 3) }
++119(105-124) to maximum Mana
+{ Suffix Modifier "of Haast" (Tier: 1) }
++42(41-45)% to Cold Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++21(20-23)% to Chaos Resistance
+{ Suffix Modifier "of Nirvana" (Tier: 1) }
+64(60-69)% increased Mana Regeneration Rate

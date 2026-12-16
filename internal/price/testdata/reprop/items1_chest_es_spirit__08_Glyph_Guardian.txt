@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Glyph Guardian
+Vile Robe
+--------
+Energy Shield: 606 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Incandescent" (Tier: 2) }
++87(81-90) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 2) }
+99(92-100)% increased Energy Shield
+{ Desecrated Prefix Modifier "Countess'" (Tier: 4) }
++47(47-50) to Spirit
+{ Fractured Suffix Modifier "of Blood" (Tier: 1) }
+18(15-20)% of Elemental Damage taken Recouped as Life
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++25(21-25)% to Lightning Resistance
+{ Suffix Modifier "of Ardour" (Tier: 2) }
+22(20-23)% increased Energy Shield Recharge Rate
+--------
+Fractured Item

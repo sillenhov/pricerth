@@ -1,0 +1,25 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Damnation Crack
+Totemic Greatclub
+--------
+Quality: +10% (augmented)
+Physical Damage: 161-218 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.10
+--------
+Requires: Level 50, 89 Str
+--------
+Item Level: 51
+--------
+{ Implicit Modifier }
+Warcries Empower an additional Attack
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+106(85-109)% increased Physical Damage
+{ Suffix Modifier "of Ire" (Tier: 6) }
++11(10-11)% to Critical Damage Bonus
+{ Suffix Modifier "of Conflict" (Tier: 3) }
++3 to Level of all Melee Skills
+{ Suffix Modifier "of the Lion" (Tier: 5) }
++17(17-20) to Strength

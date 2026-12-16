@@ -1,0 +1,24 @@
+Item Class: Body Armours
+Rarity: Rare
+Sol Suit
+Slipstrike Vest
+--------
+Evasion Rating: 1058 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Adroit" (Tier: 3) }
++226(208-234) to Evasion Rating
+{ Prefix Modifier "Stag's" (Tier: 1) }
+42(39-42)% increased Evasion Rating
++46(42-49) to maximum Life
+{ Prefix Modifier "Virile" (Tier: 6) }
++130(120-139) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++35(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Storm" (Tier: 6) }
++19(16-20)% to Lightning Resistance
+{ Suffix Modifier "of Dousing" (Tier: 1) }
+58(56-60)% reduced Ignite Duration on you

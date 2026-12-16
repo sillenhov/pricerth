@@ -1,0 +1,29 @@
+Item Class: Body Armours
+Rarity: Rare
+Morbid Curtain
+Vile Robe
+--------
+Energy Shield: 612 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++94(91-96) to maximum Energy Shield
+{ Prefix Modifier "Marchioness'" (Tier: 5) }
++44(43-46) to Spirit
+{ Desecrated Prefix Modifier "Unassailable" (Tier: 2) }
+95(92-100)% increased Energy Shield
+{ Suffix Modifier "of the Sage" (Tier: 3) }
++27(25-27) to Intelligence
+{ Suffix Modifier "of Reinforced Skin" (Tier: 9) }
++25(12-29) to Stun Threshold
+{ Suffix Modifier "of the Cure" (Tier: 3) }
+47(-50--46)% reduced Poison Duration on you

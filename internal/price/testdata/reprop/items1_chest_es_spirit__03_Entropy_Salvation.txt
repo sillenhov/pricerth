@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Entropy Salvation
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 714 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Fractured Prefix Modifier "Scintillating" (Tier: 3) }
++75(74-80) to maximum Energy Shield
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+106(101-110)% increased Energy Shield
+{ Desecrated Prefix Modifier "Countess'" (Tier: 4) }
++48(47-50) to Spirit
+{ Suffix Modifier "of the Savant" (Tier: 2) }
++29(28-30) to Intelligence
+{ Suffix Modifier "of Adamantite Skin" (Tier: 3) }
++167(164-206) to Stun Threshold
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance
+--------
+Fractured Item

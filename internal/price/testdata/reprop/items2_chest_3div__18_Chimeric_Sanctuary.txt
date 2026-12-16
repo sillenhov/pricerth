@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Chimeric Sanctuary
+Conjurer Mantle
+--------
+Armour: 836 (augmented)
+Energy Shield: 228 (augmented)
+--------
+Requires: Level 70, 67 Str, 67 Int
+--------
+Sockets: S 
+--------
+Item Level: 71
+--------
+{ Implicit Modifier }
++29(20-30) to Spirit
+--------
+{ Prefix Modifier "Saintly" (Tier: 2) }
++145(128-149) to Armour
++38(37-42) to maximum Energy Shield
+{ Prefix Modifier "Haruspex's" (Tier: 3) }
+28(27-32)% increased Armour and Energy Shield
++26(26-32) to maximum Life
+{ Crafted Prefix Modifier "Inculcated" (Tier: 4) }
+72(68-79)% increased Armour and Energy Shield
+{ Suffix Modifier "of Magma" (Tier: 2) }
++39(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++36(36-40)% to Cold Resistance
+{ Suffix Modifier "of Resurgence" (Tier: 3) }
+25.2(23.1-29) Life Regeneration per second

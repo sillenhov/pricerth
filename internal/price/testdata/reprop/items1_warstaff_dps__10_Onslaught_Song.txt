@@ -1,0 +1,25 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Onslaught Song
+Dreaming Quarterstaff
+--------
+Physical Damage: 220-297 (augmented)
+Lightning Damage: 4-74 (lightning)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.74 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+127(110-134)% increased Physical Damage
+{ Prefix Modifier "Sparking" (Tier: 6) }
+Adds 4(1-4) to 74(73-81) Lightning Damage
+{ Suffix Modifier "of Infamy" (Tier: 2) }
+24(23-25)% increased Attack Speed
+{ Suffix Modifier "of Legend" (Tier: 1) }
+Gain 81(69-84) Life per enemy killed

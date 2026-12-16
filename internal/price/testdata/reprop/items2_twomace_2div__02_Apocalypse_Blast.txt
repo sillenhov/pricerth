@@ -1,0 +1,25 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Apocalypse Blast
+Tawhoan Greatclub
+--------
+Physical Damage: 103-140
+Fire Damage: 118-162 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.10
+--------
+Requires: Level 78, 163 Str
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+Warcries Empower an additional Attack
+--------
+{ Prefix Modifier "Cremating" (Tier: 2) }
+Adds 118(93-119) to 162(142-182) Fire Damage
+{ Suffix Modifier "of the Gladiator" (Tier: 2) }
+Causes 68(61-70)% increased Stun Buildup
+{ Suffix Modifier "of the Arena" (Tier: 2) }
+Generate 1 Glory when you kill an enemy
+{ Suffix Modifier "of Tremors" (Tier: 2) }
+20(11-20)% Surpassing chance for Slam Skills you use yourself to cause an Aftershock

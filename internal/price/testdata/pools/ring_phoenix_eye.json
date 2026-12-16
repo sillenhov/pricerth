@@ -1,0 +1,6327 @@
+{
+ "Name": "ring_phoenix_eye",
+ "Class": "Rings",
+ "Mine": {
+  "Name": "Phoenix Eye",
+  "BaseType": "Sapphire Ring",
+  "Rarity": "Rare",
+  "ItemLevel": 81,
+  "Quality": 0,
+  "Corrupted": false,
+  "Props": null,
+  "Mods": [
+   {
+    "Text": "+22% to Cold Resistance",
+    "Domain": "implicit",
+    "StatID": "implicit.stat_4220027924",
+    "Value": 22,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "Adds 1 to 35 Lightning damage to Attacks",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_1754445556",
+    "Value": 18,
+    "Tier": "P4",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+11 to maximum Mana",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_1050105434",
+    "Value": 11,
+    "Tier": "P12",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "10% increased Rarity of Items found",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3917489142",
+    "Value": 10,
+    "Tier": "P3",
+    "Role": 3,
+    "Affix": "P"
+   },
+   {
+    "Text": "13% increased Rarity of Items found",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3917489142",
+    "Value": 13,
+    "Tier": "S2",
+    "Role": 3,
+    "Affix": "S"
+   },
+   {
+    "Text": "+7 to Dexterity",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3261801346",
+    "Value": 7,
+    "Tier": "S8",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "+39% to Cold Resistance",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_4220027924",
+    "Value": 39,
+    "Tier": "S2",
+    "Role": 0,
+    "Affix": "S"
+   }
+  ],
+  "OpenPrefixes": 0,
+  "OpenSuffixes": 0,
+  "SlotsKnown": true,
+  "OpenSlotValue": 0.5
+ },
+ "Listings": [
+  {
+   "ID": "91805ec0c3fe0aff",
+   "Amount": 20,
+   "Currency": "chaos",
+   "Divine": 0.648719,
+   "AgeHours": 14.39,
+   "Search": "exact",
+   "Item": {
+    "Name": "Blight Hold",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 40 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 20.5,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "8% increased Chaos Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_736967255",
+      "Value": 8,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 17,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+40% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 7 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 7,
+      "Tier": "S5",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "13% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 13,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "48418b863030ffdf",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 9.22,
+   "Search": "exact",
+   "Item": {
+    "Name": "Plague Circle",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 42 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 21.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "13% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 13,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "20% increased Cast Speed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2891184298",
+      "Value": 20,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+94 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 94,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0deda4a38b0a0d44",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 8.66,
+   "Search": "exact",
+   "Item": {
+    "Name": "Rift Knuckle",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+23% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 44 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 23,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Cold Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3291658075",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "33% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 33,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+38% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "3% increased Skill Speed",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_970213192",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2533269b168888e1",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 0.54,
+   "Search": "exact",
+   "Item": {
+    "Name": "Entropy Spiral",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 47 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 24,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+120 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 120,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 17,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 24,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "704c24085b70dc3d",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 6.84,
+   "Search": "exact",
+   "Item": {
+    "Name": "Skull Band",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+23% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+403 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 403,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+23% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Adds 1 to 32 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1754445556",
+      "Value": 16.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "dd82a5d4ecb1a25b",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 2.04,
+   "Search": "exact",
+   "Item": {
+    "Name": "Dragon Loop",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 2 to 44 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 23,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 23,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "6% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 6,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "27cf47036c0cb904",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 0.2,
+   "Search": "exact",
+   "Item": {
+    "Name": "Carrion Knot",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 12 to 22 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 17,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 2 to 41 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 21.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "45% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 45,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 14,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1ea2702c7caea37b",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 14.01,
+   "Search": "exact",
+   "Item": {
+    "Name": "Maelström Nail",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 38 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 19.5,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+231 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 231,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 34,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+18 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 18,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "946b63b2369b009a",
+   "Amount": 8,
+   "Currency": "divine",
+   "Divine": 8,
+   "AgeHours": 2.89,
+   "Search": "exact",
+   "Item": {
+    "Name": "Entropy Finger",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 10 to 17 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 13.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 1 to 41 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 21,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 17,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ed7fab4e18ca5094",
+   "Amount": 10,
+   "Currency": "divine",
+   "Divine": 10,
+   "AgeHours": 32.69,
+   "Search": "exact",
+   "Item": {
+    "Name": "Torment Hold",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 59 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 30.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "20% increased Chaos Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_736967255",
+      "Value": 20,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "31% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 31,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% increased Light Radius",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1263695895",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "43f9e296d632c069",
+   "Amount": 20,
+   "Currency": "divine",
+   "Divine": 20,
+   "AgeHours": 1.32,
+   "Search": "exact",
+   "Item": {
+    "Name": "Torment Finger",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 8 to 17 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 12.5,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 3 to 60 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 31.5,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "50% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 50,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9d7af4f6f1892a27",
+   "Amount": 35,
+   "Currency": "divine",
+   "Divine": 35,
+   "AgeHours": 0.58,
+   "Search": "exact",
+   "Item": {
+    "Name": "Sol Whorl",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 84,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+31 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3261801346",
+      "Value": 31,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Adds 21 to 34 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 27.5,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 2 to 46 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 24,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "93e55636faf094e6",
+   "Amount": 46,
+   "Currency": "divine",
+   "Divine": 46,
+   "AgeHours": 2.75,
+   "Search": "exact",
+   "Item": {
+    "Name": "Damnation Finger",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Quality (Lightning Modifiers)",
+      "Value": 20
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "+30% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+224 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2144192055",
+      "Value": 224,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 3 to 80 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 41.5,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+45% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 45,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 39,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 18,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1145f8d6ff915531",
+   "Amount": 75,
+   "Currency": "divine",
+   "Divine": 75,
+   "AgeHours": 8.43,
+   "Search": "exact",
+   "Item": {
+    "Name": "Dragon Coil",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 59 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 30.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "35% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+36% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "37% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_2231156303",
+      "Value": 37,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9c002169e0924f93",
+   "Amount": 80,
+   "Currency": "divine",
+   "Divine": 80,
+   "AgeHours": 6.52,
+   "Search": "exact",
+   "Item": {
+    "Name": "Damnation Knot",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Quality (Attack Modifiers)",
+      "Value": 20
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 4 to 82 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1754445556",
+      "Value": 43,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 24 to 32 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 28,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "11% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 11,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 19,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_2923486259",
+      "Value": 16,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "16e8e4bd0a09b613",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 0.4,
+   "Search": "totals",
+   "Item": {
+    "Name": "Agony Spiral",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 4 to 60 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 32,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+186 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 186,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 25,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "198f5baf080baff3",
+   "Amount": 15,
+   "Currency": "chaos",
+   "Divine": 0.486539,
+   "AgeHours": 1.3,
+   "Search": "totals",
+   "Item": {
+    "Name": "Tempest Gyre",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "10% increased Skill Speed while in Storm Skills you use yourself",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1631992509",
+      "Value": 10,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Adds 1 to 31 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 16,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+222 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 222,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "31% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 31,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "50676bf2a7d2c179",
+   "Amount": 15,
+   "Currency": "chaos",
+   "Divine": 0.486539,
+   "AgeHours": 3.6,
+   "Search": "totals",
+   "Item": {
+    "Name": "Viper Turn",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 43 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 22,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+151 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 151,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 32,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "1.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 1.9,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "51ca830680e7ae10",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 3.59,
+   "Search": "totals",
+   "Item": {
+    "Name": "Demon Grip",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+27% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 42 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 22,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 25,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 17,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 32,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6c78001754982acc",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 2.35,
+   "Search": "totals",
+   "Item": {
+    "Name": "Cataclysm Band",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 53 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 27.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 32,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "67% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 67,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "25% increased Magnitude of Shock if you've consumed a Frenzy Charge Recently",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_324210709",
+      "Value": 25,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4220027924",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0b43c1f971772367",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 9.14,
+   "Search": "totals",
+   "Item": {
+    "Name": "Tempest Gyre",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 37 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 19,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 18,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17% increased Attack Damage while on Low Life",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4246007234",
+      "Value": 17,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e702e6f3f5467308",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 10.29,
+   "Search": "totals",
+   "Item": {
+    "Name": "Kraken Loop",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 35 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 18,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 16,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 15.9,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+111 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 111,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4558fd43c3768eb8",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 7.16,
+   "Search": "totals",
+   "Item": {
+    "Name": "Ghoul Grip",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 42 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 21.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+98 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 98,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "11% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 11,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+22 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 22,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+36% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f4b863e1fa649da0",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 0.64,
+   "Search": "totals",
+   "Item": {
+    "Name": "Gloom Grip",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+30% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 46 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 23.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Chaos Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_736967255",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "27% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 27,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "131396a038c67126",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 7.49,
+   "Search": "totals",
+   "Item": {
+    "Name": "Torment Finger",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 7 to 17 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 12,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 2 to 45 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 23.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "12% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 12,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+15 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 15,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+36% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "9% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 9,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f361e98ac70bed72",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 4.61,
+   "Search": "totals",
+   "Item": {
+    "Name": "Chimeric Hold",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+24% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Enemies in your Storms have -15% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1427421137",
+      "Value": -15,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Adds 1 to 59 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 16,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Magnitude of Shock if you've consumed a Frenzy Charge Recently",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_324210709",
+      "Value": 29,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4f15e65c36f4c0b8",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 3.52,
+   "Search": "totals",
+   "Item": {
+    "Name": "Dragon Turn",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+24% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 35 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 18.5,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+59 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 59,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+18% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 18,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "08940566387a0bc1",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 4.11,
+   "Search": "totals",
+   "Item": {
+    "Name": "Foe Eye",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+23% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 46 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 24,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 15,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+12% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 12,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Minions deal 15% increased Damage if you've Hit Recently",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_2337295272",
+      "Value": 15,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7d7c4aa443f8316d",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 8.7,
+   "Search": "totals",
+   "Item": {
+    "Name": "Onslaught Band",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 3 to 51 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 27,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 29,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 28,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "9% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 9,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "99ae7271b40a13cb",
+   "Amount": 33,
+   "Currency": "exalted",
+   "Divine": 0.168539,
+   "AgeHours": 20.51,
+   "Search": "any base",
+   "Item": {
+    "Name": "Eagle Loop",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+23% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 36 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 18.5,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 19,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4220027924",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ab2c1c0419efaa5b",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 22.48,
+   "Search": "any base",
+   "Item": {
+    "Name": "Damnation Finger",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 48 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 24.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "33% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 33,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 26,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "11.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 11.1,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ca21efdc9e8b3cf9",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 0.74,
+   "Search": "any base",
+   "Item": {
+    "Name": "Hate Turn",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 46 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 23.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+12 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 12,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "10% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 10,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "3.7 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 3.7,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "810d52ec898cdbc7",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 2.42,
+   "Search": "any base",
+   "Item": {
+    "Name": "Damnation Eye",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 41 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 21.5,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 34,
+      "Tier": "P10",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2a60cd2a02e20252",
+   "Amount": 15,
+   "Currency": "chaos",
+   "Divine": 0.486539,
+   "AgeHours": 22.27,
+   "Search": "any base",
+   "Item": {
+    "Name": "Apocalypse Circle",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 42 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 22,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+100 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 100,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 26,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "12.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 12.1,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6b08841540d154ea",
+   "Amount": 15,
+   "Currency": "chaos",
+   "Divine": 0.486539,
+   "AgeHours": 30.71,
+   "Search": "any base",
+   "Item": {
+    "Name": "Fate Coil",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 34 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 18,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+239 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 239,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 23,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "1.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 1.2,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9846918ab16a276e",
+   "Amount": 24,
+   "Currency": "chaos",
+   "Divine": 0.778463,
+   "AgeHours": 23.01,
+   "Search": "any base",
+   "Item": {
+    "Name": "Dire Finger",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 56 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 28.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+95 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 95,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "28% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 28,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "23% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b4558fc9c2e01467",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 27.85,
+   "Search": "any base",
+   "Item": {
+    "Name": "Soul Knot",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+23% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 32 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 16.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+172 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 172,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "31% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 31,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "7.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 7.2,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3944db8baee49e60",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 42.02,
+   "Search": "any base",
+   "Item": {
+    "Name": "Dusk Gyre",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 40 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 20.5,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+67 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 67,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "28% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 28,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "50% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 50,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "05f33c2337476de5",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 3.99,
+   "Search": "any base",
+   "Item": {
+    "Name": "Storm Turn",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 9 to 14 Fire damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1573130764",
+      "Value": 11.5,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Adds 1 to 47 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 24,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "20% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 20,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% increased Light Radius",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1263695895",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ec29e53ddd5eb80a",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 4.33,
+   "Search": "any base",
+   "Item": {
+    "Name": "Spirit Whorl",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 52 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 27,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+116 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 116,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "3.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 3.3,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "19ed750d413f01e1",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 12.87,
+   "Search": "any base",
+   "Item": {
+    "Name": "Skull Grip",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 33 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 17,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+89 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 89,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "22% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 22,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "14.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 14.6,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3567fe784beea045",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 4.79,
+   "Search": "any base",
+   "Item": {
+    "Name": "Rift Gyre",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 53 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 27,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+8 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 8,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "11% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 11,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "10.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 10.9,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "eef0561837fa6302",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 13.24,
+   "Search": "any base",
+   "Item": {
+    "Name": "Bramble Coil",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+24% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 3 to 50 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 26.5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Cold Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3291658075",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "8% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 8,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "92ac0955a6ec594b",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 7.44,
+   "Search": "any base",
+   "Item": {
+    "Name": "Torment Knot",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 38 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 20,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+144 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 144,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 25,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 28,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "69% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 69,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6883631943f474a5",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 1.91,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Tempest Turn",
+    "BaseType": "Topaz Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+30% to Lightning Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1671376347",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+91 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 91,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+170 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 170,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "11% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 11,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+13 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 13,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b05410bd26ba1730",
+   "Amount": 1,
+   "Currency": "chaos",
+   "Divine": 0.032436,
+   "AgeHours": 1.04,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Beast Finger",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+13 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 13,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+136 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 136,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "65% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 65,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e75b7d960651127b",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 2.06,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Brimstone Finger",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+33 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 33,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+222 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 222,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+11 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0838a7fc4fc71239",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 0.76,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Bramble Band",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 14 to 24 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 19,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+147 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 147,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+13% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4220027924",
+      "Value": 13,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "503b59b1b6ec5561",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 2.93,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Beast Coil",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+20% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "25% increased Cold Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3291658075",
+      "Value": 25,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 28,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+22% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 22,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+23% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "67da1c7a1f5b62b8",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 9.43,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Miracle Twirl",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+80 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 80,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+93 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 93,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+10% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 10,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+30% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 30,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7b2856995ebc59a9",
+   "Amount": 15,
+   "Currency": "exalted",
+   "Divine": 0.076609,
+   "AgeHours": 0.34,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Spirit Knot",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+95 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 95,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "10% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 10,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+14% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 14,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "1.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 1.6,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2b1144be11d471e7",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 0.22,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Phoenix Turn",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "33% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 33,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+37% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Leech 6.13% of Physical Attack Damage as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_707457662",
+      "Value": 6.13,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1ba5b43bd9e1cf29",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 6.86,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Brood Coil",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "12% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 12,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+232 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 232,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 26,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+6% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 6,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b127d6eea6f4af95",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 7.32,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Sol Whorl",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+20% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "28% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 28,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+38% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "95fcd41108bc6693",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 0.99,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Empyrean Coil",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "10% increased Cold Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3291658075",
+      "Value": 10,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+17 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 17,
+      "Tier": "P11",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 26,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+5 to all Attributes",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1379411836",
+      "Value": 5,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "dd809c1d0b2bbd79",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 1.25,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Spirit Knuckle",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+90 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 90,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 23,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+3% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 3,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1f520b6f7c0a901e",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 0.17,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Loath Band",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+21% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+22 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 22,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 20,
+      "Tier": "P11",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 23,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+23 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 23,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+38% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "95671c1fe8d0d1b8",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 4.54,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Onslaught Circle",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+7% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 7,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+196 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 196,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6f5075094e2d44a8",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 1.06,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Rage Band",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "10% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 10,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+181 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 181,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+37% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+9% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2923486259",
+      "Value": 9,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "244070f851ef67f8",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 1.02,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Dire Hold",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+44 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 44,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+85 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 85,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 30,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+24 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 24,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+42% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 42,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "36658e94a7d76ca0",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 1.59,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Victory Grasp",
+    "BaseType": "Prismatic Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to all Elemental Resistances",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2901986750",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 7 to 10 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 8.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 18,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+14 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 14,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 31,
+      "Tier": "P10",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8df5b947cc03a84c",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 4.71,
+   "Search": "without Adds 1 to 35 Lightning damage to Attacks",
+   "Item": {
+    "Name": "Vengeance Whorl",
+    "BaseType": "Ruby Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "25% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 25,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "807b0ba076e664ec",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 8.61,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Phoenix Knot",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 24,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "46% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 46,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f0f37b58f02b2719",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 4.31,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Onslaught Band",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "23% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 23,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+13% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 13,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 5 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 5,
+      "Tier": "S6",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "29e97dc19c122c80",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 5.15,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Glyph Grip",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "10% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "38% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 38,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+54 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 54,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 25,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 28,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ba161e1b1b2142cf",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.22,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Pandemonium Nail",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 3 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 2,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "31% increased Lightning Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2231156303",
+      "Value": 31,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "36% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 36,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+13 to all Attributes",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1379411836",
+      "Value": 13,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+11% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e1389ea9f41ad1d3",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.18,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Horror Turn",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+149 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 149,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+69 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 69,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 32,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+10 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 10,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8865b9b46fd7d3f5",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.18,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Storm Spiral",
+    "BaseType": "Unset Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 10 to 16 Fire damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1573130764",
+      "Value": 13,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 32,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a02d7bb6a2c24c2d",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 68.84,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Gale Turn",
+    "BaseType": "Emerald Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+145 to Accuracy Rating",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_803737631",
+      "Value": 145,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+178 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 178,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+107 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 107,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9f0da7eb107bed0b",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 7.33,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Mind Knuckle",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 7 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 4.5,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+319 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 319,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "10% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 10,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+10 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 10,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "53% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 53,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "13% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 13,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "255d65488fefc6ef",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 7.49,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "",
+    "BaseType": "Unset Ring",
+    "Rarity": "Magic",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Grants 1 additional Skill Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_958696139",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "22% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 22,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e8ce90ca68147ee3",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 2.39,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Golem Spiral",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 1 to 28 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 14.5,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Gain 24 Life per enemy killed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3695891184",
+      "Value": 24,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "816b205630acf2e5",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 26.77,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Viper Loop",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 5 to 11 Cold damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4067062424",
+      "Value": 8,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 21,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "19% increased Cast Speed",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2891184298",
+      "Value": 19,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+19% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5a12f97073089b18",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 15.83,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Hypnotic Finger",
+    "BaseType": "Sapphire Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+22% to Cold Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4220027924",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+216 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 216,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 23,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "13.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 13.3,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "561ba75c7eb81574",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 9.48,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Magic",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "8% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "26% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 26,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5976aeef029090e5",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 2.44,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Chimeric Hold",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+213 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 213,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "27% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 27,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "42299aaabac8d426",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 16.94,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Cataclysm Grasp",
+    "BaseType": "Iron Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Adds 1 to 4 Physical Damage to Attacks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3032590688",
+      "Value": 2.5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "26% increased Fire Damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3962278098",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 25,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 24,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+19% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "bd3407e5608e7d26",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 8.74,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Victory Hold",
+    "BaseType": "Pearl Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "10% increased Cast Speed",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2891184298",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+87 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 87,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "28% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 28,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+30 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "92019af8f3e9d8be",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 5.42,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Morbid Grip",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+8% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 8,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+40 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 40,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+153 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 153,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 26,
+      "Tier": "S2",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 33,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "12.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 12.9,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b0ff04d627db6428",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 0.11,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Bramble Knot",
+    "BaseType": "Gold Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "11% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 11,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 4 to 10 Physical Damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3032590688",
+      "Value": 7,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+388 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 388,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "24% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 24,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 29,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2fc901ef59887a72",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 8.98,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Kraken Twirl",
+    "BaseType": "Lazuli Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+28 to maximum Mana",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1050105434",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+44 to Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2144192055",
+      "Value": 44,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "27% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+13% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 13,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.8,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "594a28cc7b449632",
+   "Amount": 3,
+   "Currency": "exalted",
+   "Divine": 0.015322,
+   "AgeHours": 25.47,
+   "Search": "only 23% increased Rarity of Items found",
+   "Item": {
+    "Name": "Onslaught Loop",
+    "BaseType": "Amethyst Ring",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+9% to Chaos Resistance",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2923486259",
+      "Value": 9,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Adds 2 to 44 Lightning damage to Attacks",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1754445556",
+      "Value": 23,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 35,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 23,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+4% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 4,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Leech 6.29% of Physical Attack Damage as Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2557965901",
+      "Value": 6.29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  }
+ ]
+}

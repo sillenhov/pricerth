@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Dusk Star
+Brigand Mask
+--------
+Evasion Rating: 163
+Energy Shield: 50
+--------
+Requires: Level 65, 35 Dex, 35 Int
+--------
+Item Level: 68
+--------
+{ Prefix Modifier "Robust" (Tier: 5) }
++94(80-99) to maximum Life
+{ Prefix Modifier "Aqua" (Tier: 5) }
++70(65-79) to maximum Mana
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills

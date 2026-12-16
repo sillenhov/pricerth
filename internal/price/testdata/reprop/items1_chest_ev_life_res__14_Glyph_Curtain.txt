@@ -1,0 +1,23 @@
+Item Class: Body Armours
+Rarity: Rare
+Glyph Curtain
+Slipstrike Vest
+--------
+Evasion Rating: 1219 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Fugitive" (Tier: 1) }
++299(262-300) to Evasion Rating
+{ Prefix Modifier "Spectre's" (Tier: 6) }
+49(43-55)% increased Evasion Rating
+{ Prefix Modifier "Athlete's" (Tier: 5) }
++150(140-159) to maximum Life
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++22(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++39(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Assuaging" (Tier: 2) }
+52(-55--51)% reduced Duration of Bleeding on You

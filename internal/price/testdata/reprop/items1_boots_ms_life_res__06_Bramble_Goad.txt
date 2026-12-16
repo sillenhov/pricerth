@@ -1,0 +1,25 @@
+Item Class: Boots
+Rarity: Rare
+Bramble Goad
+Daggerfoot Shoes
+--------
+Evasion Rating: 169 (augmented)
+Energy Shield: 52 (augmented)
+--------
+Requires: Level 80, 59 Dex, 59 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Telepath's" (Tier: 4) }
+21(21-26)% increased Evasion and Energy Shield
++34(25-40) to Stun Threshold
+{ Prefix Modifier "Rotund" (Tier: 3) }
++110(100-119) to maximum Life
+{ Suffix Modifier "of Magma" (Tier: 2) }
++36(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++28(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Convalescence" (Tier: 2) }
+13.4(13.1-18) Life Regeneration per second

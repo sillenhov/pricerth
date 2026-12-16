@@ -1,0 +1,26 @@
+Item Class: Gloves
+Rarity: Rare
+Phoenix Fist
+Embroidered Gloves
+--------
+Energy Shield: 49 (augmented)
+--------
+Requires: Level 54, 67 Int
+--------
+Item Level: 55
+--------
+{ Prefix Modifier "Abbot's" (Tier: 4) }
+25(21-26)% increased Energy Shield
++21(20-25) to maximum Life
+{ Prefix Modifier "Robust" (Tier: 4) }
++83(80-99) to maximum Life
+{ Prefix Modifier "Gentian" (Tier: 2) }
++94(90-104) to maximum Mana
+{ Fractured Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leech 8.31(8-8.9)% of Physical Attack Damage as Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+12(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Fox" (Tier: 7) }
++16(13-16) to Dexterity
+--------
+Fractured Item

@@ -1,0 +1,39 @@
+Item Class: Crossbows
+Rarity: Rare
+Agony Core
+Trarthan Cannon
+--------
+Quality: +20% (augmented)
+Physical Damage: 247-450 (augmented)
+Fire Damage: 85-104 (fire)
+Critical Hit Chance: 6.00% (augmented)
+Attacks per Second: 1.40
+--------
+Requires: Level 65, 104 Str, 52 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+18% increased Physical Damage (rune)
+Gain 5% of Damage as Extra Damage of all Elements (rune)
+Bonded: 20% increased effect of Fully Broken Armour (rune)
+Bonded: 8% chance to gain an additional random Charge when you gain a Charge (rune)
+--------
+{ Implicit Modifier }
+34(25-35)% increased Cooldown Recovery Rate for Grenade Skills
+{ Implicit Modifier }
+Cannot load or fire Ammunition
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+86(85-109)% increased Physical Damage
+{ Prefix Modifier "Flaring" (Tier: 1) }
+Adds 48(34-51) to 61(58-86) Physical Damage
+{ Prefix Modifier "Blasting" (Tier: 3) }
+Adds 85(67-89) to 104(102-137) Fire Damage
+{ Suffix Modifier "of the Sharpshooter" (Tier: 3) }
++3 to Level of all Projectile Skills
+{ Suffix Modifier "of the Phantom" (Tier: 1) }
++31(31-33) to Dexterity
+{ Suffix Modifier "of Havoc" (Tier: 5) }
+20(17-26)% increased Critical Hit Chance

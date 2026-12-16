@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Apocalypse Curtain
+Sleek Jacket
+--------
+Quality: +20% (augmented)
+Evasion Rating: 776 (augmented)
+Energy Shield: 242 (augmented)
+--------
+Requires: Level 65, 67 Dex, 67 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cherub's" (Tier: 5) }
++66(65-78) to Evasion Rating
++22(22-25) to maximum Energy Shield
+{ Prefix Modifier "Evanescent" (Tier: 4) }
+70(68-79)% increased Evasion and Energy Shield
+{ Prefix Modifier "Athlete's" (Tier: 5) }
++150(140-159) to maximum Life
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++30(26-30)% to Cold Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++23(20-23)% to Chaos Resistance
+{ Suffix Modifier "of Curvation" (Tier: 4) }
+Gain Deflection Rating equal to 16(15-17)% of Evasion Rating

@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Empyrean Mitts
+Adorned Gloves
+--------
+Energy Shield: 83 (augmented)
+--------
+Requires: Level 61, 76 Int
+--------
+Sockets: S 
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+94(92-100)% increased Energy Shield
+{ Prefix Modifier "Hunter's" (Tier: 3) }
++260(237-346) to Accuracy Rating
+{ Prefix Modifier "Opalescent" (Tier: 3) }
++83(80-89) to maximum Mana
+{ Suffix Modifier "of Dueling" (Tier: 1) }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of Regrowth" (Tier: 2) }
+Gain 4 Life per Enemy Hit with Attacks

@@ -1,0 +1,25 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Rune Gnarl
+Dreaming Quarterstaff
+--------
+Physical Damage: 232-313 (augmented)
+Elemental Damage: 58-77, 2-76 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+139(135-154)% increased Physical Damage
+{ Prefix Modifier "Incinerating" (Tier: 4) }
+Adds 58(51-64) to 77(77-98) Fire Damage
+{ Prefix Modifier "Sparking" (Tier: 6) }
+Adds 2(1-4) to 76(73-81) Lightning Damage
+{ Suffix Modifier "of the Falcon" (Tier: 5) }
++17(17-20) to Dexterity

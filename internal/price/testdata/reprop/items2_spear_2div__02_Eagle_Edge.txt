@@ -1,0 +1,29 @@
+Item Class: Spears
+Rarity: Rare
+Eagle Edge
+Akoyan Spear
+--------
+Physical Damage: 101-184 (augmented)
+Fire Damage: 91-148 (fire)
+Critical Hit Chance: 7.50%
+Attacks per Second: 1.91 (augmented)
+--------
+Requires: Level 78, 32 Str, 82 Dex, 58 Int
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+Strikes are Ancestrally Boosted, no more than once every 6 seconds
+--------
+{ Prefix Modifier "Carbonising" (Tier: 1) }
+Adds 91(88-101) to 148(133-154) Fire Damage
+{ Desecrated Prefix Modifier "Wicked" (Tier: 6) }
+66(65-84)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 24(16-24) to 42(28-42) Physical Damage
+{ Suffix Modifier "of Infamy" (Tier: 2) }
+23(23-25)% increased Attack Speed
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Leviathan" (Tier: 2) }
++28(28-30) to Strength

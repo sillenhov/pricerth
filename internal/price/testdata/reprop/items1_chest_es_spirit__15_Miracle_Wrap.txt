@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Miracle Wrap
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 719 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Fractured Prefix Modifier "Princess'" (Tier: 2) }
++54(54-56) to Spirit
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++94(91-96) to maximum Energy Shield
+{ Prefix Modifier "Indomitable" (Tier: 3) }
+90(80-91)% increased Energy Shield
+{ Fractured Suffix Modifier "of Resurgence" (Tier: 3) }
+23.9(23.1-29) Life Regeneration per second
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++28(26-30)% to Lightning Resistance
+{ Desecrated Suffix Modifier "of the Polar Bear" (Tier: 3) }
++31(31-35)% to Cold Resistance
+--------
+Fractured Item

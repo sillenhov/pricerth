@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Cataclysm Pelt
+Death Mail
+--------
+Quality: +20% (augmented)
+Armour: 992 (augmented)
+Evasion Rating: 903 (augmented)
+--------
+Requires: Level 75, 67 Str, 67 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Legend's" (Tier: 2) }
+96(92-100)% increased Armour and Evasion
+{ Prefix Modifier "Virile" (Tier: 6) }
++124(120-139) to maximum Life
+{ Desecrated Prefix Modifier "Assailant's" (Tier: 3) }
+32(27-32)% increased Armour and Evasion
++30(26-32) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++35(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++29(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Resurgence" (Tier: 3) }
+28.3(23.1-29) Life Regeneration per second

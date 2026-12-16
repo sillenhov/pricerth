@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Bramble Song
+Dreaming Quarterstaff
+--------
+Physical Damage: 288-416 (augmented)
+Fire Damage: 33-52 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+125(110-134)% increased Physical Damage
+{ Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 31(21-32) to 54(36-54) Physical Damage
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 33(27-34) to 52(41-52) Fire Damage
+{ Suffix Modifier "of Valour" (Tier: 3) }
+Gain 45(41-53) Life per enemy killed
+{ Suffix Modifier "of Consumption" (Tier: 4) }
+Gain 20(15-20) Mana per enemy killed

@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Armageddon Keep
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 708 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Scintillating" (Tier: 3) }
++76(74-80) to maximum Energy Shield
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+103(101-110)% increased Energy Shield
+{ Prefix Modifier "Marchioness'" (Tier: 5) }
++46(43-46) to Spirit
+{ Suffix Modifier "of the Savant" (Tier: 2) }
++29(28-30) to Intelligence
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++21(21-25)% to Fire Resistance
+{ Desecrated Suffix Modifier "of Ulaman" (Tier: 1) }
++16(13-17)% to Lightning and Chaos Resistances

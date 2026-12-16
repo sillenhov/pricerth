@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Pandemonium Carapace
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 747 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 75
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Incandescent" (Tier: 2) }
++83(81-90) to maximum Energy Shield
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+109(101-110)% increased Energy Shield
+{ Prefix Modifier "Marchioness'" (Tier: 5) }
++45(43-46) to Spirit
+{ Suffix Modifier "of the Cloud" (Tier: 8) }
++8(6-10)% to Lightning Resistance
+{ Suffix Modifier "of the Starfish" (Tier: 8) }
+4.5(4.1-6) Life Regeneration per second
+{ Desecrated Suffix Modifier "of the Drake" (Tier: 6) }
++16(16-20)% to Fire Resistance

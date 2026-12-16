@@ -1,0 +1,30 @@
+Item Class: Spears
+Rarity: Rare
+Golem Edge
+Spiked Spear
+--------
+Physical Damage: 108-203 (augmented)
+Lightning Damage: 7-160 (lightning)
+Critical Hit Chance: 6.00%
+Attacks per Second: 1.50
+--------
+Requires: Level 77, 50 Str, 127 Dex
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Bleeding you inflict deals damage 16(10-20)% faster
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+95(85-109)% increased Physical Damage
+{ Prefix Modifier "Emperor's" (Tier: 2) }
+69(65-74)% increased Physical Damage
++172(150-174) to Accuracy Rating
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 7(1-10) to 160(157-196) Lightning Damage
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of Glory" (Tier: 2) }
+Gain 68(54-68) Life per enemy killed
+{ Suffix Modifier "of Frenzy" (Tier: 1) }
+42(30-50)% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge

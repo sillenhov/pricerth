@@ -1,0 +1,23 @@
+Item Class: Boots
+Rarity: Rare
+Sol Trail
+Drakeskin Boots
+--------
+Evasion Rating: 707 (augmented)
+--------
+Requires: Level 80, 108 Dex
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Gazelle's" (Tier: 3) }
+25% increased Movement Speed
+{ Prefix Modifier "Vaporous" (Tier: 1) }
++156(147-176) to Evasion Rating
+{ Prefix Modifier "Phantasm's" (Tier: 3) }
+72(68-79)% increased Evasion Rating
+{ Suffix Modifier "of the Phantom" (Tier: 1) }
++33(31-33) to Dexterity
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++38(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Diversion" (Tier: 2) }
+Gain Deflection Rating equal to 19(18-20)% of Evasion Rating

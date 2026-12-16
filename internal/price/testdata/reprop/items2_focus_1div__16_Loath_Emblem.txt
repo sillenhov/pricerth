@@ -1,0 +1,23 @@
+Item Class: Foci
+Rarity: Rare
+Loath Emblem
+Leyline Focus
+--------
+Energy Shield: 151 (augmented)
+--------
+Requires: Level 70, 99 Int
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Scintillating" (Tier: 2) }
++80(74-80) to maximum Energy Shield
+{ Prefix Modifier "Scholar's" (Tier: 3) }
+17(16-17)% more Spell Damage
+{ Prefix Modifier "Chalybeous" (Tier: 3) }
++124(105-124) to maximum Mana
+{ Suffix Modifier "of the Virtuoso" (Tier: 1) }
++33(31-33) to Intelligence
+{ Suffix Modifier "of Magma" (Tier: 2) }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++38(36-40)% to Cold Resistance

@@ -1,0 +1,33 @@
+Item Class: Body Armours
+Rarity: Rare
+Sorrow Hide
+Swiftstalker Coat
+--------
+Evasion Rating: 1109 (augmented)
+--------
+Requires: Level 65, 121 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 65
+--------
++150 to maximum Life (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Implicit Modifier }
+24(-30--20)% reduced Slowing Potency of Debuffs on You
+--------
+{ Prefix Modifier "Deer's" (Tier: 3) }
++42(39-53) to Evasion Rating
+29(27-32)% increased Evasion Rating
+{ Prefix Modifier "Mirage's" (Tier: 2) }
+96(92-100)% increased Evasion Rating
+{ Prefix Modifier "Robust" (Tier: 8) }
++89(80-99) to maximum Life
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++23(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++33(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Starfish" (Tier: 8) }
+4.6(4.1-6) Life Regeneration per second

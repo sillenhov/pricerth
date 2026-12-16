@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Vengeance Paw
+Ornate Mitts
+--------
+Armour: 294 (augmented)
+--------
+Requires: Level 70, 87 Str
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Thickened" (Tier: 3) }
+72(68-79)% increased Armour
+{ Prefix Modifier "Gleaming" (Tier: 5) }
+Adds 5(5-7) to 11(9-13) Physical Damage to Attacks
+{ Prefix Modifier "Virile" (Tier: 2) }
++134(120-139) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Squall" (Tier: 7) }
++14(11-15)% to Lightning Resistance
+{ Suffix Modifier "of Conquest" (Tier: 5) }
+Gain 22(19-28) Life per enemy killed

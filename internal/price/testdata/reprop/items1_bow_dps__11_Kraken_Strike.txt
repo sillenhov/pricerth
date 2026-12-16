@@ -1,0 +1,33 @@
+Item Class: Bows
+Rarity: Rare
+Kraken Strike
+Fanatic Bow
+--------
+Physical Damage: 167-282 (augmented)
+Lightning Damage: 1-131 (lightning)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.36 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+133(110-134)% increased Physical Damage
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 17(13-20) to 30(23-35) Physical Damage
+{ Prefix Modifier "Discharging" (Tier: 3) }
+Adds 1(1-8) to 131(111-152) Lightning Damage
+{ Suffix Modifier "of the Vampire" (Tier: 1) }
+Leeches 9.73(9-9.9)% of Physical Damage as Life
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+13(12-18)% increased Attack Speed
+Companions have 18(12-18)% increased Attack Speed
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
++2 to Level of all Attack Skills

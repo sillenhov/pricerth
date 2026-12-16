@@ -1,0 +1,24 @@
+Item Class: Body Armours
+Rarity: Rare
+Woe Shell
+Slipstrike Vest
+--------
+Evasion Rating: 1137 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Item Level: 75
+--------
+{ Prefix Modifier "Deer's" (Tier: 3) }
++44(39-53) to Evasion Rating
+28(27-32)% increased Evasion Rating
+{ Prefix Modifier "Rapturous" (Tier: 2) }
++206(200-224) to maximum Life
+{ Crafted Prefix Modifier "Phantasm's" (Tier: 4) }
+74(68-79)% increased Evasion Rating
+{ Suffix Modifier "of the Fox" (Tier: 6) }
++15(13-16) to Dexterity
+{ Suffix Modifier "of the Penguin" (Tier: 7) }
++12(11-15)% to Cold Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++40(36-40)% to Lightning Resistance

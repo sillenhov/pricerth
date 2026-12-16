@@ -1,0 +1,22 @@
+Item Class: Gloves
+Rarity: Rare
+Spirit Fingers
+Kalguuran Cuffs
+--------
+Armour: 64
+Energy Shield: 19
+--------
+Requires: Level 45, 22 Str, 22 Int
+--------
+Item Level: 54
+--------
+{ Prefix Modifier "Icy" (Tier: 7) }
+Adds 6(5-6) to 9(9-11) Cold damage to Attacks
+{ Prefix Modifier "Rotund" (Tier: 3) }
++116(100-119) to maximum Life
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Prodigy" (Tier: 6) }
++13(13-16) to Intelligence

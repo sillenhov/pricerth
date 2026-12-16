@@ -1,0 +1,28 @@
+Item Class: Boots
+Rarity: Rare
+Corruption Slippers
+Charmed Shoes
+--------
+Evasion Rating: 128
+Energy Shield: 39
+--------
+Requires: Level 70, 51 Dex, 51 Int
+--------
+Sockets: S 
+--------
+Item Level: 70
+--------
++18% to Cold Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Rotund" (Tier: 3) }
++106(100-119) to maximum Life
+{ Prefix Modifier "Aqua" (Tier: 4) }
++70(65-79) to maximum Mana
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++22(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++23(21-25)% to Lightning Resistance

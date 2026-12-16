@@ -1,0 +1,21 @@
+Item Class: Gloves
+Rarity: Rare
+Torment Palm
+Utility Wraps
+--------
+Evasion Rating: 102 (augmented)
+Energy Shield: 32 (augmented)
+--------
+Requires: Level 61, 42 Dex, 42 Int
+--------
+Item Level: 66
+--------
+{ Prefix Modifier "Bard's" (Tier: 3) }
+32(27-32)% increased Evasion and Energy Shield
++27(26-32) to maximum Life
+{ Prefix Modifier "Steady" (Tier: 4) }
++201(168-236) to Accuracy Rating
+{ Prefix Modifier "Stout" (Tier: 5) }
++62(60-79) to maximum Life
+{ Suffix Modifier "of Renown" (Tier: 1) }
+16(14-16)% increased Attack Speed

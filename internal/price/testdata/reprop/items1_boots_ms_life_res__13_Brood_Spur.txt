@@ -1,0 +1,32 @@
+Item Class: Boots
+Rarity: Rare
+Brood Spur
+Sekhema Sandals
+--------
+Quality: +20% (augmented)
+Energy Shield: 100 (augmented)
+--------
+Requires: Level 80, 108 Int
+--------
+Sockets: S 
+--------
+Item Level: 80
+--------
++18% to Fire Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Fractured Prefix Modifier "Gentian" (Tier: 2) }
++93(90-104) to maximum Mana
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Desecrated Prefix Modifier "Rotund" (Tier: 3) }
++107(100-119) to maximum Life
+{ Fractured Suffix Modifier "of Insulation" (Tier: 4) }
+44(41-45)% reduced Shock duration on you
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++30(26-30)% to Lightning Resistance
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++32(31-35)% to Fire Resistance
+--------
+Fractured Item

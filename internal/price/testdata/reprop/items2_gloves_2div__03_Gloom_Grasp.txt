@@ -1,0 +1,25 @@
+Item Class: Gloves
+Rarity: Rare
+Gloom Grasp
+Polished Bracers
+--------
+Evasion Rating: 170
+--------
+Requires: Level 80, 101 Dex
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Flaming" (Tier: 5) }
+Adds 13(12-13) to 18(18-20) Fire damage to Attacks
+{ Prefix Modifier "Freezing" (Tier: 5) }
+Adds 9(9-10) to 16(15-17) Cold damage to Attacks
+{ Prefix Modifier "Arcing" (Tier: 4) }
+Adds 2(1-2) to 39(33-40) Lightning damage to Attacks
+{ Fractured Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leech 8.01(8-8.9)% of Physical Attack Damage as Life
+{ Suffix Modifier "of Flexure" (Tier: 1) }
+Gain Deflection Rating equal to 22(21-23)% of Evasion Rating
+{ Desecrated Suffix Modifier "of the Ice" (Tier: 2) }
++38(36-40)% to Cold Resistance
+--------
+Fractured Item

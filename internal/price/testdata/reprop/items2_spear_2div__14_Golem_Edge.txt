@@ -1,0 +1,28 @@
+Item Class: Spears
+Rarity: Rare
+Golem Edge
+Akoyan Spear
+--------
+Physical Damage: 82-156 (augmented)
+Fire Damage: 40-62 (fire)
+Critical Hit Chance: 7.50%
+Attacks per Second: 1.55
+--------
+Requires: Level 78, 50 Str, 127 Dex, 90 Int
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+Strikes are Ancestrally Boosted, no more than once every 6 seconds
+--------
+{ Prefix Modifier "Dictator's" (Tier: 1) }
+75(75-79)% increased Physical Damage
++175(175-200) to Accuracy Rating
+{ Prefix Modifier "Honed" (Tier: 6) }
+Adds 10(8-12) to 20(14-21) Physical Damage
+{ Prefix Modifier "Incinerating" (Tier: 4) }
+Adds 40(35-44) to 62(56-71) Fire Damage
+{ Suffix Modifier "of the Bear" (Tier: 6) }
++16(13-16) to Strength
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit

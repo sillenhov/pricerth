@@ -1,0 +1,30 @@
+Item Class: Crossbows
+Rarity: Rare
+Vengeance Core
+Desolate Crossbow
+--------
+Physical Damage: 28-113
+Cold Damage: 30-54 (cold)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.55
+Reload Time: 1.00
+--------
+Requires: Level 75, 89 Str, 89 Dex
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+25(15-25)% increased Cooldown Recovery Rate
+--------
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 30(29-40) to 54(45-61) Cold Damage
+{ Prefix Modifier "Steady" (Tier: 5) }
++199(168-236) to Accuracy Rating
+{ Prefix Modifier "Devastating" (Tier: 1) }
+132(120-139)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Fury" (Tier: 3) }
++18(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of the Marksman" (Tier: 2) }
++4 to Level of all Projectile Skills
+{ Suffix Modifier "of the Arid" (Tier: 3) }
+Leeches 6.8(6-6.9)% of Physical Damage as Mana

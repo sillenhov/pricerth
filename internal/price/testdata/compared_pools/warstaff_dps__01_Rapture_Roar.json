@@ -1,0 +1,111 @@
+{
+ "source": "eval_t15pre",
+ "file": "warstaff_dps__01_Rapture_Roar.txt",
+ "class": "Quarterstaves",
+ "fate": "sold",
+ "ask_divine": 0.06493506493506493,
+ "now": "2026-12-16T10:01:20Z",
+ "saved_estimate_divine": 263.74419870895724,
+ "saved_confidence": "low",
+ "listings": [
+  {
+   "divine": 10,
+   "status": "used",
+   "deficit": 0.5,
+   "surplus": 6.586116405580578,
+   "extra": 1.2,
+   "units": 18.3,
+   "indexed": "2026-12-16T08:54:41Z"
+  },
+  {
+   "divine": 35,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 1.7710309443127064,
+   "extra": 0,
+   "units": 16.7,
+   "indexed": "2026-12-16T08:38:32Z"
+  },
+  {
+   "divine": 50,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 6.390863019944342,
+   "extra": 2.625,
+   "units": 19.475,
+   "indexed": "2026-12-16T07:35:19Z"
+  },
+  {
+   "divine": 90,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 3.710782117538728,
+   "extra": 2,
+   "units": 19,
+   "indexed": "2026-12-16T08:30:23Z"
+  },
+  {
+   "divine": 90,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 3.097294092035088,
+   "extra": 2.4,
+   "units": 19.25,
+   "indexed": "2026-12-16T09:51:20Z"
+  },
+  {
+   "divine": 100,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 3.461321221655408,
+   "extra": 2.5,
+   "units": 19.35,
+   "indexed": "2026-12-16T06:24:48Z"
+  },
+  {
+   "divine": 110,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 3.659581412890944,
+   "extra": 1,
+   "units": 18,
+   "indexed": "2026-12-16T07:57:55Z"
+  },
+  {
+   "divine": 140,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 3.5241449174618946,
+   "extra": 0.5,
+   "units": 17.5,
+   "indexed": "2026-12-16T07:57:55Z"
+  },
+  {
+   "divine": 199,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 6.908709215630667,
+   "extra": 2.4,
+   "units": 19.25,
+   "indexed": "2026-12-16T07:18:34Z"
+  },
+  {
+   "divine": 228,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 5.955291272429012,
+   "extra": 2,
+   "units": 19,
+   "indexed": "2026-12-16T07:42:42Z"
+  },
+  {
+   "divine": 301,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 1.3938200338099822,
+   "extra": 0.85,
+   "units": 17.55,
+   "indexed": "2026-12-16T07:58:20Z"
+  }
+ ]
+}

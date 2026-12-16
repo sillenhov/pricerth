@@ -1,0 +1,29 @@
+Item Class: Spears
+Rarity: Rare
+Foe Edge
+Striking Spear
+--------
+Physical Damage: 37-84 (augmented)
+Lightning Damage: 16-108 (lightning)
+Critical Hit Chance: 7.00% (augmented)
+Attacks per Second: 1.79 (augmented)
+--------
+Requires: Level 58, 32 Str, 80 Dex
+--------
+Item Level: 70
+--------
+{ Implicit Modifier }
++20 to Spirit
+--------
+{ Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 24(16-24) to 31(28-42) Physical Damage
+{ Prefix Modifier "Sparking" (Tier: 6) }
+Adds 3(1-3) to 55(55-60) Lightning Damage
+{ Desecrated Prefix Modifier "Kurgal's" (Tier: 1) }
+Projectiles have 29(25-35)% chance to Chain an additional time from terrain
+{ Suffix Modifier "of Renown" (Tier: 5) }
+15(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Gladiator" (Tier: 2) }
+Causes 65(61-70)% increased Stun Buildup
+{ Suffix Modifier "of Calamity" (Tier: 3) }
+40(37-46)% increased Critical Hit Chance

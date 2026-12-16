@@ -1,0 +1,36 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Woe Batter
+Ironwood Greathammer
+--------
+Quality: +20% (augmented)
+Physical Damage: 326-609 (augmented)
+Fire Damage: 43-65 (fire)
+Critical Hit Chance: 7.30% (augmented)
+Attacks per Second: 1.05
+--------
+Requires: Level 77, 163 Str
+--------
+Sockets: S S 
+--------
+Item Level: 77
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Causes 47(30-50)% increased Stun Buildup
+--------
+{ Prefix Modifier "Conqueror's" (Tier: 3) }
+62(55-64)% increased Physical Damage
++135(124-149) to Accuracy Rating
+{ Prefix Modifier "Vicious" (Tier: 5) }
+104(85-109)% increased Physical Damage
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 43(36-49) to 65(54-74) Fire Damage
+{ Suffix Modifier "of the Lion" (Tier: 5) }
++17(17-20) to Strength
+{ Suffix Modifier "of Regrowth" (Tier: 2) }
+Grants 4 Life per Enemy Hit
+{ Suffix Modifier "of Calamity" (Tier: 3) }
+46(37-46)% increased Critical Hit Chance

@@ -1,0 +1,24 @@
+Item Class: Spears
+Rarity: Rare
+Corruption Edge
+Stalking Spear
+--------
+Physical Damage: 94-159 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.96 (augmented)
+--------
+Requires: Level 77, 50 Str, 127 Dex
+--------
+Item Level: 78
+--------
+{ Implicit Modifier }
+20(15-25)% chance to Maim on Hit
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+101(85-109)% increased Physical Damage
+{ Suffix Modifier "of Celebration" (Tier: 1) }
+26(26-28)% increased Attack Speed
+{ Suffix Modifier "of Valour" (Tier: 3) }
+Gain 51(41-53) Life per enemy killed
+{ Suffix Modifier "of the Combatant" (Tier: 3) }
+Causes 60(51-60)% increased Stun Buildup

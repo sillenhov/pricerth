@@ -1,0 +1,25 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Rapture Ram
+Tawhoan Greatclub
+--------
+Physical Damage: 103-140
+Elemental Damage: 58-99, 4-132 (cold)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.10
+--------
+Requires: Level 78, 163 Str
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+Warcries Empower an additional Attack
+--------
+{ Prefix Modifier "Polar" (Tier: 3) }
+Adds 58(55-74) to 99(84-111) Cold Damage
+{ Prefix Modifier "Shocking" (Tier: 4) }
+Adds 4(1-8) to 132(117-149) Lightning Damage
+{ Prefix Modifier "Overpowering" (Tier: 2) }
+111(100-119)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.61(7-7.9)% of Physical Damage as Mana

@@ -1,0 +1,22 @@
+Item Class: Gloves
+Rarity: Rare
+Mind Clutches
+Elegant Wraps
+--------
+Evasion Rating: 85
+Energy Shield: 26
+--------
+Requires: Level 70, 48 Dex, 48 Int
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Icy" (Tier: 7) }
+Adds 6(5-6) to 11(9-11) Cold damage to Attacks
+{ Prefix Modifier "Rotund" (Tier: 3) }
++102(100-119) to maximum Life
+{ Prefix Modifier "Azure" (Tier: 7) }
++27(25-34) to maximum Mana
+{ Suffix Modifier "of Plunder" (Tier: 3) }
+6(6-10)% increased Rarity of Items found
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed

@@ -1,0 +1,24 @@
+Item Class: Spears
+Rarity: Rare
+Ghoul Edge
+Soaring Spear
+--------
+Physical Damage: 105-197 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.98 (augmented)
+--------
+Requires: Level 70, 41 Str, 115 Dex
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+138(135-154)% increased Physical Damage
+{ Prefix Modifier "Champion's" (Tier: 4) }
+47(45-54)% increased Physical Damage
++108(98-123) to Accuracy Rating
+{ Suffix Modifier "of Infamy" (Tier: 2) }
+24(23-25)% increased Attack Speed
+{ Suffix Modifier "of Conflict" (Tier: 3) }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of the Desperate" (Tier: 1) }
+Leeches 8.89(8-8.9)% of Physical Damage as Mana

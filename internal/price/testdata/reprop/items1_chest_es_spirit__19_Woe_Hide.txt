@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Woe Hide
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 761 (augmented)
+--------
+Requires: Level 65, 78 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Incandescent" (Tier: 2) }
++88(81-90) to maximum Energy Shield
+{ Prefix Modifier "Countess'" (Tier: 4) }
++48(47-50) to Spirit
+{ Desecrated Prefix Modifier "Unfaltering" (Tier: 1) }
+109(101-110)% increased Energy Shield
+{ Fractured Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Fractured Suffix Modifier "of Immortality" (Tier: 2) }
+29.2(29.1-33) Life Regeneration per second
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance
+--------
+Fractured Item

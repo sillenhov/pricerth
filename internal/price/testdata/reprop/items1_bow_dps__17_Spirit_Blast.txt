@@ -1,0 +1,35 @@
+Item Class: Bows
+Rarity: Rare
+Spirit Blast
+Warmonger Bow
+--------
+Quality: +12% (augmented)
+Physical Damage: 238-371 (augmented)
+Fire Damage: 43-56 (fire)
+Critical Hit Chance: 7.90% (augmented)
+Attacks per Second: 1.38 (augmented)
+--------
+Requires: Level 77, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 78
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Incinerating" (Tier: 4) }
+Adds 43(35-44) to 56(56-71) Fire Damage
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+133(110-134)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 23(16-24) to 39(28-42) Physical Damage
+{ Suffix Modifier "of Devouring" (Tier: 2) }
+Gain 29(28-35) Mana per enemy killed
+{ Suffix Modifier "of Unmaking" (Tier: 1) }
+58(57-66)% increased Critical Hit Chance
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+15(12-18)% increased Attack Speed
+Companions have 17(12-18)% increased Attack Speed
+--------
+Fractured Item

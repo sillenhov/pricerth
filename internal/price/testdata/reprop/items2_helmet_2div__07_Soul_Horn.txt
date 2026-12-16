@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Soul Horn
+Sorcerous Tiara
+--------
+Energy Shield: 126 (augmented)
+--------
+Requires: Level 70, 99 Int
+--------
+Item Level: 76
+--------
+{ Prefix Modifier "Celestial" (Tier: 3) }
+30(27-32)% increased Energy Shield
++21(21-26) to maximum Mana
+{ Prefix Modifier "Virile" (Tier: 3) }
++123(120-139) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Narwhal" (Tier: 6) }
++18(16-20)% to Cold Resistance

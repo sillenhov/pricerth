@@ -1,0 +1,138 @@
+{
+ "source": "after_r11",
+ "file": "warstaff_600__01_Bramble_Cry.txt",
+ "class": "Quarterstaves",
+ "fate": "listed",
+ "ask_divine": 0.03105590062111801,
+ "now": "2026-12-16T09:55:18Z",
+ "saved_estimate_divine": 14.56034157557767,
+ "saved_confidence": "low",
+ "listings": [
+  {
+   "divine": 0.4658385093167701,
+   "status": "used",
+   "deficit": 0.6301724137931035,
+   "surplus": 2.9721079896312292,
+   "extra": 0.75,
+   "units": 17.6,
+   "indexed": "2026-12-16T06:40:35Z"
+  },
+  {
+   "divine": 0.5165289256198348,
+   "status": "used",
+   "deficit": 0.6113636363636364,
+   "surplus": 1.7119752231832142,
+   "extra": 1.325,
+   "units": 18.25,
+   "indexed": "2026-12-15T15:21:23Z"
+  },
+  {
+   "divine": 0.5165289256198348,
+   "status": "used",
+   "deficit": 0.6060344827586208,
+   "surplus": 2.897641282524119,
+   "extra": 1.175,
+   "units": 18.025,
+   "indexed": "2026-12-15T09:03:31Z"
+  },
+  {
+   "divine": 1,
+   "status": "used",
+   "deficit": 0.622159090909091,
+   "surplus": 3.009593939839718,
+   "extra": 0.625,
+   "units": 17.55,
+   "indexed": "2026-12-16T07:18:18Z"
+  },
+  {
+   "divine": 1,
+   "status": "used",
+   "deficit": 0.6806818181818183,
+   "surplus": 2.3321503755354605,
+   "extra": 0.4,
+   "units": 17.25,
+   "indexed": "2026-12-15T20:39:34Z"
+  },
+  {
+   "divine": 1,
+   "status": "used",
+   "deficit": 0.6162617554858936,
+   "surplus": 1.476472520450613,
+   "extra": 0.75,
+   "units": 17.525000000000002,
+   "indexed": "2026-12-15T04:17:22Z"
+  },
+  {
+   "divine": 3,
+   "status": "used",
+   "deficit": 0.8218908037305681,
+   "surplus": 2.4428879310344827,
+   "extra": 2.4,
+   "units": 19.25,
+   "indexed": "2026-12-16T03:26:47Z"
+  },
+  {
+   "divine": 4,
+   "status": "used",
+   "deficit": 0.6261363636363638,
+   "surplus": 1.962002891731098,
+   "extra": 0.4,
+   "units": 17.325,
+   "indexed": "2026-12-16T09:45:18Z"
+  },
+  {
+   "divine": 5,
+   "status": "used",
+   "deficit": 0.6000000000000001,
+   "surplus": 1.324256681243909,
+   "extra": 0,
+   "units": 16.925,
+   "indexed": "2026-12-15T14:51:13Z"
+  },
+  {
+   "divine": 8,
+   "status": "used",
+   "deficit": 0.6448863636363638,
+   "surplus": 2.6702488468410146,
+   "extra": 1.1,
+   "units": 17.875,
+   "indexed": "2026-12-15T23:22:42Z"
+  },
+  {
+   "divine": 11,
+   "status": "used",
+   "deficit": 0.6000000000000001,
+   "surplus": 6.805609766077694,
+   "extra": 0.4,
+   "units": 17.4,
+   "indexed": "2026-12-16T08:13:40Z"
+  },
+  {
+   "divine": 13,
+   "status": "used",
+   "deficit": 0.35228591285863975,
+   "surplus": 0.3456504702194356,
+   "extra": 0.225,
+   "units": 17.750000000000004,
+   "indexed": "2026-12-15T09:12:55Z"
+  },
+  {
+   "divine": 15,
+   "status": "used",
+   "deficit": 0.6060344827586208,
+   "surplus": 3.4398913572706977,
+   "extra": 0.4,
+   "units": 17.25,
+   "indexed": "2026-12-16T09:18:20Z"
+  },
+  {
+   "divine": 16,
+   "status": "used",
+   "deficit": 0.6177507836990597,
+   "surplus": 6.829521937950454,
+   "extra": 2.4,
+   "units": 19.175,
+   "indexed": "2026-12-16T07:26:29Z"
+  }
+ ]
+}

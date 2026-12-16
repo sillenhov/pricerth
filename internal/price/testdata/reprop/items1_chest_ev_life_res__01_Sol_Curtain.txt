@@ -1,0 +1,25 @@
+Item Class: Body Armours
+Rarity: Rare
+Sol Curtain
+Corsair Coat
+--------
+Quality: +5% (augmented)
+Evasion Rating: 1090 (augmented)
+--------
+Requires: Level 80, 121 Dex
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+5% increased Movement Speed
+--------
+{ Prefix Modifier "Phased" (Tier: 6) }
++129(117-146) to Evasion Rating
+{ Prefix Modifier "Phantasm's" (Tier: 4) }
+79(68-79)% increased Evasion Rating
+{ Prefix Modifier "Fecund" (Tier: 4) }
++173(160-179) to maximum Life
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++36(36-40)% to Cold Resistance
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++25(21-25)% to Lightning Resistance

@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Loath Ward
+Goliath Greathelm
+--------
+Armour: 293
+--------
+Requires: Level 58, 82 Str
+--------
+Item Level: 60
+--------
+{ Prefix Modifier "Rotund" (Tier: 4) }
++118(100-119) to maximum Life
+{ Suffix Modifier "of Shining" (Tier: 3) }
++11(10-20) to Accuracy Rating
+5% increased Light Radius
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Squall" (Tier: 7) }
++13(11-15)% to Lightning Resistance

@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Rage Crest
+Cryptic Helm
+--------
+Armour: 333 (augmented)
+Evasion Rating: 303 (augmented)
+--------
+Requires: Level 70, 54 Str, 54 Dex
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Duelist's" (Tier: 3) }
+77(68-79)% increased Armour and Evasion
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++35(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++40(36-40)% to Lightning Resistance

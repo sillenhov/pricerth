@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Horror Clutches
+Grim Gloves
+--------
+Energy Shield: 74 (augmented)
+--------
+Requires: Level 65, 80 Int
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Fearless" (Tier: 4) }
+64(56-67)% increased Energy Shield
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 10(6-10) to 12(12-17) Physical Damage to Attacks
+{ Prefix Modifier "Stalwart" (Tier: 6) }
++51(40-59) to maximum Life
+{ Suffix Modifier "of Calamity" (Tier: 2) }
+27(25-29)% increased Critical Hit Chance
+{ Suffix Modifier "of Ease" (Tier: 3) }
+9(8-10)% increased Attack Speed
+{ Suffix Modifier "of the Pupil" (Tier: 8) }
++7(5-8) to Intelligence

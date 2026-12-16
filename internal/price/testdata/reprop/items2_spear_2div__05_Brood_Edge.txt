@@ -1,0 +1,27 @@
+Item Class: Spears
+Rarity: Rare
+Brood Edge
+Akoyan Spear
+--------
+Physical Damage: 94-175 (augmented)
+Critical Hit Chance: 9.97% (augmented)
+Attacks per Second: 1.88 (augmented)
+--------
+Requires: Level 78, 50 Str, 127 Dex, 90 Int
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Strikes are Ancestrally Boosted, no more than once every 6 seconds
+--------
+{ Prefix Modifier "Mercenary's" (Tier: 5) }
+37(35-44)% increased Physical Damage
++76(73-97) to Accuracy Rating
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+116(110-134)% increased Physical Damage
+{ Suffix Modifier "of Fame" (Tier: 3) }
+21(20-22)% increased Attack Speed
+{ Suffix Modifier "of the Jaguar" (Tier: 2) }
++30(28-30) to Dexterity
+{ Suffix Modifier "of Disaster" (Tier: 4) }
+33(27-36)% increased Critical Hit Chance

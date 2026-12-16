@@ -1,0 +1,20 @@
+Item Class: Boots
+Rarity: Rare
+Brood Trail
+Velour Shoes
+--------
+Evasion Rating: 189 (augmented)
+Energy Shield: 59 (augmented)
+--------
+Requires: Level 65, 40 Dex, 40 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Hellion's" (Tier: 1) }
+35% increased Movement Speed
+{ Prefix Modifier "Unreal" (Tier: 2) }
+85(80-91)% increased Evasion and Energy Shield
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++153(140-159) to maximum Life
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++36(36-40)% to Lightning Resistance

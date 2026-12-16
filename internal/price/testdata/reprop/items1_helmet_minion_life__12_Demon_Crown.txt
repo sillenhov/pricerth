@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Demon Crown
+Warmonger Greathelm
+--------
+Armour: 374 (augmented)
+--------
+Requires: Level 65, 91 Str
+--------
+Item Level: 76
+--------
+{ Prefix Modifier "Lobster's" (Tier: 5) }
+15(14-20)% increased Armour
++18(11-19) to maximum Life
+{ Prefix Modifier "Stout" (Tier: 6) }
++75(60-79) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Hydra" (Tier: 4) }
+8(6.1-9) Life Regeneration per second

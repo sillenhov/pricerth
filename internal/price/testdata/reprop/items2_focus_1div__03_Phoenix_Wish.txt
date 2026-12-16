@@ -1,0 +1,26 @@
+Item Class: Foci
+Rarity: Rare
+Phoenix Wish
+Runed Focus
+--------
+Energy Shield: 50 (augmented)
+--------
+Requires: Level 45, 64 Int
+--------
+Sockets: S 
+--------
+Item Level: 47
+--------
+{ Prefix Modifier "Serene" (Tier: 5) }
+20(14-20)% increased Energy Shield
++16(9-16) to maximum Mana
+{ Prefix Modifier "Apprentice's" (Tier: 5) }
+12(10-12)% more Spell Damage
+{ Prefix Modifier "Mage's" (Tier: 1) }
++1 to Level of all Spell Skills
+{ Suffix Modifier "of the Pupil" (Tier: 8) }
++5(5-8) to Intelligence
+{ Suffix Modifier "of the Narwhal" (Tier: 6) }
++20(16-20)% to Cold Resistance
+{ Suffix Modifier "of the Squall" (Tier: 7) }
++11(11-15)% to Lightning Resistance

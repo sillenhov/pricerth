@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Phoenix Suit
+Falconer's Jacket
+--------
+Evasion Rating: 874 (augmented)
+Energy Shield: 270 (augmented)
+--------
+Requires: Level 75, 67 Dex, 67 Int
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+5% increased Movement Speed
+--------
+{ Prefix Modifier "Eidolon's" (Tier: 3) }
++108(95-119) to Evasion Rating
++34(30-36) to maximum Energy Shield
+{ Prefix Modifier "Stalker's" (Tier: 1) }
++45(40-50) to Evasion Rating
++14(13-15) to maximum Energy Shield
+41(39-42)% increased Evasion and Energy Shield
+{ Prefix Modifier "Evanescent" (Tier: 4) }
+77(68-79)% increased Evasion and Energy Shield
+{ Suffix Modifier "of Banishment" (Tier: 5) }
++9(8-11)% to Chaos Resistance
+{ Suffix Modifier "of Flexure" (Tier: 2) }
+Gain Deflection Rating equal to 22(21-23)% of Evasion Rating
+{ Suffix Modifier "of Granite Skin" (Tier: 5) }
++104(98-124) to Stun Threshold

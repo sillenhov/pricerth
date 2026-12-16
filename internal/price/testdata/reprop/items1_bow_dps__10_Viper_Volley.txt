@@ -1,0 +1,38 @@
+Item Class: Bows
+Rarity: Rare
+Viper Volley
+Obliterator Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 262-452 (augmented)
+Cold Damage: 25-39 (cold)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.30 (augmented)
+--------
+Requires: Level 78, 105 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Bow Rain Skills fire 50% increased number of Projectiles
+--------
+{ Prefix Modifier "Tyrannical" (Tier: 2) }
+163(155-169)% increased Physical Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 25(22-29) to 39(34-44) Cold Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 24(16-24) to 35(28-42) Physical Damage
+{ Fractured Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Leopard" (Tier: 3) }
++27(25-27) to Dexterity
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+13(12-18)% increased Attack Speed
+Companions have 17(12-18)% increased Attack Speed
+--------
+Fractured Item

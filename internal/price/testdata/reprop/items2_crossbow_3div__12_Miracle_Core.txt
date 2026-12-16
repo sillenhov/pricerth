@@ -1,0 +1,25 @@
+Item Class: Crossbows
+Rarity: Rare
+Miracle Core
+Desolate Crossbow
+--------
+Physical Damage: 72-199 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.81 (augmented)
+Reload Time: 0.85 (augmented)
+--------
+Requires: Level 75, 89 Str, 89 Dex
+--------
+Item Level: 83
+--------
+{ Implicit Modifier }
+22(15-25)% increased Cooldown Recovery Rate
+--------
+{ Prefix Modifier "Flaring" (Tier: 1) }
+Adds 44(34-51) to 86(58-86) Physical Damage
+{ Suffix Modifier "of Acclaim" (Tier: 1) }
+17(17-19)% increased Attack Speed
+{ Suffix Modifier "of the Leviathan" (Tier: 2) }
++29(28-30) to Strength
+{ Desecrated Suffix Modifier "of the Fletcher" (Tier: 4) }
++2 to Level of all Projectile Skills

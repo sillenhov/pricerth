@@ -1,0 +1,27 @@
+Item Class: Spears
+Rarity: Rare
+Damnation Edge
+Guardian Spear
+--------
+Physical Damage: 55-115 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.55
+--------
+Requires: Level 75, 50 Str, 127 Dex
+--------
+Item Level: 77
+--------
+{ Implicit Modifier }
+Prevent +5(3-7)% of Damage from Deflected Hits
+--------
+{ Prefix Modifier "Champion's" (Tier: 4) }
+46(45-54)% increased Physical Damage
++105(98-123) to Accuracy Rating
+{ Prefix Modifier "Ranger's" (Tier: 2) }
++374(347-450) to Accuracy Rating
+{ Suffix Modifier "of Fury" (Tier: 3) }
++17(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of the Sharpshooter" (Tier: 3) }
++2 to Level of all Projectile Skills
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.41(7-7.9)% of Physical Damage as Mana

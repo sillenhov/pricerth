@@ -1,0 +1,25 @@
+Item Class: Boots
+Rarity: Rare
+Skull Spur
+Charmed Shoes
+--------
+Evasion Rating: 224 (augmented)
+Energy Shield: 68 (augmented)
+--------
+Requires: Level 70, 38 Dex, 38 Int
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Ephemeral" (Tier: 4) }
+64(56-67)% increased Evasion and Energy Shield
+{ Prefix Modifier "Intuitive" (Tier: 6) }
+11(6-13)% increased Evasion and Energy Shield
++11(8-13) to Stun Threshold
+{ Suffix Modifier "of the Talented" (Tier: 3) }
+25% reduced Attribute Requirements
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++34(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++35(31-35)% to Lightning Resistance

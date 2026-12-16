@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Cataclysm Suit
+Vile Robe
+--------
+Quality: +17% (augmented)
+Energy Shield: 695 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++94(91-96) to maximum Energy Shield
+{ Prefix Modifier "Indomitable" (Tier: 3) }
+88(80-91)% increased Energy Shield
+{ Prefix Modifier "Duchess'" (Tier: 3) }
++51(51-53) to Spirit
+{ Fractured Suffix Modifier "of Recuperation" (Tier: 4) }
+22.5(18.1-23) Life Regeneration per second
+{ Fractured Suffix Modifier "of Corundum Skin" (Tier: 2) }
++215(207-253) to Stun Threshold
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
++15(13-17)% to Fire and Chaos Resistances
+--------
+Fractured Item

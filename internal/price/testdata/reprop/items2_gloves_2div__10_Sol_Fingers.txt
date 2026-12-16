@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Sol Fingers
+Polished Bracers
+--------
+Evasion Rating: 270 (augmented)
+--------
+Requires: Level 80, 101 Dex
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Polar" (Tier: 2) }
+Adds 16(16-20) to 29(25-31) Cold damage to Attacks
+{ Prefix Modifier "Gentian" (Tier: 2) }
++95(90-104) to maximum Mana
+{ Desecrated Prefix Modifier "Wraith's" (Tier: 4) }
+59(56-67)% increased Evasion Rating
+{ Suffix Modifier "of the Drake" (Tier: 6) }
++19(16-20)% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++39(36-40)% to Cold Resistance
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++22(21-25)% to Lightning Resistance

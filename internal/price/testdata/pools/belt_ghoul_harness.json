@@ -1,0 +1,6597 @@
+{
+ "Name": "belt_ghoul_harness",
+ "Class": "Belts",
+ "Mine": {
+  "Name": "Ghoul Harness",
+  "BaseType": "Double Belt",
+  "Rarity": "Rare",
+  "ItemLevel": 79,
+  "Quality": 0,
+  "Corrupted": false,
+  "Props": null,
+  "Mods": [
+   {
+    "Text": "Has 1 Charm Slot",
+    "Domain": "implicit",
+    "StatID": "implicit.stat_1416292992",
+    "Value": 1,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "26% increased Charm Charges gained",
+    "Domain": "implicit",
+    "StatID": "implicit.stat_3585532255",
+    "Value": 26,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "+14 to Armour",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_809229260",
+    "Value": 14,
+    "Tier": "P10",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+146 to maximum Life",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3299347043",
+    "Value": 146,
+    "Tier": "P2",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+28% to Lightning Resistance",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_1671376347",
+    "Value": 28,
+    "Tier": "S4",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "30% increased Charm Charges gained",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3585532255",
+    "Value": 30,
+    "Tier": "S2",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "+34% to Cold Resistance",
+    "Domain": "crafted",
+    "StatID": "crafted.stat_4220027924",
+    "Value": 34,
+    "Tier": "S3",
+    "Role": 0,
+    "Affix": "S"
+   }
+  ],
+  "OpenPrefixes": 1,
+  "OpenSuffixes": 0,
+  "SlotsKnown": true,
+  "OpenSlotValue": 0.5
+ },
+ "Listings": [
+  {
+   "ID": "1e29da776cab928e",
+   "Amount": 17,
+   "Currency": "chaos",
+   "Divine": 0.551411,
+   "AgeHours": 7.5,
+   "Search": "exact",
+   "Item": {
+    "Name": "Empyrean Trap",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+255 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 255,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+147 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 147,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "57 to 84 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 70.5,
+      "Tier": "P3",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f5e7709a0100528a",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 1.55,
+   "Search": "exact",
+   "Item": {
+    "Name": "Soul Thread",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+143 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 143,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 44,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "39% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 39,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "24 to 41 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 32.5,
+      "Tier": "P4",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "36c72fe19513d757",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 8.35,
+   "Search": "exact",
+   "Item": {
+    "Name": "Damnation Trap",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+153 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 153,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 32,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 32,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+30% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 30,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d945f221519cbb28",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 6.14,
+   "Search": "exact",
+   "Item": {
+    "Name": "Pandemonium Lock",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+153 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 153,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "36% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 36,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "c44ec411b122168e",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 33.29,
+   "Search": "totals",
+   "Item": {
+    "Name": "Tempest Bond",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "21% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+133 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 133,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "35% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "68b3dbb980b2bc76",
+   "Amount": 7,
+   "Currency": "chaos",
+   "Divine": 0.227052,
+   "AgeHours": 0.11,
+   "Search": "totals",
+   "Item": {
+    "Name": "Blight Cord",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+183 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 183,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+155 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 155,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+22% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 22,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2302cae5a9593602",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 34.24,
+   "Search": "totals",
+   "Item": {
+    "Name": "Behemoth Bond",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "21% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+158 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 158,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+31 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 31,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29 to 49 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 39,
+      "Tier": "P4",
+      "Role": 2,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "dee083f3fe4c5aa3",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 9.43,
+   "Search": "totals",
+   "Item": {
+    "Name": "Tempest Clasp",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+132 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 132,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "34% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 34,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1e934d00f8ebd9fb",
+   "Amount": 15,
+   "Currency": "chaos",
+   "Divine": 0.486539,
+   "AgeHours": 1.7,
+   "Search": "totals",
+   "Item": {
+    "Name": "Mind Harness",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "24% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+296 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 296,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+134 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 134,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "8% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 8,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+36% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "43389ca14b55a197",
+   "Amount": 15,
+   "Currency": "chaos",
+   "Divine": 0.486539,
+   "AgeHours": 1.78,
+   "Search": "totals",
+   "Item": {
+    "Name": "Pain Twine",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 83,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+161 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 161,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 25,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 26,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+23% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+41% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 41,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "68bdb9b67407ec57",
+   "Amount": 20,
+   "Currency": "chaos",
+   "Divine": 0.648719,
+   "AgeHours": 39.58,
+   "Search": "totals",
+   "Item": {
+    "Name": "Phoenix Tether",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "21% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+142 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 142,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "10% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 10,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32 to 40 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 36,
+      "Tier": "P4",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b3f09c8bff710e67",
+   "Amount": 25,
+   "Currency": "chaos",
+   "Divine": 0.810898,
+   "AgeHours": 5.78,
+   "Search": "totals",
+   "Item": {
+    "Name": "Behemoth Leash",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "26% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+146 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 146,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 29,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0036a83ec487c002",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 34.65,
+   "Search": "totals",
+   "Item": {
+    "Name": "Golem Leash",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+174 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 174,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+27% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "31% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 31,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "48756abd2023ae95",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 11.94,
+   "Search": "totals",
+   "Item": {
+    "Name": "Apocalypse Bond",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "23% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+76 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 76,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+164 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 164,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+32% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Flasks gain 0.47 charges per Second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_731781020",
+      "Value": 0.47,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e4f370eb1a694970",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 27.34,
+   "Search": "totals",
+   "Item": {
+    "Name": "Pandemonium Shackle",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+172 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 172,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "14% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 14,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "125 to 161 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 143,
+      "Tier": "P1",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "058912c6a2446201",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 24.86,
+   "Search": "totals",
+   "Item": {
+    "Name": "Maelström Twine",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+159 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 159,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "31% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 31,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+25% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+36% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 36,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "2 to 4 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 3,
+      "Tier": "P7",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "cf5548d00204794c",
+   "Amount": 1,
+   "Currency": "divine",
+   "Divine": 1,
+   "AgeHours": 2.71,
+   "Search": "totals",
+   "Item": {
+    "Name": "Dire Bind",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "25% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+153 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 153,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 33,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "38% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 38,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3349abfd4f4d6e72",
+   "Amount": 44,
+   "Currency": "chaos",
+   "Divine": 1.427181,
+   "AgeHours": 30.57,
+   "Search": "totals",
+   "Item": {
+    "Name": "Soul Twine",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+249 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 249,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+136 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 136,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+40% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9c9c99da5b48612e",
+   "Amount": 45,
+   "Currency": "chaos",
+   "Divine": 1.459617,
+   "AgeHours": 11.89,
+   "Search": "totals",
+   "Item": {
+    "Name": "Glyph Shackle",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "31% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3585532255",
+      "Value": 31,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+126 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 126,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+177 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 177,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "24 to 45 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 34.5,
+      "Tier": "P4",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8142c8047811b45a",
+   "Amount": 2,
+   "Currency": "divine",
+   "Divine": 2,
+   "AgeHours": 36.73,
+   "Search": "totals",
+   "Item": {
+    "Name": "Brimstone Shackle",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "28% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+207 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 207,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+165 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 165,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 33,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "31% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 31,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "fe0b4983d4d68371",
+   "Amount": 2,
+   "Currency": "chaos",
+   "Divine": 0.064872,
+   "AgeHours": 3.02,
+   "Search": "any base",
+   "Item": {
+    "Name": "Corruption Lash",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.3 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.3,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+139 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 139,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+59 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 59,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+18% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 18,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "83f4d114d5b264f2",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 3.58,
+   "Search": "any base",
+   "Item": {
+    "Name": "Skull Trap",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+29 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 29,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+160 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 160,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "34% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 34,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 24,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "fe831266a384f6d8",
+   "Amount": 3,
+   "Currency": "chaos",
+   "Divine": 0.097308,
+   "AgeHours": 0.82,
+   "Search": "any base",
+   "Item": {
+    "Name": "Victory Clasp",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "20% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+152 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 152,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+95 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 95,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+22% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 22,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "35% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "fc60fb1f3b343049",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 4.53,
+   "Search": "any base",
+   "Item": {
+    "Name": "Dusk Bond",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.25 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+135 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 135,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 18,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "35% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8a5eecc5f8d2716c",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 0.0,
+   "Search": "any base",
+   "Item": {
+    "Name": "Brimstone Thread",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+137 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 137,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 33,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "9% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 9,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "3333ece94e476b75",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 3.64,
+   "Search": "any base",
+   "Item": {
+    "Name": "Armageddon Thread",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 84,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "16% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 16,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+142 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 142,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+42% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 42,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+18% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 18,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "38% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 38,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "114 to 170 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 142,
+      "Tier": "P1",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8b8e777f3240ab34",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 17.3,
+   "Search": "any base",
+   "Item": {
+    "Name": "Vortex Locket",
+    "BaseType": "Rawhide Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "40% increased Life Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_821241191",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+154 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 154,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+28% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 28,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a0321337178a67f7",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 0.14,
+   "Search": "any base",
+   "Item": {
+    "Name": "Cataclysm Twine",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+25 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 25,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+143 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 143,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+32% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "2 to 3 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 2.5,
+      "Tier": "P7",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6d0dc1d6128bb8c4",
+   "Amount": 5,
+   "Currency": "chaos",
+   "Divine": 0.16218,
+   "AgeHours": 8.35,
+   "Search": "any base",
+   "Item": {
+    "Name": "Pain Trap",
+    "BaseType": "Linen Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Mana Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2222186378",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+83 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 83,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+142 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 142,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "38% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 38,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+27% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "65698158ad16d256",
+   "Amount": 6,
+   "Currency": "chaos",
+   "Divine": 0.194616,
+   "AgeHours": 9.76,
+   "Search": "any base",
+   "Item": {
+    "Name": "Maelström Bind",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "18% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 18,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+238 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 238,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+145 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 145,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "55 to 72 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 63.5,
+      "Tier": "P3",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "545c09ed2bf47082",
+   "Amount": 6,
+   "Currency": "chaos",
+   "Divine": 0.194616,
+   "AgeHours": 8.63,
+   "Search": "any base",
+   "Item": {
+    "Name": "Gloom Leash",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+141 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 141,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "7% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 7,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 23,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+37% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 20,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "810f1f43f27de962",
+   "Amount": 7,
+   "Currency": "chaos",
+   "Divine": 0.227052,
+   "AgeHours": 29.62,
+   "Search": "any base",
+   "Item": {
+    "Name": "Dusk Bond",
+    "BaseType": "Mail Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "10% reduced Flask Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_644456512",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+77 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 77,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+149 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 149,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 17,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a4f1cf60125c34fb",
+   "Amount": 9,
+   "Currency": "chaos",
+   "Divine": 0.291923,
+   "AgeHours": 35.55,
+   "Search": "any base",
+   "Item": {
+    "Name": "Hate Girdle",
+    "BaseType": "Ornate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "14% reduced Charm Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1570770415",
+      "Value": 14,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+154 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 154,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 35,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "35% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 35,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "37% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 37,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a64bae84c7d8f3af",
+   "Amount": 9,
+   "Currency": "chaos",
+   "Divine": 0.291923,
+   "AgeHours": 1.19,
+   "Search": "any base",
+   "Item": {
+    "Name": "Oblivion Bind",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+173 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 173,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+73 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 73,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "37% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 37,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "41 to 61 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 51,
+      "Tier": "P3",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "088e7253eec9c159",
+   "Amount": 60,
+   "Currency": "exalted",
+   "Divine": 0.306435,
+   "AgeHours": 8.96,
+   "Search": "any base",
+   "Item": {
+    "Name": "Vortex Clasp",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.33 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.33,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+141 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 141,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+19% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "24 to 52 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 38,
+      "Tier": "P4",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8d2469fbba4666af",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 0.56,
+   "Search": "any base",
+   "Item": {
+    "Name": "Storm Locket",
+    "BaseType": "Plate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+166 to Armour",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_809229260",
+      "Value": 166,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+266 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 266,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+142 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 142,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+18 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 18,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+19% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "40% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 40,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "911fed7d19df7862",
+   "Amount": 10,
+   "Currency": "chaos",
+   "Divine": 0.324359,
+   "AgeHours": 5.78,
+   "Search": "any base",
+   "Item": {
+    "Name": "Honour Shackle",
+    "BaseType": "Linen Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Mana Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2222186378",
+      "Value": 32,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+294 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 294,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+154 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 154,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 19,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3585532255",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f2e6d69a3ced9444",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 12.86,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Entropy Cord",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.28 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+113 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 113,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+15 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 15,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "40% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 40,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Flask Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1836676211",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9d37f16193b93284",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 38.38,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Gloom Clasp",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "19% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 19,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+195 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 195,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+153 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 153,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 15,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8329bd4905fa32d3",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 1.38,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Anarchy Bond",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "25% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+87 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 87,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+143 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 143,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 17,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 25,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "25% increased Flask Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1836676211",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7c32cda2aec31461",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 28.01,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Soul Tether",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+146 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 146,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "6.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 6.4,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+246 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 246,
+      "Tier": "S2",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8946231c4dc4c056",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.03,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Dragon Bind",
+    "BaseType": "Plate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+150 to Armour",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_809229260",
+      "Value": 150,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+212 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 212,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+142 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 142,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "1.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 1.6,
+      "Tier": "S9",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "21% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 21,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "88 to 106 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 97,
+      "Tier": "P2",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "462e2a441e7befcb",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 19.6,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Ambush Clasp",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "16% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 16,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+163 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 163,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 18,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "37% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 37,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d6f10c5551a987c8",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 10.44,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Damnation Locket",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.3 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.3,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+35 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 35,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+164 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 164,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "9% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 9,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "23cdae2a5bb338f6",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 13.13,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Spirit Tether",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+137 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 137,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+227 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 227,
+      "Tier": "S2",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "27f0cbd3a4a20ba6",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 2.86,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Honour Harness",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.28 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+163 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 163,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+83 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 83,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "20% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "27% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2feb6748bcff9aff",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 2.72,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Dire Tether",
+    "BaseType": "Ornate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "10% reduced Charm Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1570770415",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+175 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 175,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+175 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 175,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "26% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 26,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+14% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 14,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "31% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 31,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "12% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 12,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5e1eb09cd7863995",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 3.7,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Pandemonium Snare",
+    "BaseType": "Ornate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "15% reduced Charm Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1570770415",
+      "Value": 15,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+168 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 168,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "18.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 18.8,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+294 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 294,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "c84bb5ad149e6034",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 2.25,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Vortex Girdle",
+    "BaseType": "Rawhide Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "37% increased Life Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_821241191",
+      "Value": 37,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+304 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 304,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+137 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 137,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+15% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 15,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+260 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 260,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "34% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 34,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Flasks gain 0.58 charges per Second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_731781020",
+      "Value": 0.58,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "54d588a71f42da5e",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 82.28,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Havoc Snare",
+    "BaseType": "Rawhide Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Life Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_821241191",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+191 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 191,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+150 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 150,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+81 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 81,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 21,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "30% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% increased Flask Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1836676211",
+      "Value": 18,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7ea9a75569f8373e",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 3.27,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Tempest Cord",
+    "BaseType": "Plate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+150 to Armour",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_809229260",
+      "Value": 150,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+145 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 145,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "40% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 40,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+109 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 109,
+      "Tier": "S5",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "af7723ed3ca74825",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 2.68,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Hypnotic Lash",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+135 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 135,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 21,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+31% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 33,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "75f2231148ff2146",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 25.39,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Loath Bond",
+    "BaseType": "Wide Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "23% increased Flask Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1836676211",
+      "Value": 23,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+149 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 149,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "27% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 27,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+19% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "34% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 34,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Flasks gain 0.47 charges per Second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_731781020",
+      "Value": 0.47,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7d53102f5bbfd1ca",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 47.85,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Rapture Bind",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "22% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+148 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 148,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+79 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 79,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+27% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "40% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 40,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "895cfa61be19356d",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 55.89,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Miracle Bind",
+    "BaseType": "Mail Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "12% reduced Flask Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_644456512",
+      "Value": 12,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+144 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 144,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 17,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+6 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 6,
+      "Tier": "S9",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "2.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 2.9,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "31% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 31,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ec61fde4ca8654df",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 10.68,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Maelström Clasp",
+    "BaseType": "Ornate Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "11% reduced Charm Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1570770415",
+      "Value": 11,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+291 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 291,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+148 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 148,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+68 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 68,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.7 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 17.7,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "35% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8392048b22839d58",
+   "Amount": 2,
+   "Currency": "exalted",
+   "Divine": 0.010215,
+   "AgeHours": 36.24,
+   "Search": "without +62% total Elemental Resistance",
+   "Item": {
+    "Name": "Soul Shackle",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "17% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 17,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+140 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 140,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+115 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 115,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "32% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 32,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "21% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 21,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a5af28fdcfc27c31",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 10.17,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Dusk Bind",
+    "BaseType": "Linen Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "40% increased Mana Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2222186378",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+104 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 104,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+83 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 83,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+29 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 29,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "Flasks gain 0.47 charges per Second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_731781020",
+      "Value": 0.47,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4a5e69d7a6a5a2d1",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 7.12,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Kraken Tether",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.3 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.3,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+127 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 127,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+147 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 147,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 19.3,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+281 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 281,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "e75cb1fbd11e2a36",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 14.71,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Victory Bind",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "19% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 19,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+137 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 137,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+96 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 96,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "35% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 35,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+14 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 14,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "21% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 21,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+42 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 42,
+      "Tier": "S8",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "705eb9fdff356647",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 22.2,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Hate Harness",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "21% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 21,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+143 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 143,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "29% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 29,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "10.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 10.4,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+146 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 146,
+      "Tier": "S4",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "Minions Revive 4% faster",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2639966148",
+      "Value": 4,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Offering Skills have 36% increased Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2957407601",
+      "Value": 36,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "29246d76ae8eaad6",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.77,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Storm Strap",
+    "BaseType": "Heavy Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "27% increased Stun Threshold",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_680068163",
+      "Value": 27,
+      "Tier": "",
+      "Role": 2,
+      "Affix": ""
+     },
+     {
+      "Text": "+97 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 97,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+144 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 144,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+94 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 94,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+19% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 19,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "59e72ddb9b8bcfae",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 24.18,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Vortex Tether",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.27 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+278 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 278,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+156 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 156,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "10.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 10.8,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "47 to 92 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 69.5,
+      "Tier": "P3",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d787cab7c92c8628",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 3.6,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Demon Lock",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.28 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+147 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 147,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "1.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 1.8,
+      "Tier": "S9",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "12% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 12,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f7a9edd53f21bd98",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 17.15,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Storm Cord",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "19% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 19,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+133 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 133,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "22% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 22,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+95 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 95,
+      "Tier": "S6",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "16% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 16,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "014b83980985f39f",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 31.65,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Mind Trap",
+    "BaseType": "Utility Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "20% of Flask Recovery applied Instantly",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_462041840",
+      "Value": 20,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+142 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 142,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "2.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 2.2,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "10% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 10,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Flask Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1836676211",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 2,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ae5d621a7b199e9d",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 10.03,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Phoenix Bond",
+    "BaseType": "Long Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "16% increased Charm Effect Duration",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1389754388",
+      "Value": 16,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+77 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 77,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+118 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 118,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+8% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 8,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "427560153f6690db",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 18.87,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Vortex Strap",
+    "BaseType": "Wide Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "28% increased Flask Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1836676211",
+      "Value": 28,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+153 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 153,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "23% increased Charm Effect Duration",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1389754388",
+      "Value": 23,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "37% increased Flask Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1836676211",
+      "Value": 37,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "86 to 101 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 93.5,
+      "Tier": "P2",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9826a5c6e726c28c",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 0.99,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Plague Harness",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "26% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+298 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 298,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+135 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 135,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 21.3,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 17,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "12% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 12,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "89 to 123 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 106,
+      "Tier": "P2",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0e8b718ed74fc63c",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 1.3,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Blood Trap",
+    "BaseType": "Double Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "25% increased Charm Charges gained",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3585532255",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+171 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 171,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+46 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 46,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+18% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 18,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "6.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 6.4,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d30cd2c9a1c481d3",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 50.12,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Behemoth Girdle",
+    "BaseType": "Linen Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "35% increased Mana Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2222186378",
+      "Value": 35,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+91 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 91,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+11 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 11,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+22 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 22,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "11% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 11,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+241 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 241,
+      "Tier": "S2",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "44 to 68 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 56,
+      "Tier": "P3",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7ea64395ddc9213a",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 42.4,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Damnation Snare",
+    "BaseType": "Heavy Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Stun Threshold",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_680068163",
+      "Value": 30,
+      "Tier": "",
+      "Role": 2,
+      "Affix": ""
+     },
+     {
+      "Text": "+46 to Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_809229260",
+      "Value": 46,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+131 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 131,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 26,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "8% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 8,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6c19407c479510aa",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 4.13,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Golem Cord",
+    "BaseType": "Mail Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "13% reduced Flask Charges used",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_644456512",
+      "Value": 13,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Has 1 Charm Slot",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+161 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 161,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased Flask Life Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_51994685",
+      "Value": 30,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+24 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 24,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+11% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "15% reduced Charm Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1570770415",
+      "Value": 15,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8b26edf1c17f83f4",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 2.97,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "Glyph Snare",
+    "BaseType": "Fine Belt",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Flasks gain 0.3 charges per Second",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_731781020",
+      "Value": 0.3,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+138 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 138,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "39% increased Flask Mana Recovery rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1412217137",
+      "Value": 39,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "22% increased Charm Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3585532255",
+      "Value": 22,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "28% increased Flask Charges gained",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1836676211",
+      "Value": 28,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "57 to 87 Physical Thorns damage",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2881298780",
+      "Value": 72,
+      "Tier": "P3",
+      "Role": 2,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "839ed0ff7e873fd0",
+   "Amount": 1,
+   "Currency": "exalted",
+   "Divine": 0.005107,
+   "AgeHours": 1.99,
+   "Search": "only +146 total maximum Life",
+   "Item": {
+    "Name": "",
+    "BaseType": "Rawhide Belt",
+    "Rarity": "Magic",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Has 2 Charm Slots",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1416292992",
+      "Value": 2,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "34% increased Life Recovery from Flasks",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_821241191",
+      "Value": 34,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+137 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 137,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "20% reduced Flask Charges used",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_644456512",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  }
+ ]
+}

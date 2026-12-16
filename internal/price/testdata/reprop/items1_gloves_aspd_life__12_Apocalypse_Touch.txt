@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Apocalypse Touch
+Elegant Wraps
+--------
+Evasion Rating: 85
+Energy Shield: 26
+--------
+Requires: Level 70, 48 Dex, 48 Int
+--------
+Item Level: 75
+--------
+{ Prefix Modifier "Virile" (Tier: 2) }
++139(120-139) to maximum Life
+{ Prefix Modifier "Opalescent" (Tier: 3) }
++88(80-89) to maximum Mana
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Seal" (Tier: 8) }
++7(6-10)% to Cold Resistance

@@ -1,0 +1,29 @@
+Item Class: Body Armours
+Rarity: Rare
+Dusk Shroud
+Vile Robe
+--------
+Energy Shield: 605 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++93(91-96) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 2) }
+93(92-100)% increased Energy Shield
+{ Prefix Modifier "Countess'" (Tier: 4) }
++49(47-50) to Spirit
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++34(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Recuperation" (Tier: 4) }
+18.4(18.1-23) Life Regeneration per second
+{ Desecrated Suffix Modifier "of Ulaman" (Tier: 1) }
++14(13-17)% to Lightning and Chaos Resistances

@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Chimeric Mantle
+Dastard Armour
+--------
+Quality: +20% (augmented)
+Armour: 1012 (augmented)
+Evasion Rating: 934 (augmented)
+--------
+Requires: Level 65, 67 Str, 67 Dex
+--------
+Item Level: 76
+--------
+{ Implicit Modifier }
++68(60-80) to maximum Life
+--------
+{ Prefix Modifier "Knight's" (Tier: 2) }
++37(33-41) to Armour
++38(30-39) to Evasion Rating
+35(33-38)% increased Armour and Evasion
+{ Prefix Modifier "Legend's" (Tier: 2) }
+96(92-100)% increased Armour and Evasion
+{ Prefix Modifier "Thug's" (Tier: 5) }
+17(14-20)% increased Armour and Evasion
++17(11-19) to maximum Life
+{ Suffix Modifier "of the Narwhal" (Tier: 6) }
++18(16-20)% to Cold Resistance
+{ Suffix Modifier "of Furring" (Tier: 2) }
++41(38-43)% of Armour also applies to Elemental Damage
+{ Desecrated Suffix Modifier "of Ulaman" (Tier: 1) }
++14(13-17)% to Lightning and Chaos Resistances

@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Agony Salvation
+Vile Robe
+--------
+Energy Shield: 603 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Incandescent" (Tier: 2) }
++90(81-90) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 2) }
+95(92-100)% increased Energy Shield
+{ Desecrated Prefix Modifier "Viscountess'" (Tier: 6) }
++40(38-42) to Spirit
+{ Fractured Suffix Modifier "of Convalescence" (Tier: 5) }
+17.9(13.1-18) Life Regeneration per second
+{ Fractured Suffix Modifier "of Adamantite Skin" (Tier: 3) }
++178(164-206) to Stun Threshold
+{ Suffix Modifier "of the Savant" (Tier: 2) }
++29(28-30) to Intelligence
+--------
+Fractured Item

@@ -1,0 +1,38 @@
+Item Class: Spears
+Rarity: Rare
+Tempest Edge
+Crossblade Spear
+--------
+Quality: +20% (augmented)
+Physical Damage: 112-233 (augmented)
+Fire Damage: 28-46 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.77 (augmented)
+--------
+Requires: Level 52, 26 Str, 63 Dex
+--------
+Sockets: S 
+--------
+Item Level: 60
+--------
+18% increased Physical Damage (rune)
+Bonded: 20% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Prevent +3(3-7)% of Damage from Deflected Hits
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+148(135-154)% increased Physical Damage
+{ Prefix Modifier "Honed" (Tier: 6) }
+Adds 9(8-12) to 20(14-21) Physical Damage
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 28(25-33) to 46(38-54) Fire Damage
+{ Fractured Suffix Modifier "of Dueling" (Tier: 4) }
++1 to Level of all Melee Skills
+{ Fractured Suffix Modifier "of Victory" (Tier: 7) }
+Gain 8(7-9) Life per enemy killed
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+14(12-18)% increased Attack Speed
+Companions have 14(12-18)% increased Attack Speed
+--------
+Fractured Item

@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Blight Shelter
+Havoc Raiment
+--------
+Quality: +20% (augmented)
+Energy Shield: 349 (augmented)
+--------
+Requires: Level 61, 113 Int
+--------
+Sockets: S S 
+--------
+Item Level: 72
+--------
++36% to Cold Resistance (rune)
+--------
+{ Implicit Modifier }
+Offering Skills have 26(20-30)% increased Buff effect
+--------
+{ Prefix Modifier "Marchioness'" (Tier: 5) }
++45(43-46) to Spirit
+{ Prefix Modifier "Bishop's" (Tier: 3) — Life, Energy Shield }
+27(27-32)% increased Energy Shield
++30(26-32) to maximum Life
+{ Prefix Modifier "Unassailable" (Tier: 2) — Energy Shield }
+95(92-100)% increased Energy Shield
+{ Suffix Modifier "of the Salamander" (Tier: 7) — Elemental, Fire, Resistance }
++15(11-15)% to Fire Resistance
+{ Suffix Modifier "of the Savant" (Tier: 2) — Attribute }
++30(28-30) to Intelligence
+{ Suffix Modifier "of the Tempest" (Tier: 4) — Elemental, Lightning, Resistance }
++29(26-30)% to Lightning Resistance

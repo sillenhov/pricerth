@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Eagle Shelter
+Assassin Garb
+--------
+Evasion Rating: 870 (augmented)
+Energy Shield: 266 (augmented)
+--------
+Requires: Level 73, 67 Dex, 67 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Eidolon's" (Tier: 3) }
++107(95-119) to Evasion Rating
++33(30-36) to maximum Energy Shield
+{ Prefix Modifier "Unreal" (Tier: 3) }
+86(80-91)% increased Evasion and Energy Shield
+{ Prefix Modifier "Vigorous" (Tier: 3) }
++181(180-199) to maximum Life
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++29(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++28(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Quenching" (Tier: 2) }
+51(51-55)% reduced Ignite Duration on you

@@ -1,0 +1,19 @@
+Item Class: Helmets
+Rarity: Rare
+Blood Ward
+Goliath Greathelm
+--------
+Armour: 293
+--------
+Requires: Level 58, 82 Str
+--------
+Item Level: 65
+--------
+{ Prefix Modifier "Robust" (Tier: 5) }
++80(80-99) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Lost" (Tier: 6) }
++7(4-7)% to Chaos Resistance
+{ Suffix Modifier "of the Hydra" (Tier: 4) }
+6.1(6.1-9) Life Regeneration per second

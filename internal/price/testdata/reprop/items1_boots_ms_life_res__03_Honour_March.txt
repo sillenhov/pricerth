@@ -1,0 +1,30 @@
+Item Class: Boots
+Rarity: Rare
+Honour March
+Sandsworn Sandals
+--------
+Energy Shield: 111 (augmented)
+--------
+Requires: Level 75, 101 Int
+--------
+Sockets: S 
+--------
+Item Level: 81
+--------
++18% to Cold Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Seraphim's" (Tier: 1) }
+42(39-42)% increased Energy Shield
++108(95-136) to Stun Threshold
+{ Prefix Modifier "Virile" (Tier: 2) }
++138(120-139) to maximum Life
+{ Suffix Modifier "of Magma" (Tier: 2) }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Cloud" (Tier: 8) }
++6(6-10)% to Lightning Resistance
+{ Suffix Modifier "of Corundum Skin" (Tier: 3) }
++221(207-253) to Stun Threshold

@@ -1,0 +1,25 @@
+Item Class: Body Armours
+Rarity: Rare
+Rift Coat
+Belted Coat
+--------
+Evasion Rating: 609 (augmented)
+--------
+Requires: Level 67, 121 Dex
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Charms applied to you have 25(15-25)% increased Effect
+--------
+{ Prefix Modifier "Ibex's" (Tier: 2) }
+35(33-38)% increased Evasion Rating
++40(33-41) to maximum Life
+{ Prefix Modifier "Viscountess'" (Tier: 6) }
++41(38-42) to Spirit
+{ Suffix Modifier "of Magma" (Tier: 2) }
++39(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++33(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Curvation" (Tier: 4) }
+Gain Deflection Rating equal to 15(15-17)% of Evasion Rating

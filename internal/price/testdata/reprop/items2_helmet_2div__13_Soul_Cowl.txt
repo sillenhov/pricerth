@@ -1,0 +1,26 @@
+Item Class: Helmets
+Rarity: Rare
+Soul Cowl
+Sorcerous Tiara
+--------
+Energy Shield: 294 (augmented)
+--------
+Requires: Level 70, 99 Int
+--------
+Sockets: S 
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Dazzling" (Tier: 1) }
++72(61-73) to maximum Energy Shield
+{ Prefix Modifier "Dauntless" (Tier: 3) }
+74(68-79)% increased Energy Shield
+{ Prefix Modifier "Virile" (Tier: 3) }
++136(120-139) to maximum Life
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++52(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of Disaster" (Tier: 3) }
+22(20-24)% increased Critical Hit Chance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++30(26-30)% to Lightning Resistance

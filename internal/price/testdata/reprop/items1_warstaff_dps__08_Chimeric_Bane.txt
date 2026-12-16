@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Chimeric Bane
+Dreaming Quarterstaff
+--------
+Physical Damage: 284-384 (augmented)
+Fire Damage: 32-44 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+143(135-154)% increased Physical Damage
+{ Prefix Modifier "Gleaming" (Tier: 5) }
+Adds 20(13-20) to 27(23-34) Physical Damage
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 32(27-34) to 44(41-52) Fire Damage
+{ Suffix Modifier "of the Leopard" (Tier: 3) }
++27(25-27) to Dexterity
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.6(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of the Desperate" (Tier: 1) }
+Leeches 8.4(8-8.9)% of Physical Damage as Mana

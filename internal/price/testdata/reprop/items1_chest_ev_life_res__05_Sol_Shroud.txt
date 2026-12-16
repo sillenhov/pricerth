@@ -1,0 +1,27 @@
+Item Class: Body Armours
+Rarity: Rare
+Sol Shroud
+Wyrmscale Coat
+--------
+Evasion Rating: 1054 (augmented)
+--------
+Requires: Level 75, 121 Dex
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+40(30-40)% increased Elemental Ailment Threshold
+--------
+{ Prefix Modifier "Adroit" (Tier: 3) }
++215(208-234) to Evasion Rating
+{ Prefix Modifier "Antelope's" (Tier: 1) }
++76(71-90) to Evasion Rating
+42(39-42)% increased Evasion Rating
+{ Prefix Modifier "Athlete's" (Tier: 5) }
++158(140-159) to maximum Life
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++29(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++39(36-40)% to Cold Resistance
+{ Suffix Modifier "of Assuaging" (Tier: 2) }
+55(-55--51)% reduced Duration of Bleeding on You

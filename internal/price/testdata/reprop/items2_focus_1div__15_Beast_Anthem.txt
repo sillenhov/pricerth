@@ -1,0 +1,23 @@
+Item Class: Foci
+Rarity: Rare
+Beast Anthem
+Attuned Focus
+--------
+Energy Shield: 87 (augmented)
+--------
+Requires: Level 56, 77 Int
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Dauntless" (Tier: 3) }
+77(68-79)% increased Energy Shield
+{ Prefix Modifier "Professor's" (Tier: 2) }
+19(18-19)% more Spell Damage
+{ Prefix Modifier "Mazarine" (Tier: 2) }
++126(125-149) to maximum Mana
+{ Suffix Modifier "of Talent" (Tier: 6) }
+10(9-12)% increased Cast Speed
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++38(36-40)% to Cold Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++35(31-35)% to Lightning Resistance

@@ -1,0 +1,19 @@
+Item Class: Foci
+Rarity: Rare
+Blight Song
+Oracular Focus
+--------
+Energy Shield: 194 (augmented)
+--------
+Requires: Level 61, 86 Int
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Pulsing" (Tier: 5) }
++45(42-47) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+96(92-100)% increased Energy Shield
+{ Suffix Modifier "of Ire" (Tier: 5) }
+14(10-14)% increased Critical Spell Damage Bonus
+{ Suffix Modifier "of Exile" (Tier: 2) }
++22(20-23)% to Chaos Resistance

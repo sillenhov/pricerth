@@ -1,0 +1,23 @@
+Item Class: Body Armours
+Rarity: Rare
+Fate Curtain
+Slipstrike Vest
+--------
+Evasion Rating: 1017 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Mirage's" (Tier: 2) }
+96(92-100)% increased Evasion Rating
+{ Prefix Modifier "Vigorous" (Tier: 3) }
++198(180-199) to maximum Life
+{ Prefix Modifier "Spiny" (Tier: 6) }
+6(5-7) to 9(7-10) Physical Thorns damage
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++36(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Resurgence" (Tier: 3) }
+28.7(23.1-29) Life Regeneration per second
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance

@@ -1,0 +1,21 @@
+Item Class: Boots
+Rarity: Rare
+Soul Stride
+Totemic Greaves
+--------
+Armour: 376 (augmented)
+--------
+Requires: Level 61, 81 Str
+--------
+Item Level: 77
+--------
+{ Prefix Modifier "Stallion's" (Tier: 4) }
+20% increased Movement Speed
+{ Prefix Modifier "Carapaced" (Tier: 2) }
++146(128-159) to Armour
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++28(26-30)% to Cold Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++29(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Expulsion" (Tier: 3) }
++17(16-19)% to Chaos Resistance

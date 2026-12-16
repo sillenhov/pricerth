@@ -1,0 +1,24 @@
+Item Class: Foci
+Rarity: Rare
+Blood Anthem
+Attuned Focus
+--------
+Quality: +20% (augmented)
+Energy Shield: 290 (augmented)
+--------
+Requires: Level 54, 77 Int
+--------
+Sockets: S 
+--------
+Item Level: 68
+--------
+{ Prefix Modifier "Scintillating" (Tier: 2) — Energy Shield }
++75(74-80) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 1) — Energy Shield }
+95(92-100)% increased Energy Shield
+{ Suffix Modifier "of Expulsion" (Tier: 3) — Chaos, Resistance }
++19(16-19)% to Chaos Resistance
+{ Suffix Modifier "of the Furnace" (Tier: 4) — Elemental, Fire, Resistance }
++29(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Sage" (Tier: 3) — Attribute }
++27(25-27) to Intelligence

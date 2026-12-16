@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Foe Pace
+Noble Sabatons
+--------
+Armour: 141
+Evasion Rating: 128
+--------
+Requires: Level 70, 51 Str, 51 Dex
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Gazelle's" (Tier: 3) }
+25% increased Movement Speed
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++155(140-159) to maximum Life
+{ Prefix Modifier "Cerulean" (Tier: 5) }
++62(55-64) to maximum Mana
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++27(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++29(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Curvation" (Tier: 3) }
+Gain Deflection Rating equal to 16(15-17)% of Evasion Rating

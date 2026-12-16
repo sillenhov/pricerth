@@ -1,0 +1,37 @@
+Item Class: Crossbows
+Rarity: Rare
+Torment Core
+Extravagant Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 44-133 (augmented)
+Fire Damage: 173-266 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.40
+Reload Time: 0.95
+--------
+Requires: Level 79, 79 Str, 89 Dex, 41 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+Forged by the Passion of Aldur (rune)
+40% increased Ignite Magnitude (rune)
+Bonded: 25% increased Fire Damage (rune)
+--------
+{ Implicit Modifier }
+17(15-20)% chance to double Projectiles of Merging Skills
+--------
+{ Prefix Modifier "Cremating" (Tier: 2) }
+Adds 112(93-119) to 182(142-182) Fire Damage
+{ Desecrated Prefix Modifier "Infusing" (Tier: 5) }
+53(48-71)% increased Elemental Damage with Attacks
+{ Crafted Prefix Modifier "Incinerating" (Tier: 4) }
+Adds 61(51-64) to 84(77-98) Fire Damage
+{ Suffix Modifier "of the Sharpshooter" (Tier: 3) }
++3 to Level of all Projectile Skills
+{ Suffix Modifier "of the Panther" (Tier: 4) }
++21(21-24) to Dexterity
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit

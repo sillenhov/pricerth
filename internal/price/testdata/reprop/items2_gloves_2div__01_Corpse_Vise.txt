@@ -1,0 +1,21 @@
+Item Class: Gloves
+Rarity: Rare
+Corpse Vise
+Polished Bracers
+--------
+Evasion Rating: 316 (augmented)
+--------
+Requires: Level 80, 101 Dex
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Nightmare's" (Tier: 2) }
+86(80-91)% increased Evasion Rating
+{ Prefix Modifier "Frozen" (Tier: 4) }
+Adds 13(11-13) to 20(18-21) Cold damage to Attacks
+{ Suffix Modifier "of Dueling" (Tier: 1) }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of the Jaguar" (Tier: 3) }
++29(28-30) to Dexterity
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++37(36-40)% to Lightning Resistance

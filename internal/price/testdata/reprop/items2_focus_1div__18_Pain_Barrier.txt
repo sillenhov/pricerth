@@ -1,0 +1,26 @@
+Item Class: Foci
+Rarity: Rare
+Pain Barrier
+Sacred Focus
+--------
+Energy Shield: 184 (augmented)
+--------
+Requires: Level 75, 107 Int
+--------
+Item Level: 80
+--------
+{ Fractured Prefix Modifier "Blue" (Tier: 1) }
++157(150-164) to maximum Mana
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+97(92-100)% increased Energy Shield
+{ Prefix Modifier "Celestial" (Tier: 3) }
+30(27-32)% increased Energy Shield
++26(21-26) to maximum Mana
+{ Fractured Suffix Modifier "of the Virtuoso" (Tier: 1) }
++33(31-33) to Intelligence
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++39(36-40)% to Lightning Resistance
+{ Crafted Suffix Modifier "of Expulsion" (Tier: 3) }
++17(16-19)% to Chaos Resistance
+--------
+Fractured Item

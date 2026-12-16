@@ -1,0 +1,32 @@
+Item Class: Crossbows
+Rarity: Rare
+Behemoth Core
+Gemini Crossbow
+--------
+Physical Damage: 88-360 (augmented)
+Fire Damage: 49-65 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.55
+Reload Time: 0.80
+--------
+Requires: Level 78, 89 Str, 89 Dex
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+Rain Skills fire an additional Projectile
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+145(135-154)% increased Physical Damage
+{ Prefix Modifier "Conqueror's" (Tier: 3) }
+60(55-64)% increased Physical Damage
++138(124-149) to Accuracy Rating
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 49(36-49) to 65(54-74) Fire Damage
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++52(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Jaguar" (Tier: 2) }
++30(28-30) to Dexterity
+{ Suffix Modifier "of Siphoning" (Tier: 3) }
+Gain 26(21-27) Mana per enemy killed

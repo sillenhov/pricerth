@@ -1,0 +1,30 @@
+Item Class: Boots
+Rarity: Rare
+Onslaught Spark
+Totemic Greaves
+--------
+Armour: 590 (augmented)
+--------
+Requires: Level 61, 81 Str
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
++18% to Cold Resistance (rune)
++110 to Stun and Ailment Threshold (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Carapaced" (Tier: 2) }
++139(128-159) to Armour
+{ Prefix Modifier "Buttressed" (Tier: 4) }
+60(56-67)% increased Armour
+{ Prefix Modifier "Rotund" (Tier: 3) }
++100(100-119) to maximum Life
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++21(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++40(36-40)% to Cold Resistance
+{ Suffix Modifier "of Granite Skin" (Tier: 6) }
++102(98-124) to Stun Threshold

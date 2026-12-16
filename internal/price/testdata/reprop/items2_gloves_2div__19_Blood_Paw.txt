@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Blood Paw
+Sirenscale Gloves
+--------
+Energy Shield: 104 (augmented)
+--------
+Requires: Level 80, 101 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+93(92-100)% increased Energy Shield
+{ Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 7(7-11) to 16(14-20) Physical Damage to Attacks
+{ Desecrated Prefix Modifier "Polar" (Tier: 2) }
+Adds 20(16-20) to 27(25-31) Cold damage to Attacks
+{ Suffix Modifier "of Tzteosh" (Tier: 1) }
++44(41-45)% to Fire Resistance
+{ Suffix Modifier "of Legend" (Tier: 1) }
+Gain 78(69-84) Life per enemy killed
+{ Crafted Suffix Modifier "of the Polar Bear" (Tier: 3) }
++31(31-35)% to Cold Resistance

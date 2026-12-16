@@ -1,0 +1,19 @@
+Item Class: Helmets
+Rarity: Rare
+Behemoth Halo
+Woven Cap
+--------
+Evasion Rating: 296
+--------
+Requires: Level 65, 59 Dex
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++145(140-159) to maximum Life
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Recuperation" (Tier: 1) }
+22.2(18.1-23) Life Regeneration per second

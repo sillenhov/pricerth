@@ -1,0 +1,77 @@
+{
+  "amulet_oblivion_collar": {
+    "Value": 18,
+    "Low": 16.037991,
+    "High": 18,
+    "Support": 0.455276,
+    "Slope": 0.35368,
+    "Like": 0,
+    "Used": 1,
+    "Basis": "below",
+    "Confidence": "low",
+    "Reason": "no listing close to yours",
+    "BoundReason": "A clearly better item is listed at 18 divine."
+  },
+  "belt_ghoul_harness": {
+    "Value": 0.324359,
+    "Low": 0.117045,
+    "High": 0.501187,
+    "Support": 12.300887,
+    "Slope": 0.998154,
+    "Like": 15,
+    "Used": 15,
+    "Basis": "similar",
+    "Confidence": "high",
+    "Reason": "15 listings like yours",
+    "Caution": "A similar item has sat unsold for 19 h at 0.0051 divine."
+  },
+  "chest_pandemonium_carapace": {
+    "Value": 5,
+    "Low": 4.699942,
+    "High": 6.066876,
+    "Support": 10.325429,
+    "Slope": 0.052625,
+    "Like": 14,
+    "Used": 14,
+    "Basis": "similar",
+    "Confidence": "high",
+    "Reason": "14 listings like yours"
+  },
+  "ring_dusk_circle": {
+    "Value": 1.823078,
+    "Low": 0.38831,
+    "High": 1.823078,
+    "Support": 0.855909,
+    "Slope": 0.767661,
+    "Like": 1,
+    "Used": 1,
+    "Basis": "similar",
+    "Confidence": "low",
+    "Reason": "few listings like yours"
+  },
+  "ring_phoenix_eye": {
+    "Value": 0.162565,
+    "Low": 0.06339,
+    "High": 0.32513,
+    "Support": 4.442895,
+    "Slope": 0.668,
+    "Like": 3,
+    "Used": 3,
+    "Basis": "similar",
+    "Confidence": "low",
+    "Reason": "a similar item is not selling",
+    "Caution": "A similar item has sat unsold for 25 h at 0.015 divine."
+  },
+  "skull_whorl": {
+    "Value": 7.81948,
+    "Low": 5.011872,
+    "High": 7.81948,
+    "Support": 1.395426,
+    "Slope": 0.668082,
+    "Like": 2,
+    "Used": 2,
+    "Basis": "similar",
+    "Confidence": "low",
+    "Reason": "few listings like yours"
+  }
+}

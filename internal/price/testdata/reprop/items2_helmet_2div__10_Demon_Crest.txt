@@ -1,0 +1,34 @@
+Item Class: Helmets
+Rarity: Rare
+Demon Crest
+Kamasan Tiara
+--------
+Quality: +20% (augmented)
+Energy Shield: 395 (augmented)
+--------
+Requires: Level 75, 74 Int
+--------
+Sockets: S 
+--------
+Item Level: 79
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Dazzling" (Tier: 1) }
++65(61-73) to maximum Energy Shield
+{ Prefix Modifier "Pope's" (Tier: 1) }
+42(39-42)% increased Energy Shield
++46(42-49) to maximum Life
+{ Desecrated Prefix Modifier "Heavenly" (Tier: 2) }
+36(33-38)% increased Energy Shield
++28(27-32) to maximum Mana
+{ Fractured Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++28(26-30)% to Lightning Resistance
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++34(31-35)% to Fire Resistance
+--------
+Fractured Item

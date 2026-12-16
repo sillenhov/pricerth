@@ -1,0 +1,31 @@
+Item Class: Helmets
+Rarity: Rare
+Pandemonium Guardian
+Sorcerous Tiara
+--------
+Quality: +11% (augmented)
+Energy Shield: 310 (augmented)
+--------
+Requires: Level 70, 99 Int
+--------
+Sockets: S 
+--------
+Item Level: 70
+--------
+15% increased Cost Efficiency (rune)
+Bonded: Meta Skills have 15% increased Reservation Efficiency (rune)
+--------
+{ Fractured Prefix Modifier "Consistent" (Tier: 5) }
++159(124-167) to Accuracy Rating
+{ Prefix Modifier "Pulsing" (Tier: 3) }
++47(42-47) to maximum Energy Shield
+{ Desecrated Prefix Modifier "Unassailable" (Tier: 1) }
+94(92-100)% increased Energy Shield
+{ Suffix Modifier "of the Philosopher" (Tier: 5) }
++22(21-24) to Intelligence
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++29(26-30)% to Cold Resistance
+{ Crafted Suffix Modifier "of the Maelstrom" (Tier: 3) }
++32(31-35)% to Lightning Resistance
+--------
+Fractured Item

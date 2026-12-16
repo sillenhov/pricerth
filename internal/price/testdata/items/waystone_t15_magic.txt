@@ -1,0 +1,18 @@
+Item Class: Waystones
+Rarity: Magic
+Impacting Waystone (Tier 15) of Overpowering
+--------
+Monster Level: 79
+Revives Available: 4 (augmented)
+Item Rarity: +11% (augmented)
+Monster Effectiveness: +13% (augmented)
+Waystone Drop Chance: +30% (augmented)
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Impacting" (Tier: 1) }
+Monsters have 93(90-100)% increased Stun Buildup
+{ Suffix Modifier "of Overpowering" (Tier: 1) }
+Monster have 117(100-119)% increased Elemental Ailment Application
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.

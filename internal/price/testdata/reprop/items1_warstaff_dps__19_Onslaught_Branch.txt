@@ -1,0 +1,27 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Onslaught Branch
+Dreaming Quarterstaff
+--------
+Physical Damage: 252-341 (augmented)
+Elemental Damage: 33-60, 7-133 (cold)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Tyrannical" (Tier: 2) }
+160(155-169)% increased Physical Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 33(29-40) to 60(45-61) Cold Damage
+{ Prefix Modifier "Shocking" (Tier: 4) }
+Adds 7(1-8) to 133(117-149) Lightning Damage
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.56(7-7.9)% of Physical Damage as Mana
+{ Suffix Modifier "of Assimilation" (Tier: 1) }
+Gain 42(36-45) Mana per enemy killed

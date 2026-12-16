@@ -1,0 +1,27 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Oblivion Wreck
+Giant Maul
+--------
+Physical Damage: 125-187 (augmented)
+Elemental Damage: 45-61, 30-54 (fire)
+Critical Hit Chance: 6.60% (augmented)
+Attacks per Second: 1.00
+--------
+Requires: Level 61, 108 Str
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Journeyman's" (Tier: 7) }
+20(20-24)% increased Physical Damage
++29(21-46) to Accuracy Rating
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 45(36-49) to 61(54-74) Fire Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 30(29-40) to 54(45-61) Cold Damage
+{ Suffix Modifier "of Rejuvenation" (Tier: 4) }
+Grants 2 Life per Enemy Hit
+{ Suffix Modifier "of Triumph" (Tier: 6) }
+Gain 15(10-18) Life per enemy killed
+{ Suffix Modifier "of Disaster" (Tier: 4) }
+32(27-36)% increased Critical Hit Chance

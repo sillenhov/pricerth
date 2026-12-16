@@ -1,0 +1,35 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Tempest Ruin
+Fanatic Greathammer
+--------
+Quality: +20% (augmented)
+Physical Damage: 443-600 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.05
+--------
+Requires: Level 78, 105 Str
+--------
+Sockets: S S S 
+--------
+Item Level: 79
+--------
+54% increased Physical Damage (rune)
+Bonded: 60% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Strikes deal Splash Damage
+--------
+{ Prefix Modifier "Emperor's" (Tier: 2) }
+69(65-74)% increased Physical Damage
++172(150-174) to Accuracy Rating
+{ Desecrated Prefix Modifier "Wicked" (Tier: 6) }
+82(65-84)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 29(21-32) to 39(36-54) Physical Damage
+{ Suffix Modifier "of Fury" (Tier: 3) }
++17(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Vampire" (Tier: 1) }
+Leeches 9.11(9-9.9)% of Physical Damage as Life

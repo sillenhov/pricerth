@@ -1,0 +1,24 @@
+Item Class: Body Armours
+Rarity: Rare
+Ghoul Suit
+Slipstrike Vest
+--------
+Evasion Rating: 1054 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Nightmare's" (Tier: 3) }
+81(80-91)% increased Evasion Rating
+{ Prefix Modifier "Mouflon's" (Tier: 4) }
+22(21-26)% increased Evasion Rating
++24(20-25) to maximum Life
+{ Prefix Modifier "Vigorous" (Tier: 3) }
++194(180-199) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++32(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++23(21-25)% to Lightning Resistance
+{ Suffix Modifier "of Resurgence" (Tier: 3) }
+23.2(23.1-29) Life Regeneration per second

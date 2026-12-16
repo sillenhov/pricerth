@@ -1,0 +1,26 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Ghoul Crack
+Anvil Maul
+--------
+Physical Damage: 202-278 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.10
+--------
+Requires: Level 67, 93 Str
+--------
+Item Level: 70
+--------
+{ Implicit Modifier }
+Crushes Enemies on Hit
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+106(85-109)% increased Physical Damage
+{ Prefix Modifier "Honed" (Tier: 6) }
+Adds 12(10-16) to 18(18-28) Physical Damage
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+{ Suffix Modifier "of Conflict" (Tier: 3) }
++3 to Level of all Melee Skills
+{ Suffix Modifier "of Conquest" (Tier: 5) }
+Gain 26(19-28) Life per enemy killed

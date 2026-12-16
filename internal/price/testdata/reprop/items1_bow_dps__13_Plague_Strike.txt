@@ -1,0 +1,36 @@
+Item Class: Bows
+Rarity: Rare
+Plague Strike
+Fanatic Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 218-364 (augmented)
+Lightning Damage: 7-167 (lightning)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.20
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S S 
+--------
+Item Level: 82
+--------
+60% increased Physical Damage (rune)
+Bonded: 60% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Tyrannical" (Tier: 2) }
+168(155-169)% increased Physical Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 7(1-10) to 167(157-196) Lightning Damage
+{ Desecrated Prefix Modifier "Dictator's" (Tier: 1) }
+76(75-79)% increased Physical Damage
++188(175-200) to Accuracy Rating
+{ Fractured Suffix Modifier "of the Phantom" (Tier: 1) }
++32(31-33) to Dexterity
+{ Fractured Suffix Modifier "of Regrowth" (Tier: 2) }
+Grants 4 Life per Enemy Hit
+{ Fractured Suffix Modifier "of the Desperate" (Tier: 1) }
+Leeches 8.35(8-8.9)% of Physical Damage as Mana
+--------
+Fractured Item

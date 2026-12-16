@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Golem Carapace
+Chieftain Cuirass
+--------
+Armour: 563 (augmented)
+--------
+Requires: Level 50, 80 Str
+--------
+Item Level: 55
+--------
+{ Prefix Modifier "Pangolin's" (Tier: 3) }
++53(42-57) to Armour
+27(27-32)% increased Armour
+{ Prefix Modifier "Healthy" (Tier: 12) }
++24(20-29) to maximum Life
+{ Prefix Modifier "Spiked" (Tier: 3) }
+43(40-60) to 87(61-92) Physical Thorns damage
+{ Fractured Suffix Modifier "of Lining" (Tier: 4) }
++26(26-31)% of Armour also applies to Elemental Damage
+{ Suffix Modifier "of the Yeti" (Tier: 5) }
++24(21-25)% to Cold Resistance
+{ Suffix Modifier "of the Antitoxin" (Tier: 5) }
+38(-40--36)% reduced Poison Duration on you
+--------
+Fractured Item

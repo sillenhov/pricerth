@@ -1,0 +1,19 @@
+Item Class: Foci
+Rarity: Rare
+Loath Wish
+Leyline Focus
+--------
+Energy Shield: 264 (augmented)
+--------
+Requires: Level 70, 99 Int
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Scintillating" (Tier: 2) }
++78(74-80) to maximum Energy Shield
+{ Prefix Modifier "Dauntless" (Tier: 3) }
+77(68-79)% increased Energy Shield
+{ Prefix Modifier "Opalescent" (Tier: 5) }
++80(80-89) to maximum Mana
+{ Suffix Modifier "of the Yeti" (Tier: 5) }
++25(21-25)% to Cold Resistance

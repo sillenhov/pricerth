@@ -1,0 +1,28 @@
+Item Class: Helmets
+Rarity: Rare
+Gale Halo
+Archon Crown
+--------
+Quality: +20% (augmented)
+Armour: 301 (augmented)
+Energy Shield: 84 (augmented)
+--------
+Requires: Level 61, 31 (augmented) Str, 31 (augmented) Int
+--------
+Sockets: S 
+--------
+Item Level: 74
+--------
++14% to Lightning Resistance (rune)
+--------
+{ Prefix Modifier "Hoarder's" (Tier: 1) }
+19(16-19)% increased Rarity of Items found
+{ Prefix Modifier "Hallowed" (Tier: 2) — Armour, Energy Shield }
++82(72-85) to Armour
++23(22-25) to maximum Energy Shield
+{ Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++35(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Despot" (Tier: 1) — Minion, Gem }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements

@@ -1,0 +1,30 @@
+Item Class: Spears
+Rarity: Rare
+Dragon Edge
+Temple Spear
+--------
+Physical Damage: 29-115 (augmented)
+Elemental Damage: 4-8, 17-67 (cold)
+Critical Hit Chance: 5.60% (augmented)
+Attacks per Second: 1.55
+--------
+Requires: Level 76, 44 Str, 124 Dex, 50 Int
+--------
+Sockets: S 
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
++20 to Spirit
+--------
+{ Prefix Modifier "Wicked" (Tier: 6) }
+72(65-84)% increased Physical Damage
+{ Prefix Modifier "Chilled" (Tier: 9) }
+Adds 4(3-5) to 8(6-9) Cold Damage
+{ Suffix Modifier "of Shining" (Tier: 3) }
++13(10-20) to Accuracy Rating
+5% increased Light Radius
+{ Suffix Modifier "of Battle" (Tier: 2) }
++3 to Level of all Melee Skills
+{ Suffix Modifier "of Menace" (Tier: 6) }
+12(10-16)% increased Critical Hit Chance

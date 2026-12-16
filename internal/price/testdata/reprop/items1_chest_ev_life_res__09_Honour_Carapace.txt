@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Honour Carapace
+Slipstrike Vest
+--------
+Evasion Rating: 1064 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Sockets: S 
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Mouflon's" (Tier: 4) }
+22(21-26)% increased Evasion Rating
++24(20-25) to maximum Life
+{ Prefix Modifier "Nightmare's" (Tier: 3) }
+83(80-91)% increased Evasion Rating
+{ Prefix Modifier "Virile" (Tier: 6) }
++134(120-139) to maximum Life
+{ Suffix Modifier "of the Drake" (Tier: 6) }
++16(16-20)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++36(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Recuperation" (Tier: 4) }
+19.8(18.1-23) Life Regeneration per second

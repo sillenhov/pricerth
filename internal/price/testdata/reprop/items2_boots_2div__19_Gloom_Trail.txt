@@ -1,0 +1,33 @@
+Item Class: Boots
+Rarity: Rare
+Gloom Trail
+Wanderer Shoes
+--------
+Quality: +20% (augmented)
+Evasion Rating: 173 (augmented)
+Energy Shield: 52 (augmented)
+--------
+Requires: Level 65, 47 Dex, 47 Int
+--------
+Sockets: S 
+--------
+Item Level: 69
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Robust" (Tier: 4) }
++93(80-99) to maximum Life
+{ Prefix Modifier "Gentian" (Tier: 2) }
++97(90-104) to maximum Mana
+{ Fractured Suffix Modifier "of Granite Skin" (Tier: 6) }
++121(98-124) to Stun Threshold
+{ Suffix Modifier "of the Yeti" (Tier: 5) }
++25(21-25)% to Cold Resistance
+{ Suffix Modifier "of Diversion" (Tier: 2) }
+Gain Deflection Rating equal to 18(18-20)% of Evasion Rating
+--------
+Fractured Item

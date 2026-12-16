@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Rapture Salvation
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 703 (augmented)
+--------
+Requires: Level 65, 78 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+104(101-110)% increased Energy Shield
+{ Prefix Modifier "Countess'" (Tier: 4) }
++47(47-50) to Spirit
+{ Desecrated Prefix Modifier "Dazzling" (Tier: 4) }
++73(61-73) to maximum Energy Shield
+{ Fractured Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Yeti" (Tier: 5) }
++24(21-25)% to Cold Resistance
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance
+--------
+Fractured Item

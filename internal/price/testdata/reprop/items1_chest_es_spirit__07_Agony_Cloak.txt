@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Agony Cloak
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 728 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+103(101-110)% increased Energy Shield
+{ Prefix Modifier "Marchioness'" (Tier: 5) }
++44(43-46) to Spirit
+{ Desecrated Prefix Modifier "Incandescent" (Tier: 2) }
++83(81-90) to maximum Energy Shield
+{ Suffix Modifier "of the Salamander" (Tier: 7) }
++12(11-15)% to Fire Resistance
+{ Suffix Modifier "of Corundum Skin" (Tier: 2) }
++208(207-253) to Stun Threshold
+{ Suffix Modifier "of Staunching" (Tier: 1) }
+56(-60--56)% reduced Duration of Bleeding on You

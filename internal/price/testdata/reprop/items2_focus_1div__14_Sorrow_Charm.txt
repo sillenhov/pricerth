@@ -1,0 +1,22 @@
+Item Class: Foci
+Rarity: Rare
+Sorrow Charm
+Attuned Focus
+--------
+Energy Shield: 249 (augmented)
+--------
+Requires: Level 54, 77 Int
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Dazzling" (Tier: 3) }
++69(61-73) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+99(92-100)% increased Energy Shield
+{ Prefix Modifier "Imbued" (Tier: 6) }
+12(6-13)% increased Energy Shield
++8(6-8) to maximum Mana
+{ Suffix Modifier "of the Sage" (Tier: 3) }
++26(25-27) to Intelligence
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance

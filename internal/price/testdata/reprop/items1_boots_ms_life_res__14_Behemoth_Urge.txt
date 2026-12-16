@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Behemoth Urge
+Cryptic Leggings
+--------
+Armour: 168 (augmented)
+Energy Shield: 46 (augmented)
+--------
+Requires: Level 80, 44 Str, 44 Int
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Infixed" (Tier: 7) }
+25(15-26)% increased Armour and Energy Shield
+{ Prefix Modifier "Rotund" (Tier: 3) }
++102(100-119) to maximum Life
+{ Suffix Modifier "of the Talented" (Tier: 3) }
+25% reduced Attribute Requirements
+{ Suffix Modifier "of Magma" (Tier: 2) }
++38(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++26(26-30)% to Cold Resistance

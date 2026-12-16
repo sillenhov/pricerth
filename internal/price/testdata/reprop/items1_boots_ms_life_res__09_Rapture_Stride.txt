@@ -1,0 +1,30 @@
+Item Class: Boots
+Rarity: Rare
+Rapture Stride
+Faithful Leggings
+--------
+Armour: 134
+Energy Shield: 37
+--------
+Requires: Level 65, 47 Str, 47 Int
+--------
+Sockets: S 
+--------
+Item Level: 82
+--------
++18% to Fire Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Opalescent" (Tier: 3) }
++82(80-89) to maximum Mana
+{ Crafted Prefix Modifier "Rotund" (Tier: 3) }
++111(100-119) to maximum Life
+{ Suffix Modifier "of Haast" (Tier: 1) }
++41(41-45)% to Cold Resistance
+{ Suffix Modifier "of Thawing" (Tier: 1) }
+58(56-60)% reduced Freeze Duration on you
+{ Desecrated Suffix Modifier "of the Whelpling" (Tier: 8) }
++9(6-10)% to Fire Resistance

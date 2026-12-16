@@ -1,0 +1,27 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Onslaught Spell
+Dreaming Quarterstaff
+--------
+Physical Damage: 198-267 (augmented)
+Cold Damage: 82-141 (cold)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.61 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+104(85-109)% increased Physical Damage
+{ Prefix Modifier "Entombing" (Tier: 2) }
+Adds 82(77-98) to 141(115-148) Cold Damage
+{ Suffix Modifier "of Renown" (Tier: 5) }
+15(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Vampire" (Tier: 1) }
+Leeches 9.17(9-9.9)% of Physical Damage as Life
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.59(7-7.9)% of Physical Damage as Mana

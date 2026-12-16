@@ -1,0 +1,23 @@
+Item Class: Helmets
+Rarity: Rare
+Sorrow Glance
+Freebooter Cap
+--------
+Evasion Rating: 478 (augmented)
+--------
+Requires: Level 80, 92 Dex
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Phased" (Tier: 3) }
++138(117-146) to Evasion Rating
+{ Prefix Modifier "Virile" (Tier: 3) }
++132(120-139) to maximum Life
+{ Prefix Modifier "Opalescent" (Tier: 4) }
++85(80-89) to maximum Mana
+{ Suffix Modifier "of the Apt" (Tier: 4) }
+20% reduced Attribute Requirements
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Student" (Tier: 8) }
++12(9-12) to Intelligence

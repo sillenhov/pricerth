@@ -1,0 +1,19 @@
+Item Class: Foci
+Rarity: Rare
+Dread Refuge
+Druidic Focus
+--------
+Energy Shield: 62
+--------
+Requires: Level 65, 91 Int
+--------
+Item Level: 65
+--------
+{ Prefix Modifier "Professor's" (Tier: 2) }
+19(18-19)% more Spell Damage
+{ Prefix Modifier "Gentian" (Tier: 4) }
++103(90-104) to maximum Mana
+{ Suffix Modifier "of Ruin" (Tier: 1) }
+54(54-59)% increased Critical Hit Chance for Spells
+{ Suffix Modifier "of Legerdemain" (Tier: 2) }
+24(22-24)% increased Cast Speed

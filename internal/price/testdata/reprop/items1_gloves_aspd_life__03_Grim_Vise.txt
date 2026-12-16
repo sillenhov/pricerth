@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Grim Vise
+Grim Gloves
+--------
+Energy Shield: 59 (augmented)
+--------
+Requires: Level 65, 80 Int
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Bishop's" (Tier: 3) }
+32(27-32)% increased Energy Shield
++31(26-32) to maximum Life
+{ Prefix Modifier "Stout" (Tier: 5) }
++74(60-79) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+12(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Storm" (Tier: 6) }
++18(16-20)% to Lightning Resistance

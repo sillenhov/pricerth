@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Victory Glance
+Kamasan Tiara
+--------
+Energy Shield: 140 (augmented)
+--------
+Requires: Level 75, 107 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Heavenly" (Tier: 2) }
+36(33-38)% increased Energy Shield
++28(27-32) to maximum Mana
+{ Prefix Modifier "Fecund" (Tier: 1) }
++163(160-179) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Calamity" (Tier: 2) }
+28(25-29)% increased Critical Hit Chance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++29(26-30)% to Lightning Resistance

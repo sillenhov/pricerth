@@ -1,0 +1,37 @@
+Item Class: Bows
+Rarity: Rare
+Armageddon Stinger
+Obliterator Bow
+--------
+Physical Damage: 185-328 (augmented)
+Lightning Damage: 7-131 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.35 (augmented)
+--------
+Requires: Level 78, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Bow Rain Skills fire 50% increased number of Projectiles
+--------
+{ Fractured Prefix Modifier "Discharging" (Tier: 3) }
+Adds 7(1-8) to 131(111-152) Lightning Damage
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+124(110-134)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 22(16-24) to 35(28-42) Physical Damage
+{ Suffix Modifier "of the Panther" (Tier: 4) }
++23(21-24) to Dexterity
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+17(12-18)% increased Attack Speed
+Companions have 16(12-18)% increased Attack Speed
+--------
+Fractured Item

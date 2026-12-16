@@ -1,0 +1,29 @@
+Item Class: Crossbows
+Rarity: Rare
+Ghoul Core
+Trarthan Cannon
+--------
+Physical Damage: 128-298 (augmented)
+Elemental Damage: 24-37, 1-6 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 65, 104 Str, 52 Dex
+--------
+Item Level: 66
+--------
+{ Implicit Modifier }
+31(25-35)% increased Cooldown Recovery Rate for Grenade Skills
+{ Implicit Modifier }
+Cannot load or fire Ammunition
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+142(135-154)% increased Physical Damage
+{ Prefix Modifier "Burning" (Tier: 7) }
+Adds 24(17-25) to 37(27-39) Fire Damage
+{ Prefix Modifier "Humming" (Tier: 10) }
+Adds 1 to 6(6-10) Lightning Damage
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of Slow Demise" (Tier: 2) }
+24(20-30)% increased Magnitude of Damaging Ailments you inflict

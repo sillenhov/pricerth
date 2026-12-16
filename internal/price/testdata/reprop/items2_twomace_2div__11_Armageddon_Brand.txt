@@ -1,0 +1,33 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Armageddon Brand
+Giant Maul
+--------
+Quality: +10% (augmented)
+Physical Damage: 286-429 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.00
+--------
+Requires: Level 61, 108 Str
+--------
+Sockets: S S 
+--------
+Item Level: 65
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Overpowering" (Tier: 2) }
+110(100-119)% increased Elemental Damage with Attacks
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+114(110-134)% increased Physical Damage
+{ Desecrated Prefix Modifier "Amanamu's" (Tier: 1) }
+87(86-99)% increased Damage against Enemies with Fully Broken Armour
+{ Suffix Modifier "of the Desperate" (Tier: 1) }
+Leeches 8.21(8-8.9)% of Physical Damage as Mana
+{ Suffix Modifier "of Earthshattering" (Tier: 1) }
+Skills which create Fissures have a 54(40-60)% chance to create an additional Fissure
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
++3 to Level of all Attack Skills
+--------
+Fractured Item

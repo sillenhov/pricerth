@@ -1,0 +1,23 @@
+Item Class: Boots
+Rarity: Rare
+Doom Dash
+Bound Sandals
+--------
+Energy Shield: 136 (augmented)
+--------
+Requires: Level 65, 86 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+100(92-100)% increased Energy Shield
+{ Prefix Modifier "Virile" (Tier: 2) }
++130(120-139) to maximum Life
+{ Desecrated Prefix Modifier "Stallion's" (Tier: 4) }
+20% increased Movement Speed
+{ Suffix Modifier "of Magma" (Tier: 2) }
++36(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++33(31-35)% to Cold Resistance
+{ Crafted Suffix Modifier "of the Maelstrom" (Tier: 3) }
++32(31-35)% to Lightning Resistance

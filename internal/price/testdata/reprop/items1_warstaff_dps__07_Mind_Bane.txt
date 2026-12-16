@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Mind Bane
+Dreaming Quarterstaff
+--------
+Physical Damage: 260-351 (augmented)
+Elemental Damage: 49-70, 3-56 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Tyrannical" (Tier: 2) }
+168(155-169)% increased Physical Damage
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 49(36-49) to 70(54-74) Fire Damage
+{ Prefix Modifier "Crackling" (Tier: 7) }
+Adds 3(1-4) to 56(48-70) Lightning Damage
+{ Suffix Modifier "of the Jaguar" (Tier: 2) }
++29(28-30) to Dexterity
+{ Suffix Modifier "of Consumption" (Tier: 4) }
+Gain 17(15-20) Mana per enemy killed

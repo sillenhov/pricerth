@@ -1,0 +1,27 @@
+Item Class: Body Armours
+Rarity: Rare
+Torment Shroud
+Rambler Jacket
+--------
+Evasion Rating: 494 (augmented)
+Energy Shield: 151 (augmented)
+--------
+Requires: Level 70, 50 Dex, 50 Int
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
++10(7-13)% to Chaos Resistance
+--------
+{ Prefix Modifier "Illusory" (Tier: 2) }
+99(92-100)% increased Evasion and Energy Shield
+{ Prefix Modifier "Fecund" (Tier: 4) }
++173(160-179) to maximum Life
+{ Prefix Modifier "Baronness'" (Tier: 7) }
++35(34-37) to Spirit
+{ Suffix Modifier "of the Talented" (Tier: 3) }
+25% reduced Attribute Requirements
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++40(36-40)% to Cold Resistance
+{ Suffix Modifier "of Obsidian Skin" (Tier: 1) }
++287(254-304) to Stun Threshold

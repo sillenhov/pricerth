@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Havoc Paw
+Commander Gauntlets
+--------
+Armour: 131 (augmented)
+Evasion Rating: 118 (augmented)
+--------
+Requires: Level 70, 48 Str, 48 Dex
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Predator's" (Tier: 1) }
+39(39-42)% increased Armour and Evasion
++47(42-49) to maximum Life
+{ Prefix Modifier "Flaring" (Tier: 1) }
+Adds 14(12-19) to 28(22-32) Physical Damage to Attacks
+{ Suffix Modifier "of the Leopard" (Tier: 4) }
++27(25-27) to Dexterity
+{ Suffix Modifier "of Exile" (Tier: 2) }
++20(20-23)% to Chaos Resistance
+{ Suffix Modifier "of Consumption" (Tier: 4) }
+Gain 20(15-20) Mana per enemy killed

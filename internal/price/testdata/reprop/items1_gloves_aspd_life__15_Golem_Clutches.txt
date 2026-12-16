@@ -1,0 +1,21 @@
+Item Class: Gloves
+Rarity: Rare
+Golem Clutches
+Grim Gloves
+--------
+Energy Shield: 45
+--------
+Requires: Level 65, 80 Int
+--------
+Item Level: 66
+--------
+{ Prefix Modifier "Focused" (Tier: 7) }
++84(61-84) to Accuracy Rating
+{ Prefix Modifier "Rotund" (Tier: 3) }
++107(100-119) to maximum Life
+{ Suffix Modifier "of Ruin" (Tier: 1) }
+34(30-34)% increased Critical Hit Chance
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+12(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Sage" (Tier: 3) }
++27(25-27) to Intelligence

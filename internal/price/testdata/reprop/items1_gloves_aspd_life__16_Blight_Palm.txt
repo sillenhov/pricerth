@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Blight Palm
+Steelmail Gauntlets
+--------
+Armour: 89
+Evasion Rating: 81
+--------
+Requires: Level 65, 44 Str, 44 Dex
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Hunter's" (Tier: 3) }
++315(237-346) to Accuracy Rating
+{ Prefix Modifier "Virile" (Tier: 2) }
++139(120-139) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Panther" (Tier: 5) }
++21(21-24) to Dexterity

@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Tempest Roar
+Dreaming Quarterstaff
+--------
+Physical Damage: 224-303 (augmented)
+Elemental Damage: 33-41, 1-117 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.49 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+131(110-134)% increased Physical Damage
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 33(27-34) to 41(41-52) Fire Damage
+{ Prefix Modifier "Shocking" (Tier: 4) }
+Adds 1(1-8) to 117(117-149) Lightning Damage
+{ Suffix Modifier "of Skill" (Tier: 8) }
+6(5-7)% increased Attack Speed
+{ Suffix Modifier "of the Mongoose" (Tier: 8) }
++6(5-8) to Dexterity
+{ Suffix Modifier "of the Remora" (Tier: 3) }
+Leeches 7.83(7-7.9)% of Physical Damage as Life

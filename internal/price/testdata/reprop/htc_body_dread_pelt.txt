@@ -1,0 +1,22 @@
+Item Class: Body Armours
+Rarity: Rare
+Dread Pelt
+Wolfskin Mantle
+--------
+Armour: 517 (augmented)
+Energy Shield: 145 (augmented)
+--------
+Requires: Level 65, 67 Str, 67 Int
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Crusader's" (Tier: 3) — Armour, Energy Shield }
++31(24-32) to Armour
++9(9-10) to maximum Energy Shield
+32(27-32)% increased Armour and Energy Shield
+{ Prefix Modifier "Ingrained" (Tier: 7) — Armour, Energy Shield }
+38(27-42)% increased Armour and Energy Shield
+{ Prefix Modifier "Rapturous" (Tier: 2) — Life }
++209(200-224) to maximum Life
+{ Suffix Modifier "of the Yeti" (Tier: 5) — Elemental, Cold, Resistance }
++21(21-25)% to Cold Resistance

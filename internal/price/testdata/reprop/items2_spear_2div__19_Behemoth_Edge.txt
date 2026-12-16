@@ -1,0 +1,38 @@
+Item Class: Spears
+Rarity: Rare
+Behemoth Edge
+Akoyan Spear
+--------
+Quality: +19% (augmented)
+Physical Damage: 44-82 (augmented)
+Elemental Damage: 59-82, 29-35, 1-107 (fire)
+Critical Hit Chance: 7.50%
+Attacks per Second: 1.55
+--------
+Requires: Level 78, 50 Str, 127 Dex, 90 Int
+--------
+Sockets: S 
+--------
+Item Level: 81
+--------
+Gain 5% of Damage as Extra Damage of all Elements (rune)
+Bonded: 8% chance to gain an additional random Charge when you gain a Charge (rune)
+--------
+{ Implicit Modifier }
+Strikes are Ancestrally Boosted, no more than once every 6 seconds
+--------
+{ Fractured Prefix Modifier "Frozen" (Tier: 5) }
+Adds 29(22-29) to 35(34-44) Cold Damage
+{ Prefix Modifier "Blasting" (Tier: 3) }
+Adds 59(47-59) to 82(74-97) Fire Damage
+{ Crafted Prefix Modifier "Shocking" (Tier: 4) }
+Adds 1(1-6) to 107(85-107) Lightning Damage
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++49(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of Fury" (Tier: 3) }
++17(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of the Sniper" (Tier: 1) }
++4 to Level of all Projectile Skills
+--------
+Fractured Item

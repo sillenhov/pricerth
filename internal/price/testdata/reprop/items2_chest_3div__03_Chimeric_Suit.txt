@@ -1,0 +1,36 @@
+Item Class: Body Armours
+Rarity: Rare
+Chimeric Suit
+Colosseum Plate
+--------
+Quality: +20% (augmented)
+Armour: 1234 (augmented)
+--------
+Requires: Level 54, 86 Str
+--------
+Sockets: S S 
+--------
+Item Level: 67
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Implicit Modifier }
+Cannot be Light Stunned
+--------
+{ Fractured Prefix Modifier "Girded" (Tier: 3) }
+84(80-91)% increased Armour
+{ Prefix Modifier "Urchin's" (Tier: 4) }
+26(21-26)% increased Armour
++21(20-25) to maximum Life
+{ Prefix Modifier "Fecund" (Tier: 4) }
++162(160-179) to maximum Life
+{ Suffix Modifier "of the Bear" (Tier: 6) }
++16(13-16) to Strength
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++23(21-25)% to Lightning Resistance
+{ Suffix Modifier "of Sheathing" (Tier: 5) }
++21(20-25)% of Armour also applies to Elemental Damage
+--------
+Fractured Item

@@ -1,0 +1,36 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Torment Chant
+Dreaming Quarterstaff
+--------
+Quality: +13% (augmented)
+Physical Damage: 110-148 (augmented)
+Elemental Damage: 13-16, 98-128, 7-274 (fire)
+Critical Hit Chance: 0.00% (augmented)
+Attacks per Second: 1.58 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Sockets: S S 
+--------
+Item Level: 78
+--------
+Adds 13 to 16 Fire Damage (rune)
+40% increased Elemental Damage with Attacks (rune)
+Bonded: 30% increased Ignite Magnitude (rune)
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Entombing" (Tier: 2) }
+Adds 98(77-98) to 128(115-148) Cold Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 7(1-15) to 274(219-275) Lightning Damage
+{ Prefix Modifier "Steady" (Tier: 4) }
++180(168-236) to Accuracy Rating
+{ Suffix Modifier "of Mastery" (Tier: 6) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.32(7-7.9)% of Physical Damage as Mana
+{ Suffix Modifier "of Menace" (Tier: 6) }
+13(10-16)% increased Critical Hit Chance

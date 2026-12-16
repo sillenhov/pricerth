@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Tempest Visor
+Cryptic Helm
+--------
+Armour: 188
+Evasion Rating: 171
+--------
+Requires: Level 70, 54 Str, 54 Dex
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++148(140-159) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Padding" (Tier: 2) }
++32(32-37)% of Armour also applies to Elemental Damage
+{ Suffix Modifier "of the Starfish" (Tier: 5) }
+4.3(4.1-6) Life Regeneration per second

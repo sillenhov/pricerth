@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Dread Hold
+Destroyer Mitts
+--------
+Armour: 153
+--------
+Requires: Level 61, 76 Str
+--------
+Item Level: 68
+--------
+{ Prefix Modifier "Incinerating" (Tier: 3) }
+Adds 17(13-19) to 28(27-32) Fire damage to Attacks
+{ Prefix Modifier "Shocking" (Tier: 3) }
+Adds 2(1-2) to 44(41-47) Lightning damage to Attacks
+{ Prefix Modifier "Hale" (Tier: 9) }
++10(10-19) to maximum Life
+{ Suffix Modifier "of the Leviathan" (Tier: 2) }
++30(28-30) to Strength
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++35(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leech 8.05(8-8.9)% of Physical Attack Damage as Life

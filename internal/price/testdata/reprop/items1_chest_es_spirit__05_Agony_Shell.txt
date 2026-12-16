@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Agony Shell
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 717 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+104(101-110)% increased Energy Shield
+{ Prefix Modifier "Countess'" (Tier: 4) }
++49(47-50) to Spirit
+{ Desecrated Prefix Modifier "Scintillating" (Tier: 3) }
++78(74-80) to maximum Energy Shield
+{ Suffix Modifier "of the Sage" (Tier: 3) }
++26(25-27) to Intelligence
+{ Suffix Modifier "of the Phoenix" (Tier: 1) }
+33.2(33.1-36) Life Regeneration per second
+{ Suffix Modifier "of Corundum Skin" (Tier: 2) }
++249(207-253) to Stun Threshold

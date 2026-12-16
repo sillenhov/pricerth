@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Unique
+Crown of Thorns
+Twig Circlet
+--------
+Energy Shield: 139 (augmented)
+--------
+Item Level: 70
+--------
+{ Unique Modifier — Energy Shield }
++120(100-150) to maximum Energy Shield
+{ Unique Modifier }
+Lose 5 Life when you use a Skill
+{ Unique Modifier — Damage, Physical }
+5(3-5) to 7(6-10) Physical Thorns damage
+{ Unique Modifier — Damage, Caster }
+Pain Attunement — Unscalable Value
+--------
+Lift it lightly, don it slow.
+The spikes point out and in, you know.

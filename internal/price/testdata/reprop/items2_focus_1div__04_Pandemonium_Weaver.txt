@@ -1,0 +1,22 @@
+Item Class: Foci
+Rarity: Rare
+Pandemonium Weaver
+Sacred Focus
+--------
+Energy Shield: 213 (augmented)
+--------
+Requires: Level 75, 107 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Dazzling" (Tier: 3) }
++70(61-73) to maximum Energy Shield
+{ Prefix Modifier "Blue" (Tier: 1) }
++163(150-164) to maximum Mana
+{ Desecrated Prefix Modifier "Angel's" (Tier: 1) }
+41(39-42)% increased Energy Shield
++33(33-39) to maximum Mana
+{ Suffix Modifier "of the Savant" (Tier: 2) }
++29(28-30) to Intelligence
+{ Suffix Modifier "of Magma" (Tier: 2) }
++38(36-40)% to Fire Resistance

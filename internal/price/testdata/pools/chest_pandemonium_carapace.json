@@ -1,0 +1,2986 @@
+{
+ "Name": "chest_pandemonium_carapace",
+ "Class": "Body Armours",
+ "Mine": {
+  "Name": "Pandemonium Carapace",
+  "BaseType": "Vile Robe",
+  "Rarity": "Rare",
+  "ItemLevel": 75,
+  "Quality": 20,
+  "Corrupted": false,
+  "Props": [
+   {
+    "Name": "Energy Shield",
+    "Value": 747
+   }
+  ],
+  "Mods": [
+   {
+    "Text": "36% increased Armour, Evasion and Energy Shield",
+    "Domain": "rune",
+    "StatID": "rune.stat_3523867985",
+    "Value": 36,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "Bonded: +40 to maximum Life",
+    "Domain": "rune",
+    "StatID": "rune.stat_2280525771",
+    "Value": 40,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "Bonded: +40 to maximum Mana",
+    "Domain": "rune",
+    "StatID": "rune.stat_2926029365",
+    "Value": 40,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "+83 to maximum Energy Shield",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3489782002",
+    "Value": 83,
+    "Tier": "P2",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "109% increased Energy Shield",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_4015621042",
+    "Value": 109,
+    "Tier": "P1",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+45 to Spirit",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3981240776",
+    "Value": 45,
+    "Tier": "P5",
+    "Role": 3,
+    "Affix": "P"
+   },
+   {
+    "Text": "+8% to Lightning Resistance",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_1671376347",
+    "Value": 8,
+    "Tier": "S8",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "4.5 Life Regeneration per second",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3325883026",
+    "Value": 4.5,
+    "Tier": "S8",
+    "Role": 0,
+    "Affix": "S"
+   },
+   {
+    "Text": "+16% to Fire Resistance",
+    "Domain": "desecrated",
+    "StatID": "desecrated.stat_3372524247",
+    "Value": 16,
+    "Tier": "S6",
+    "Role": 0,
+    "Affix": "S"
+   }
+  ],
+  "OpenPrefixes": 0,
+  "OpenSuffixes": 0,
+  "SlotsKnown": true,
+  "OpenSlotValue": 0.5
+ },
+ "Listings": [
+  {
+   "ID": "8c4f53c2ba6c7ae3",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 2.52,
+   "Search": "exact",
+   "Item": {
+    "Name": "Rapture Veil",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 18,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 666
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+94 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 94,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "9.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 9.3,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+302 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 302,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "46% reduced Ignite Duration on you",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_986397080",
+      "Value": 46,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 44,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "77% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4015621042",
+      "Value": 77,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "07165963d81207af",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 3.64,
+   "Search": "exact",
+   "Item": {
+    "Name": "Morbid Curtain",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 612
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+94 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 94,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 44,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+27 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 25,
+      "Tier": "S9",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "47% reduced Poison Duration on you",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3301100256",
+      "Value": -47,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "95% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4015621042",
+      "Value": 95,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b4cbe63b5401bf17",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 7.61,
+   "Search": "exact",
+   "Item": {
+    "Name": "Doom Salvation",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 563
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+96 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 96,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+22 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 22,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+37% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 37,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "44% reduced Ignite Duration on you",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_986397080",
+      "Value": 44,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+42 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 42,
+      "Tier": "P6",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "75% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4015621042",
+      "Value": 75,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b88d25cf9cd57940",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 9.36,
+   "Search": "exact",
+   "Item": {
+    "Name": "Ghoul Salvation",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 685
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "102% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 102,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 46,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% reduced Attribute Requirements",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3639275092",
+      "Value": -25,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "28.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 28.1,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+69 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4052037485",
+      "Value": 69,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4220027924",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "97d020d5f20fe7ea",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 0.09,
+   "Search": "exact",
+   "Item": {
+    "Name": "Corpse Carapace",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 596
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+88 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 88,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "94% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 94,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 46,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "25% reduced Attribute Requirements",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3639275092",
+      "Value": -25,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "+254 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 254,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "daf936a5139ed7c1",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 1.78,
+   "Search": "exact",
+   "Item": {
+    "Name": "Dire Guardian",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 607
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+52 to Spirit",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3981240776",
+      "Value": 52,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+93 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 93,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "94% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 94,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+6 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 6,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "22.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 22.6,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+14 to Strength and Dexterity",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_538848803",
+      "Value": 14,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6f60f310bed74104",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 10.64,
+   "Search": "exact",
+   "Item": {
+    "Name": "Spirit Ward",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 582
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+81 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 81,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "95% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 95,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+52 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 52,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% reduced Attribute Requirements",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3639275092",
+      "Value": -30,
+      "Tier": "S2",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "+301 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 301,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "7.6 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3325883026",
+      "Value": 7.6,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b2ba43649d4bfa2b",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 0.12,
+   "Search": "exact",
+   "Item": {
+    "Name": "Corpse Mantle",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 570
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "48% reduced Poison Duration on you",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3301100256",
+      "Value": 48,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+93 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 93,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+51 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 51,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+169 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 169,
+      "Tier": "S3",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "80% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4015621042",
+      "Value": 80,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b30deeb4e54a4be3",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 0.51,
+   "Search": "exact",
+   "Item": {
+    "Name": "Cataclysm Wrap",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 731
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+94 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 94,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 44,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "29.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 29.8,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+128 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 128,
+      "Tier": "S4",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "94% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4015621042",
+      "Value": 94,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6bbca1aebcf4738c",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 1.53,
+   "Search": "exact",
+   "Item": {
+    "Name": "Armageddon Guardian",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 564
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+74 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 74,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "94% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 94,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+45 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 45,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "16.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.9,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+22% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4220027924",
+      "Value": 22,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "aa830f637930fc03",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 9.55,
+   "Search": "exact",
+   "Item": {
+    "Name": "Honour Mantle",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 687
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+77 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 77,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+41 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 41,
+      "Tier": "P6",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+23% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 26,
+      "Tier": "S9",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "37% reduced Ignite Duration on you",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_986397080",
+      "Value": 37,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "95% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4015621042",
+      "Value": 95,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ea385c6f6cbc32f3",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 0.63,
+   "Search": "exact",
+   "Item": {
+    "Name": "Vengeance Ward",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 738
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+93 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 93,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "97% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 97,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+104 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 104,
+      "Tier": "S5",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "58% reduced Duration of Bleeding on You",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1692879867",
+      "Value": -58,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 44,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4220027924",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "dd66a38cb1687345",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 0.51,
+   "Search": "exact",
+   "Item": {
+    "Name": "Spirit Salvation",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 614
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Grants Skill: Withering Presence",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3201613524",
+      "Value": 0,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+87 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 87,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "102% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 102,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+21% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 21,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "20% increased Energy Shield Recharge Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2339757871",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 46,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "bf884f44a9a93e6e",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 9.18,
+   "Search": "exact",
+   "Item": {
+    "Name": "Rage Cloak",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 569
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+90 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 90,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+47 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 47,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+28 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 28,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+24% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 24,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "82% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4015621042",
+      "Value": 82,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "581240c36f9e9e44",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 20.61,
+   "Search": "exact",
+   "Item": {
+    "Name": "Agony Shell",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 717
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "104% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 104,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+49 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 49,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "33.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 33.2,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+249 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 249,
+      "Tier": "S2",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "+78 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4052037485",
+      "Value": 78,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5b6063f9d61c6fe1",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 4.57,
+   "Search": "exact",
+   "Item": {
+    "Name": "Eagle Ward",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 566
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "30% reduced Attribute Requirements",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3639275092",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "+91 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 91,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "80% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 80,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 34,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+49 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 49,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4d82ceea3721a714",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 8.92,
+   "Search": "exact",
+   "Item": {
+    "Name": "Blood Mantle",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 693
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "11 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3325883026",
+      "Value": 11,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+95 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 95,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 46,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+22% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 22,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "81% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_4015621042",
+      "Value": 81,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "44f3bc30fd8df635",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 0.61,
+   "Search": "exact",
+   "Item": {
+    "Name": "Chimeric Hide",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 24,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 704
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+29 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 29,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "148% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 148,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+50 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 50,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "16.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 16.1,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "58% reduced Poison Duration on you",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3301100256",
+      "Value": -58,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4220027924",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9dc28bba4c79781c",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 0.3,
+   "Search": "exact",
+   "Item": {
+    "Name": "Glyph Curtain",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 583
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "35% reduced Attribute Requirements",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3639275092",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "+24% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_4220027924",
+      "Value": 24,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+95 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 95,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "83% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 83,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+48 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 48,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "860af3b0d94e8494",
+   "Amount": 7,
+   "Currency": "divine",
+   "Divine": 7,
+   "AgeHours": 3.77,
+   "Search": "exact",
+   "Item": {
+    "Name": "Kraken Hide",
+    "BaseType": "Vile Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 563
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+91 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 91,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "79% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 79,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+40% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "54% reduced Duration of Bleeding on You",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1692879867",
+      "Value": -54,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 44,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+32% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_4220027924",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ae664544fe340192",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 4.15,
+   "Search": "any base",
+   "Item": {
+    "Name": "Havoc Skin",
+    "BaseType": "Sacramental Robe",
+    "Rarity": "Rare",
+    "ItemLevel": 76,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 574
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "22% increased Energy Shield Recharge Rate",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_2339757871",
+      "Value": 22,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+25 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_328541901",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "25.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3325883026",
+      "Value": 25.2,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+89 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 89,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "101% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 101,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 44,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+40% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b0131ef5e6fa29cc",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 0.81,
+   "Search": "any base",
+   "Item": {
+    "Name": "Tempest Skin",
+    "BaseType": "Arcane Raiment",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 677
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+1 to maximum number of Elemental Infusions",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4097212302",
+      "Value": 1,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+32% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1671376347",
+      "Value": 32,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+96 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 96,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "105% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 105,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+9 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 9,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "24.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 24.8,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 46,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "c1c7f8018c37c105",
+   "Amount": 5,
+   "Currency": "divine",
+   "Divine": 5,
+   "AgeHours": 5.33,
+   "Search": "any base",
+   "Item": {
+    "Name": "Viper Sanctuary",
+    "BaseType": "Flowing Raiment",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 571
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "50% increased Mana Regeneration Rate",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_789117908",
+      "Value": 50,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "35% reduced Attribute Requirements",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3639275092",
+      "Value": 35,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "22% increased Energy Shield Recharge Rate",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2339757871",
+      "Value": 22,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+88 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 88,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "101% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 101,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 26,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+43 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 43,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "0b44a047cba7ceb3",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 13.65,
+   "Search": "any base",
+   "Item": {
+    "Name": "Loath Shell",
+    "BaseType": "Feathered Raiment",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 564
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "6% of Damage is taken from Mana before Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_458438597",
+      "Value": 6,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "16.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3325883026",
+      "Value": 16.1,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "50% reduced Poison Duration on you",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3301100256",
+      "Value": 50,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+79 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 79,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "107% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 107,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+51 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 51,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+27 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 27,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "018e65fa0935fc2a",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 4.42,
+   "Search": "any base",
+   "Item": {
+    "Name": "Rift Sanctuary",
+    "BaseType": "Feathered Raiment",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 573
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "5% of Damage is taken from Mana before Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_458438597",
+      "Value": 5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+91 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 91,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "99% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 99,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+50 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 50,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "7.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 7.9,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+17% to Lightning and Chaos Resistances",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3465022881",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "19f9753fdfa797fd",
+   "Amount": 6,
+   "Currency": "divine",
+   "Divine": 6,
+   "AgeHours": 6.04,
+   "Search": "any base",
+   "Item": {
+    "Name": "Foe Sanctuary",
+    "BaseType": "Flowing Raiment",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 20,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Energy Shield",
+      "Value": 676
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "36% increased Armour, Evasion and Energy Shield",
+      "Domain": "rune",
+      "StatID": "rune.stat_3523867985",
+      "Value": 36,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Life",
+      "Domain": "rune",
+      "StatID": "rune.stat_2280525771",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "Bonded: +40 to maximum Mana",
+      "Domain": "rune",
+      "StatID": "rune.stat_2926029365",
+      "Value": 40,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "47% increased Mana Regeneration Rate",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_789117908",
+      "Value": 47,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+48 to Spirit",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3981240776",
+      "Value": 48,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+95 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4052037485",
+      "Value": 95,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "91% increased Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4015621042",
+      "Value": 91,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 30.8,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+278 to Stun Threshold",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_915769802",
+      "Value": 278,
+      "Tier": "S1",
+      "Role": 2,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1671376347",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  }
+ ]
+}

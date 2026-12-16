@@ -1,0 +1,19 @@
+Item Class: Helmets
+Rarity: Rare
+Vengeance Horn
+Sorcerous Tiara
+--------
+Energy Shield: 97
+--------
+Requires: Level 70, 99 Int
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Hoarder's" (Tier: 1) }
+18(16-19)% increased Rarity of Items found
+{ Suffix Modifier "of Archaeology" (Tier: 1) }
+16(15-18)% increased Rarity of Items found
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++30(26-30)% to Lightning Resistance
+{ Suffix Modifier "of the Starfish" (Tier: 5) }
+4.4(4.1-6) Life Regeneration per second

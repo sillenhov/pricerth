@@ -1,0 +1,24 @@
+Item Class: Helmets
+Rarity: Rare
+Havoc Visor
+Woven Cap
+--------
+Evasion Rating: 651 (augmented)
+--------
+Requires: Level 65, 77 Dex
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Mirage's" (Tier: 1) }
+96(92-100)% increased Evasion Rating
+{ Prefix Modifier "Mouflon's" (Tier: 4) }
+24(21-26)% increased Evasion Rating
++24(20-25) to maximum Life
+{ Prefix Modifier "Virile" (Tier: 3) }
++135(120-139) to maximum Life
+{ Suffix Modifier "of the Worthy" (Tier: 5) }
+15% reduced Attribute Requirements
+{ Suffix Modifier "of Disaster" (Tier: 3) }
+22(20-24)% increased Critical Hit Chance
+{ Suffix Modifier "of Diversion" (Tier: 2) }
+Gain Deflection Rating equal to 19(18-20)% of Evasion Rating

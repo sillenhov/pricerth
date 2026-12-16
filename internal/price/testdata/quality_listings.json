@@ -1,0 +1,1402 @@
+{
+ "result": [
+  {
+   "id": "07165963d81207af",
+   "item": {
+    "id": "07165963d81207af",
+    "name": "Morbid Curtain",
+    "typeLine": "Vile Robe",
+    "baseType": "Vile Robe",
+    "rarity": "Rare",
+    "ilvl": 80,
+    "properties": [
+     {
+      "name": "Body Armour",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "612",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+94 to maximum [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4052037485"
+     },
+     {
+      "description": "+44 to [Spirit|Spirit]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3981240776"
+     },
+     {
+      "description": "+27 to [Intelligence|Intelligence]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_328541901"
+     },
+     {
+      "description": "+25 to [StunThreshold|Stun Threshold]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_915769802"
+     },
+     {
+      "description": "47% reduced [Poison|Poison] Duration on you",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3301100256"
+     },
+     {
+      "description": "95% increased [EnergyShield|Energy Shield]",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_4015621042"
+     }
+    ],
+    "extended": {
+     "es": 735,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_4052037485",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3981240776",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_328541901",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_915769802",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3301100256",
+        [
+         3
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_3523867985",
+        null
+       ],
+       [
+        "rune.stat_2280525771",
+        null
+       ],
+       [
+        "rune.stat_2926029365",
+        null
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_4015621042",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "453203370a1ffe8f",
+   "item": {
+    "id": "453203370a1ffe8f",
+    "fractured": true,
+    "name": "Entropy Salvation",
+    "typeLine": "Vile Robe",
+    "baseType": "Vile Robe",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "properties": [
+     {
+      "name": "Body Armour",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+20%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "714",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+75 to maximum [EnergyShield|Energy Shield]",
+      "flags": {
+       "fractured": true,
+       "forgemarked": true
+      },
+      "domain": "fractured",
+      "hash": "stat.fractured.stat_4052037485"
+     },
+     {
+      "description": "106% increased [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4015621042"
+     },
+     {
+      "description": "+29 to [Intelligence|Intelligence]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_328541901"
+     },
+     {
+      "description": "+167 to [StunThreshold|Stun Threshold]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_915769802"
+     },
+     {
+      "description": "+48 to [Spirit|Spirit]",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_3981240776"
+     },
+     {
+      "description": "+31% to [Resistances|Fire Resistance]",
+      "flags": {
+       "crafted": true
+      },
+      "domain": "crafted",
+      "hash": "stat.crafted.stat_3372524247"
+     }
+    ],
+    "forgemarked": true,
+    "extended": {
+     "es": 714,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_4015621042",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_328541901",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_915769802",
+        [
+         0
+        ]
+       ]
+      ],
+      "fractured": [
+       [
+        "fractured.stat_4052037485",
+        [
+         0
+        ]
+       ]
+      ],
+      "crafted": [
+       [
+        "crafted.stat_3372524247",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_3523867985",
+        null
+       ],
+       [
+        "rune.stat_2280525771",
+        null
+       ],
+       [
+        "rune.stat_2926029365",
+        null
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_3981240776",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "e6734fca3144e64e",
+   "item": {
+    "id": "e6734fca3144e64e",
+    "fractured": true,
+    "name": "Cataclysm Suit",
+    "typeLine": "Vile Robe",
+    "baseType": "Vile Robe",
+    "rarity": "Rare",
+    "ilvl": 81,
+    "properties": [
+     {
+      "name": "Body Armour",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+17%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[EnergyShield|Energy Shield]",
+      "values": [
+       [
+        "695",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 18
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "22.5 Life Regeneration per second",
+      "flags": {
+       "fractured": true,
+       "forgemarked": true
+      },
+      "domain": "fractured",
+      "hash": "stat.fractured.stat_3325883026"
+     },
+     {
+      "description": "+215 to [StunThreshold|Stun Threshold]",
+      "flags": {
+       "fractured": true,
+       "forgemarked": true
+      },
+      "domain": "fractured",
+      "hash": "stat.fractured.stat_915769802"
+     },
+     {
+      "description": "+94 to maximum [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4052037485"
+     },
+     {
+      "description": "88% increased [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4015621042"
+     },
+     {
+      "description": "+51 to [Spirit|Spirit]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3981240776"
+     },
+     {
+      "description": "+15% to Fire and Chaos Resistances",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_378817135"
+     }
+    ],
+    "forgemarked": true,
+    "extended": {
+     "es": 712,
+     "es_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_4052037485",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_4015621042",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3981240776",
+        [
+         1
+        ]
+       ]
+      ],
+      "fractured": [
+       [
+        "fractured.stat_3325883026",
+        [
+         0
+        ]
+       ],
+       [
+        "fractured.stat_915769802",
+        [
+         1
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_3523867985",
+        null
+       ],
+       [
+        "rune.stat_2280525771",
+        null
+       ],
+       [
+        "rune.stat_2926029365",
+        null
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_378817135",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "b923de08b88b5c66",
+   "item": {
+    "id": "b923de08b88b5c66",
+    "name": "Sol Curtain",
+    "typeLine": "Corsair Coat",
+    "baseType": "Corsair Coat",
+    "rarity": "Rare",
+    "ilvl": 80,
+    "properties": [
+     {
+      "name": "Body Armour",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+5%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "1090",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+129 to [Evasion] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_53045048"
+     },
+     {
+      "description": "79% increased [Evasion|Evasion] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_124859000"
+     },
+     {
+      "description": "+173 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043"
+     },
+     {
+      "description": "+36% to [Resistances|Cold Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4220027924"
+     },
+     {
+      "description": "+25% to [Resistances|Lightning Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1671376347"
+     }
+    ],
+    "extended": {
+     "ev": 1246,
+     "ev_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_53045048",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_124859000",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_4220027924",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1671376347",
+        [
+         4
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_2250533757",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "ce0599379d1f4d0d",
+   "item": {
+    "id": "ce0599379d1f4d0d",
+    "name": "Horror Keep",
+    "typeLine": "Cryptic Helm",
+    "baseType": "Cryptic Helm",
+    "rarity": "Rare",
+    "ilvl": 73,
+    "properties": [
+     {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+7%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[Armour]",
+      "values": [
+       [
+        "249",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 16
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "227",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "24% increased [Armour|Armour] and [Evasion|Evasion]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2451402625"
+     },
+     {
+      "description": "+291 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_803737631"
+     },
+     {
+      "description": "+131 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043"
+     },
+     {
+      "description": "+17 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434"
+     },
+     {
+      "description": "+2 to Level of all [Minion|Minion] Skills",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2162097452"
+     }
+    ],
+    "extended": {
+     "ev": 254,
+     "ev_aug": true,
+     "ar": 280,
+     "ar_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_2451402625",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_803737631",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2162097452",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "3ddc9842aebcc20a",
+   "item": {
+    "id": "3ddc9842aebcc20a",
+    "name": "Agony Mark",
+    "typeLine": "Obliterator Bow",
+    "baseType": "Obliterator Bow",
+    "rarity": "Rare",
+    "ilvl": 82,
+    "properties": [
+     {
+      "name": "[Bow]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Physical] Damage",
+      "values": [
+       [
+        "168-302",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 9
+     },
+     {
+      "name": "Fire Damage",
+      "values": [
+       [
+        "68-124",
+        4
+       ]
+      ],
+      "displayMode": 0,
+      "type": 10
+     },
+     {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 12
+     },
+     {
+      "name": "Attacks per Second",
+      "values": [
+       [
+        "1.33",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 13
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "118% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228"
+     },
+     {
+      "description": "Adds 68 to 124 [Fire|Fire] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_709508406"
+     },
+     {
+      "description": "+19% to [CriticalDamageBonus|Critical Damage Bonus]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2694482655"
+     },
+     {
+      "description": "Grants 5 Life per Enemy [Hit]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_821021828"
+     },
+     {
+      "description": "16% increased [Attack] Speed",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_210067635"
+     },
+     {
+      "description": "[Companion|Companions] have 18% increased [Attack] Speed",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_666077204"
+     },
+     {
+      "description": "Adds 17 to 28 [Physical|Physical] Damage",
+      "flags": {
+       "crafted": true
+      },
+      "domain": "crafted",
+      "hash": "stat.crafted.stat_1940865751"
+     }
+    ],
+    "extended": {
+     "dps": 502.74,
+     "pdps": 375.06,
+     "edps": 127.68,
+     "dps_aug": true,
+     "pdps_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_709508406",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2694482655",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_821021828",
+        [
+         0
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_625824234",
+        [
+         0
+        ]
+       ]
+      ],
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "02532ca528247a9d",
+   "item": {
+    "id": "02532ca528247a9d",
+    "name": "Golem Siege",
+    "typeLine": "Fanatic Bow",
+    "baseType": "Fanatic Bow",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "properties": [
+     {
+      "name": "[Bow]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+20%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[Physical] Damage",
+      "values": [
+       [
+        "202-337",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 9
+     },
+     {
+      "name": "Lightning Damage",
+      "values": [
+       [
+        "5-99",
+        6
+       ]
+      ],
+      "displayMode": 0,
+      "type": 10
+     },
+     {
+      "name": "[Chaos] Damage",
+      "values": [
+       [
+        "28-64",
+        7
+       ]
+      ],
+      "displayMode": 0,
+      "type": 11
+     },
+     {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+       [
+        "6.50%",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 12
+     },
+     {
+      "name": "Attacks per Second",
+      "values": [
+       [
+        "1.38",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 13
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "Adds 37 to 62 [Physical|Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1940865751"
+     },
+     {
+      "description": "Adds 5 to 99 [Lightning|Lightning] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3336890334"
+     },
+     {
+      "description": "[LifeLeech|Leeches] 9.37% of [Physical|Physical] Damage as Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_55876295"
+     },
+     {
+      "description": "Gain 81 Life per enemy killed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3695891184"
+     },
+     {
+      "description": "69% increased [Physical] Damage",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_1509134228"
+     },
+     {
+      "description": "15% increased [Attack] Speed",
+      "flags": {
+       "crafted": true
+      },
+      "domain": "crafted",
+      "hash": "stat.crafted.stat_210067635"
+     }
+    ],
+    "extended": {
+     "dps": 507.15,
+     "pdps": 371.91,
+     "edps": 71.76,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1940865751",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3336890334",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_55876295",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3695891184",
+        [
+         1
+        ]
+       ]
+      ],
+      "crafted": [
+       [
+        "crafted.stat_210067635",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_1509134228",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "f09a6d71bbf2cda3",
+   "item": {
+    "id": "f09a6d71bbf2cda3",
+    "fractured": true,
+    "name": "Spirit Blast",
+    "typeLine": "Warmonger Bow",
+    "baseType": "Warmonger Bow",
+    "rarity": "Rare",
+    "ilvl": 78,
+    "properties": [
+     {
+      "name": "[Bow]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+12%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[Physical] Damage",
+      "values": [
+       [
+        "238-371",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 9
+     },
+     {
+      "name": "Fire Damage",
+      "values": [
+       [
+        "43-56",
+        4
+       ]
+      ],
+      "displayMode": 0,
+      "type": 10
+     },
+     {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+       [
+        "7.90%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 12
+     },
+     {
+      "name": "Attacks per Second",
+      "values": [
+       [
+        "1.38",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 13
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "Adds 43 to 56 [Fire|Fire] Damage",
+      "flags": {
+       "fractured": true,
+       "forgemarked": true
+      },
+      "domain": "fractured",
+      "hash": "stat.fractured.stat_709508406"
+     },
+     {
+      "description": "133% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228"
+     },
+     {
+      "description": "Gain 29 Mana per enemy killed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1368271171"
+     },
+     {
+      "description": "58% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2375316951"
+     },
+     {
+      "description": "15% increased [Attack] Speed",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_210067635"
+     },
+     {
+      "description": "[Companion|Companions] have 17% increased [Attack] Speed",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_666077204"
+     },
+     {
+      "description": "Adds 23 to 39 [Physical|Physical] Damage",
+      "flags": {
+       "crafted": true
+      },
+      "domain": "crafted",
+      "hash": "stat.crafted.stat_1940865751"
+     }
+    ],
+    "forgemarked": true,
+    "extended": {
+     "dps": 518.19,
+     "pdps": 449.88,
+     "edps": 68.31,
+     "dps_aug": true,
+     "pdps_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_1368271171",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_2375316951",
+        [
+         1
+        ]
+       ]
+      ],
+      "fractured": [
+       [
+        "fractured.stat_709508406",
+        [
+         0
+        ]
+       ]
+      ],
+      "crafted": [
+       [
+        "crafted.stat_1940865751",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_1509134228",
+        null
+       ],
+       [
+        "rune.stat_1039491398",
+        null
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_210067635",
+        [
+         0
+        ]
+       ],
+       [
+        "desecrated.stat_666077204",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "1766de58334df916",
+   "item": {
+    "id": "1766de58334df916",
+    "name": "Torment Chant",
+    "typeLine": "Dreaming Quarterstaff",
+    "baseType": "Dreaming Quarterstaff",
+    "rarity": "Rare",
+    "ilvl": 78,
+    "properties": [
+     {
+      "name": "[Quarterstaff]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+13%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[Physical] Damage",
+      "values": [
+       [
+        "110-148",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 9
+     },
+     {
+      "name": "[ElementalDamage|Elemental] Damage",
+      "values": [
+       [
+        "13-16",
+        4
+       ],
+       [
+        "98-128",
+        5
+       ],
+       [
+        "7-274",
+        6
+       ]
+      ],
+      "displayMode": 0,
+      "type": 10
+     },
+     {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+       [
+        "0.00%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 12
+     },
+     {
+      "name": "Attacks per Second",
+      "values": [
+       [
+        "1.58",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 13
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "Adds 98 to 128 [Cold|Cold] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1037193709"
+     },
+     {
+      "description": "Adds 7 to 274 [Lightning|Lightning] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3336890334"
+     },
+     {
+      "description": "+180 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_691932474"
+     },
+     {
+      "description": "13% increased [Attack] Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_210067635"
+     },
+     {
+      "description": "[ManaLeech|Leeches] 7.32% of [Physical|Physical] Damage as Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_669069897"
+     },
+     {
+      "description": "13% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2375316951"
+     }
+    ],
+    "extended": {
+     "dps": 639.11,
+     "pdps": 215.67,
+     "edps": 423.44,
+     "dps_aug": true,
+     "pdps_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1037193709",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3336890334",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_691932474",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_210067635",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_669069897",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2375316951",
+        [
+         5
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_2115536152",
+        [
+         0
+        ]
+       ]
+      ],
+      "rune": [
+       [
+        "rune.stat_709508406",
+        null
+       ],
+       [
+        "rune.stat_387439868",
+        null
+       ],
+       [
+        "rune.stat_1857162058",
+        null
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Bramble Suit
+Slipstrike Vest
+--------
+Evasion Rating: 1168 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 76
+--------
+{ Prefix Modifier "Moose's" (Tier: 4) }
++37(27-38) to Evasion Rating
+24(21-26)% increased Evasion Rating
+{ Prefix Modifier "Nightmare's" (Tier: 3) }
+86(80-91)% increased Evasion Rating
+{ Prefix Modifier "Vigorous" (Tier: 3) }
++186(180-199) to maximum Life
+{ Suffix Modifier "of the Narwhal" (Tier: 6) }
++17(16-20)% to Cold Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++33(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Quelling" (Tier: 3) }
+48(46-50)% reduced Ignite Duration on you

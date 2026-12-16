@@ -1,0 +1,29 @@
+Item Class: Boots
+Rarity: Rare
+Woe Goad
+Elaborate Sandals
+--------
+Energy Shield: 118 (augmented)
+--------
+Requires: Level 61, 68 Int
+--------
+Sockets: S 
+--------
+Item Level: 81
+--------
++14% to Lightning Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Blazing" (Tier: 1) }
++54(48-60) to maximum Energy Shield
+{ Prefix Modifier "Rotund" (Tier: 3) }
++115(100-119) to maximum Life
+{ Suffix Modifier "of the Worthy" (Tier: 5) }
+15% reduced Attribute Requirements
+{ Suffix Modifier "of the Penguin" (Tier: 7) }
++12(11-15)% to Cold Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++34(31-35)% to Lightning Resistance

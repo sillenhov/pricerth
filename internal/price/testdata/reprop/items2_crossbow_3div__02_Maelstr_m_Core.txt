@@ -1,0 +1,32 @@
+Item Class: Crossbows
+Rarity: Rare
+Maelström Core
+Trarthan Cannon
+--------
+Physical Damage: 92-214 (augmented)
+Elemental Damage: 119-158, 1-100 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 65, 104 Str, 52 Dex
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+27(25-35)% increased Cooldown Recovery Rate for Grenade Skills
+{ Implicit Modifier }
+Cannot load or fire Ammunition
+--------
+{ Prefix Modifier "Emperor's" (Tier: 2) }
+74(65-74)% increased Physical Damage
++159(150-174) to Accuracy Rating
+{ Prefix Modifier "Cremating" (Tier: 2) }
+Adds 119(93-119) to 158(142-182) Fire Damage
+{ Prefix Modifier "Arcing" (Tier: 5) }
+Adds 1(1-6) to 100(85-112) Lightning Damage
+{ Suffix Modifier "of the Titan" (Tier: 1) }
++32(31-33) to Strength
+{ Suffix Modifier "of the Parched" (Tier: 4) }
+Leeches 5.02(5-5.9)% of Physical Damage as Mana
+{ Suffix Modifier "of Blasting" (Tier: 2) }
+Grenade Skills Fire an additional Projectile

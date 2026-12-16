@@ -1,0 +1,24 @@
+Item Class: Foci
+Rarity: Rare
+Armageddon Weaver
+Leyline Focus
+--------
+Energy Shield: 234 (augmented)
+--------
+Requires: Level 70, 99 Int
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Glittering" (Tier: 8) }
++28(25-30) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+96(92-100)% increased Energy Shield
+{ Prefix Modifier "Angel's" (Tier: 1) }
+40(39-42)% increased Energy Shield
++34(33-39) to maximum Mana
+{ Suffix Modifier "of Ferocity" (Tier: 1) }
+33(30-34)% increased Critical Spell Damage Bonus
+{ Suffix Modifier "of Legerdemain" (Tier: 2) }
+24(22-24)% increased Cast Speed
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++22(21-25)% to Lightning Resistance

@@ -1,0 +1,29 @@
+Item Class: Boots
+Rarity: Rare
+Pain Sole
+Leatherplate Boots
+--------
+Evasion Rating: 266 (augmented)
+--------
+Requires: Level 54, 72 Dex
+--------
+Sockets: S 
+--------
+Item Level: 75
+--------
++18% to Lightning Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Gazelle's" (Tier: 3) }
+25% increased Movement Speed
+{ Prefix Modifier "Spectre's" (Tier: 5) }
+43(43-55)% increased Evasion Rating
+{ Prefix Modifier "Healthy" (Tier: 8) }
++20(20-29) to maximum Life
+{ Suffix Modifier "of the Jaguar" (Tier: 2) }
++30(28-30) to Dexterity
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++22(21-25)% to Fire Resistance
+{ Suffix Modifier "of the Starfish" (Tier: 5) }
+5.1(4.1-6) Life Regeneration per second

@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Mind Ward
+Warded Helm
+--------
+Armour: 179
+Evasion Rating: 163
+--------
+Requires: Level 65, 50 Str, 50 Dex
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++145(140-159) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Titan" (Tier: 1) }
++32(31-33) to Strength
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++22(21-25)% to Fire Resistance

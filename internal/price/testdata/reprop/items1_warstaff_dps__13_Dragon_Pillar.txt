@@ -1,0 +1,34 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Dragon Pillar
+Dreaming Quarterstaff
+--------
+Quality: +20% (augmented)
+Physical Damage: 300-406 (augmented)
+Lightning Damage: 11-209 (lightning)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+28% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+92(85-109)% increased Physical Damage
+{ Prefix Modifier "Mercenary's" (Tier: 5) }
+38(35-44)% increased Physical Damage
++93(73-97) to Accuracy Rating
+{ Prefix Modifier "Discharging" (Tier: 3) }
+Adds 11(1-12) to 209(154-212) Lightning Damage
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.44(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of Valour" (Tier: 3) }
+Gain 51(41-53) Life per enemy killed

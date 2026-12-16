@@ -1,0 +1,23 @@
+Item Class: Boots
+Rarity: Rare
+Ambush Dash
+Sandsworn Sandals
+--------
+Energy Shield: 114 (augmented)
+--------
+Requires: Level 75, 101 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Radiating" (Tier: 3) }
++36(36-41) to maximum Energy Shield
+{ Prefix Modifier "Rotund" (Tier: 3) }
++116(100-119) to maximum Life
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++21(21-25)% to Fire Resistance
+{ Suffix Modifier "of Haast" (Tier: 1) }
++43(41-45)% to Cold Resistance
+{ Suffix Modifier "of Unfreezing" (Tier: 4) }
+41(41-45)% reduced Freeze Duration on you

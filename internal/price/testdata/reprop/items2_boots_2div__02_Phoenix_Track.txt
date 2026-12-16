@@ -1,0 +1,19 @@
+Item Class: Boots
+Rarity: Rare
+Phoenix Track
+Drakeskin Boots
+--------
+Evasion Rating: 255
+--------
+Requires: Level 80, 108 Dex
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Suffix Modifier "of Magma" (Tier: 2) }
++37(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++40(36-40)% to Lightning Resistance
+{ Suffix Modifier "of the Reversal" (Tier: 1) }
+56(56-60)% reduced Chill Duration on you

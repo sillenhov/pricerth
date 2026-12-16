@@ -1,0 +1,28 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Rapture Spell
+Dreaming Quarterstaff
+--------
+Physical Damage: 292-394 (augmented)
+Fire Damage: 57-96 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 88 Dex, 35 Int
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+149(135-154)% increased Physical Damage
+{ Prefix Modifier "Champion's" (Tier: 4) }
+52(45-54)% increased Physical Damage
++115(98-123) to Accuracy Rating
+{ Prefix Modifier "Incinerating" (Tier: 4) }
+Adds 57(51-64) to 96(77-98) Fire Damage
+{ Suffix Modifier "of Fury" (Tier: 3) }
++18(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements

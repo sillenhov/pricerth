@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Storm Wrap
+Exquisite Vest
+--------
+Evasion Rating: 681 (augmented)
+--------
+Requires: Level 61, 113 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 76
+--------
++36% to Cold Resistance (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Implicit Modifier }
+Ignore all Movement Penalties from Armour
+--------
+{ Prefix Modifier "Lissome" (Tier: 2) }
++256(235-261) to Evasion Rating
+{ Prefix Modifier "Rapturous" (Tier: 2) }
++204(200-224) to maximum Life
+{ Prefix Modifier "Viscountess'" (Tier: 6) }
++42(38-42) to Spirit
+{ Suffix Modifier "of the Panther" (Tier: 4) }
++21(21-24) to Dexterity
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++26(26-30)% to Fire Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++23(20-23)% to Chaos Resistance

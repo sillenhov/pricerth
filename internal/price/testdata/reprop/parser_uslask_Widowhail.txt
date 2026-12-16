@@ -1,0 +1,19 @@
+Item Class: Bows
+Rarity: Unique
+Widowhail
+Crude Bow
+--------
+Physical Damage: 6-9
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.20
+--------
+Sockets: S 
+--------
+Item Level: 79
+--------
+{ Unique Modifier }
+193(150-250)% increased bonuses gained from Equipped Quiver
+--------
+"I loosed a volley of arrows into the heart of the man
+who slew my beloved. There was no satisfaction, no
+healing, no revenge. There was only... emptiness."

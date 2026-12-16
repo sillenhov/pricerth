@@ -1,0 +1,21 @@
+Item Class: Foci
+Rarity: Rare
+Wrath Chant
+Tasalian Focus
+--------
+Energy Shield: 235 (augmented)
+--------
+Requires: Level 80, 115 Int
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Dazzling" (Tier: 3) }
++70(61-73) to maximum Energy Shield
+{ Prefix Modifier "Resolute" (Tier: 5) }
+46(43-55)% increased Energy Shield
+{ Prefix Modifier "Aqua" (Tier: 6) }
++68(65-79) to maximum Mana
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance
+{ Suffix Modifier "of Buffering" (Tier: 3) }
+19(16-19)% increased Energy Shield Recharge Rate

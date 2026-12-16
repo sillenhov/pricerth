@@ -1,0 +1,34 @@
+Item Class: Bows
+Rarity: Rare
+Gale Thunder
+Fanatic Bow
+--------
+Physical Damage: 143-265 (augmented)
+Lightning Damage: 3-171 (lightning)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.35 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Emperor's" (Tier: 2) }
+74(65-74)% increased Physical Damage
++152(150-174) to Accuracy Rating
+{ Prefix Modifier "Tempered" (Tier: 2) }
+Adds 23(21-31) to 51(36-53) Physical Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 3(1-10) to 171(157-196) Lightning Damage
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+12(12-18)% increased Attack Speed
+Companions have 12(12-18)% increased Attack Speed
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
++2 to Level of all Attack Skills

@@ -1,0 +1,37 @@
+Item Class: Crossbows
+Rarity: Rare
+Grim Core
+Elegant Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 29-133 (augmented)
+Fire Damage: 152-223 (fire)
+Critical Hit Chance: 8.50%
+Attacks per Second: 1.55
+Reload Time: 0.85
+--------
+Requires: Level 78, 89 Str, 89 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+Forged by the Passion of Aldur (rune)
+Bonded: 25% increased Fire Damage (rune)
+--------
+{ Implicit Modifier }
+Bolts Pierce 1 additional target
+--------
+{ Prefix Modifier "Cremating" (Tier: 2) }
+Adds 118(93-119) to 173(142-182) Fire Damage
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 34(27-34) to 50(41-52) Fire Damage
+{ Desecrated Prefix Modifier "Overpowering" (Tier: 2) }
+106(100-119)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++57(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.45(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of Siphoning" (Tier: 3) }
+Gain 21(21-27) Mana per enemy killed

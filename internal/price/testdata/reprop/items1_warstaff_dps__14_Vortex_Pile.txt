@@ -1,0 +1,35 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Vortex Pile
+Dreaming Quarterstaff
+--------
+Physical Damage: 282-381 (augmented)
+Lightning Damage: 2-156 (lightning)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Champion's" (Tier: 4) }
+52(45-54)% increased Physical Damage
++109(98-123) to Accuracy Rating
+{ Prefix Modifier "Vicious" (Tier: 5) }
+103(85-109)% increased Physical Damage
+{ Prefix Modifier "Discharging" (Tier: 3) }
+Adds 2(1-12) to 156(154-212) Lightning Damage
+{ Suffix Modifier "of Fury" (Tier: 3) }
++18(17-19)% to Critical Damage Bonus
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.23(7-7.9)% of Physical Damage as Mana

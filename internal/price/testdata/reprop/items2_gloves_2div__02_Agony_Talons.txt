@@ -1,0 +1,24 @@
+Item Class: Gloves
+Rarity: Rare
+Agony Talons
+Vaal Wraps
+--------
+Evasion Rating: 160 (augmented)
+Energy Shield: 48 (augmented)
+--------
+Requires: Level 75, 52 Dex, 52 Int
+--------
+Item Level: 78
+--------
+{ Prefix Modifier "Evanescent" (Tier: 3) }
+78(68-79)% increased Evasion and Energy Shield
+{ Prefix Modifier "Aqua" (Tier: 4) }
++65(65-79) to maximum Mana
+{ Desecrated Prefix Modifier "Shocking" (Tier: 3) }
+Adds 1(1-2) to 44(41-47) Lightning damage to Attacks
+{ Suffix Modifier "of Dueling" (Tier: 1) }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++29(26-30)% to Lightning Resistance
+{ Suffix Modifier "of the Arid" (Tier: 3) }
+Leech 6.87(6-6.9)% of Physical Attack Damage as Mana

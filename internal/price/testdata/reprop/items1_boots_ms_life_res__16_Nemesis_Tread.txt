@@ -1,0 +1,25 @@
+Item Class: Boots
+Rarity: Rare
+Nemesis Tread
+Cryptic Leggings
+--------
+Armour: 180 (augmented)
+Energy Shield: 50 (augmented)
+--------
+Requires: Level 80, 59 Str, 59 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Virile" (Tier: 2) }
++126(120-139) to maximum Life
+{ Desecrated Prefix Modifier "Warden's" (Tier: 2) }
+34(33-38)% increased Armour and Energy Shield
++76(64-94) to Stun Threshold
+{ Suffix Modifier "of the Philosopher" (Tier: 4) }
++24(21-24) to Intelligence
+{ Suffix Modifier "of Magma" (Tier: 2) }
++37(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++31(31-35)% to Cold Resistance

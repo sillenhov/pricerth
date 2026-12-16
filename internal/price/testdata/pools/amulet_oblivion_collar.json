@@ -1,0 +1,3639 @@
+{
+ "Name": "amulet_oblivion_collar",
+ "Class": "Amulets",
+ "Mine": {
+  "Name": "Oblivion Collar",
+  "BaseType": "Azure Amulet",
+  "Rarity": "Rare",
+  "ItemLevel": 79,
+  "Quality": 0,
+  "Corrupted": false,
+  "Props": null,
+  "Mods": [
+   {
+    "Text": "23% increased Mana Regeneration Rate",
+    "Domain": "implicit",
+    "StatID": "implicit.stat_789117908",
+    "Value": 23,
+    "Tier": "",
+    "Role": 0,
+    "Affix": ""
+   },
+   {
+    "Text": "45% increased Evasion Rating",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_2106365538",
+    "Value": 45,
+    "Tier": "P1",
+    "Role": 0,
+    "Affix": "P"
+   },
+   {
+    "Text": "+31 to Spirit",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_3981240776",
+    "Value": 31,
+    "Tier": "P5",
+    "Role": 3,
+    "Affix": "P"
+   },
+   {
+    "Text": "+3 to Level of all Spell Skills",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_124131830",
+    "Value": 3,
+    "Tier": "S1",
+    "Role": 1,
+    "Affix": "S"
+   },
+   {
+    "Text": "+22% to Cold Resistance",
+    "Domain": "explicit",
+    "StatID": "explicit.stat_4220027924",
+    "Value": 22,
+    "Tier": "S5",
+    "Role": 0,
+    "Affix": "S"
+   }
+  ],
+  "OpenPrefixes": 1,
+  "OpenSuffixes": 1,
+  "SlotsKnown": true,
+  "OpenSlotValue": 0.5
+ },
+ "Listings": [
+  {
+   "ID": "6cfd4032d88a15db",
+   "Amount": 18,
+   "Currency": "divine",
+   "Divine": 18,
+   "AgeHours": 7.93,
+   "Search": "any base",
+   "Item": {
+    "Name": "Foe Medallion",
+    "BaseType": "Amber Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+15 to Strength",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4080418644",
+      "Value": 15,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "22% of Damage taken Recouped as Mana",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_472520716",
+      "Value": 22,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "49% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+39 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 39,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+40% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 40,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "50% increased Evasion Rating from Equipped Body Armour",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3509362078",
+      "Value": 50,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "41f7f300787f4308",
+   "Amount": 25,
+   "Currency": "divine",
+   "Divine": 25,
+   "AgeHours": 0.83,
+   "Search": "any base",
+   "Item": {
+    "Name": "Apocalypse Charm",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+33 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 33,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "30% increased maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2482852589",
+      "Value": 30,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+23% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 23,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+34 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 34,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 15,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "47bda87ca80d9b4e",
+   "Amount": 30,
+   "Currency": "divine",
+   "Divine": 30,
+   "AgeHours": 6.53,
+   "Search": "any base",
+   "Item": {
+    "Name": "Corruption Noose",
+    "BaseType": "Lunar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Allocates Rhythm of Ice",
+      "Domain": "enchant",
+      "StatID": "enchant.stat_2954116742|13693",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+30 to maximum Energy Shield",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3489782002",
+      "Value": 30,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "50% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 50,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "7% increased maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_983749596",
+      "Value": 7,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+44 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d1a89e1fb2118b57",
+   "Amount": 32,
+   "Currency": "divine",
+   "Divine": 32,
+   "AgeHours": 4.39,
+   "Search": "any base",
+   "Item": {
+    "Name": "Mind Rosary",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+33 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 33,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+50 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 50,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1671376347",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7fb393122b1f5d2c",
+   "Amount": 32,
+   "Currency": "divine",
+   "Divine": 32,
+   "AgeHours": 1.15,
+   "Search": "any base",
+   "Item": {
+    "Name": "Doom Locket",
+    "BaseType": "Jade Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10 to Dexterity",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3261801346",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+75 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 75,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+49 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 25,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "f2f498a37202a8c6",
+   "Amount": 40,
+   "Currency": "divine",
+   "Divine": 40,
+   "AgeHours": 6.98,
+   "Search": "any base",
+   "Item": {
+    "Name": "Loath Braid",
+    "BaseType": "Lunar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+24 to maximum Energy Shield",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3489782002",
+      "Value": 24,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "28% increased Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2866361420",
+      "Value": 28,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+27% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 27,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+45 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 45,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+33% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "749c94495e4d3441",
+   "Amount": 45,
+   "Currency": "divine",
+   "Divine": 45,
+   "AgeHours": 0.9,
+   "Search": "any base",
+   "Item": {
+    "Name": "Mind Beads",
+    "BaseType": "Gold Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "14% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 14,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+39% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1671376347",
+      "Value": 39,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+127 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 127,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+32 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 32,
+      "Tier": "P5",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_2923486259",
+      "Value": 16,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "352f42717931e845",
+   "Amount": 50,
+   "Currency": "divine",
+   "Divine": 50,
+   "AgeHours": 2.65,
+   "Search": "any base",
+   "Item": {
+    "Name": "Glyph Clasp",
+    "BaseType": "Lunar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Quality (Caster Modifiers)",
+      "Value": 40
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "+27 to maximum Energy Shield",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3489782002",
+      "Value": 27,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+20% to Maximum Quality",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2039822488",
+      "Value": 20,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+4 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 4,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+15% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 15,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 46,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "075b5f260b4c8d7e",
+   "Amount": 58,
+   "Currency": "divine",
+   "Divine": 58,
+   "AgeHours": 1.78,
+   "Search": "any base",
+   "Item": {
+    "Name": "Hypnotic Heart",
+    "BaseType": "Jade Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "Allocates Flamekeeper",
+      "Domain": "enchant",
+      "StatID": "enchant.stat_2954116742|52669",
+      "Value": 0,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+15 to Dexterity",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3261801346",
+      "Value": 15,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+97 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 97,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+48 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 48,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+16% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 16,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+35% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "812a6ab2173b3ac4",
+   "Amount": 68,
+   "Currency": "divine",
+   "Divine": 68,
+   "AgeHours": 5.58,
+   "Search": "any base",
+   "Item": {
+    "Name": "Onslaught Beads",
+    "BaseType": "Lapis Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": [
+     {
+      "Name": "Quality (Caster Modifiers)",
+      "Value": 34
+     }
+    ],
+    "Mods": [
+     {
+      "Text": "+14 to Intelligence",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_328541901",
+      "Value": 14,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+4 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2039822488",
+      "Value": 4,
+      "Tier": "P1",
+      "Role": 1,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20% to Maximum Quality",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_124131830",
+      "Value": 20,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+43 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 43,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+41% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 41,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3917489142",
+      "Value": 17,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "7640342f05be7205",
+   "Amount": 120,
+   "Currency": "divine",
+   "Divine": 120,
+   "AgeHours": 0.18,
+   "Search": "any base",
+   "Item": {
+    "Name": "Maelström Locket",
+    "BaseType": "Solar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+15 to Spirit",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3981240776",
+      "Value": 15,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "35% increased Armour",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2866361420",
+      "Value": 35,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+46 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 46,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "26% increased Critical Hit Chance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_587431675",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+18% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_2901986750",
+      "Value": 18,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "341fafdfbd1b2f7b",
+   "Amount": 150,
+   "Currency": "divine",
+   "Divine": 150,
+   "AgeHours": 10.66,
+   "Search": "any base",
+   "Item": {
+    "Name": "Damnation Heart",
+    "BaseType": "Solar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 77,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+13 to Spirit",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3981240776",
+      "Value": 13,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "43% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 43,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+48 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 48,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "fb4b681c1af11d38",
+   "Amount": 14,
+   "Currency": "divine",
+   "Divine": 14,
+   "AgeHours": 0.35,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Carrion Locket",
+    "BaseType": "Amber Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+15 to Strength",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_4080418644",
+      "Value": 15,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "43% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2106365538",
+      "Value": 43,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "23.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 23.4,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+39 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 39,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a745180fd8b0f755",
+   "Amount": 18,
+   "Currency": "divine",
+   "Divine": 18,
+   "AgeHours": 1.51,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Carrion Choker",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+31 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 31,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "49% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+129 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 129,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 36,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "24.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 24.9,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "20% of Damage taken Recouped as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_472520716",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "fd8164b0af095440",
+   "Amount": 24,
+   "Currency": "divine",
+   "Divine": 24,
+   "AgeHours": 1.71,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Gale Idol",
+    "BaseType": "Gold Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 19,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "30% increased Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2866361420",
+      "Value": 30,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "48% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 48,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+41 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 41,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+24 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 24,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 20,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "96e65f7a3ef847b3",
+   "Amount": 27,
+   "Currency": "divine",
+   "Divine": 27,
+   "AgeHours": 0.53,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Loath Rosary",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+34 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 34,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "5% increased maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2748665614",
+      "Value": 5,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "16% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 16,
+      "Tier": "S1",
+      "Role": 3,
+      "Affix": "S"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "39% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 39,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+45 to Spirit",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_3981240776",
+      "Value": 45,
+      "Tier": "P2",
+      "Role": 3,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "9f1e2b6b60e53028",
+   "Amount": 30,
+   "Currency": "divine",
+   "Divine": 30,
+   "AgeHours": 19.91,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Mind Pendant",
+    "BaseType": "Lapis Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+14 to Intelligence",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_328541901",
+      "Value": 14,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+20% to Maximum Quality",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2039822488",
+      "Value": 20,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "46% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 46,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+38 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 38,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+12% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 12,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "18% of Damage taken Recouped as Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1444556985",
+      "Value": 18,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "b7befb700cff1c5c",
+   "Amount": 35,
+   "Currency": "divine",
+   "Divine": 35,
+   "AgeHours": 0.26,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Sol Beads",
+    "BaseType": "Solar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10 to Spirit",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3981240776",
+      "Value": 10,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "46% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2106365538",
+      "Value": 46,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "Skills which can be boosted by Elemental Ground Surfaces can\nalso be Boosted by Blood Ground",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1094683419",
+      "Value": 0,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+49 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+25% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2923486259",
+      "Value": 25,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+171 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 171,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5a989767ebee55bc",
+   "Amount": 35,
+   "Currency": "divine",
+   "Divine": 35,
+   "AgeHours": 2.95,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Havoc Pendant",
+    "BaseType": "Solar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+11 to Spirit",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3981240776",
+      "Value": 11,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+26 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_328541901",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "17.8 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3325883026",
+      "Value": 17.8,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+49 to Spirit",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3981240776",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ee9938250ce147d4",
+   "Amount": 40,
+   "Currency": "divine",
+   "Divine": 40,
+   "AgeHours": 2.45,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Demon Idol",
+    "BaseType": "Stellar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+5 to all Attributes",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1379411836",
+      "Value": 5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+115 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 115,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+49 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 33,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "110469b0e4e2ab35",
+   "Amount": 40,
+   "Currency": "divine",
+   "Divine": 40,
+   "AgeHours": 0.55,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Gloom Clasp",
+    "BaseType": "Gold Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "15% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 15,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+21 to all Attributes",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2039822488",
+      "Value": 21,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "21.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_1379411836",
+      "Value": 21.1,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+20% to Maximum Quality",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3325883026",
+      "Value": 20,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "49% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+48 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 48,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "d57870f633172f4d",
+   "Amount": 50,
+   "Currency": "divine",
+   "Divine": 50,
+   "AgeHours": 11.28,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Rift Locket",
+    "BaseType": "Stellar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+6 to all Attributes",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1379411836",
+      "Value": 6,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "19.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3325883026",
+      "Value": 19.9,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+48 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 48,
+      "Tier": "P1",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "48% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 48,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+100 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 100,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "4033cca7eaaaebdf",
+   "Amount": 51,
+   "Currency": "divine",
+   "Divine": 51,
+   "AgeHours": 14.21,
+   "Search": "without +22% total Elemental Resistance",
+   "Item": {
+    "Name": "Rage Noose",
+    "BaseType": "Gold Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "12% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 12,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+36 to Spirit",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3981240776",
+      "Value": 36,
+      "Tier": "P4",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "25% increased Critical Hit Chance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_587431675",
+      "Value": 25,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "1459e61077b82ce3",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 1.5,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Skull Gorget",
+    "BaseType": "Lunar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+29 to maximum Energy Shield",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3489782002",
+      "Value": 29,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+20% to Maximum Quality",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2039822488",
+      "Value": 20,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "42% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 42,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+23 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 23,
+      "Tier": "P12",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 29,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "20% of Damage taken Recouped as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_472520716",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "aefb1ab1e4a08800",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 6.53,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Beast Noose",
+    "BaseType": "Lapis Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10 to Intelligence",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_328541901",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+102 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 102,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "46% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 46,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+20 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 20,
+      "Tier": "P12",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+4% to all Elemental Resistances",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2901986750",
+      "Value": 4,
+      "Tier": "S6",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "da41a6993764221d",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 0.37,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Empyrean Clasp",
+    "BaseType": "Stellar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+5 to all Attributes",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1379411836",
+      "Value": 5,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+30 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3489782002",
+      "Value": 30,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "9% increased Rarity of Items found",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3917489142",
+      "Value": 9,
+      "Tier": "P3",
+      "Role": 3,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+9 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 9,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+38% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 38,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "5a4e385eb5850309",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 1.22,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Beast Rosary",
+    "BaseType": "Lunar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 75,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+25 to maximum Energy Shield",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3489782002",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+449 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 449,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "43% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 43,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+123 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 123,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 2,
+      "Tier": "S10",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31% to Lightning Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1671376347",
+      "Value": 31,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "2e71d38b0db932c9",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 4.44,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Sorrow Choker",
+    "BaseType": "Jade Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10 to Dexterity",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3261801346",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "36% increased maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2482852589",
+      "Value": 36,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+34 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 34,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "9.4 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 9.4,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ce40346b80a1c14e",
+   "Amount": 3,
+   "Currency": "divine",
+   "Divine": 3,
+   "AgeHours": 4.13,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Victory Clasp",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+32 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 32,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+59 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3489782002",
+      "Value": 59,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+11 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 11,
+      "Tier": "P13",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+11 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 11,
+      "Tier": "S7",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "10 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 10,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "6e45230d23966a3a",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 5.66,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Pandemonium Noose",
+    "BaseType": "Stellar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+6 to all Attributes",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1379411836",
+      "Value": 6,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "43% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2106365538",
+      "Value": 43,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+17 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3489782002",
+      "Value": 17,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "35% increased maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2482852589",
+      "Value": 35,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "11.9 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 11.9,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "20% of Damage taken Recouped as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_472520716",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ea8e4519f2b259b3",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 0.9,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Fate Braid",
+    "BaseType": "Gold Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "19% increased Rarity of Items found",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3917489142",
+      "Value": 19,
+      "Tier": "",
+      "Role": 3,
+      "Affix": ""
+     },
+     {
+      "Text": "+132 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_803737631",
+      "Value": 132,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "41% increased Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2866361420",
+      "Value": 41,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "45% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 45,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+19% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2923486259",
+      "Value": 19,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "20% of Damage taken Recouped as Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1444556985",
+      "Value": 20,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "8a2bf459e7e1e49b",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 8.98,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Gale Idol",
+    "BaseType": "Lapis Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+12 to Intelligence",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_328541901",
+      "Value": 12,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+311 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 311,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "8% increased maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_983749596",
+      "Value": 8,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+21 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 21,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "21.1 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 21.1,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "40a4ede3129bfb0e",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 2.11,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Horror Medallion",
+    "BaseType": "Lapis Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+14 to Intelligence",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_328541901",
+      "Value": 14,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 35,
+      "Tier": "P7",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+9% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3372524247",
+      "Value": 9,
+      "Tier": "S8",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "69% increased Mana Regeneration Rate",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_789117908",
+      "Value": 69,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "29% increased Global Armour, Evasion and Energy Shield",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1177404658",
+      "Value": 29,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "751833e909311920",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 0.97,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Glyph Rosary",
+    "BaseType": "Azure Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "25% increased Mana Regeneration Rate",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_789117908",
+      "Value": 25,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+20% to Maximum Quality",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_2039822488",
+      "Value": 20,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+16 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3489782002",
+      "Value": 16,
+      "Tier": "P9",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+8% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2923486259",
+      "Value": 8,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a2674e905e86ad33",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 45.29,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Dusk Idol",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 78,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+32 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 32,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "32% increased Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2866361420",
+      "Value": 32,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "41% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 41,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+30 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 30,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "a49e54458ec78469",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 1.15,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Corruption Charm",
+    "BaseType": "Stellar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 81,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+6 to all Attributes",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_1379411836",
+      "Value": 6,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "43% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 43,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+65 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 65,
+      "Tier": "P8",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+33% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 33,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "12% of Damage taken Recouped as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_472520716",
+      "Value": 12,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "24fde8abc9ec1e0f",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 0.01,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Rift Torc",
+    "BaseType": "Jade Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10 to Dexterity",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3261801346",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "49% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "49% increased maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2482852589",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+23 to Dexterity",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3261801346",
+      "Value": 23,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 1,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "479691d397703cc7",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 3.47,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Rapture Choker",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 79,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+34 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 34,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+51 to maximum Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3299347043",
+      "Value": 51,
+      "Tier": "P6",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+31 to Strength",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4080418644",
+      "Value": 31,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "11.3 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 11.3,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+155 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 155,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ef51bfc917058d14",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 25.63,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Sol Beads",
+    "BaseType": "Bloodstone Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 83,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+33 to maximum Life",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3299347043",
+      "Value": 33,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "28% increased Armour",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2866361420",
+      "Value": 28,
+      "Tier": "P4",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "47% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 47,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+8% to Chaos Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2923486259",
+      "Value": 8,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "19% of Damage taken Recouped as Life",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1444556985",
+      "Value": 19,
+      "Tier": "S2",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 1,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "ba7c739a5f7b9c5a",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 8.94,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Dire Beads",
+    "BaseType": "Azure Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "26% increased Mana Regeneration Rate",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_789117908",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+175 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 175,
+      "Tier": "P3",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "44% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "32 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 32,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+108 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "desecrated.stat_1050105434",
+      "Value": 108,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+35% to Fire Resistance",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_3372524247",
+      "Value": 35,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "621bde3c09b30357",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 4.28,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Rapture Charm",
+    "BaseType": "Lunar Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+26 to maximum Energy Shield",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3489782002",
+      "Value": 26,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+286 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 286,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "42% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 42,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "+26 to Intelligence",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_328541901",
+      "Value": 26,
+      "Tier": "S3",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "+29% to Cold Resistance",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_4220027924",
+      "Value": 29,
+      "Tier": "S4",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "27% increased Global Armour, Evasion and Energy Shield",
+      "Domain": "explicit",
+      "StatID": "crafted.stat_1177404658",
+      "Value": 27,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "32fdc8da3055cb27",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 0.89,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Vengeance Pendant",
+    "BaseType": "Jade Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+15 to Dexterity",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3261801346",
+      "Value": 15,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+111 to Accuracy Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_803737631",
+      "Value": 111,
+      "Tier": "P5",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "49% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 49,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "44% increased maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2482852589",
+      "Value": 44,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 2,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  },
+  {
+   "ID": "cce9f313fe8862a4",
+   "Amount": 4,
+   "Currency": "divine",
+   "Divine": 4,
+   "AgeHours": 0.73,
+   "Search": "only 45% increased Evasion Rating",
+   "Item": {
+    "Name": "Loath Scarab",
+    "BaseType": "Jade Amulet",
+    "Rarity": "Rare",
+    "ItemLevel": 82,
+    "Quality": 0,
+    "Corrupted": false,
+    "Props": null,
+    "Mods": [
+     {
+      "Text": "+10 to Dexterity",
+      "Domain": "implicit",
+      "StatID": "implicit.stat_3261801346",
+      "Value": 10,
+      "Tier": "",
+      "Role": 0,
+      "Affix": ""
+     },
+     {
+      "Text": "+89 to maximum Energy Shield",
+      "Domain": "explicit",
+      "StatID": "fractured.stat_3489782002",
+      "Value": 89,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "50% increased Evasion Rating",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_2106365538",
+      "Value": 50,
+      "Tier": "P1",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+178 to maximum Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_1050105434",
+      "Value": 178,
+      "Tier": "P2",
+      "Role": 0,
+      "Affix": "P"
+     },
+     {
+      "Text": "+3 to Level of all Spell Skills",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_124131830",
+      "Value": 3,
+      "Tier": "S1",
+      "Role": 1,
+      "Affix": "S"
+     },
+     {
+      "Text": "10.2 Life Regeneration per second",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_3325883026",
+      "Value": 10.2,
+      "Tier": "S5",
+      "Role": 0,
+      "Affix": "S"
+     },
+     {
+      "Text": "24% of Damage taken Recouped as Mana",
+      "Domain": "explicit",
+      "StatID": "explicit.stat_472520716",
+      "Value": 24,
+      "Tier": "S1",
+      "Role": 0,
+      "Affix": "S"
+     }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0
+   }
+  }
+ ]
+}

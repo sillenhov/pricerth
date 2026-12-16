@@ -1,0 +1,25 @@
+Item Class: Gloves
+Rarity: Rare
+Rune Grip
+Adorned Gloves
+--------
+Energy Shield: 82 (augmented)
+--------
+Requires: Level 61, 76 Int
+--------
+Sockets: S 
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Radiating" (Tier: 3) }
++39(36-41) to maximum Energy Shield
+{ Prefix Modifier "Virile" (Tier: 2) }
++120(120-139) to maximum Life
+{ Desecrated Prefix Modifier "Steady" (Tier: 4) }
++230(168-236) to Accuracy Rating
+{ Suffix Modifier "of Dueling" (Tier: 1) }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++34(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++28(26-30)% to Lightning Resistance

@@ -1,0 +1,810 @@
+{
+  "Name": "Bramble Cloak",
+  "Class": "Body Armours",
+  "Mine": {
+    "Name": "Bramble Cloak",
+    "BaseType": "Assassin Garb",
+    "Rarity": "Rare",
+    "ItemLevel": 80,
+    "Quality": 20,
+    "Corrupted": false,
+    "Sockets": 2,
+    "Uses": 0,
+    "Props": [
+      {
+        "Name": "Evasion Rating",
+        "Value": 1439
+      },
+      {
+        "Name": "Energy Shield",
+        "Value": 451
+      }
+    ],
+    "Mods": [
+      {
+        "Text": "36% increased Armour, Evasion and Energy Shield",
+        "Domain": "rune",
+        "StatID": "rune.stat_3523867985",
+        "Value": 36
+      },
+      {
+        "Text": "+147 to Evasion Rating",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_53045048",
+        "Value": 147,
+        "Tier": "P1",
+        "Affix": "P"
+      },
+      {
+        "Text": "+46 to maximum Energy Shield",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_4052037485",
+        "Value": 46,
+        "Tier": "P1",
+        "Affix": "P"
+      },
+      {
+        "Text": "+31 to Evasion Rating",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_53045048",
+        "Value": 31,
+        "Tier": "P2",
+        "Affix": "P"
+      },
+      {
+        "Text": "+12 to maximum Energy Shield",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_4052037485",
+        "Value": 12,
+        "Tier": "P2",
+        "Affix": "P"
+      },
+      {
+        "Text": "35% increased Evasion and Energy Shield",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_1999113824",
+        "Value": 35,
+        "Tier": "P2",
+        "Affix": "P"
+      },
+      {
+        "Text": "88% increased Evasion and Energy Shield",
+        "Domain": "desecrated",
+        "StatID": "desecrated.stat_1999113824",
+        "Value": 88,
+        "Tier": "P3",
+        "Affix": "P"
+      },
+      {
+        "Text": "58% reduced Ignite Duration on you",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_986397080",
+        "Value": 58,
+        "Tier": "S1",
+        "Affix": "S"
+      },
+      {
+        "Text": "+28 to Dexterity",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_3261801346",
+        "Value": 28,
+        "Tier": "S2",
+        "Affix": "S"
+      },
+      {
+        "Text": "+33% to Lightning Resistance",
+        "Domain": "explicit",
+        "StatID": "explicit.stat_1671376347",
+        "Value": 33,
+        "Tier": "S3",
+        "Affix": "S"
+      }
+    ],
+    "OpenPrefixes": 0,
+    "OpenSuffixes": 0,
+    "SlotsKnown": true,
+    "OpenSlotValue": 0.3
+  },
+  "Listings": [
+    {
+      "ID": "peer0",
+      "Amount": 80,
+      "Currency": "chaos",
+      "Divine": 2.5889967637540456,
+      "AgeHours": 1.05,
+      "Item": {
+        "Name": "Example 0",
+        "BaseType": "Sleek Jacket",
+        "Rarity": "Rare",
+        "ItemLevel": 72,
+        "Quality": 20,
+        "Corrupted": false,
+        "Sockets": 2,
+        "Uses": 0,
+        "Props": [
+          {
+            "Name": "Evasion Rating",
+            "Value": 1216
+          },
+          {
+            "Name": "Energy Shield",
+            "Value": 390
+          }
+        ],
+        "Mods": [
+          {
+            "Text": "36% increased Armour, Evasion and Energy Shield",
+            "Domain": "rune",
+            "StatID": "rune.stat_3523867985",
+            "Value": 36
+          },
+          {
+            "Text": "Bonded: +40 to maximum Life",
+            "Domain": "rune",
+            "StatID": "rune.stat_2280525771",
+            "Value": 40
+          },
+          {
+            "Text": "Bonded: +40 to maximum Mana",
+            "Domain": "rune",
+            "StatID": "rune.stat_2926029365",
+            "Value": 40
+          },
+          {
+            "Text": "+28 to Dexterity",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_3261801346",
+            "Value": 28,
+            "Tier": "S2",
+            "Affix": "S"
+          },
+          {
+            "Text": "+35% to Fire Resistance",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_3372524247",
+            "Value": 35,
+            "Tier": "S3",
+            "Affix": "S"
+          },
+          {
+            "Text": "50% reduced Ignite Duration on you",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_986397080",
+            "Value": 50,
+            "Tier": "S3",
+            "Affix": "S"
+          },
+          {
+            "Text": "+151 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_53045048",
+            "Value": 151,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "+52 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4052037485",
+            "Value": 52,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "118% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_1999113824",
+            "Value": 118,
+            "Tier": "P3",
+            "Affix": "P"
+          }
+        ],
+        "OpenPrefixes": 0,
+        "OpenSuffixes": 0,
+        "SlotsKnown": true,
+        "OpenSlotValue": 0
+      }
+    },
+    {
+      "ID": "peer1",
+      "Amount": 4,
+      "Currency": "divine",
+      "Divine": 4,
+      "AgeHours": 4.07,
+      "Item": {
+        "Name": "Example 1",
+        "BaseType": "Falconer's Jacket",
+        "Rarity": "Rare",
+        "ItemLevel": 76,
+        "Quality": 20,
+        "Corrupted": false,
+        "Sockets": 2,
+        "Uses": 0,
+        "Props": [
+          {
+            "Name": "Evasion Rating",
+            "Value": 1258
+          },
+          {
+            "Name": "Energy Shield",
+            "Value": 385
+          }
+        ],
+        "Mods": [
+          {
+            "Text": "36% increased Armour, Evasion and Energy Shield",
+            "Domain": "rune",
+            "StatID": "rune.stat_3523867985",
+            "Value": 36
+          },
+          {
+            "Text": "Bonded: +40 to maximum Life",
+            "Domain": "rune",
+            "StatID": "rune.stat_2280525771",
+            "Value": 40
+          },
+          {
+            "Text": "Bonded: +40 to maximum Mana",
+            "Domain": "rune",
+            "StatID": "rune.stat_2926029365",
+            "Value": 40
+          },
+          {
+            "Text": "5% increased Movement Speed",
+            "Domain": "implicit",
+            "StatID": "implicit.stat_2250533757",
+            "Value": 5
+          },
+          {
+            "Text": "+144 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_53045048",
+            "Value": 144,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "+43 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4052037485",
+            "Value": 43,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "+32 to Dexterity",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_3261801346",
+            "Value": 32,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "+28% to Cold Resistance",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4220027924",
+            "Value": 28,
+            "Tier": "S4",
+            "Affix": "S"
+          },
+          {
+            "Text": "58% reduced Ignite Duration on you",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_986397080",
+            "Value": 58,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "+36 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_53045048",
+            "Value": 36,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "+12 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_4052037485",
+            "Value": 12,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "37% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_1999113824",
+            "Value": 37,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "72% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "crafted.stat_1999113824",
+            "Value": 72,
+            "Tier": "P4",
+            "Affix": "P"
+          }
+        ],
+        "OpenPrefixes": 0,
+        "OpenSuffixes": 0,
+        "SlotsKnown": true,
+        "OpenSlotValue": 0
+      }
+    },
+    {
+      "ID": "peer2",
+      "Amount": 9,
+      "Currency": "divine",
+      "Divine": 9,
+      "AgeHours": 4.59,
+      "Item": {
+        "Name": "Example 2",
+        "BaseType": "Reckoner Jacket",
+        "Rarity": "Rare",
+        "ItemLevel": 81,
+        "Quality": 20,
+        "Corrupted": false,
+        "Sockets": 2,
+        "Uses": 0,
+        "Props": [
+          {
+            "Name": "Evasion Rating",
+            "Value": 1170
+          },
+          {
+            "Name": "Energy Shield",
+            "Value": 363
+          }
+        ],
+        "Mods": [
+          {
+            "Text": "36% increased Armour, Evasion and Energy Shield",
+            "Domain": "rune",
+            "StatID": "rune.stat_3523867985",
+            "Value": 36
+          },
+          {
+            "Text": "Bonded: +40 to maximum Life",
+            "Domain": "rune",
+            "StatID": "rune.stat_2280525771",
+            "Value": 40
+          },
+          {
+            "Text": "Bonded: +40 to maximum Mana",
+            "Domain": "rune",
+            "StatID": "rune.stat_2926029365",
+            "Value": 40
+          },
+          {
+            "Text": "Gain 1 Tailwind when you enter Stealth",
+            "Domain": "implicit",
+            "StatID": "implicit.stat_3863309166",
+            "Value": 1
+          },
+          {
+            "Text": "+24 to Dexterity",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_3261801346",
+            "Value": 24,
+            "Tier": "S4",
+            "Affix": "S"
+          },
+          {
+            "Text": "+127 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_53045048",
+            "Value": 127,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "+40 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4052037485",
+            "Value": 40,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "134% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_1999113824",
+            "Value": 134,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "+28 to maximum Life",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_3299347043",
+            "Value": 28,
+            "Tier": "P3",
+            "Affix": "P"
+          },
+          {
+            "Text": "+32% to Fire Resistance",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_3372524247",
+            "Value": 32,
+            "Tier": "S3",
+            "Affix": "S"
+          },
+          {
+            "Text": "56% reduced Ignite Duration on you",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_986397080",
+            "Value": 56,
+            "Tier": "S1",
+            "Affix": "S"
+          }
+        ],
+        "OpenPrefixes": 0,
+        "OpenSuffixes": 0,
+        "SlotsKnown": true,
+        "OpenSlotValue": 0
+      }
+    },
+    {
+      "ID": "peer3",
+      "Amount": 20,
+      "Currency": "divine",
+      "Divine": 20,
+      "AgeHours": 10.75,
+      "Item": {
+        "Name": "Example 3",
+        "BaseType": "Falconer's Jacket",
+        "Rarity": "Rare",
+        "ItemLevel": 81,
+        "Quality": 20,
+        "Corrupted": false,
+        "Sockets": 2,
+        "Uses": 0,
+        "Props": [
+          {
+            "Name": "Evasion Rating",
+            "Value": 1359
+          },
+          {
+            "Name": "Energy Shield",
+            "Value": 406
+          }
+        ],
+        "Mods": [
+          {
+            "Text": "32% increased Armour, Evasion and Energy Shield",
+            "Domain": "rune",
+            "StatID": "rune.stat_3523867985",
+            "Value": 32
+          },
+          {
+            "Text": "Bonded: +40 to maximum Life",
+            "Domain": "rune",
+            "StatID": "rune.stat_2280525771",
+            "Value": 40
+          },
+          {
+            "Text": "Bonded: +40 to maximum Mana",
+            "Domain": "rune",
+            "StatID": "rune.stat_2926029365",
+            "Value": 40
+          },
+          {
+            "Text": "5% increased Movement Speed",
+            "Domain": "implicit",
+            "StatID": "implicit.stat_2250533757",
+            "Value": 5
+          },
+          {
+            "Text": "+33 to Dexterity",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_3261801346",
+            "Value": 33,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "+38% to Fire Resistance",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_3372524247",
+            "Value": 38,
+            "Tier": "S2",
+            "Affix": "S"
+          },
+          {
+            "Text": "+156 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_53045048",
+            "Value": 156,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "+43 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4052037485",
+            "Value": 43,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "102% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_1999113824",
+            "Value": 102,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "58% reduced Ignite Duration on you",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_986397080",
+            "Value": 58,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "+25 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_53045048",
+            "Value": 25,
+            "Tier": "P3",
+            "Affix": "P"
+          },
+          {
+            "Text": "+9 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_4052037485",
+            "Value": 9,
+            "Tier": "P3",
+            "Affix": "P"
+          },
+          {
+            "Text": "30% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_1999113824",
+            "Value": 30,
+            "Tier": "P3",
+            "Affix": "P"
+          }
+        ],
+        "OpenPrefixes": 0,
+        "OpenSuffixes": 0,
+        "SlotsKnown": true,
+        "OpenSlotValue": 0
+      }
+    },
+    {
+      "ID": "peer4",
+      "Amount": 25,
+      "Currency": "divine",
+      "Divine": 25,
+      "AgeHours": 3.1,
+      "Item": {
+        "Name": "Example 4",
+        "BaseType": "Assassin Garb",
+        "Rarity": "Rare",
+        "ItemLevel": 81,
+        "Quality": 20,
+        "Corrupted": false,
+        "Sockets": 2,
+        "Uses": 0,
+        "Props": [
+          {
+            "Name": "Evasion Rating",
+            "Value": 1488
+          },
+          {
+            "Name": "Energy Shield",
+            "Value": 447
+          }
+        ],
+        "Mods": [
+          {
+            "Text": "36% increased Armour, Evasion and Energy Shield",
+            "Domain": "rune",
+            "StatID": "rune.stat_3523867985",
+            "Value": 36
+          },
+          {
+            "Text": "Bonded: +40 to maximum Life",
+            "Domain": "rune",
+            "StatID": "rune.stat_2280525771",
+            "Value": 40
+          },
+          {
+            "Text": "Bonded: +40 to maximum Mana",
+            "Domain": "rune",
+            "StatID": "rune.stat_2926029365",
+            "Value": 40
+          },
+          {
+            "Text": "59% reduced Ignite Duration on you",
+            "Domain": "explicit",
+            "StatID": "fractured.stat_986397080",
+            "Value": 59,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "+132 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_53045048",
+            "Value": 132,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "+38 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4052037485",
+            "Value": 38,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "103% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_1999113824",
+            "Value": 103,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "+31 to Dexterity",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_3261801346",
+            "Value": 31,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "+39% to Cold Resistance",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4220027924",
+            "Value": 39,
+            "Tier": "S2",
+            "Affix": "S"
+          },
+          {
+            "Text": "+39 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_53045048",
+            "Value": 39,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "+12 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_4052037485",
+            "Value": 12,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "33% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_1999113824",
+            "Value": 33,
+            "Tier": "P2",
+            "Affix": "P"
+          }
+        ],
+        "OpenPrefixes": 0,
+        "OpenSuffixes": 0,
+        "SlotsKnown": true,
+        "OpenSlotValue": 0
+      }
+    },
+    {
+      "ID": "copy",
+      "Amount": 9,
+      "Currency": "divine",
+      "Divine": 9,
+      "AgeHours": 0.0,
+      "Item": {
+        "Name": "Bramble Cloak",
+        "BaseType": "Assassin Garb",
+        "Rarity": "Rare",
+        "ItemLevel": 80,
+        "Quality": 20,
+        "Corrupted": false,
+        "Sockets": 2,
+        "Uses": 0,
+        "Props": [
+          {
+            "Name": "Evasion Rating",
+            "Value": 1439
+          },
+          {
+            "Name": "Energy Shield",
+            "Value": 451
+          }
+        ],
+        "Mods": [
+          {
+            "Text": "36% increased Armour, Evasion and Energy Shield",
+            "Domain": "rune",
+            "StatID": "rune.stat_3523867985",
+            "Value": 36
+          },
+          {
+            "Text": "Bonded: +40 to maximum Life",
+            "Domain": "rune",
+            "StatID": "rune.stat_2280525771",
+            "Value": 40
+          },
+          {
+            "Text": "Bonded: +40 to maximum Mana",
+            "Domain": "rune",
+            "StatID": "rune.stat_2926029365",
+            "Value": 40
+          },
+          {
+            "Text": "+178 to Evasion Rating",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_53045048",
+            "Value": 178,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "+58 to maximum Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_4052037485",
+            "Value": 58,
+            "Tier": "P1",
+            "Affix": "P"
+          },
+          {
+            "Text": "35% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_1999113824",
+            "Value": 35,
+            "Tier": "P2",
+            "Affix": "P"
+          },
+          {
+            "Text": "+28 to Dexterity",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_3261801346",
+            "Value": 28,
+            "Tier": "S2",
+            "Affix": "S"
+          },
+          {
+            "Text": "+33% to Lightning Resistance",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_1671376347",
+            "Value": 33,
+            "Tier": "S3",
+            "Affix": "S"
+          },
+          {
+            "Text": "58% reduced Ignite Duration on you",
+            "Domain": "explicit",
+            "StatID": "explicit.stat_986397080",
+            "Value": 58,
+            "Tier": "S1",
+            "Affix": "S"
+          },
+          {
+            "Text": "88% increased Evasion and Energy Shield",
+            "Domain": "explicit",
+            "StatID": "desecrated.stat_1999113824",
+            "Value": 88,
+            "Tier": "P3",
+            "Affix": "P"
+          }
+        ],
+        "OpenPrefixes": 0,
+        "OpenSuffixes": 0,
+        "SlotsKnown": true,
+        "OpenSlotValue": 0
+      }
+    }
+  ]
+}

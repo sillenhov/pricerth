@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Dire Guardian
+Vile Robe
+--------
+Energy Shield: 607 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Fractured Prefix Modifier "Duchess'" (Tier: 3) }
++52(51-53) to Spirit
+{ Prefix Modifier "Resplendent" (Tier: 1) }
++93(91-96) to maximum Energy Shield
+{ Prefix Modifier "Unassailable" (Tier: 2) }
+94(92-100)% increased Energy Shield
+{ Suffix Modifier "of the Pupil" (Tier: 8) }
++6(5-8) to Intelligence
+{ Suffix Modifier "of Recuperation" (Tier: 4) }
+22.6(18.1-23) Life Regeneration per second
+{ Desecrated Suffix Modifier "of Ulaman" (Tier: 1) }
++14(9-15) to Strength and Dexterity
+--------
+Fractured Item

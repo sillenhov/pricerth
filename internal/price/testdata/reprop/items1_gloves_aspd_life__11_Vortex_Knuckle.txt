@@ -1,0 +1,21 @@
+Item Class: Gloves
+Rarity: Rare
+Vortex Knuckle
+Grim Gloves
+--------
+Energy Shield: 74 (augmented)
+--------
+Requires: Level 65, 80 Int
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Fearless" (Tier: 4) }
+65(56-67)% increased Energy Shield
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++147(140-159) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Philosopher" (Tier: 4) }
++22(21-24) to Intelligence
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++24(21-25)% to Fire Resistance

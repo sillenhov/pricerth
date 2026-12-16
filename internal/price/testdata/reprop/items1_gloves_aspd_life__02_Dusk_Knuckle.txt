@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Dusk Knuckle
+Elegant Wraps
+--------
+Evasion Rating: 85
+Energy Shield: 26
+--------
+Requires: Level 70, 48 Dex, 48 Int
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Virile" (Tier: 2) }
++127(120-139) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+13(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Falcon" (Tier: 6) }
++17(17-20) to Dexterity
+{ Suffix Modifier "of Triumph" (Tier: 6) }
+Gain 15(10-18) Life per enemy killed

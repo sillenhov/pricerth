@@ -1,0 +1,22 @@
+Item Class: Body Armours
+Rarity: Rare
+Beast Cloak
+Corsair Coat
+--------
+Evasion Rating: 1334 (augmented)
+--------
+Requires: Level 80, 121 Dex
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+5% increased Movement Speed
+--------
+{ Prefix Modifier "Adroit" (Tier: 3) }
++216(208-234) to Evasion Rating
+{ Prefix Modifier "Mirage's" (Tier: 2) }
+100(92-100)% increased Evasion Rating
+{ Suffix Modifier "of Warping" (Tier: 1) }
+Gain Deflection Rating equal to 26(24-26)% of Evasion Rating
+{ Suffix Modifier "of Granite Skin" (Tier: 5) }
++112(98-124) to Stun Threshold

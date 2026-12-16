@@ -1,0 +1,29 @@
+Item Class: Helmets
+Rarity: Rare
+Rage Peak
+Imperial Greathelm
+--------
+Armour: 667 (augmented)
+--------
+Requires: Level 80, 115 Str
+--------
+Sockets: S 
+--------
+Item Level: 80
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Steady" (Tier: 4) }
++185(168-236) to Accuracy Rating
+{ Prefix Modifier "Hoarder's" (Tier: 1) }
+16(16-19)% increased Rarity of Items found
+{ Desecrated Prefix Modifier "Enveloped" (Tier: 1) }
++191(191-221) to Armour
+{ Suffix Modifier "of Magma" (Tier: 2) }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of Recuperation" (Tier: 1) }
+22(18.1-23) Life Regeneration per second
+{ Crafted Suffix Modifier "of Archaeology" (Tier: 1) }
+15(15-18)% increased Rarity of Items found

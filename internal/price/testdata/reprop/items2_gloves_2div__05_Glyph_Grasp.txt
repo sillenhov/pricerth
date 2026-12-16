@@ -1,0 +1,25 @@
+Item Class: Gloves
+Rarity: Rare
+Glyph Grasp
+Adorned Gloves
+--------
+Energy Shield: 43
+--------
+Requires: Level 61, 76 Int
+--------
+Sockets: S 
+--------
+Item Level: 81
+--------
++18% to Fire Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Rotund" (Tier: 3) }
++112(100-119) to maximum Life
+{ Suffix Modifier "of Dueling" (Tier: 1) }
++2 to Level of all Melee Skills
+{ Suffix Modifier "of the Storm" (Tier: 6) }
++18(16-20)% to Lightning Resistance
+{ Suffix Modifier "of Regrowth" (Tier: 2) }
+Gain 4 Life per Enemy Hit with Attacks

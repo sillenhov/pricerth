@@ -1,0 +1,33 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Wrath Blow
+Giant Maul
+--------
+Quality: +20% (augmented)
+Physical Damage: 352-528 (augmented)
+Fire Damage: 27-47 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.00
+--------
+Requires: Level 61, 108 Str
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+146(135-154)% increased Physical Damage
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 27(27-34) to 47(41-52) Fire Damage
+{ Prefix Modifier "Overpowering" (Tier: 2) }
+111(100-119)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++54(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Leviathan" (Tier: 2) }
++30(28-30) to Strength
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.37(7-7.9)% of Physical Damage as Mana

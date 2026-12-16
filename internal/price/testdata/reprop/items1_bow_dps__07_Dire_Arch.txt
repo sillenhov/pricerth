@@ -1,0 +1,35 @@
+Item Class: Bows
+Rarity: Rare
+Dire Arch
+Warmonger Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 251-373 (augmented)
+Lightning Damage: 4-126 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.37 (augmented)
+--------
+Requires: Level 77, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+40% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Discharging" (Tier: 3) }
+Adds 4(1-8) to 126(111-152) Lightning Damage
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+128(110-134)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 22(16-24) to 32(28-42) Physical Damage
+{ Fractured Suffix Modifier "of Vanquishing" (Tier: 4) }
+Gain 36(29-40) Life per enemy killed
+{ Suffix Modifier "of the Vampire" (Tier: 1) }
+Leeches 9.58(9-9.9)% of Physical Damage as Life
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+14(12-18)% increased Attack Speed
+Companions have 12(12-18)% increased Attack Speed
+--------
+Fractured Item

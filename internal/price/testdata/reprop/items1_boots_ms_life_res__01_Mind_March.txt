@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Mind March
+Sandsworn Sandals
+--------
+Energy Shield: 100 (augmented)
+--------
+Requires: Level 75, 85 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Naga's" (Tier: 3) }
+28(27-32)% increased Energy Shield
++58(41-63) to Stun Threshold
+{ Prefix Modifier "Rotund" (Tier: 3) }
++101(100-119) to maximum Life
+{ Suffix Modifier "of the Worthy" (Tier: 5) }
+15% reduced Attribute Requirements
+{ Suffix Modifier "of Magma" (Tier: 2) }
++38(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Yeti" (Tier: 5) }
++24(21-25)% to Cold Resistance

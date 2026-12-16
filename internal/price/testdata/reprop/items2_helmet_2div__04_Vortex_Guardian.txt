@@ -1,0 +1,32 @@
+Item Class: Helmets
+Rarity: Rare
+Vortex Guardian
+Trapper Hood
+--------
+Quality: +20% (augmented)
+Evasion Rating: 462 (augmented)
+--------
+Requires: Level 75, 107 Dex
+--------
+Sockets: S 
+--------
+Item Level: 81
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Fractured Prefix Modifier "Amazon's" (Tier: 1) }
++481(451-550) to Accuracy Rating
+{ Prefix Modifier "Robust" (Tier: 5) }
++89(80-99) to maximum Life
+{ Prefix Modifier "Hoarder's" (Tier: 1) }
+18(16-19)% increased Rarity of Items found
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++29(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++40(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Bameth" (Tier: 1) }
++24(24-27)% to Chaos Resistance
+--------
+Fractured Item

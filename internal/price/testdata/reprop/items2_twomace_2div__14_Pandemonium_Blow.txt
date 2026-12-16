@@ -1,0 +1,27 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Pandemonium Blow
+Anvil Maul
+--------
+Physical Damage: 175-238 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.10
+--------
+Requires: Level 67, 134 Str
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Crushes Enemies on Hit
+--------
+{ Prefix Modifier "Wicked" (Tier: 6) }
+74(65-84)% increased Physical Damage
+{ Prefix Modifier "Reaver's" (Tier: 6) }
+29(25-34)% increased Physical Damage
++60(47-72) to Accuracy Rating
+{ Suffix Modifier "of Battle" (Tier: 2) }
++4 to Level of all Melee Skills
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.55(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of Enveloping" (Tier: 5) }
+Gain 12(10-14) Mana per enemy killed

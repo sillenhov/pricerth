@@ -1,0 +1,32 @@
+Item Class: Boots
+Rarity: Rare
+Hate Trail
+Bound Sandals
+--------
+Energy Shield: 172 (augmented)
+--------
+Requires: Level 65, 86 Int
+--------
+Sockets: S 
+--------
+Item Level: 77
+--------
++18% to Cold Resistance (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Blazing" (Tier: 1) }
++60(48-60) to maximum Energy Shield
+{ Prefix Modifier "Djinn's" (Tier: 2) }
+34(33-38)% increased Energy Shield
++85(64-94) to Stun Threshold
+{ Fractured Suffix Modifier "of Blood" (Tier: 1) }
+Cannot be Frozen
+{ Suffix Modifier "of the Savant" (Tier: 2) }
++28(28-30) to Intelligence
+{ Suffix Modifier "of Magma" (Tier: 2) }
++40(36-40)% to Fire Resistance
+--------
+Fractured Item

@@ -1,0 +1,25 @@
+Item Class: Gloves
+Rarity: Rare
+Agony Hand
+Goldcast Cuffs
+--------
+Armour: 130 (augmented)
+Energy Shield: 40 (augmented)
+--------
+Requires: Level 36, 24 Str, 24 Int
+--------
+Sockets: S 
+--------
+Item Level: 50
+--------
++10% to Fire Resistance (rune)
+--------
+{ Prefix Modifier "Hallowed" (Tier: 1) — Armour, Energy Shield }
++81(72-85) to Armour
++25(22-25) to maximum Energy Shield
+{ Suffix Modifier "of the Arid" (Tier: 3) — Mana, Physical, Attack }
+Leech 6.06(6-6.9)% of Physical Attack Damage as Mana
+{ Suffix Modifier "of the Yeti" (Tier: 5) — Elemental, Cold, Resistance }
++23(21-25)% to Cold Resistance
+{ Suffix Modifier "of Dueling" (Tier: 1) — Attack }
++2 to Level of all Melee Skills

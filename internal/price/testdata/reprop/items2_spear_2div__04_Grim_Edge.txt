@@ -1,0 +1,36 @@
+Item Class: Spears
+Rarity: Rare
+Grim Edge
+Seaglass Spear
+--------
+Quality: +20% (augmented)
+Physical Damage: 151-241 (augmented)
+Critical Hit Chance: 7.50%
+Attacks per Second: 1.81 (augmented)
+--------
+Requires: Level 52, 21 Str, 53 Dex, 37 Int
+--------
+Sockets: S 
+--------
+Item Level: 79
+--------
+Gain 5% of Damage as Extra Damage of all Elements (rune)
+Bonded: 8% chance to gain an additional random Charge when you gain a Charge (rune)
+--------
+{ Implicit Modifier }
+Strikes are Ancestrally Boosted, no more than once every 6 seconds
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+114(110-134)% increased Physical Damage
+{ Prefix Modifier "Mercenary's" (Tier: 5) }
+37(35-44)% increased Physical Damage
++96(73-97) to Accuracy Rating
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 24(16-24) to 31(28-42) Physical Damage
+{ Suffix Modifier "of the Talented" (Tier: 3) }
+25% reduced Attribute Requirements
+{ Suffix Modifier "of the Marksman" (Tier: 2) }
++3 to Level of all Projectile Skills
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+17(12-18)% increased Attack Speed
+Companions have 18(12-18)% increased Attack Speed

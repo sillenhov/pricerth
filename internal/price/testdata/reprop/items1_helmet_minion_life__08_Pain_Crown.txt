@@ -1,0 +1,20 @@
+Item Class: Helmets
+Rarity: Rare
+Pain Crown
+Sentinel Greathelm
+--------
+Armour: 374 (augmented)
+--------
+Requires: Level 54, 77 Str
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Plated" (Tier: 4) }
++100(99-127) to Armour
+{ Prefix Modifier "Virile" (Tier: 3) }
++133(120-139) to maximum Life
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++41(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills

@@ -1,0 +1,34 @@
+Item Class: Body Armours
+Rarity: Rare
+Blight Wrap
+Belted Coat
+--------
+Quality: +20% (augmented)
+Evasion Rating: 1268 (augmented)
+--------
+Requires: Level 67, 121 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 72
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Implicit Modifier }
+Charms applied to you have 19(15-25)% increased Effect
+--------
+{ Prefix Modifier "Moose's" (Tier: 4) }
++31(27-38) to Evasion Rating
+22(21-26)% increased Evasion Rating
+{ Prefix Modifier "Elusory" (Tier: 4) }
++187(177-207) to Evasion Rating
+{ Prefix Modifier "Athlete's" (Tier: 5) }
++151(140-159) to maximum Life
+{ Suffix Modifier "of the Drake" (Tier: 6) }
++20(16-20)% to Fire Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++33(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Platinum Skin" (Tier: 4) }
++150(125-163) to Stun Threshold

@@ -1,0 +1,19 @@
+Item Class: Gloves
+Rarity: Rare
+Chimeric Touch
+Vaal Gloves
+--------
+Energy Shield: 51
+--------
+Requires: Level 75, 75 Int
+--------
+Item Level: 76
+--------
+{ Prefix Modifier "Rotund" (Tier: 3) }
++106(100-119) to maximum Life
+{ Suffix Modifier "of the Apt" (Tier: 4) }
+20% reduced Attribute Requirements
+{ Suffix Modifier "of Renown" (Tier: 1) }
+14(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leech 8.32(8-8.9)% of Physical Attack Damage as Life

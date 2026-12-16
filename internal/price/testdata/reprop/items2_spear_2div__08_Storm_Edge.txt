@@ -1,0 +1,24 @@
+Item Class: Spears
+Rarity: Rare
+Storm Edge
+Flying Spear
+--------
+Physical Damage: 85-134 (augmented)
+Critical Hit Chance: 6.20% (augmented)
+Attacks per Second: 1.55
+--------
+Requires: Level 78, 50 Str, 127 Dex
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+34(25-35)% increased Projectile Speed with this Weapon
+--------
+{ Prefix Modifier "Flaring" (Tier: 1) }
+Adds 38(26-39) to 55(44-66) Physical Damage
+{ Suffix Modifier "of the Mongoose" (Tier: 8) }
++5(5-8) to Dexterity
+{ Suffix Modifier "of Vanquishing" (Tier: 4) }
+Gain 34(29-40) Life per enemy killed
+{ Suffix Modifier "of Havoc" (Tier: 5) }
+24(17-26)% increased Critical Hit Chance

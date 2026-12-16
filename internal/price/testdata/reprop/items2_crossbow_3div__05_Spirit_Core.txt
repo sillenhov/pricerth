@@ -1,0 +1,37 @@
+Item Class: Crossbows
+Rarity: Rare
+Spirit Core
+Infernal Crossbow
+--------
+Quality: +13% (augmented)
+Physical Damage: 32-190 (augmented)
+Elemental Damage: 10-57, 3-383 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.72 (augmented)
+Reload Time: 0.74 (augmented)
+--------
+Requires: Level 77, 57 Str, 57 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+Adds 2 to 60 Lightning Damage (rune)
+Bonded: 60% increased Magnitude of Shock you inflict (rune)
+--------
+{ Implicit Modifier }
+20% more Ignite duration
+--------
+{ Prefix Modifier "Conqueror's" (Tier: 3) }
+59(55-64)% increased Physical Damage
++125(124-149) to Accuracy Rating
+{ Prefix Modifier "Vapourising" (Tier: 1) }
+Adds 1(1-18) to 323(283-328) Lightning Damage
+{ Prefix Modifier "Overpowering" (Tier: 2) }
+118(100-119)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Desecrated Suffix Modifier "of the Titan" (Tier: 1) }
++33(31-33) to Strength
+{ Crafted Suffix Modifier "of Renown" (Tier: 2) }
+15(14-16)% increased Attack Speed

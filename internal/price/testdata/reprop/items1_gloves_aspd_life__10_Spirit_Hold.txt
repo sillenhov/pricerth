@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Spirit Hold
+Elegant Wraps
+--------
+Evasion Rating: 85
+Energy Shield: 26
+--------
+Requires: Level 70, 48 Dex, 48 Int
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Virile" (Tier: 2) }
++131(120-139) to maximum Life
+{ Prefix Modifier "Azure" (Tier: 7) }
++33(25-34) to maximum Mana
+{ Suffix Modifier "of Renown" (Tier: 1) }
+14(14-16)% increased Attack Speed
+{ Suffix Modifier "of Regrowth" (Tier: 2) }
+Gain 4 Life per Enemy Hit with Attacks

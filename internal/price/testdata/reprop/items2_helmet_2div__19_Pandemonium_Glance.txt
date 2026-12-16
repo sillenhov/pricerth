@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Pandemonium Glance
+Kamasan Tiara
+--------
+Energy Shield: 192 (augmented)
+--------
+Requires: Level 75, 107 Int
+--------
+Item Level: 84
+--------
+{ Prefix Modifier "Fearless" (Tier: 4) }
+58(56-67)% increased Energy Shield
+{ Prefix Modifier "Celestial" (Tier: 3) }
+28(27-32)% increased Energy Shield
++25(21-26) to maximum Mana
+{ Prefix Modifier "Mazarine" (Tier: 1) }
++144(125-149) to maximum Mana
+{ Suffix Modifier "of Haast" (Tier: 1) }
++41(41-45)% to Cold Resistance
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++23(21-25)% to Lightning Resistance

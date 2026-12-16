@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Rune Crest
+Ancestral Tiara
+--------
+Energy Shield: 299 (augmented)
+--------
+Requires: Level 80, 115 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Pulsing" (Tier: 3) }
++45(42-47) to maximum Energy Shield
+{ Prefix Modifier "Resolute" (Tier: 5) }
+53(43-55)% increased Energy Shield
+{ Prefix Modifier "Pope's" (Tier: 1) }
+41(39-42)% increased Energy Shield
++44(42-49) to maximum Life
+{ Suffix Modifier "of Calamity" (Tier: 2) }
+27(25-29)% increased Critical Hit Chance
+{ Suffix Modifier "of Convalescence" (Tier: 2) }
+16.5(13.1-18) Life Regeneration per second

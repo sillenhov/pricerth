@@ -1,0 +1,25 @@
+Item Class: Boots
+Rarity: Rare
+Tempest Spark
+Cinched Boots
+--------
+Evasion Rating: 222
+--------
+Requires: Level 65, 55 Dex
+--------
+Sockets: S 
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Stallion's" (Tier: 4) }
+20% increased Movement Speed
+{ Prefix Modifier "Virile" (Tier: 2) }
++136(120-139) to maximum Life
+{ Prefix Modifier "Chalybeous" (Tier: 1) }
++118(105-124) to maximum Mana
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Yeti" (Tier: 5) }
++25(21-25)% to Cold Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++27(26-30)% to Lightning Resistance

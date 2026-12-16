@@ -1,0 +1,23 @@
+Item Class: Gloves
+Rarity: Rare
+Behemoth Vise
+Sirenscale Gloves
+--------
+Energy Shield: 80 (augmented)
+--------
+Requires: Level 80, 101 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Scorching" (Tier: 4) }
+Adds 14(11-16) to 25(21-26) Fire damage to Attacks
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++153(140-159) to maximum Life
+{ Desecrated Prefix Modifier "Resolute" (Tier: 5) }
+49(43-55)% increased Energy Shield
+{ Suffix Modifier "of Renown" (Tier: 1) }
+14(14-16)% increased Attack Speed
+{ Suffix Modifier "of Buffering" (Tier: 1) }
+17(16-19)% increased Energy Shield Recharge Rate
+{ Suffix Modifier "of Assimilation" (Tier: 1) }
+Gain 38(36-45) Mana per enemy killed

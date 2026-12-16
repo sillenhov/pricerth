@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Grim Visage
+Brigand Mask
+--------
+Evasion Rating: 163
+Energy Shield: 50
+--------
+Requires: Level 65, 50 Dex, 50 Int
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Deliberate" (Tier: 6) }
++85(85-123) to Accuracy Rating
+{ Prefix Modifier "Virile" (Tier: 3) }
++138(120-139) to maximum Life
+{ Suffix Modifier "of Plunder" (Tier: 3) }
+8(6-10)% increased Rarity of Items found
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Student" (Tier: 8) }
++9(9-12) to Intelligence

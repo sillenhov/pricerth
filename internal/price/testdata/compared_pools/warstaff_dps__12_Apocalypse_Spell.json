@@ -1,0 +1,48 @@
+{
+ "source": "eval_t15pre",
+ "file": "warstaff_dps__12_Apocalypse_Spell.txt",
+ "class": "Quarterstaves",
+ "fate": "stuck",
+ "ask_divine": 0.28061224489795916,
+ "now": "2026-12-16T08:06:11Z",
+ "saved_estimate_divine": 4.726827211113923,
+ "saved_confidence": "low",
+ "listings": [
+  {
+   "divine": 3,
+   "status": "used",
+   "deficit": 1.1897938890583668,
+   "surplus": 0.4,
+   "extra": 0.4,
+   "units": 17.4,
+   "indexed": "2026-12-15T07:43:02Z"
+  },
+  {
+   "divine": 20,
+   "status": "used",
+   "deficit": 1.4616651330844386,
+   "surplus": 2.1,
+   "extra": 2.1,
+   "units": 19.099999999999998,
+   "indexed": "2026-12-14T19:01:49Z"
+  },
+  {
+   "divine": 90,
+   "status": "used",
+   "deficit": 0.9,
+   "surplus": 4.933835060275718,
+   "extra": 2,
+   "units": 19,
+   "indexed": "2026-12-16T07:56:11Z"
+  },
+  {
+   "divine": 190,
+   "status": "used",
+   "deficit": 0.5,
+   "surplus": 7.6233046013432535,
+   "extra": 1.8499999999999999,
+   "units": 19.249999999999996,
+   "indexed": "2026-12-16T07:00:41Z"
+  }
+ ]
+}

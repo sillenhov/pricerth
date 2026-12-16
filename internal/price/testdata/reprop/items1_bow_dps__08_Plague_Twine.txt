@@ -1,0 +1,37 @@
+Item Class: Bows
+Rarity: Rare
+Plague Twine
+Obliterator Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 235-408 (augmented)
+Lightning Damage: 1-116 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.36 (augmented)
+--------
+Requires: Level 78, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+Bow Rain Skills fire 50% increased number of Projectiles
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+136(135-154)% increased Physical Damage
+{ Prefix Modifier "Discharging" (Tier: 3) }
+Adds 1(1-8) to 116(111-152) Lightning Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 23(16-24) to 34(28-42) Physical Damage
+{ Suffix Modifier "of Shining" (Tier: 3) }
++10(10-20) to Accuracy Rating
+5% increased Light Radius
+{ Suffix Modifier "of Rejuvenation" (Tier: 4) }
+Grants 2 Life per Enemy Hit
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+18(12-18)% increased Attack Speed
+Companions have 14(12-18)% increased Attack Speed

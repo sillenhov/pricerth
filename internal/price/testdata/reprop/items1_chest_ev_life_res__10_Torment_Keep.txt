@@ -1,0 +1,27 @@
+Item Class: Body Armours
+Rarity: Rare
+Torment Keep
+Wyrmscale Coat
+--------
+Evasion Rating: 1004 (augmented)
+--------
+Requires: Level 75, 121 Dex
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+40(30-40)% increased Elemental Ailment Threshold
+--------
+{ Prefix Modifier "Fugitive" (Tier: 1) }
++266(262-300) to Evasion Rating
+{ Prefix Modifier "Stag's" (Tier: 1) }
+40(39-42)% increased Evasion Rating
++46(42-49) to maximum Life
+{ Prefix Modifier "Rapturous" (Tier: 2) }
++215(200-224) to maximum Life
+{ Suffix Modifier "of Tzteosh" (Tier: 1) }
++42(41-45)% to Fire Resistance
+{ Suffix Modifier "of the Penguin" (Tier: 7) }
++12(11-15)% to Cold Resistance
+{ Suffix Modifier "of the Phoenix" (Tier: 1) }
+34.8(33.1-36) Life Regeneration per second

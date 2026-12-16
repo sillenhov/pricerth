@@ -1,0 +1,26 @@
+Item Class: Gloves
+Rarity: Rare
+Sol Hand
+Vaal Mitts
+--------
+Quality: +4% (augmented)
+Armour: 333 (augmented)
+--------
+Requires: Level 75, 94 Str
+--------
+Sockets: S 
+--------
+Item Level: 75
+--------
+{ Prefix Modifier "Thickened" (Tier: 3) }
+79(68-79)% increased Armour
+{ Prefix Modifier "Polished" (Tier: 7) }
+Adds 4(2-4) to 6(5-8) Physical Damage to Attacks
+{ Prefix Modifier "Cremating" (Tier: 1) }
+Adds 25(25-29) to 38(37-45) Fire damage to Attacks
+{ Suffix Modifier "of the Bear" (Tier: 6) }
++14(13-16) to Strength
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++35(31-35)% to Fire Resistance
+{ Crafted Suffix Modifier "of the Maelstrom" (Tier: 3) }
++35(31-35)% to Lightning Resistance

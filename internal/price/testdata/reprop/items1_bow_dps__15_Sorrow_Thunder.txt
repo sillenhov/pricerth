@@ -1,0 +1,33 @@
+Item Class: Bows
+Rarity: Rare
+Sorrow Thunder
+Warmonger Bow
+--------
+Physical Damage: 210-349 (augmented)
+Fire Damage: 28-52 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.41 (augmented)
+--------
+Requires: Level 77, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Scorching" (Tier: 5) }
+Adds 28(25-33) to 52(38-54) Fire Damage
+{ Prefix Modifier "Tyrannical" (Tier: 2) }
+155(155-169)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 16(16-24) to 36(28-42) Physical Damage
+{ Fractured Suffix Modifier "of the Desperate" (Tier: 1) }
+Leeches 8.31(8-8.9)% of Physical Damage as Mana
+{ Fractured Suffix Modifier "of Consumption" (Tier: 4) }
+Gain 20(15-20) Mana per enemy killed
+{ Suffix Modifier "of Acclaim" (Tier: 1) }
+17(17-19)% increased Attack Speed
+--------
+Fractured Item

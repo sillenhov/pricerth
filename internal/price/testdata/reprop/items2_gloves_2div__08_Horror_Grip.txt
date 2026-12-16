@@ -1,0 +1,24 @@
+Item Class: Gloves
+Rarity: Rare
+Horror Grip
+Massive Mitts
+--------
+Armour: 247 (augmented)
+--------
+Requires: Level 80, 101 Str
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Nautilus'" (Tier: 3) }
+32(27-32)% increased Armour
++30(26-32) to maximum Life
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 10(6-10) to 15(12-17) Physical Damage to Attacks
+{ Prefix Modifier "Virile" (Tier: 2) }
++131(120-139) to maximum Life
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++39(36-40)% to Cold Resistance
+{ Suffix Modifier "of the Cloud" (Tier: 8) }
++6(6-10)% to Lightning Resistance
+{ Suffix Modifier "of Expulsion" (Tier: 3) }
++18(16-19)% to Chaos Resistance

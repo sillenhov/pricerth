@@ -1,0 +1,32 @@
+Item Class: Bows
+Rarity: Rare
+Viper Barrage
+Warmonger Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 225-377 (augmented)
+Fire Damage: 54-81 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.39 (augmented)
+--------
+Requires: Level 77, 105 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 77
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Tempered" (Tier: 2) }
+Adds 22(21-31) to 47(36-53) Physical Damage
+{ Prefix Modifier "Blasting" (Tier: 3) }
+Adds 54(47-59) to 81(74-97) Fire Damage
+{ Desecrated Prefix Modifier "Vicious" (Tier: 5) }
+104(85-109)% increased Physical Damage
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Arid" (Tier: 3) }
+Leeches 6.8(6-6.9)% of Physical Damage as Mana
+{ Crafted Suffix Modifier "of Renown" (Tier: 2) }
+16(14-16)% increased Attack Speed

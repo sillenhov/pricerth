@@ -1,0 +1,20 @@
+Item Class: Gloves
+Rarity: Rare
+Skull Mitts
+Commander Gauntlets
+--------
+Armour: 94
+Evasion Rating: 85
+--------
+Requires: Level 70, 48 Str, 48 Dex
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Rotund" (Tier: 3) }
++116(100-119) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+12(11-13)% increased Attack Speed
+{ Suffix Modifier "of the Remora" (Tier: 3) }
+Leech 7.72(7-7.9)% of Physical Attack Damage as Life
+{ Suffix Modifier "of Success" (Tier: 8) }
+Gain 6(4-6) Life per enemy killed

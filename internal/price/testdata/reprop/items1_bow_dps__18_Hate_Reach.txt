@@ -1,0 +1,37 @@
+Item Class: Bows
+Rarity: Rare
+Hate Reach
+Fanatic Bow
+--------
+Quality: +8% (augmented)
+Physical Damage: 205-342 (augmented)
+Lightning Damage: 2-58 (lightning)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.36 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+Can have 1 additional Crafted Modifier (rune)
+18% increased Physical Damage (rune)
+Bonded: 20% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Sparking" (Tier: 6) }
+Adds 2(1-3) to 58(55-60) Lightning Damage
+{ Prefix Modifier "Tyrannical" (Tier: 2) }
+157(155-169)% increased Physical Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 24(16-24) to 40(28-42) Physical Damage
+{ Suffix Modifier "of Conquest" (Tier: 5) }
+Gain 26(19-28) Life per enemy killed
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+13(12-18)% increased Attack Speed
+Companions have 17(12-18)% increased Attack Speed
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
++2 to Level of all Attack Skills
+--------
+Fractured Item

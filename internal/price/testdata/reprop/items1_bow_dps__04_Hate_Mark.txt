@@ -1,0 +1,36 @@
+Item Class: Bows
+Rarity: Rare
+Hate Mark
+Fanatic Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 54-90 (augmented)
+Elemental Damage: 55-96, 29-34, 6-307 (fire)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.39 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+Adds 2 to 80 Lightning Damage (rune)
+Bonded: 60% increased Magnitude of Shock you inflict (rune)
+--------
+{ Prefix Modifier "Blasting" (Tier: 3) }
+Adds 55(47-59) to 96(74-97) Fire Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 29(22-29) to 34(34-44) Cold Damage
+{ Prefix Modifier "Vapourising" (Tier: 1) }
+Adds 4(1-12) to 227(202-234) Lightning Damage
+{ Fractured Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.58(8-8.9)% of Physical Damage as Life
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+16(12-18)% increased Attack Speed
+Companions have 12(12-18)% increased Attack Speed
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
++2 to Level of all Attack Skills
+--------
+Fractured Item

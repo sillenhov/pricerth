@@ -1,0 +1,26 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Behemoth Batter
+Sacred Maul
+--------
+Physical Damage: 148-308 (augmented)
+Lightning Damage: 1-28 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.39 (augmented)
+--------
+Requires: Level 72, 149 Str
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+114(110-134)% increased Physical Damage
+{ Prefix Modifier "Snapping" (Tier: 8) }
+Adds 1(1-3) to 28(28-40) Lightning Damage
+{ Prefix Modifier "Overpowering" (Tier: 2) }
+119(100-119)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Renown" (Tier: 5) }
+16(14-16)% increased Attack Speed
+{ Suffix Modifier "of Infusion" (Tier: 6) }
+Gain 6(6-9) Mana per enemy killed
+{ Suffix Modifier "of the Arena" (Tier: 2) }
+Generate 1 Glory when you kill an enemy

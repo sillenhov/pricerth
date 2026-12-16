@@ -1,0 +1,21 @@
+Item Class: Helmets
+Rarity: Rare
+Entropy Crown
+Warmonger Greathelm
+--------
+Armour: 491 (augmented)
+--------
+Requires: Level 65, 91 Str
+--------
+Item Level: 67
+--------
+{ Prefix Modifier "Lobstered" (Tier: 5) }
+51(43-55)% increased Armour
+{ Prefix Modifier "Fecund" (Tier: 1) }
++164(160-179) to maximum Life
+{ Prefix Modifier "Opalescent" (Tier: 4) }
++80(80-89) to maximum Mana
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Disaster" (Tier: 3) }
+21(20-24)% increased Critical Hit Chance

@@ -1,0 +1,30 @@
+Item Class: Spears
+Rarity: Rare
+Fate Edge
+Stalking Spear
+--------
+Physical Damage: 47-79
+Elemental Damage: 28-42, 1-57 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.55
+--------
+Requires: Level 77, 50 Str, 127 Dex
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+19(15-25)% chance to Maim on Hit
+--------
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 28(25-33) to 42(38-54) Fire Damage
+{ Prefix Modifier "Sparking" (Tier: 6) }
+Adds 1(1-3) to 57(55-60) Lightning Damage
+{ Prefix Modifier "Focused" (Tier: 7) }
++76(61-84) to Accuracy Rating
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++54(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Phantom" (Tier: 1) }
++32(31-33) to Dexterity
+{ Suffix Modifier "of Legend" (Tier: 1) }
+Gain 76(69-84) Life per enemy killed

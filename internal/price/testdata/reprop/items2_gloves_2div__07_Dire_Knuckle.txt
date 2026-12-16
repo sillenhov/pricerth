@@ -1,0 +1,25 @@
+Item Class: Gloves
+Rarity: Rare
+Dire Knuckle
+Grand Bracers
+--------
+Evasion Rating: 509 (augmented)
+--------
+Requires: Level 70, 87 Dex
+--------
+Sockets: S 
+--------
+Item Level: 80
+--------
++40 to maximum Mana (rune)
+Bonded: +20 to maximum Life (rune)
+Bonded: +20 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Phased" (Tier: 2) }
++139(117-146) to Evasion Rating
+{ Prefix Modifier "Phantasm's" (Tier: 3) }
+73(68-79)% increased Evasion Rating
+{ Prefix Modifier "Rotund" (Tier: 3) }
++109(100-119) to maximum Life
+{ Suffix Modifier "of Glory" (Tier: 2) }
+Gain 59(54-68) Life per enemy killed

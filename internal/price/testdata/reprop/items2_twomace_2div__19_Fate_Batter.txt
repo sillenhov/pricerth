@@ -1,0 +1,28 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Fate Batter
+Fanatic Greathammer
+--------
+Physical Damage: 163-221 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.05
+--------
+Requires: Level 78, 163 Str
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+Strikes deal Splash Damage
+--------
+{ Prefix Modifier "Dictator's" (Tier: 1) }
+77(75-79)% increased Physical Damage
++190(175-200) to Accuracy Rating
+{ Prefix Modifier "Devastating" (Tier: 1) }
+125(120-139)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++53(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.28(7-7.9)% of Physical Damage as Mana

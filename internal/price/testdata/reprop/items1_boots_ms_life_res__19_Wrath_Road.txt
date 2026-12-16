@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Wrath Road
+Bound Sandals
+--------
+Energy Shield: 91 (augmented)
+--------
+Requires: Level 65, 86 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Djinn's" (Tier: 2) }
+34(33-38)% increased Energy Shield
++71(64-94) to Stun Threshold
+{ Prefix Modifier "Virile" (Tier: 2) }
++126(120-139) to maximum Life
+{ Suffix Modifier "of Magma" (Tier: 2) }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++26(26-30)% to Lightning Resistance
+{ Suffix Modifier "of Thawing" (Tier: 1) }
+57(56-60)% reduced Freeze Duration on you

@@ -1,0 +1,35 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Soul Burst
+Precise Greathammer
+--------
+Quality: +20% (augmented)
+Physical Damage: 286-390 (augmented)
+Fire Damage: 28-47 (fire)
+Critical Hit Chance: 8.00%
+Attacks per Second: 1.15
+--------
+Requires: Level 58, 102 Str
+--------
+Sockets: S S 
+--------
+Item Level: 65
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+139(135-154)% increased Physical Damage
+{ Prefix Modifier "Champion's" (Tier: 4) }
+47(45-54)% increased Physical Damage
++102(98-123) to Accuracy Rating
+{ Prefix Modifier "Flaming" (Tier: 6) }
+Adds 28(27-34) to 47(41-52) Fire Damage
+{ Fractured Suffix Modifier "of the Vampire" (Tier: 1) }
+Leeches 9.84(9-9.9)% of Physical Damage as Life
+{ Fractured Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+Break Armour equal to 4(4-7)% of Physical Damage dealt
+--------
+Fractured Item

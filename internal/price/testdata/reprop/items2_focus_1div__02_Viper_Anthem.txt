@@ -1,0 +1,23 @@
+Item Class: Foci
+Rarity: Rare
+Viper Anthem
+Tasalian Focus
+--------
+Energy Shield: 285 (augmented)
+--------
+Requires: Level 80, 115 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Incandescent" (Tier: 1) }
++87(81-90) to maximum Energy Shield
+{ Prefix Modifier "Fearless" (Tier: 4) }
+60(56-67)% increased Energy Shield
+{ Prefix Modifier "Opalescent" (Tier: 5) }
++84(80-89) to maximum Mana
+{ Suffix Modifier "of the Virtuoso" (Tier: 1) }
++31(31-33) to Intelligence
+{ Suffix Modifier "of Exile" (Tier: 2) }
++20(20-23)% to Chaos Resistance
+{ Suffix Modifier "of Ardour" (Tier: 2) }
+20(20-23)% increased Energy Shield Recharge Rate

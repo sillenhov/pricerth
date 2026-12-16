@@ -1,0 +1,33 @@
+Item Class: Bows
+Rarity: Rare
+Golem Siege
+Fanatic Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 202-337 (augmented)
+Lightning Damage: 5-99 (lightning)
+Chaos Damage: 28-64
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.38 (augmented)
+--------
+Requires: Level 79, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Flaring" (Tier: 1) }
+Adds 37(26-39) to 62(44-66) Physical Damage
+{ Prefix Modifier "Shocking" (Tier: 4) }
+Adds 5(1-6) to 99(85-107) Lightning Damage
+{ Desecrated Prefix Modifier "Wicked" (Tier: 6) }
+69(65-84)% increased Physical Damage
+{ Suffix Modifier "of the Vampire" (Tier: 1) }
+Leeches 9.37(9-9.9)% of Physical Damage as Life
+{ Suffix Modifier "of Legend" (Tier: 1) }
+Gain 81(69-84) Life per enemy killed
+{ Crafted Suffix Modifier "of Renown" (Tier: 2) }
+15(14-16)% increased Attack Speed

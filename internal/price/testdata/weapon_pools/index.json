@@ -1,0 +1,77 @@
+[
+ {
+  "pool": "bow_500__03_Gale_Thunder.pool.json",
+  "item": "bow_500__03_Gale_Thunder.txt",
+  "ask": {
+   "type": "~b/o",
+   "amount": 7,
+   "currency": "divine"
+  },
+  "ask_divine": 7.0,
+  "rank_at_floor": "03",
+  "recorded_estimate_divine": 19.89283116653734,
+  "recorded_confidence": "low",
+  "recorded_like": 1,
+  "recorded_slope": 0.44524629354307593
+ },
+ {
+  "pool": "bow_600__01_Pandemonium_Strike.pool.json",
+  "item": "bow_600__01_Pandemonium_Strike.txt",
+  "ask": {
+   "type": "~b/o",
+   "amount": 30,
+   "currency": "divine"
+  },
+  "ask_divine": 30.0,
+  "rank_at_floor": "01",
+  "recorded_estimate_divine": 24.686366957983417,
+  "recorded_confidence": "low",
+  "recorded_like": 2,
+  "recorded_slope": 0.20219152418103095
+ },
+ {
+  "pool": "warstaff_600__01_Bramble_Cry.pool.json",
+  "item": "warstaff_600__01_Bramble_Cry.txt",
+  "ask": {
+   "type": "~b/o",
+   "amount": 1,
+   "currency": "chaos"
+  },
+  "ask_divine": 0.0291,
+  "rank_at_floor": "01",
+  "recorded_estimate_divine": 1.9952623149688797,
+  "recorded_confidence": "low",
+  "recorded_like": 0,
+  "recorded_slope": 0.25
+ },
+ {
+  "pool": "warstaff_650__01_Bramble_Song.pool.json",
+  "item": "warstaff_650__01_Bramble_Song.txt",
+  "ask": {
+   "type": "~b/o",
+   "amount": 3,
+   "currency": "chaos"
+  },
+  "ask_divine": 0.0872,
+  "rank_at_floor": "01",
+  "recorded_estimate_divine": 0.1868188894654904,
+  "recorded_confidence": "low",
+  "recorded_like": 4,
+  "recorded_slope": 0
+ },
+ {
+  "pool": "warstaff_650__03_Maelstr_m_Weaver.pool.json",
+  "item": "warstaff_650__03_Maelstr_m_Weaver.txt",
+  "ask": {
+   "type": "~b/o",
+   "amount": 4,
+   "currency": "chaos"
+  },
+  "ask_divine": 0.1163,
+  "rank_at_floor": "03",
+  "recorded_estimate_divine": 1.4206988255303283,
+  "recorded_confidence": "low",
+  "recorded_like": 0,
+  "recorded_slope": 0.1645856384707993
+ }
+]

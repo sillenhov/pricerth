@@ -1,0 +1,21 @@
+Item Class: Foci
+Rarity: Rare
+Armageddon Weaver
+Attuned Focus
+--------
+Energy Shield: 160 (augmented)
+--------
+Requires: Level 63, 77 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Radiating" (Tier: 6) }
++38(36-41) to maximum Energy Shield
+{ Prefix Modifier "Indomitable" (Tier: 2) }
+84(80-91)% increased Energy Shield
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++29(26-30)% to Cold Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++32(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Nirvana" (Tier: 1) }
+66(60-69)% increased Mana Regeneration Rate

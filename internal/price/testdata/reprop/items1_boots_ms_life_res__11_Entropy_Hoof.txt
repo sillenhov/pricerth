@@ -1,0 +1,23 @@
+Item Class: Boots
+Rarity: Rare
+Entropy Hoof
+Luxurious Slippers
+--------
+Energy Shield: 73
+--------
+Requires: Level 70, 93 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+{ Prefix Modifier "Virile" (Tier: 2) }
++126(120-139) to maximum Life
+{ Prefix Modifier "Cerulean" (Tier: 5) }
++62(55-64) to maximum Mana
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++31(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) }
++34(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Granite Skin" (Tier: 6) }
++101(98-124) to Stun Threshold

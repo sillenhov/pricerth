@@ -1,0 +1,26 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Brood Pillar
+Dreaming Quarterstaff
+--------
+Physical Damage: 250-338 (augmented)
+Cold Damage: 72-97 (cold)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) }
+119(110-134)% increased Physical Damage
+{ Prefix Modifier "Mercenary's" (Tier: 5) }
+39(35-44)% increased Physical Damage
++84(73-97) to Accuracy Rating
+{ Prefix Modifier "Polar" (Tier: 3) }
+Adds 72(55-74) to 97(84-111) Cold Damage
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.64(7-7.9)% of Physical Damage as Mana

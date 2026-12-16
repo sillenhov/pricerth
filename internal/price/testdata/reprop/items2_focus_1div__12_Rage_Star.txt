@@ -1,0 +1,24 @@
+Item Class: Foci
+Rarity: Rare
+Rage Star
+Sacred Focus
+--------
+Energy Shield: 223 (augmented)
+--------
+Requires: Level 75, 107 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Incandescent" (Tier: 1) }
++82(81-90) to maximum Energy Shield
+{ Prefix Modifier "Aqua" (Tier: 6) }
++66(65-79) to maximum Mana
+{ Desecrated Prefix Modifier "Heavenly" (Tier: 2) }
+37(33-38)% increased Energy Shield
++31(27-32) to maximum Mana
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++38(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Euphoria" (Tier: 2) }
+54(50-59)% increased Mana Regeneration Rate
+{ Crafted Suffix Modifier "of Legerdemain" (Tier: 2) }
+23(22-24)% increased Cast Speed

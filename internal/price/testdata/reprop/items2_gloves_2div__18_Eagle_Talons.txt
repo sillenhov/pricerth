@@ -1,0 +1,24 @@
+Item Class: Gloves
+Rarity: Rare
+Eagle Talons
+Bound Cuffs
+--------
+Armour: 89
+Energy Shield: 25
+--------
+Requires: Level 65, 44 Str, 44 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Annealed" (Tier: 4) }
+Adds 9(6-10) to 15(12-17) Physical Damage to Attacks
+{ Prefix Modifier "Arcing" (Tier: 4) }
+Adds 1(1-2) to 36(33-40) Lightning damage to Attacks
+{ Prefix Modifier "Steady" (Tier: 4) }
++211(168-236) to Accuracy Rating
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++25(21-25)% to Fire Resistance
+{ Suffix Modifier "of Haast" (Tier: 1) }
++42(41-45)% to Cold Resistance
+{ Suffix Modifier "of Padding" (Tier: 2) }
++37(32-37)% of Armour also applies to Elemental Damage

@@ -1,0 +1,36 @@
+Item Class: Crossbows
+Rarity: Rare
+Brimstone Core
+Esoteric Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 53-137 (augmented)
+Elemental Damage: 55-91, 13-331 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.45
+Reload Time: 0.95
+--------
+Requires: Level 62, 60 Str, 60 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+Adds 2 to 60 Lightning Damage (rune)
+Bonded: 60% increased Magnitude of Shock you inflict (rune)
+--------
+{ Implicit Modifier }
+20(15-20)% chance to double Projectiles of Merging Skills
+--------
+{ Prefix Modifier "Honed" (Tier: 6) }
+Adds 15(10-16) to 27(18-28) Physical Damage
+{ Prefix Modifier "Incinerating" (Tier: 4) }
+Adds 55(51-64) to 91(77-98) Fire Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 11(1-15) to 271(219-275) Lightning Damage
+{ Suffix Modifier "of the Sharpshooter" (Tier: 3) }
++3 to Level of all Projectile Skills
+{ Suffix Modifier "of Restoration" (Tier: 3) }
+Grants 3 Life per Enemy Hit
+{ Suffix Modifier "of Assimilation" (Tier: 1) }
+Gain 41(36-45) Mana per enemy killed

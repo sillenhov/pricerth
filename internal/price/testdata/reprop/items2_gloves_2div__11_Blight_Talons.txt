@@ -1,0 +1,24 @@
+Item Class: Gloves
+Rarity: Rare
+Blight Talons
+Utility Wraps
+--------
+Evasion Rating: 136 (augmented)
+Energy Shield: 42 (augmented)
+--------
+Requires: Level 61, 33 Dex, 33 Int
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Evanescent" (Tier: 3) }
+76(68-79)% increased Evasion and Energy Shield
+{ Prefix Modifier "Cremating" (Tier: 1) }
+Adds 29(25-29) to 37(37-45) Fire damage to Attacks
+{ Prefix Modifier "Polar" (Tier: 2) }
+Adds 18(16-20) to 25(25-31) Cold damage to Attacks
+{ Suffix Modifier "of the Apt" (Tier: 4) }
+20% reduced Attribute Requirements
+{ Suffix Modifier "of the Walrus" (Tier: 4) }
++28(26-30)% to Cold Resistance
+{ Suffix Modifier "of the Cloud" (Tier: 8) }
++9(6-10)% to Lightning Resistance

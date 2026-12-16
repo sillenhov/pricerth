@@ -1,0 +1,21 @@
+Item Class: Helmets
+Rarity: Rare
+Golem Horn
+Velvet Cap
+--------
+Evasion Rating: 422 (augmented)
+--------
+Requires: Level 54, 77 Dex
+--------
+Item Level: 68
+--------
+{ Prefix Modifier "Phantasm's" (Tier: 3) }
+70(68-79)% increased Evasion Rating
+{ Prefix Modifier "Rotund" (Tier: 4) }
++116(100-119) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Sage" (Tier: 4) }
++27(25-27) to Intelligence
+{ Suffix Modifier "of the Seal" (Tier: 8) }
++8(6-10)% to Cold Resistance

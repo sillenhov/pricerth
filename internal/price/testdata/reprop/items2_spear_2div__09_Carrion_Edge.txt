@@ -1,0 +1,23 @@
+Item Class: Spears
+Rarity: Rare
+Carrion Edge
+Soaring Spear
+--------
+Physical Damage: 74-138 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.73 (augmented)
+--------
+Requires: Level 70, 41 Str, 115 Dex
+--------
+Sockets: S 
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Vicious" (Tier: 5) }
+100(85-109)% increased Physical Damage
+{ Prefix Modifier "Consistent" (Tier: 5) }
++135(124-167) to Accuracy Rating
+{ Suffix Modifier "of Ire" (Tier: 6) }
++11(10-11)% to Critical Damage Bonus
+{ Suffix Modifier "of Ease" (Tier: 7) }
+8(8-10)% increased Attack Speed

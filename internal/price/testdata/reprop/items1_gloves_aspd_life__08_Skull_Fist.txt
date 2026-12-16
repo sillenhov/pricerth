@@ -1,0 +1,17 @@
+Item Class: Gloves
+Rarity: Rare
+Skull Fist
+Opulent Gloves
+--------
+Energy Shield: 64 (augmented)
+--------
+Requires: Level 70, 87 Int
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Strong-Willed" (Tier: 6) }
+34(27-42)% increased Energy Shield
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++158(140-159) to maximum Life
+{ Suffix Modifier "of Mastery" (Tier: 2) }
+12(11-13)% increased Attack Speed

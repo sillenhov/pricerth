@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Brood Salvation
+Slipstrike Vest
+--------
+Evasion Rating: 1028 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
++18% to Lightning Resistance (rune)
++110 to Stun and Ailment Threshold (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Mirage's" (Tier: 2) }
+98(92-100)% increased Evasion Rating
+{ Prefix Modifier "Rapturous" (Tier: 2) }
++210(200-224) to maximum Life
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++37(36-40)% to Cold Resistance
+{ Suffix Modifier "of the Cure" (Tier: 3) }
+48(-50--46)% reduced Poison Duration on you

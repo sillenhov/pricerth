@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Rare
+Onslaught Dome
+Goliath Greathelm
+--------
+Armour: 381 (augmented)
+--------
+Requires: Level 58, 82 Str
+--------
+Item Level: 58
+--------
+{ Prefix Modifier "Colossal" (Tier: 3) }
+30(27-32)% increased Armour
++25(21-26) to maximum Mana
+{ Prefix Modifier "Sanguine" (Tier: 8) }
++39(30-39) to maximum Life
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of the Goliath" (Tier: 3) }
++27(25-27) to Strength
+{ Suffix Modifier "of the Hydra" (Tier: 4) }
+8.3(6.1-9) Life Regeneration per second

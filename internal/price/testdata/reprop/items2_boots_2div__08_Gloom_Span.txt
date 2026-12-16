@@ -1,0 +1,20 @@
+Item Class: Boots
+Rarity: Rare
+Gloom Span
+Ornate Greaves
+--------
+Armour: 358 (augmented)
+--------
+Requires: Level 70, 93 Str
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Hellion's" (Tier: 1) }
+35% increased Movement Speed
+{ Prefix Modifier "Mammoth's" (Tier: 1) }
+40(39-42)% increased Armour
++103(95-136) to Stun Threshold
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++31(31-35)% to Fire Resistance
+{ Suffix Modifier "of Ephij" (Tier: 1) }
++45(41-45)% to Lightning Resistance

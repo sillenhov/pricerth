@@ -1,0 +1,24 @@
+Item Class: Helmets
+Rarity: Rare
+Mind Corona
+Ancestral Tiara
+--------
+Energy Shield: 256 (augmented)
+--------
+Requires: Level 80, 115 Int
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Angel's" (Tier: 1) }
+40(39-42)% increased Energy Shield
++33(33-39) to maximum Mana
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+95(92-100)% increased Energy Shield
+{ Prefix Modifier "Aqua" (Tier: 5) }
++66(65-79) to maximum Mana
+{ Suffix Modifier "of the Despot" (Tier: 1) }
++2 to Level of all Minion Skills
+{ Suffix Modifier "of Calamity" (Tier: 2) }
+26(25-29)% increased Critical Hit Chance
+{ Suffix Modifier "of the Savant" (Tier: 3) }
++28(28-30) to Intelligence

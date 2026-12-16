@@ -1,0 +1,18 @@
+Item Class: Bows
+Rarity: Magic
+Arcing Gemini Bow
+--------
+Physical Damage: 39-72
+Lightning Damage: 3-81 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.15
+--------
+Requires: Level 78, 163 Dex
+--------
+Item Level: 80
+--------
+Bow Attacks have +50% Surpassing chance to fire an additional Projectile (implicit)
+--------
+Adds 3 to 81 Lightning Damage
+--------
+Note: ~b/o 1 chance

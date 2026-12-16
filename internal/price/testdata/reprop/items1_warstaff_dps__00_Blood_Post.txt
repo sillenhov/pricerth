@@ -1,0 +1,29 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Blood Post
+Dreaming Quarterstaff
+--------
+Physical Damage: 97-131
+Elemental Damage: 37-72, 37-59, 12-223 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.71 (augmented)
+--------
+Requires: Level 78, 127 Dex, 50 Int
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 37(36-49) to 72(54-74) Fire Damage
+{ Prefix Modifier "Frozen" (Tier: 5) }
+Adds 37(29-40) to 59(45-61) Cold Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 12(1-15) to 223(219-275) Lightning Damage
+{ Suffix Modifier "of Fame" (Tier: 3) }
+22(20-22)% increased Attack Speed
+{ Suffix Modifier "of Nourishment" (Tier: 1) }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of Devouring" (Tier: 2) }
+Gain 30(28-35) Mana per enemy killed

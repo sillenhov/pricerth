@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Rage Urge
+Drakeskin Boots
+--------
+Evasion Rating: 339 (augmented)
+--------
+Requires: Level 80, 108 Dex
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Hellion's" (Tier: 1) }
+35% increased Movement Speed
+{ Prefix Modifier "Dragonfly's" (Tier: 2) }
+33(33-38)% increased Evasion Rating
++79(64-94) to Stun Threshold
+{ Prefix Modifier "Gentian" (Tier: 2) }
++97(90-104) to maximum Mana
+{ Suffix Modifier "of Haast" (Tier: 1) }
++41(41-45)% to Cold Resistance
+{ Suffix Modifier "of the Reversal" (Tier: 1) }
+59(56-60)% reduced Chill Duration on you
+{ Desecrated Suffix Modifier "of Tzteosh" (Tier: 1) }
++44(41-45)% to Fire Resistance

@@ -1,0 +1,35 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Rapture Burst
+Greatmace
+--------
+Quality: +20% (augmented)
+Physical Damage: 236-395 (augmented)
+Lightning Damage: 3-86 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.30 (augmented)
+--------
+Requires: Level 54, 96 Str
+--------
+Sockets: S S 
+--------
+Item Level: 57
+--------
+36% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Fractured Prefix Modifier "Champion's" (Tier: 4) }
+53(45-54)% increased Physical Damage
++113(98-123) to Accuracy Rating
+{ Prefix Modifier "Vicious" (Tier: 5) }
+92(85-109)% increased Physical Damage
+{ Prefix Modifier "Arcing" (Tier: 5) }
+Adds 3(1-6) to 86(85-112) Lightning Damage
+{ Suffix Modifier "of Acclaim" (Tier: 4) }
+18(17-19)% increased Attack Speed
+{ Suffix Modifier "of the Lamprey" (Tier: 2) }
+Leeches 8.19(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of the Parched" (Tier: 4) }
+Leeches 5.41(5-5.9)% of Physical Damage as Mana
+--------
+Fractured Item

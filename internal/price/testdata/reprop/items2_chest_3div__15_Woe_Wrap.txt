@@ -1,0 +1,24 @@
+Item Class: Body Armours
+Rarity: Rare
+Woe Wrap
+Conqueror Plate
+--------
+Armour: 1497 (augmented)
+--------
+Requires: Level 67, 121 Str
+--------
+Item Level: 75
+--------
+{ Implicit Modifier }
+Intimidate enemies when they Hit you
+--------
+{ Prefix Modifier "Unmoving" (Tier: 2) }
++268(249-277) to Armour
+{ Prefix Modifier "Impregnable" (Tier: 2) }
+96(92-100)% increased Armour
+{ Prefix Modifier "Viscountess'" (Tier: 6) }
++41(38-42) to Spirit
+{ Suffix Modifier "of Iron Skin" (Tier: 7) }
++52(50-72) to Stun Threshold
+{ Suffix Modifier "of Quenching" (Tier: 2) }
+54(51-55)% reduced Ignite Duration on you

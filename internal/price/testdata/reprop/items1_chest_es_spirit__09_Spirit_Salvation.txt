@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Spirit Salvation
+Vile Robe
+--------
+Energy Shield: 614 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+36% increased Armour, Evasion and Energy Shield (rune)
+Bonded: +40 to maximum Life (rune)
+Bonded: +40 to maximum Mana (rune)
+--------
+{ Prefix Modifier "Incandescent" (Tier: 2) }
++87(81-90) to maximum Energy Shield
+{ Prefix Modifier "Unfaltering" (Tier: 1) }
+102(101-110)% increased Energy Shield
+{ Desecrated Prefix Modifier "Marchioness'" (Tier: 5) }
++46(43-46) to Spirit
+{ Fractured Suffix Modifier "of Blood" (Tier: 1) }
+Grants Skill: Withering Presence
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) }
++21(21-25)% to Lightning Resistance
+{ Suffix Modifier "of Ardour" (Tier: 2) }
+20(20-23)% increased Energy Shield Recharge Rate
+--------
+Fractured Item

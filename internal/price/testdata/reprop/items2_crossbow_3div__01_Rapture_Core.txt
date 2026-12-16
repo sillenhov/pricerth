@@ -1,0 +1,31 @@
+Item Class: Crossbows
+Rarity: Rare
+Rapture Core
+Trarthan Cannon
+--------
+Physical Damage: 156-363 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 65, 83 Str, 41 Dex
+--------
+Item Level: 70
+--------
+{ Implicit Modifier }
+27(25-35)% increased Cooldown Recovery Rate for Grenade Skills
+{ Implicit Modifier }
+Cannot load or fire Ammunition
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+152(135-154)% increased Physical Damage
+{ Prefix Modifier "Mercenary's" (Tier: 5) }
+43(35-44)% increased Physical Damage
++94(73-97) to Accuracy Rating
+{ Desecrated Prefix Modifier "Ulaman's" (Tier: 1) }
++1 to Ballista Totem Limit
+{ Suffix Modifier "of the Apt" (Tier: 4) }
+20% reduced Attribute Requirements
+{ Suffix Modifier "of the Sharpshooter" (Tier: 3) }
++3 to Level of all Projectile Skills
+{ Suffix Modifier "of the Lion" (Tier: 5) }
++18(17-20) to Strength

@@ -1,0 +1,26 @@
+Item Class: Body Armours
+Rarity: Rare
+Rapture Wrap
+Abyssal Cuirass
+--------
+Armour: 2110 (augmented)
+--------
+Requires: Level 73, 121 Str
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Unmoving" (Tier: 2) }
++253(249-277) to Armour
+{ Prefix Modifier "Shelled" (Tier: 2) }
++60(58-75) to Armour
+35(33-38)% increased Armour
+{ Prefix Modifier "Impenetrable" (Tier: 1) }
+104(101-110)% increased Armour
+{ Fractured Suffix Modifier "of Assuaging" (Tier: 2) }
+53(-55--51)% reduced Duration of Bleeding on You
+{ Suffix Modifier "of Furring" (Tier: 2) }
++43(38-43)% of Armour also applies to Elemental Damage
+{ Desecrated Suffix Modifier "of Ulaman" (Tier: 1) }
++12(9-15) to Strength and Dexterity
+--------
+Fractured Item
