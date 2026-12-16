@@ -159,10 +159,12 @@ the tier button to narrow acceptable rolls. T2+ accepts T2 or T1. A hybrid
 with several lines occupies a single slot. Choose a selected action again
 to clear it.
 
-Read the left column in order. A conditional second step applies only to
-the stated first roll. The cost per attempt includes failed rolls and the
-chance of reaching step two. A partial plan estimates progress toward a
-longer goal. [Read the examples and limitations](crafting.md) before
+Read the left column in order. Compare **Lowest cost per success** with
+**Highest chance** when they differ. For branching routes, click the
+result you rolled to reveal the next action. Use **Previous step** to
+explore a different outcome. Stop when every goal matches. If you miss,
+check the changed item again. The cost per attempt includes failed rolls
+and the chance of reaching each subsequent step. [Read the examples and limitations](crafting.md) before
 spending currency. The overlay never crafts the item for you.
 
 ## Waiting, failures and closing

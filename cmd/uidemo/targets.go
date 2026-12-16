@@ -24,7 +24,7 @@ Item Level: 82
 { Prefix Modifier "Unassailable" (Tier: 1) }
 96(92-100)% increased Energy Shield
 { Suffix Modifier "of the Lightning" (Tier: 2) }
-+36(36-40)% to Lightning Resistance
++37(36-40)% to Lightning Resistance
 `)
 	if err != nil {
 		panic(err)
@@ -46,6 +46,20 @@ Item Level: 82
 				exalted = 2.18
 			case "Perfect Regal Orb":
 				exalted = 28.5
+			case "Exalted Orb", "Perfect Essence of Thawing":
+				exalted = 1
+			case "Greater Exalted Orb":
+				exalted = 1.5
+			case "Perfect Exalted Orb":
+				exalted = 278
+			case "Omen of Sinistral Exaltation":
+				exalted = 18
+			case "Omen of Dextral Crystallisation":
+				exalted = 62
+			case "Omen of Dextral Annulment":
+				exalted = 566
+			case "Omen of Dextral Erasure", "Omen of Whittling":
+				exalted = 450
 			case "Greater Essence of the Body":
 				exalted = .815
 			case "Lesser Essence of the Body":

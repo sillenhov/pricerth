@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"math"
 	"math/bits"
 	"slices"
 	"strings"
@@ -162,9 +163,8 @@ func (p *TargetPlanner) selectWith(goals []Goal, keepIDs, removeIDs []string) (t
 	return set, ""
 }
 
-// Solve ranks routes by currency spent per success on identical starting
-// items. A failed first roll still costs its full price. Step two is charged
-// only when its condition holds, and must fit the budget on that path.
+// Solve compares costs per completed item. Every attempted roll costs
+// its full price. Follow-ups are charged only on the branches taking them.
 func (p *TargetPlanner) Solve(ctx context.Context, goals []Goal) (TargetResult, error) {
 	return p.SolveWith(ctx, goals, nil, nil)
 }
@@ -191,7 +191,8 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 	defer func() { <-p.lock }()
 	// Cost requests are independent of any price or market model.
 	ad := advisor{ctx: ctx, in: Inputs{CurrencyCost: p.in.CurrencyCost}, costs: maps.Clone(p.quotes)}
-	// One replacement may satisfy an add and a removal together.
+	// Direct and two-step alternatives use the original engine tables.
+	// Keep progress-only odds separate until full paths are compared.
 	out := TargetResult{Partial: bits.OnesCount(set.want) > 2 || len(removeIDs) > 2}
 	over, unknown := false, false
 	add := func(r TargetRoute) {
@@ -201,6 +202,9 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 		if r.MaxCost > p.in.BudgetDivine+eps && p.in.BudgetDivine > 0 {
 			over = true
 			return
+		}
+		if r.Depth == 0 {
+			r.Depth = len(r.Steps)
 		}
 		if !r.Known {
 			unknown = true
@@ -276,6 +280,41 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 			}
 		}
 	}
+	if len(p.pools) > 0 {
+		g, root, err := p.graph(ctx, set, &ad)
+		if err != nil {
+			return TargetResult{}, err
+		}
+		for _, safe := range []bool{false, true} {
+			policy, likely, err := g.optimize(ctx, safe)
+			if err != nil {
+				return TargetResult{}, err
+			}
+			if policy == nil {
+				if !safe && p.in.BudgetDivine > 0 && len(root.moves) > 0 {
+					over = true
+					out.Partial = false
+					out.Routes = nil
+				}
+				break
+			}
+			if out.Partial {
+				out.Partial = false
+				out.Routes = nil
+				over, unknown = false, false
+			}
+			for _, candidate := range []*craftPolicy{policy, likely} {
+				if !slices.ContainsFunc(out.Routes, func(r TargetRoute) bool {
+					return samePolicy(r, candidate)
+				}) {
+					add(g.instructions(candidate))
+				}
+			}
+			if policy.loss == 0 && likely.loss == 0 {
+				break
+			}
+		}
+	}
 	if !out.Partial && len(removeIDs) == 1 && bits.OnesCount(set.want) <= 1 {
 		out.Marks = p.targetMarks(&ad, set, removeIDs[0], placed)
 		if len(out.Marks) > 0 {
@@ -287,20 +326,25 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 	}
 	p.quotes = ad.costs
 	slices.SortStableFunc(out.Routes, compareTargetRoutes)
-	// Keep the eight cheapest choices overall as well as the eight
-	// cheapest that preserve all goals already met on the starting item.
-	kept := make([]TargetRoute, 0, 16)
-	safe := 0
+	// Retain the single-copy alternative even when eight cheaper but
+	// less likely plans come first. Repeat for the protected view.
+	var kept []TargetRoute
+	protected := 0
+	high, highSafe := -1, -1
 	for i, r := range out.Routes {
-		protected := r.Loss == 0
-		if i < 8 || protected && safe < 8 {
+		if high < 0 || r.Known == out.Routes[high].Known && r.Chance > out.Routes[high].Chance {
+			high = i
+		}
+		if r.Loss == 0 && (highSafe < 0 || r.Known == out.Routes[highSafe].Known && r.Chance > out.Routes[highSafe].Chance) {
+			highSafe = i
+		}
+	}
+	for i, r := range out.Routes {
+		if i < 8 || r.Loss == 0 && protected < 8 || i == high || i == highSafe {
 			kept = append(kept, r)
 		}
-		if protected {
-			safe++
-		}
-		if i >= 7 && safe >= 8 {
-			break
+		if r.Loss == 0 {
+			protected++
 		}
 	}
 	out.Routes = kept
@@ -310,17 +354,28 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 	case len(out.Routes) == 0 && over:
 		out.Message = "The available routes exceed your craft budget."
 	case len(out.Routes) == 0 && len(set.keep) > 0:
-		out.Message = "No supported route can guarantee keeping every locked modifier."
+		out.Message = "No complete route found for these locked modifiers in the modeled crafts. Other methods may work."
 	case len(out.Routes) == 0:
-		out.Message = "No supported route found. Try a lower tier or fewer targets."
+		out.Message = "No complete route found among the modeled crafts. Other methods may work."
 	case out.Partial:
-		out.Message = "First step only. Odds cover at least one requested change while keeping existing matches. Recheck after the roll."
+		out.Message = "No complete route found in the modeled crafts. These odds cover a single improvement. Recheck after the roll."
 	case !out.Routes[0].Known:
 		out.Message = "Missing currency prices. Routes are sorted by success chance."
 	case unknown:
 		out.Message = "Only fully priced routes are compared on cost."
 	}
 	return out, nil
+}
+
+func samePolicy(r TargetRoute, p *craftPolicy) bool {
+	if r.Known != p.known || r.Loss != p.loss || len(r.Steps) == 0 {
+		return false
+	}
+	depth := r.Depth
+	equal := func(a, b float64) bool { return math.Abs(a-b) <= 1e-12*max(a, b) }
+	action, _, _ := strings.Cut(r.Steps[0], "\n")
+	start, _, _ := strings.Cut(p.move.instruction, "\n")
+	return action == start && p.depth == depth && equal(r.Chance, p.chance) && (!p.known || equal(r.Cost, p.cost) && equal(r.MaxCost, p.maxCost))
 }
 
 func compareTargetRoutes(a, b TargetRoute) int {
@@ -338,7 +393,7 @@ func compareTargetRoutes(a, b TargetRoute) int {
 	if d := cmp.Compare(b.Chance, a.Chance); d != 0 {
 		return d
 	}
-	if d := cmp.Compare(len(a.Steps), len(b.Steps)); d != 0 {
+	if d := cmp.Compare(a.Depth, b.Depth); d != 0 {
 		return d
 	}
 	return slices.Compare(a.Steps, b.Steps)

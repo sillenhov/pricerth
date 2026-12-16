@@ -298,7 +298,7 @@ func gearQuery(q *Query, item *parser.Item, matcher stats.Matcher, game GameData
 
 	switch item.Rarity {
 	case parser.RarityMagic:
-		q.Type = magicBaseType(item)
+		q.Type = item.MagicBaseType()
 	default:
 		q.Type = strings.TrimPrefix(item.BaseType, "Superior ")
 	}
@@ -605,33 +605,6 @@ func rarityOption(r parser.Rarity) string {
 		return "rare"
 	case parser.RarityUnique:
 		return "unique"
-	}
-	return ""
-}
-
-// magicBaseType strips the affix names (known from the advanced clipboard
-// format) from a magic item's name: "Abundant Gargantuan Life Flask of the
-// Endless" → "Gargantuan Life Flask". When the names are unknown (plain format)
-// the base cannot be told apart from the affixes and "" is returned; the
-// category and stat filters still apply.
-func magicBaseType(item *parser.Item) string {
-	name := item.BaseType
-	stripped, affixes := false, false
-	for _, m := range item.Mods {
-		switch {
-		case m.Affix == parser.AffixPrefix && m.Name != "" && strings.HasPrefix(name, m.Name+" "):
-			name = strings.TrimPrefix(name, m.Name+" ")
-			stripped = true
-		case m.Affix == parser.AffixSuffix && m.Name != "" && strings.HasSuffix(name, " "+m.Name):
-			name = strings.TrimSuffix(name, " "+m.Name)
-			stripped = true
-		}
-		if m.Affix == parser.AffixPrefix || m.Affix == parser.AffixSuffix || m.Type == parser.ModExplicit {
-			affixes = true
-		}
-	}
-	if stripped || !affixes {
-		return name
 	}
 	return ""
 }

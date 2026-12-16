@@ -505,11 +505,11 @@ func TestStatBound(t *testing.T) {
 func TestMagicBaseType(t *testing.T) {
 	plain := &parser.Item{Rarity: parser.RarityMagic, BaseType: "Abundant Gargantuan Life Flask of the Endless",
 		Mods: []parser.Mod{mod(parser.ModExplicit, "25% reduced Flask Charges used")}}
-	if got := magicBaseType(plain); got != "" {
+	if got := plain.MagicBaseType(); got != "" {
 		t.Errorf("plain magic base = %q, want empty", got)
 	}
 	noMods := &parser.Item{Rarity: parser.RarityMagic, BaseType: "Sapphire Ring"}
-	if got := magicBaseType(noMods); got != "Sapphire Ring" {
+	if got := noMods.MagicBaseType(); got != "Sapphire Ring" {
 		t.Errorf("no-mod magic base = %q", got)
 	}
 }

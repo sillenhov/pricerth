@@ -157,3 +157,48 @@ func TestTargetPanel(t *testing.T) {
 		t.Fatal("invalid estimates")
 	}
 }
+
+func TestTargetPlanChoices(t *testing.T) {
+	p := fakeTargetPool{}
+	s := targetState{backend: p, mods: p.Mods()}
+	s.preview([]string{"es@1"})
+	if got, ok := s.chosen("es"); !ok || got != 1 {
+		t.Fatal("preview lost T1")
+	}
+	a := craft.TargetRoute{Known: true, Chance: .001, Depth: 2, Steps: []string{"Regal Orb", "Exalted Orb"}}
+	b := craft.TargetRoute{Known: true, Chance: .015, Depth: 2, Steps: []string{"Perfect Regal Orb\nIf you roll life → 3\nIf you roll fire → 2", "Use a Life essence", "Roll fire"}, Choices: [][]craft.TargetChoice{{{When: "roll life", Next: 3}, {When: "roll fire", Next: 2}}, nil, nil}}
+	s.result.Routes = []craft.TargetRoute{a, b, {Chance: .8, Known: false}}
+	if bestOdds(s.availableRoutes()) != 1 || s.routes()[0].Chance != a.Chance || len(s.steps(a)) != 2 {
+		t.Fatal("default order")
+	}
+	s.preferOdds = true
+	if s.routes()[0].Chance != b.Chance || s.result.Routes[0].Chance != a.Chance {
+		t.Fatal("best priced chance should not reorder stored routes")
+	}
+	first := s.steps(b)
+	if len(first) != 1 || first[0].text != "Perfect Regal Orb" || len(first[0].choices) != 2 || choiceText(first[0].choices[0]) != "If you roll life  →" {
+		t.Fatalf("step %+v", first)
+	}
+	s.path = append(s.path, first[0].choices[0].Next-1)
+	next := s.steps(b)
+	if len(next) != 1 || next[0].text != "Roll fire" || next[0].number != 2 || next[0].index != 2 {
+		t.Fatalf("branch %+v", next)
+	}
+	s.back()
+	if len(s.path) > 0 || s.steps(b)[0].index != 0 {
+		t.Fatal("back")
+	}
+	s.path = []int{2}
+	s.begin()
+	if len(s.path) > 0 {
+		t.Fatal("new goals must clear the old branch")
+	}
+}
+
+func TestTargetOdds(t *testing.T) {
+	for chance, want := range map[float64]string{0: "0%", 1: "100%", .002: "0.20%  ·  1 in 500", 1e-6: "1 in 1,000,000", 1e-10: "1 in 1e+10"} {
+		if got := targetOdds(chance); got != want {
+			t.Errorf("%g: %q, want %q", chance, got, want)
+		}
+	}
+}

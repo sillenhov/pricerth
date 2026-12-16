@@ -50,6 +50,6 @@ race:
 demo:
     go run ./cmd/uidemo -scenario crafts -crafts
 
-# Open an offline modifier plan with two locked rolls and a Life goal.
+# Plan two T1 Energy Shield additions and a removal on a locked Magic tiara offline.
 plan:
-    go run ./cmd/uidemo -scenario targets -goals "es;light res;maximum life"
+    go run ./cmd/uidemo -scenario targets -goals "es;-light res;energy shield life@1;maximum energy shield@1"

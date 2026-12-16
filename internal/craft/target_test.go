@@ -119,11 +119,11 @@ func TestTargetBase(t *testing.T) {
 			mana = Goal{m.ID, 0}
 		}
 	}
-	if r := targetSolve(t, p, fire, str); r.Partial || len(r.Routes) == 0 || r.Routes[0].Steps[0] != "Orb of Transmutation" || !strings.Contains(r.Routes[0].Steps[1], "Essence") {
+	if r := targetSolve(t, p, fire, str); r.Partial || len(r.Routes) == 0 || !strings.HasPrefix(r.Routes[0].Steps[0], "Orb of Transmutation") || !strings.Contains(strings.Join(r.Routes[0].Steps, " "), "Essence") {
 		t.Fatalf("normal to magic to rare: %+v", r)
 	}
-	if r := targetSolve(t, p, fire, str, mana); !r.Partial || len(r.Routes) == 0 || len(r.Routes[0].Steps) != 1 {
-		t.Fatalf("progress must not claim completion: %+v", r)
+	if r := targetSolve(t, p, fire, str, mana); r.Partial || len(r.Routes) == 0 || r.Routes[0].Depth < 3 || r.Routes[0].Chance <= 0 {
+		t.Fatalf("missing three-goal route from a Normal item: %q", r.Message)
 	}
 	if r := targetSolve(t, p, fire, fire); r.Message == "" || len(r.Routes) > 0 {
 		t.Error("duplicate")

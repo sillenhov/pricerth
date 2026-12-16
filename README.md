@@ -109,8 +109,10 @@ Press **P** on a supported item to plan changes for your build. Choose **Keep**
 to protect an exact modifier, **Remove** to require it gone, and **Add** on a
 search result to request a new modifier. Type `fire res`, `es` or `dex`.
 Select a minimum tier if it matters. The left column shows what to use, when
-to stop, the chance of meeting the goals and the estimated cost. A lock
-filters the plan. It does nothing to the item in the game.
+to stop, the chance of meeting the goals and the estimated cost. Compare
+**Lowest cost per success** and **Highest chance** when they differ. Click
+the outcome you rolled to follow a branch. A lock filters the plan. It
+does nothing to the item in the game.
 
 Press **S** to judge whether a craft is worth doing for resale. The first
 tab gives advice. Click a numbered tab or press its number to compare options.
@@ -188,8 +190,9 @@ The engine assumes independent offers and equal weights for eligible boss
 modifiers. These uncertain odds do not decide the recommendation.
 
 **Limits.** The resale comparison can weigh an annulment followed by an
-optional Exalted Orb. Plan compares supported routes of up to two steps.
-For longer goals it can show the chance of making progress. Estimates per
+optional Exalted Orb. Plan searches multi-step routes through all available
+affix slots. It can stop early, change the next action based on a roll or
+report progress when a complete route is unavailable. Estimates per
 success assume identical starting items and exclude replacing or restoring
 the base. Some crafting methods, modifier combinations and bases lack
 reliable data. See [coverage and assumptions](docs/crafting.md#coverage-and-assumptions).
@@ -490,8 +493,10 @@ two seconds, then a final result. `-scenario list` prints the scenarios: priced 
 `waiting`, `waiting-rate`) and everything that can go wrong (`noprice`, `ratelimit`,
 `maintenance`, `unknown-base`, `error`, `error-copy`, `error-clipboard`, `error-empty`, …).
 
-- `just plan` opens the `targets` scenario. Use `-goals "es;life"` or
-  `-query "fier res"` when launching that scenario with `go run ./cmd/uidemo`.
+- `just plan` opens the Ancestral Tiara example with two T1 goals and sample
+  prices. In the `targets` scenario, `-goals "es;-light res;maximum energy shield@1"`
+  keeps an existing roll, removes another and requests a T1 addition.
+  Try `-query "fier res"` to preview fuzzy search.
 - `-craft-page 2` opens the second available Crafts tab.
 - `-slow 5` stretches the timeline to look at the in-between states.
 - `-listings`, `-details` and `-crafts` start with that panel open; `-unit chaos` (or

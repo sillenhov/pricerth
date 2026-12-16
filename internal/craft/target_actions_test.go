@@ -66,10 +66,12 @@ func TestTargetExplicitBramble(t *testing.T) {
 		if route.Loss != 0 {
 			t.Errorf("lock at risk: %+v", route)
 		}
-		if len(route.Steps) != 1 || route.Steps[0] == "Chaos Orb" || route.Steps[0] == "Orb of Annulment" {
-			t.Errorf("unguarded or unneeded second step %+v", route)
+		for _, step := range route.Steps {
+			if !strings.HasPrefix(step, "Activate Omen of Dextral") && !strings.HasPrefix(step, "Activate Omen of Whittling") {
+				t.Errorf("unguarded step %q", step)
+			}
 		}
-		if strings.Contains(route.Steps[0], "Dextral Annulment") {
+		if len(route.Steps) == 1 && strings.Contains(route.Steps[0], "Dextral Annulment") {
 			annulled = true
 			if math.Abs(route.Chance-1.0/3) > eps {
 				t.Errorf("chance of selecting one of three suffixes %+v", route)
@@ -86,12 +88,19 @@ func TestTargetExplicitBramble(t *testing.T) {
 		t.Fatalf("two removals %+v", r)
 	}
 	rr := r.Routes[0]
-	if len(rr.Steps) != 2 || math.Abs(rr.Chance-1.0/3) > eps || math.Abs(rr.Cost-(2+2.0*2/3)) > eps || rr.MaxCost != 4 || !strings.Contains(rr.Steps[1], "Continue only if") {
-		t.Errorf("joint annuls %+v", rr)
+	if !slices.ContainsFunc(r.Routes, func(route TargetRoute) bool {
+		return len(route.Steps) == 2 && math.Abs(route.Chance-1.0/3) <= eps && math.Abs(route.Cost-(2+2.0*2/3)) <= eps && route.MaxCost == 4 && strings.Contains(route.Steps[1], "Continue only if")
+	}) {
+		t.Error("joint probability and early stop cost of the two-annul route")
+	}
+	// The longer policy also continues if it hits the third, unmarked
+	// suffix. Two out of three orders then require the third annul.
+	if rr.Depth != 3 || math.Abs(rr.Chance-1) > eps || math.Abs(rr.Cost-(4+2.0*2/3)) > eps || rr.MaxCost != 6 {
+		t.Errorf("adaptive annuls %+v", rr)
 	}
 	r = solveActions(t, p, nil, prefixes, suffixes)
-	if !r.Partial || len(r.Routes) == 0 || r.Routes[0].Loss != 0 {
-		t.Fatalf("partial removal %+v", r)
+	if r.Partial || len(r.Routes) == 0 || r.Routes[0].Loss != 0 || r.Routes[0].Depth != 3 || math.Abs(r.Routes[0].Cost-6) > eps || r.Routes[0].Chance != 1 {
+		t.Fatalf("remove all suffixes %+v", r)
 	}
 	r = solveActions(t, p, nil, suffixes, []string{light})
 	if !slices.ContainsFunc(r.Routes, func(r TargetRoute) bool { return r.Chance == 1 && strings.Contains(r.Steps[0], "Omen of Light") }) {
@@ -102,8 +111,10 @@ func TestTargetExplicitBramble(t *testing.T) {
 	// With no budget the plan can stop on a direct hit or continue on
 	// partial success. A two-divine budget covers a guarded single roll.
 	r = solveActions(t, p, []Goal{{ID: fire}}, prefixes, []string{ignite})
-	if len(r.Routes) == 0 || len(r.Routes[0].Steps) != 2 || r.Routes[0].Cost >= r.Routes[0].MaxCost || r.Routes[0].Loss > 0 {
-		t.Fatalf("conditional replacement %+v", r)
+	if len(r.Routes) == 0 || r.Routes[0].Depth != 3 || r.Routes[0].Cost >= r.Routes[0].MaxCost || r.Routes[0].Loss > 0 || !slices.ContainsFunc(r.Routes, func(a TargetRoute) bool {
+		return len(a.Steps) == 2 && a.Cost < a.MaxCost && a.Loss == 0 && a.Cost/a.Chance > r.Routes[0].Cost/r.Routes[0].Chance
+	}) {
+		t.Fatalf("missing adaptive or two-step replacement in %d routes", len(r.Routes))
 	}
 	p.in.BudgetDivine = 2
 	r = solveActions(t, p, []Goal{{ID: fire}}, prefixes, []string{ignite})

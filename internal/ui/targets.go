@@ -26,6 +26,8 @@ type TargetBackend interface {
 type targetState struct {
 	keep, remove     []string
 	allowLoss        bool
+	preferOdds       bool
+	path             []int
 	backend          TargetBackend
 	mods             []craft.TargetMod
 	goals            []craft.Goal
@@ -352,10 +354,37 @@ func targetChance(v float64) string {
 	return strconv.FormatFloat(v*100, 'f', 1, 64) + "%"
 }
 
+// Include the reciprocal for rare outcomes. Rounding a long chain of
+// small probabilities to a percentage can hide orders of magnitude.
+func targetOdds(v float64) string {
+	if v <= 0 || v >= .1 || !finite(v) {
+		return targetChance(v)
+	}
+	if v < 1e-8 {
+		return "1 in " + strconv.FormatFloat(1/v, 'g', 3, 64)
+	}
+	n := "1 in " + count(int(math.Round(1/v)))
+	if v < .0001 {
+		return n
+	}
+	return targetChance(v) + "  ·  " + n
+}
+
+func targetGuide(r craft.TargetRoute) string {
+	if interactiveRoute(r) {
+		return "Up to " + count(r.Depth) + " steps. Stop when all goals match. Recheck on a miss."
+	}
+	if r.Depth > 1 {
+		return "Continue only on a match. Recheck the item on a miss."
+	}
+	return ""
+}
+
 // A stale completion must never put the odds of an old goal selection in
 // front of the current list. Use a generation even when work is cancelled.
 func (s *targetState) begin() (int, []craft.Goal) {
 	s.generation++
+	s.path = nil
 	s.problem = ""
 	s.solving = s.selectedCount() > 0 && s.backend != nil
 	s.result = craft.TargetResult{}
@@ -381,7 +410,8 @@ func (s *targetState) preview(queries []string) {
 			continue
 		}
 		remove := strings.HasPrefix(q, "-")
-		s.query = strings.TrimPrefix(q, "-")
+		term, tier, _ := strings.Cut(strings.TrimPrefix(q, "-"), "@")
+		s.query = term
 		p := s.matches("prefix")
 		u := s.matches("suffix")
 		if len(p) == 0 && len(u) == 0 {
@@ -396,6 +426,8 @@ func (s *targetState) preview(queries []string) {
 		}
 		if remove {
 			s.setIntent(item.ID, "Remove")
+		} else if t, err := strconv.Atoi(tier); err == nil {
+			s.setTier(item.ID, t)
 		} else {
 			s.toggle(item.ID)
 		}
@@ -411,6 +443,9 @@ func (vm *viewModel) targetCost(divine float64) string {
 	a, ok := rates.FromDivine(divine, vm.Unit)
 	if !ok {
 		a = price.Amount{Value: divine, Unit: price.UnitDivine}
+	}
+	if a.Value >= 1e12 {
+		return strconv.FormatFloat(divine, 'g', 3, 64) + " div"
 	}
 	return toMoney(a, sigQuoted, rates).String()
 }
@@ -446,10 +481,83 @@ func (s *targetState) protectable() bool {
 	return false
 }
 
-func (s *targetState) routes() []craft.TargetRoute {
+var priorities = [2]string{"Lowest cost per success", "Highest chance"}
+
+func (s *targetState) availableRoutes() []craft.TargetRoute {
 	all := s.result.Routes
 	if !s.allowLoss && s.protectable() {
 		all = slices.DeleteFunc(slices.Clone(all), func(r craft.TargetRoute) bool { return r.Loss > 0 })
 	}
+	return all
+}
+
+func bestOdds(routes []craft.TargetRoute) int {
+	best := 0
+	for i, r := range routes {
+		if r.Known == routes[0].Known && r.Chance > routes[best].Chance {
+			best = i
+		}
+	}
+	return best
+}
+
+func (s *targetState) routes() []craft.TargetRoute {
+	all := s.availableRoutes()
+	if s.preferOdds {
+		if idx := bestOdds(all); idx != 0 {
+			all = slices.Clone(all)
+			winner := all[idx]
+			copy(all[1:idx+1], all[:idx])
+			all[0] = winner
+		}
+	}
 	return all[:min(len(all), 8)]
+}
+
+func interactiveRoute(r craft.TargetRoute) bool {
+	return r.Depth > 0 && len(r.Steps) > r.Depth && len(r.Steps) == len(r.Choices)
+}
+
+// Only the branch selected by the player is shown. Reading a route
+// never modifies the item or changes the starting cost estimate.
+type shownStep struct {
+	index, number int
+	text          string
+	choices       []craft.TargetChoice
+}
+
+func (s *targetState) steps(r craft.TargetRoute) []shownStep {
+	if interactiveRoute(r) {
+		i := 0
+		if len(s.path) > 0 {
+			i = s.path[len(s.path)-1]
+		}
+		if i < 0 || i >= len(r.Steps) {
+			i = 0
+		}
+		text := r.Steps[i]
+		if len(r.Choices[i]) > 0 {
+			text, _, _ = strings.Cut(text, "\nIf you ")
+			text, _, _ = strings.Cut(text, "\nGo to step ")
+		}
+		return []shownStep{{index: i, number: len(s.path) + 1, text: text, choices: r.Choices[i]}}
+	}
+	var out []shownStep
+	for i, step := range r.Steps {
+		out = append(out, shownStep{index: i, number: i + 1, text: step})
+	}
+	return out
+}
+
+func choiceText(c craft.TargetChoice) string {
+	if c.When == "" {
+		return "Next step →"
+	}
+	return "If you " + c.When + "  →"
+}
+
+func (s *targetState) back() {
+	if len(s.path) > 0 {
+		s.path = s.path[:len(s.path)-1]
+	}
 }

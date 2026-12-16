@@ -746,6 +746,9 @@ func (c *canvas) routes() {
 	if routes[0].Known && routes[0].Chance < 1 {
 		c.line("Average cost per success assumes identical starting items. Base and reset costs are excluded.", faceSmall, colAsh)
 	}
+	if bestOdds(s.availableRoutes()) != 0 && !s.result.Partial {
+		c.switcher(priorities, &s.preferOdds)
+	}
 	for i, route := range routes {
 		c.route(i, route, s.result.Partial)
 	}
@@ -756,6 +759,7 @@ func (c *canvas) switcher(labels [2]string, useSecond *bool) {
 	for i, title := range labels {
 		c.button(rect{c.x + i*(size+6), c.y, size, 31}, title, *useSecond == (i == 1), func() {
 			*useSecond = i == 1
+			c.w.vm.target.path = nil
 			c.w.scroll[0].pos = 0
 		})
 	}
@@ -791,38 +795,62 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 	if i == 0 && r.Known {
 		title = "Lowest estimated spend per success"
 	}
+	s := &vm.target
+	if i == 0 && s.preferOdds && bestOdds(s.availableRoutes()) != 0 {
+		title = "Highest chance on one item"
+	}
 	if partial {
 		title = "Progress option " + count(i+1)
 	}
 	c.line(title, faceBold, colBrass)
-	if r.Known && len(r.StepCosts) > 0 {
-		c.pair("What to use", "Step cost", faceText, colAsh)
-	}
-	for i, step := range r.Steps {
-		cost := ""
-		if r.Known && i < len(r.StepCosts) {
-			cost = vm.targetCost(r.StepCosts[i])
-		}
-		c.pair(count(i+1)+". "+step, cost, faceText, colBone)
-	}
-	odds, basis := "Chance of all targets", "Mean cost per success"
+	odds, basis := "All goals in one try", "Currency per success"
 	if partial {
 		odds, basis = "Chance of progress", "Mean cost per improvement"
 	}
-	c.pair(odds, targetChance(r.Chance), faceBold, colVerdigris)
+	c.pair(odds, targetOdds(r.Chance), faceBold, colVerdigris)
 	if r.Loss > 0 {
 		c.pair("Chance of losing a matched tier", targetChance(r.Loss), faceText, colRust)
 	}
 	if r.Known {
-		c.pair("Average cost per attempt", vm.targetCost(r.Cost), faceText, colBone)
+		c.pair("Average per try", vm.targetCost(r.Cost), faceText, colBone)
 		if r.MaxCost > r.Cost {
-			c.pair("Maximum spend per attempt", vm.targetCost(r.MaxCost), faceText, colBone)
+			c.pair("Maximum per try", vm.targetCost(r.MaxCost), faceText, colBone)
 		}
 		if r.Chance > 0 && r.Chance < 1 {
 			c.pair(basis, vm.targetCost(r.Cost/r.Chance), faceBold, colBrass)
 		}
 	} else {
 		c.line("Cost unknown", faceText, colAsh)
+	}
+	if i > 0 && interactiveRoute(r) {
+		first, _, _ := strings.Cut(r.Steps[0], "\n")
+		c.line(first+" · up to "+count(r.Depth)+" steps", faceText, colBone)
+		return
+	}
+	c.line(targetGuide(r), faceSmall, colAsh)
+	if interactiveRoute(r) && len(s.path) > 0 {
+		c.button(rect{c.x, c.y, c.width, 30}, "← Previous step", false, func() { s.back(); c.w.scroll[0].pos = 0 })
+		c.y += 35
+	}
+	if r.Known && len(r.StepCosts) > 0 {
+		c.pair("What to use", "Step cost", faceText, colAsh)
+	}
+	for _, step := range s.steps(r) {
+		cost := ""
+		if r.Known && step.index < len(r.StepCosts) {
+			cost = vm.targetCost(r.StepCosts[step.index])
+		}
+		c.pair(count(step.number)+". "+step.text, cost, faceText, colBone)
+		for _, choice := range step.choices {
+			text := choiceText(choice)
+			box := rect{c.x + 7, c.y + 5, c.width - 14, 10000}
+			box.H = c.text(box, text, faceText, colBone, wordBreak|calculate)
+			button := rect{c.x, c.y, c.width, box.H + 10}
+			c.fill(button, colSlate)
+			c.text(box, text, faceText, colBone, wordBreak)
+			c.hit(button, func() { s.path = append(s.path, choice.Next-1); c.w.scroll[0].pos = 0 })
+			c.y += button.H + 5
+		}
 	}
 	for _, note := range r.Notes {
 		c.line(note, faceSmall, colAsh)

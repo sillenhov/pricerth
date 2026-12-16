@@ -296,7 +296,7 @@ func (o *overlay) routeList() gtk.Widgetter {
 	if s.protectable() {
 		toggle := gtk.NewBox(gtk.OrientationHorizontal, 6)
 		for i, word := range []string{"Protect matched tiers", "Allow tier loss"} {
-			b := targetButton(word, "target-grade", func() { s.allowLoss = i == 1; o.refreshTargets(false) })
+			b := targetButton(word, "target-grade", func() { s.allowLoss = i == 1; s.path = nil; o.refreshTargets(false) })
 			b.SetHExpand(true)
 			if s.allowLoss == (i == 1) {
 				b.AddCSSClass("active")
@@ -382,7 +382,7 @@ func (o *overlay) routeList() gtk.Widgetter {
 	}
 	r := routes[0]
 	title := "Suggested route · lowest cost per success"
-	chance := "Chance of meeting all goals"
+	chance := "All goals in one try"
 	if !r.Known {
 		title = "Highest chance · cost unknown"
 	}
@@ -390,37 +390,30 @@ func (o *overlay) routeList() gtk.Widgetter {
 		title = "First step toward your goals"
 		chance = "Chance of progress"
 	}
-	heading(title)
+	if bestOdds(s.availableRoutes()) != 0 && !s.result.Partial {
+		bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
+		for i, word := range priorities {
+			b := targetButton(word, "target-grade", func() { s.preferOdds = i == 1; s.path = nil; o.refreshTargets(false) })
+			b.SetHExpand(true)
+			if s.preferOdds == (i == 1) {
+				b.AddCSSClass("active")
+			}
+			bar.Append(b)
+		}
+		out.Append(bar)
+	} else {
+		heading(title)
+	}
 	if s.result.Partial {
 		note(s.result.Message)
 	}
-	if r.Known {
-		out.Append(targetFact("What to use", "Step cost"))
-	}
-	for i, step := range r.Steps {
-		row := gtk.NewBox(gtk.OrientationHorizontal, 9)
-		row.AddCSSClass("target-step")
-		n := label(count(i+1), "target-index")
-		n.SetXAlign(.5)
-		n.SetVAlign(gtk.AlignStart)
-		row.Append(n)
-		words := wrapped(step, "target-step-text")
-		words.SetHExpand(true)
-		row.Append(words)
-		if r.Known && i < len(r.StepCosts) {
-			c := label(vm.targetCost(r.StepCosts[i]), "target-amount")
-			c.SetVAlign(gtk.AlignStart)
-			row.Append(c)
-		}
-		out.Append(row)
-	}
 	facts := gtk.NewBox(gtk.OrientationVertical, 5)
 	facts.AddCSSClass("target-facts")
-	facts.Append(targetFact(chance, targetChance(r.Chance)))
+	facts.Append(targetFact(chance, targetOdds(r.Chance)))
 	if r.Known {
-		facts.Append(targetFact("Average spend per attempt", vm.targetCost(r.Cost)))
+		facts.Append(targetFact("Average per try", vm.targetCost(r.Cost)))
 		if r.MaxCost > r.Cost+1e-8 {
-			facts.Append(targetFact("Maximum spend per attempt", vm.targetCost(r.MaxCost)))
+			facts.Append(targetFact("Maximum per try", vm.targetCost(r.MaxCost)))
 		}
 		if r.Chance > 0 && r.Chance < 1 {
 			label := "Currency per success"
@@ -431,11 +424,42 @@ func (o *overlay) routeList() gtk.Widgetter {
 		}
 	}
 	out.Append(facts)
+	if guide := targetGuide(r); guide != "" {
+		note(guide)
+	}
+	if interactiveRoute(r) && len(s.path) > 0 {
+		out.Append(targetButton("← Previous step", "target-grade", func() { s.back(); o.refreshTargets(false) }))
+	}
+	if r.Known {
+		out.Append(targetFact("What to use", "Step cost"))
+	}
+	for _, step := range s.steps(r) {
+		row := gtk.NewBox(gtk.OrientationHorizontal, 9)
+		row.AddCSSClass("target-step")
+		n := label(count(step.number), "target-index")
+		n.SetXAlign(.5)
+		n.SetVAlign(gtk.AlignStart)
+		row.Append(n)
+		words := wrapped(step.text, "target-step-text")
+		words.SetHExpand(true)
+		row.Append(words)
+		if r.Known && step.index < len(r.StepCosts) {
+			c := label(vm.targetCost(r.StepCosts[step.index]), "target-amount")
+			c.SetVAlign(gtk.AlignStart)
+			row.Append(c)
+		}
+		out.Append(row)
+		for _, c := range step.choices {
+			b := targetButton("", "target-grade", func() { s.path = append(s.path, c.Next-1); o.refreshTargets(false) })
+			b.SetChild(wrapped(choiceText(c), "target-button-label"))
+			out.Append(b)
+		}
+	}
 	for _, line := range r.Notes {
 		out.Append(wrapped(line, "target-warning"))
 	}
 	if r.Known && r.Chance < 1 {
-		note("A failed roll can change unmarked modifiers. The estimate assumes identical starting items and excludes replacements.")
+		note("A miss can change the item. Each try assumes an identical starting item. Replacements cost extra.")
 	}
 	if s.result.Message != "" && !s.result.Partial {
 		note(s.result.Message)
@@ -458,7 +482,18 @@ func (o *overlay) routeList() gtk.Widgetter {
 					detail += "  ·  " + vm.targetCost(alt.Cost/alt.Chance) + label
 				}
 			}
-			out.Append(targetFact(strings.Join(alt.Steps, " → "), targetChance(alt.Chance)))
+			text := strings.Join(alt.Steps, " → ")
+			if interactiveRoute(alt) {
+				text, _, _ = strings.Cut(alt.Steps[0], "\n")
+				text += " · up to " + count(alt.Depth) + " steps"
+			} else if alt.Depth > 1 {
+				var numbered []string
+				for i, step := range alt.Steps {
+					numbered = append(numbered, count(i+1)+". "+step)
+				}
+				text = strings.Join(numbered, "\n")
+			}
+			out.Append(targetFact(text, targetOdds(alt.Chance)))
 			note(detail)
 		}
 	}

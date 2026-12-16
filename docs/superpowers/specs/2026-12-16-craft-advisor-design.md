@@ -1384,14 +1384,22 @@ Count fractured modifiers in the final capacity. Check incompatible groups
 and reject contradictory constraints before enumerating actions.
 
 Compare supported exclusive rolls on the initial item and legal continuations
-after a qualifying first change. Count direct success once. Add the joint
-probability of reaching each disjoint continuation and satisfying all goals
-there. Weight second-step spending by the probability of taking it. Apply
-the budget to the most expensive branch. Rank fully priced ordinary routes
-by mean currency spend per success. Mark missing prices and keep them
-out of the cheapest comparison. Do not charge the price of a replacement
-base. If over two additions or over two removals are missing, report
-one-step progress and label its probability separately.
+through all available slots. Carry the original base through rarity changes.
+Condition the roll table on occupied families and open sides. Lower tiers
+and unwanted results retain their probability. Reject actions with any
+chance of breaking a hard lock. Permit temporary rolls on rarity upgrades.
+Further continuations must add a missing goal or remove an original or
+temporary modifier. Losing a newly added target ends that attempt.
+
+Count immediate success once. Sum each disjoint branch probability times
+its continuation success probability. Charge each action in full, weighting
+subsequent spend by the chance of taking each branch. Apply the budget to
+the most expensive branch. For priced routes minimize expected currency
+spend divided by joint success probability. Also offer the highest success
+probability on one copy. Show the next action for the observed outcome.
+Exclude replacement items. When all complete prices are missing, rank by
+chance and leave costs unknown. Only show single-step progress for larger
+goals when the search found no complete plan. Label progress separately.
 
 ### 18.3 Permanent operations
 

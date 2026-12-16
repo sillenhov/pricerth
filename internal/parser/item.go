@@ -1,5 +1,7 @@
 package parser
 
+import "strings"
+
 // Rarity represents item rarity.
 type Rarity string
 
@@ -183,4 +185,30 @@ func (i *Item) DisplayName() string {
 		return i.Name
 	}
 	return i.BaseType
+}
+
+// MagicBaseType strips the affix names (known from the advanced clipboard
+// format) from a magic item's name: "Abundant Gargantuan Life Flask of the
+// Endless" → "Gargantuan Life Flask". When the names are unknown (plain format)
+// the base cannot be told apart from the affixes and "" is returned.
+func (item *Item) MagicBaseType() string {
+	name := item.BaseType
+	stripped, affixes := false, false
+	for _, m := range item.Mods {
+		switch {
+		case m.Affix == AffixPrefix && m.Name != "" && strings.HasPrefix(name, m.Name+" "):
+			name = strings.TrimPrefix(name, m.Name+" ")
+			stripped = true
+		case m.Affix == AffixSuffix && m.Name != "" && strings.HasSuffix(name, " "+m.Name):
+			name = strings.TrimSuffix(name, " "+m.Name)
+			stripped = true
+		}
+		if m.Affix == AffixPrefix || m.Affix == AffixSuffix || m.Type == ModExplicit {
+			affixes = true
+		}
+	}
+	if stripped || !affixes {
+		return name
+	}
+	return ""
 }

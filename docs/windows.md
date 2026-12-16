@@ -22,7 +22,7 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **O** | Open the item's trade search in the default browser. |
 | **Esc**, **Q**, **×** or right-click | Close the overlay. In Plan, Esc clears the search first, then exits Plan. Letter keys enter search text while Plan is open. |
 
-In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gone, and **Add** to target a modifier. Fractured modifiers are locked. Select a tier to set the minimum quality, so **T2+** accepts T2 or T1. Repeat a selected action to clear it. Scroll over the routes, prefixes or suffixes separately. A route can report a chance of progress when the full set of goals cannot be reached in the modelled steps. Currency estimates exclude replacement items. Recheck after each craft.
+In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gone, and **Add** to target a modifier. Fractured modifiers are locked. Select a tier to set the minimum quality, so **T2+** accepts T2 or T1. Repeat a selected action to clear it. Scroll over the routes, prefixes or suffixes separately. Use **Highest chance** to compare the best odds for a single item with the lowest average cost per success. Click the outcome you rolled to follow a branch. Use **Previous step** to go back. Currency estimates exclude replacement items. Recheck after each craft.
 
 **Forgemark** appears separately where available. Using the Reforging Bench locks the new roll even on a miss. The planner uses ordinary modifier weights to approximate chances because the bench odds are unknown.
 
@@ -58,7 +58,7 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o dist/windows-amd64
 Run `just windows-check` to build and vet the Windows target. On Windows it also runs the test suite. On Linux it compiles the Windows test binaries into `dist/windows-tests/`. Use `just test` for the host suite, `just race` for the host race detector with a C compiler, or `just demo` to see sample craft advice. For an offline example of the planner with illustrative costs, run the following command.
 
 ```powershell
-go run ./cmd/uidemo -scenario targets -goals "es;life" -query "fier res"
+go run ./cmd/uidemo -scenario targets -goals "es;-light res;energy shield life@1;maximum energy shield@1"
 ```
 
 The Windows build was exercised in an isolated Wine environment with a simulated game window. Native Windows and a live Windows game session remain unverified. See the [embedded crafting engine notice](../internal/htc/NOTICE.md) before distributing builds.

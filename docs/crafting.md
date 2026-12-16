@@ -17,9 +17,15 @@ Use the game to perform a craft, then check the changed item again.
    and T1. The **Tier** control on an existing roll lets you target
    a replacement at a better tier. Click a selected action again to clear
    it. **Reset** starts over.
-5. On the left, check the cost and chance before following the numbered
-   steps. Stop when you reach the goal. Only take a conditional second
-   step if its condition actually happened. Recheck a failed roll.
+5. Compare **Lowest cost per success** with **Highest chance** when they
+   differ. The first minimizes expected currency spend across many copies.
+   The second gives you the best modeled odds with one copy. When prices are
+   available, both compare fully priced options within your budget.
+6. Read the numbered steps on the left. When the path branches, click the
+   outcome you rolled to see the next step. **Previous step** lets you
+   explore another outcome. Stop when all goals match. If no option matches,
+   check the changed item again. Selecting an outcome only previews a path.
+   The totals still describe the entire attempt from the original item.
 
 **Keep** excludes any modeled action that could remove that exact modifier
 at any step, even if a fresh roll could have the same stat. **Remove** requires
@@ -34,11 +40,21 @@ the conflict and leaves the locks in place.
 
 ## Two examples
 
-**A magic tiara for personal use.** Keep increased Energy Shield and Lightning
-Resistance. Find `maximum life` and choose Add. A fixed Life essence can
-satisfy all three goals in one use. A Regal Orb has a random outcome.
-Compare the range, cost per attempt and chance. A good fit for a build can
-still be a poor use of currency for resale.
+**Ancestral Tiara, item level 82.** Keep 96% increased Energy Shield.
+Remove +37% Lightning Resistance. Add T1 flat Energy Shield and the T1
+hybrid that grants both increased Energy Shield and maximum Life. Run
+`just plan` to try these exact goals with illustrative currency prices.
+
+One possible route is to use a Regal Orb. If you hit either requested T1
+prefix, activate an Omen of Sinistral Exaltation and use a Greater Exalted
+Orb for the other. If both prefixes are now present and Lightning
+Resistance is still the only suffix, the model can replace it using an
+Omen of Dextral Crystallisation and Perfect Essence of Thawing. This adds
+a different suffix. An Omen of Dextral Annulment with an Orb of Annulment
+leaves the slot open instead. Both satisfy **Remove**. Prices can change
+the preferred grades and order. The higher-chance route can continue
+through an extra suffix from the Regal. If the first annulment removes
+Lightning Resistance, stop immediately.
 
 **Bramble Cloak.** Keep all three defence prefixes. Remove reduced Ignite
 Duration. Add Fire Resistance. This allows other suffixes to change.
@@ -52,10 +68,10 @@ has its own comparison. A miss can lock an unwanted stat onto the item.
 | Label | Meaning |
 | --- | --- |
 | Step cost | Price of this currency and its required omen, if any. |
-| Chance of meeting all goals | Probability that the final item meets every request, including removals and minimum tiers. |
+| All goals in one try | Probability that the final item meets every request, including removals and minimum tiers. |
 | Chance of progress | Probability of at least one requested change while retaining existing matches. The full goal needs more steps. |
-| Average spend per attempt | Full first cost plus the second cost multiplied by the chance of taking that step. |
-| Maximum spend per attempt | Cost if you take every step. A positive `crafts.budget_divine` filters known prices against this amount. |
+| Average per try | Each step costs its full price when taken. The average weights that price by the chance of reaching it, including attempts that fail. |
+| Maximum per try | Most expensive branch of a single attempt. A positive `crafts.budget_divine` filters known prices against this amount. |
 | Currency per success | Average spend per attempt divided by success probability, assuming identical starting items. Acquiring or restoring each base costs extra. |
 | Unknown | At least one price is unavailable. Check the missing price before relying on your budget. |
 
@@ -101,13 +117,20 @@ Advanced item text with modifier headers is needed to place existing
 affixes. A new check starts with fresh goals. Unsupported bases, missing
 headers, ambiguous rolls and locked items can prevent planning.
 
-The ordinary comparison evaluates supported one-step actions and selected
-two-step continuations. These include upgrades, additions, annulments,
-replacements, compatible essences and supported omens. An optional second
-step follows a useful first roll or removal. Direct hits count immediately.
-For more than two missing additions or more than two required removals the
-planner shows single-step progress. It does not search arbitrary sequences,
-retries, every reroll after a miss, bones or chains of permanent crafts.
+The ordinary comparison can follow a plan through every available affix
+slot. Each continuation advances rarity, adds a missing modifier at the
+requested tier, removes a starting or temporary roll, or combines those
+changes. It compares eligible upgrades, additions, annulments, replacements,
+essences and omens. A Magic item can advance to Rare with an unselected
+modifier and continue. A Normal base can use a temporary upgrade when a
+direct route to a requested modifier is unavailable.
+
+The recommendation is the best among the modeled routes. A miss without
+a listed continuation ends this attempt. The model omits indefinite retry
+cycles, recovery after losing an acquired goal, some temporary rolls, bones
+and chains of permanent crafts. Progress odds are shown separately when
+a longer goal has no complete route in the model. A failed search leaves
+open the possibility of another method.
 
 **Permanent options stay separate from ordinary rankings.**
 

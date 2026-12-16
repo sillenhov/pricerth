@@ -64,9 +64,19 @@ type TargetResult struct {
 	Partial    bool // routes only measure progress towards a longer goal
 }
 
+// TargetChoice links an observed outcome to the next numbered action.
+type TargetChoice struct {
+	When string
+	Next int // 1-based position in Steps
+}
+
 // Cost is mean currency spend per attempt, including early stops. MaxCost
 // covers the longest branch. Neither includes obtaining or restoring a base.
 type TargetRoute struct {
+	// Depth counts actions on the longest branch, even when the display
+	// has extra numbered rows for mutually exclusive continuations.
+	Depth                 int
+	Choices               [][]TargetChoice
 	Steps                 []string
 	StepCosts             []float64 // each step, including its omen, when all inputs have prices
 	Cost, MaxCost, Chance float64
@@ -81,6 +91,7 @@ type TargetPlanner struct {
 	in             Inputs
 	it             *htc.Item
 	choices        []targetAction
+	pools          []targetAction
 	mods           map[string]TargetMod
 	requiredGroups map[string][]string
 	next           map[transition]*targetState
@@ -195,12 +206,16 @@ func NewTargetPlanner(ctx context.Context, in Inputs) (*TargetPlanner, error) {
 	for i, m := range it.Mods {
 		p.add(m.Side, m.Text, m.Tier, m.Ranges, m.Groups, &it.Mods[i])
 	}
+	p.pools, err = p.unoccupied(ctx)
+	if err != nil {
+		return nil, err
+	}
 	type tierKey struct {
 		id   string
 		tier int
 	}
 	seen := map[tierKey]bool{}
-	for _, a := range p.choices {
+	for _, a := range slices.Concat(p.choices, p.pools) {
 		for _, o := range a.outcomes {
 			if r := o.Added; r != nil {
 				key := tierKey{r.ModID, r.Tier}
@@ -298,6 +313,11 @@ func (p *TargetPlanner) continuation(ctx context.Context, step htc.Step, o htc.O
 		return nil, nil
 	}
 	h.Advanced, h.Rarity, h.Note = true, key.rarity, nil
+	// A Magic copy includes its affix names. A Rare lookup requires
+	// the original base, even after an affix has been removed.
+	if p.in.Item.Rarity == parser.RarityMagic && key.rarity == parser.RarityRare {
+		h.BaseType = p.in.Item.MagicBaseType()
+	}
 	it, err := p.in.Engine.Read(h)
 	if err != nil || it == nil || it.BaseID != p.it.BaseID || it.Craftable() != nil {
 		return nil, ctx.Err()
