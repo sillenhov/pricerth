@@ -12,7 +12,7 @@
 - Not a git repo; `gofmt -l .` empty, `go vet ./...` clean, `go test -count=1 ./...` passes.
 - Copy (exact): header `price  match  age`; arrows `▲` `▼` `=`; `92% match · vs yours: …`; `listed as <n> <Currency Name>`; `1,200 in stock`.
 - Colours: match ≥ 80 green, 50–79 amber, < 50 red.
-- Never open a window on the user's desktop: visual checks only via `-png` under broadway (`/tmp/claude-1000/s/732543532883/scratchpad/scripts/bwpng.sh`).
+- Never open a window on the user's desktop: visual checks only via `-png` under broadway (`<scratch>/scripts/bwpng.sh`).
 
 ## Review Focus
 

@@ -1,7 +1,7 @@
 {
  "result": [
   {
-   "id": "727ec6379663667673a7c1f312837f46b411bdab8ab8ba760db82984917aa746",
+   "id": "fd78e8d245a92c2e",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-12T13:34:22Z",
@@ -29,7 +29,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "727ec6379663667673a7c1f312837f46b411bdab8ab8ba760db82984917aa746",
+    "id": "fd78e8d245a92c2e",
     "name": "Vortex Peak",
     "typeLine": "Wicker Tiara",
     "baseType": "Wicker Tiara",
@@ -285,7 +285,7 @@
    }
   },
   {
-   "id": "520692b271a2ab1a8a84da9c55f189726edfeb0665d0d5f272dc8deee3024663",
+   "id": "fb79152e33f3bd72",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-12T19:13:33Z",
@@ -313,7 +313,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "520692b271a2ab1a8a84da9c55f189726edfeb0665d0d5f272dc8deee3024663",
+    "id": "fb79152e33f3bd72",
     "sockets": [
      {
       "group": 0,
@@ -481,7 +481,7 @@
    }
   },
   {
-   "id": "3afd0e763a87ffc18b912db66b52f1c8e5c55f4c01c128eb9e43cc76ebd360d0",
+   "id": "808d21c23d4c6c33",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-11T23:22:55Z",
@@ -510,7 +510,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "3afd0e763a87ffc18b912db66b52f1c8e5c55f4c01c128eb9e43cc76ebd360d0",
+    "id": "808d21c23d4c6c33",
     "name": "Behemoth Corona",
     "typeLine": "Felt Cap",
     "baseType": "Felt Cap",
@@ -707,7 +707,7 @@
    }
   },
   {
-   "id": "542e88f7caa26e4984884b9d9d6817fd5cbc170e3b912be679c0bce7aafb0bd2",
+   "id": "e279291ebe1ac160",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-12T03:08:49Z",
@@ -735,7 +735,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "542e88f7caa26e4984884b9d9d6817fd5cbc170e3b912be679c0bce7aafb0bd2",
+    "id": "e279291ebe1ac160",
     "name": "Rift Star",
     "typeLine": "Brimmed Helm",
     "baseType": "Brimmed Helm",
@@ -945,7 +945,7 @@
    }
   },
   {
-   "id": "c455465ab2afcf9dc8daddb54928358819a5fecffd920b2dbb8ff4d280609903",
+   "id": "4cab78cda8aaf1a4",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-11T23:20:48Z",
@@ -974,7 +974,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "c455465ab2afcf9dc8daddb54928358819a5fecffd920b2dbb8ff4d280609903",
+    "id": "4cab78cda8aaf1a4",
     "name": "Rapture Dome",
     "typeLine": "Hewn Mask",
     "baseType": "Hewn Mask",
@@ -1208,7 +1208,7 @@
    }
   },
   {
-   "id": "f66b65b397acb9a4778c1f52ab9cce4a126a0fd62f3d516fa0d686485b917887",
+   "id": "c15c03ae8a79a538",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-13T02:50:14Z",
@@ -1236,7 +1236,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "f66b65b397acb9a4778c1f52ab9cce4a126a0fd62f3d516fa0d686485b917887",
+    "id": "c15c03ae8a79a538",
     "name": "Gloom Horn",
     "typeLine": "Hooded Mask",
     "baseType": "Hooded Mask",
@@ -1421,7 +1421,7 @@
    }
   },
   {
-   "id": "19621c603a16f1dfe1a2255986ed7223357595827ab5d0f1f68302d39c82467f",
+   "id": "b2948cffc0f29a4a",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-13T01:22:29Z",
@@ -1449,7 +1449,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "19621c603a16f1dfe1a2255986ed7223357595827ab5d0f1f68302d39c82467f",
+    "id": "b2948cffc0f29a4a",
     "name": "Gale Crown",
     "typeLine": "Chain Tiara",
     "baseType": "Chain Tiara",
@@ -1633,7 +1633,7 @@
    }
   },
   {
-   "id": "4ed3a607add7f2779b1f07a71bd736e2cf7bae779d19bbd48d2ded8f289bb178",
+   "id": "4541fd2c8c10a675",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-12T12:47:17Z",
@@ -1661,7 +1661,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "4ed3a607add7f2779b1f07a71bd736e2cf7bae779d19bbd48d2ded8f289bb178",
+    "id": "4541fd2c8c10a675",
     "name": "Ghoul Crest",
     "typeLine": "Guarded Helm",
     "baseType": "Guarded Helm",
@@ -1869,7 +1869,7 @@
    }
   },
   {
-   "id": "0769be29908a8f23a8c6e3d233515a7f71ee9c9a18397d3b7bf77ded4be3e0ad",
+   "id": "b152019e47dbf322",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-13T00:19:46Z",
@@ -1897,7 +1897,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "0769be29908a8f23a8c6e3d233515a7f71ee9c9a18397d3b7bf77ded4be3e0ad",
+    "id": "b152019e47dbf322",
     "name": "Foe Visage",
     "typeLine": "Jade Tiara",
     "baseType": "Jade Tiara",
@@ -2081,7 +2081,7 @@
    }
   },
   {
-   "id": "d1aab6c111f903d549760fcca1b3121564329e4b2f7083f3f8ff851e64a82ba1",
+   "id": "beb6033bfdec1588",
    "listing": {
     "method": "psapi",
     "indexed": "2026-12-12T23:58:07Z",
@@ -2109,7 +2109,7 @@
     "w": 2,
     "h": 2,
     "league": "Conquerors of Wraeclast",
-    "id": "d1aab6c111f903d549760fcca1b3121564329e4b2f7083f3f8ff851e64a82ba1",
+    "id": "beb6033bfdec1588",
     "name": "Sol Visage",
     "typeLine": "Chain Tiara",
     "baseType": "Chain Tiara",
