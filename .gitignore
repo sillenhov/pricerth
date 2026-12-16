@@ -1,5 +1,6 @@
 # Build output from `go build -o pricerth .` (see README).
 /pricerth
+/dist/
 
 # Binaries for programs and plugins
 *.exe
