@@ -1,0 +1,517 @@
+package craft
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"maps"
+	"math/bits"
+	"slices"
+	"strings"
+
+	"pricerth/internal/htc"
+)
+
+// Each goal occupies one bit. This distinguishes retaining several existing
+// matches from merely rolling one of the requested affixes.
+type targetSet struct {
+	goals  []Goal
+	masks  map[string]uint
+	held   uint            // positive goals already met on the original item
+	keep   map[string]bool // hard locks, even if a roll could replace one with a better copy
+	remove uint            // these bits are satisfied only by the absence of the modifier
+	want   uint            // all unsatisfied positive goals
+	all    uint
+}
+
+func (s targetSet) match(id string, tier int) uint {
+	bit := s.masks[id]
+	if bit == 0 {
+		return 0
+	}
+	minTier := s.goals[bits.TrailingZeros(bit)].Tier
+	if minTier == 0 || tier > 0 && tier <= minTier {
+		return bit
+	}
+	return 0
+}
+
+func (s targetSet) placements(mods []htc.Placed) []uint {
+	found := make([]uint, len(mods))
+	for i, m := range mods {
+		found[i] = s.match(targetID(m.Side, m.Text), m.Tier)
+	}
+	return found
+}
+
+func (s targetSet) after(placed []uint, o htc.Outcome) uint {
+	var mask uint
+	for i, b := range placed {
+		if i != o.Removed {
+			mask |= b
+		}
+	}
+	if r := o.Added; r != nil {
+		mask |= s.match(targetID(r.Side, r.Text), r.Tier)
+	}
+	// A replacement that rolls the same modifier again has not removed it.
+	return mask ^ s.remove
+}
+
+// Losing a locked roll at any point is disallowed, even if that branch
+// would miss the player's other goals or roll the same stat again.
+func (s targetSet) safe(mods []htc.Placed, action targetAction) bool {
+	if len(s.keep) == 0 {
+		return true
+	}
+	locked := make([]bool, len(mods))
+	for i, m := range mods {
+		locked[i] = s.keep[targetID(m.Side, m.Text)]
+	}
+	for _, o := range action.outcomes {
+		if o.Removed >= 0 && (o.Removed >= len(locked) || locked[o.Removed]) {
+			return false
+		}
+	}
+	return true
+}
+
+func (p *TargetPlanner) selectGoals(goals []Goal) (targetSet, string) {
+	return p.selectWith(goals, nil, nil)
+}
+
+func (p *TargetPlanner) selectWith(goals []Goal, keepIDs, removeIDs []string) (targetSet, string) {
+	set := targetSet{goals: slices.Clone(goals), masks: map[string]uint{}, keep: map[string]bool{}}
+	for _, id := range keepIDs {
+		if !p.mods[id].Current {
+			return set, "Only existing modifiers can be locked."
+		}
+		set.keep[id] = true
+		set.goals = append(set.goals, Goal{ID: id})
+	}
+	pref, suff := p.Limits()
+	if len(set.goals) == 0 && len(removeIDs) == 0 {
+		return set, "Select a prefix or suffix to start."
+	}
+	occupied := map[string]string{}
+	for i, g := range set.goals {
+		m, ok := p.mods[g.ID]
+		if !ok || g.Tier < 0 || g.Tier > 0 && !slices.Contains(m.Tiers, g.Tier) {
+			return set, "That modifier or tier is unavailable on this item."
+		}
+		if set.masks[g.ID] != 0 {
+			return set, "Select each modifier only once."
+		}
+		if m.Side == "prefix" {
+			pref--
+		} else {
+			suff--
+		}
+		if pref < 0 || suff < 0 {
+			return set, "Too many modifiers selected on one side."
+		}
+		for _, group := range p.requiredGroups[g.ID] {
+			if other := occupied[group]; other != "" && other != g.ID {
+				return set, fmt.Sprintf("These modifiers exclude each other. Choose either %s or %s.", p.mods[other].Text, m.Text)
+			}
+			occupied[group] = g.ID
+		}
+		set.masks[g.ID] = 1 << i
+	}
+	for _, m := range p.it.Mods {
+		if !m.Fractured || set.masks[targetID(m.Side, m.Text)] != 0 {
+			continue
+		}
+		if m.Side == "prefix" {
+			pref--
+		} else {
+			suff--
+		}
+		if pref < 0 || suff < 0 {
+			return set, "An unselected fractured modifier still occupies a " + m.Side + " slot."
+		}
+	}
+	for _, b := range set.placements(p.it.Mods) {
+		set.held |= b
+	}
+	for _, g := range set.goals {
+		if m := p.mods[g.ID]; m.Fractured && set.masks[g.ID]&set.held == 0 {
+			return set, "A fractured modifier cannot be upgraded."
+		}
+	}
+	set.want = (uint(1)<<len(set.goals) - 1) &^ set.held
+	// Removed modifiers do not consume a final slot. A fractured one
+	// cannot be removed by any of these currencies.
+	for _, id := range removeIDs {
+		m := p.mods[id]
+		if !m.Current {
+			return set, "Only existing modifiers can be removed."
+		}
+		if m.Fractured {
+			return set, "A fractured modifier cannot be removed."
+		}
+		if set.masks[id] != 0 {
+			return set, "Choose only one action per modifier."
+		}
+		bit := uint(1) << len(set.goals)
+		set.masks[id] = bit
+		set.remove |= bit
+		set.goals = append(set.goals, Goal{ID: id})
+	}
+	set.all = (uint(1) << len(set.goals)) - 1
+	return set, ""
+}
+
+// Solve ranks routes by currency spent per success on identical starting
+// items. A failed first roll still costs its full price. Step two is charged
+// only when its condition holds, and must fit the budget on that path.
+func (p *TargetPlanner) Solve(ctx context.Context, goals []Goal) (TargetResult, error) {
+	return p.SolveWith(ctx, goals, nil, nil)
+}
+
+// SolveWith adds exact locks and desired removals. Each ID must occur in
+// exactly one list. A lock excludes risky actions altogether. A removal
+// succeeds only when no copy of that modifier remains on its original side.
+func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, removeIDs []string) (TargetResult, error) {
+	if err := ctx.Err(); err != nil {
+		return TargetResult{}, err
+	}
+	set, msg := p.selectWith(goals, keepIDs, removeIDs)
+	if msg != "" {
+		return TargetResult{Message: msg}, nil
+	}
+	if set.want == 0 && set.remove == 0 {
+		return TargetResult{Message: "These modifiers already meet your goals.", Complete: true}, nil
+	}
+	select {
+	case <-ctx.Done():
+		return TargetResult{}, ctx.Err()
+	case p.lock <- struct{}{}:
+	}
+	defer func() { <-p.lock }()
+	// Cost requests are independent of any price or market model.
+	ad := advisor{ctx: ctx, in: Inputs{CurrencyCost: p.in.CurrencyCost}, costs: maps.Clone(p.quotes)}
+	// One replacement may satisfy an add and a removal together.
+	out := TargetResult{Partial: bits.OnesCount(set.want) > 2 || len(removeIDs) > 2}
+	over, unknown := false, false
+	add := func(r TargetRoute) {
+		if r.Chance <= 0 || !finite(r.Chance) {
+			return
+		}
+		if r.MaxCost > p.in.BudgetDivine+eps && p.in.BudgetDivine > 0 {
+			over = true
+			return
+		}
+		if !r.Known {
+			unknown = true
+			r.Cost, r.MaxCost = 0, 0
+			r.StepCosts = nil
+		}
+		out.Routes = append(out.Routes, r)
+	}
+	placed := set.placements(p.it.Mods)
+	for _, a := range p.choices {
+		if err := ctx.Err(); err != nil {
+			return TargetResult{}, err
+		}
+		if !set.safe(p.it.Mods, a) {
+			continue
+		}
+		var hit, loss float64
+		// Several tiers of a first hit may lead to exactly the same choices.
+		var groups []targetArm
+		grouped := map[transition]int{}
+		for _, o := range a.outcomes {
+			mask := set.after(placed, o)
+			if mask&set.held != set.held {
+				loss += o.P
+				continue
+			}
+			gained := mask &^ set.held
+			if mask == set.all || out.Partial && gained != 0 {
+				hit += o.P
+				continue
+			}
+			// Step two can add at most one modifier and remove at most
+			// one. Branch on a selected addition or a useful annulment.
+			// Avoid enumerating every possible unwanted replacement.
+			if out.Partial || bits.OnesCount(set.want&^mask) > 1 || bits.OnesCount(set.remove&^mask) > 1 {
+				continue
+			}
+			if o.Added != nil && gained&set.want == 0 {
+				continue
+			}
+			if o.Added == nil && set.remove != 0 && gained&set.remove == 0 {
+				continue
+			}
+			gained &= set.want
+			k := transition{removed: o.Removed}
+			if o.Added != nil {
+				k.added = o.Added.ModID
+			}
+			if i, ok := grouped[k]; ok {
+				groups[i].o.P += o.P
+				continue
+			}
+			grouped[k] = len(groups)
+			groups = append(groups, targetArm{o: o, gained: gained})
+		}
+		if hit <= 0 && len(groups) == 0 {
+			continue
+		}
+		first := variant{step: a.step}
+		ad.price(&first)
+		if hit > 0 {
+			r := TargetRoute{Steps: []string{a.instruction()}, StepCosts: []float64{first.cost}, Cost: first.cost, MaxCost: first.cost, Known: first.costKnown, Chance: min(1, hit)}
+			r.risks(loss, a.assumed)
+			add(r)
+		}
+		if len(groups) > 0 {
+			routes, err := p.pairs(ctx, set, &ad, a, &first, hit, loss, groups)
+			if err != nil {
+				return TargetResult{}, err
+			}
+			for _, r := range routes {
+				add(r)
+			}
+		}
+	}
+	if !out.Partial && len(removeIDs) == 1 && bits.OnesCount(set.want) <= 1 {
+		out.Marks = p.targetMarks(&ad, set, removeIDs[0], placed)
+		if len(out.Marks) > 0 {
+			out.MarkTarget = p.mods[removeIDs[0]].CurrentText
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return TargetResult{}, err
+	}
+	p.quotes = ad.costs
+	slices.SortStableFunc(out.Routes, compareTargetRoutes)
+	// Keep the eight cheapest choices overall as well as the eight
+	// cheapest that preserve all goals already met on the starting item.
+	kept := make([]TargetRoute, 0, 16)
+	safe := 0
+	for i, r := range out.Routes {
+		protected := r.Loss == 0
+		if i < 8 || protected && safe < 8 {
+			kept = append(kept, r)
+		}
+		if protected {
+			safe++
+		}
+		if i >= 7 && safe >= 8 {
+			break
+		}
+	}
+	out.Routes = kept
+	switch {
+	case len(out.Routes) == 0 && len(out.Marks) > 0:
+		out.Message = "The bench can target the selected modifier directly."
+	case len(out.Routes) == 0 && over:
+		out.Message = "The available routes exceed your craft budget."
+	case len(out.Routes) == 0 && len(set.keep) > 0:
+		out.Message = "No supported route can guarantee keeping every locked modifier."
+	case len(out.Routes) == 0:
+		out.Message = "No supported route found. Try a lower tier or fewer targets."
+	case out.Partial:
+		out.Message = "First step only. Odds cover at least one requested change while keeping existing matches. Recheck after the roll."
+	case !out.Routes[0].Known:
+		out.Message = "Missing currency prices. Routes are sorted by success chance."
+	case unknown:
+		out.Message = "Only fully priced routes are compared on cost."
+	}
+	return out, nil
+}
+
+func compareTargetRoutes(a, b TargetRoute) int {
+	if a.Known != b.Known {
+		if a.Known {
+			return -1
+		}
+		return 1
+	}
+	if a.Known {
+		if d := cmp.Compare(a.Cost/a.Chance, b.Cost/b.Chance); d != 0 {
+			return d
+		}
+	}
+	if d := cmp.Compare(b.Chance, a.Chance); d != 0 {
+		return d
+	}
+	if d := cmp.Compare(len(a.Steps), len(b.Steps)); d != 0 {
+		return d
+	}
+	return slices.Compare(a.Steps, b.Steps)
+}
+
+func (r *TargetRoute) risks(loss float64, assumed bool) {
+	r.Loss = min(1, loss)
+	if loss > 0 {
+		r.Notes = append(r.Notes, share(min(1, loss))+" chance of losing a selected modifier you already have.")
+	}
+	if assumed {
+		r.Notes = append(r.Notes, "Some roll weights are estimated.")
+	}
+	if !r.Known {
+		r.Notes = append(r.Notes, "A currency price is missing.")
+	}
+}
+
+type targetArm struct {
+	o      htc.Outcome
+	gained uint
+}
+
+type targetFollow struct {
+	step   htc.Step
+	gained uint
+}
+
+type targetPair struct {
+	instruction          string
+	hit, loss, continueP float64
+	removed              []int
+	assumed              bool
+}
+
+func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a targetAction, first *variant, direct, loss float64, arms []targetArm) ([]TargetRoute, error) {
+	pairs := map[targetFollow]*targetPair{}
+	for _, arm := range arms {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		state, err := p.continuation(ctx, a.step, arm.o, bits.OnesCount(set.remove) == 2 && set.want != 0)
+		if err != nil {
+			return nil, err
+		}
+		if state == nil {
+			continue
+		}
+		placed := set.placements(state.mods)
+		// The added modifier is appended to the item. Its actual tier passed
+		// the player's threshold, even if a cached representative tier did not.
+		if arm.gained != 0 {
+			if len(placed) == 0 || state.mods[len(placed)-1].ModID != arm.o.Added.ModID {
+				continue
+			}
+			placed[len(placed)-1] = arm.gained
+		}
+		for _, b := range state.actions {
+			if !set.safe(state.mods, b) {
+				continue
+			}
+			var hit, risk float64
+			for _, o := range b.outcomes {
+				mask := set.after(placed, o)
+				if mask == set.all {
+					hit += o.P
+				}
+				if mask&set.held != set.held {
+					risk += o.P
+				}
+			}
+			if hit <= 0 {
+				continue
+			}
+			k := targetFollow{b.step, arm.gained}
+			if pairs[k] == nil {
+				pairs[k] = &targetPair{instruction: b.instruction()}
+			}
+			pair := pairs[k]
+			pair.hit += arm.o.P * hit
+			pair.continueP += arm.o.P
+			pair.loss += arm.o.P * risk
+			pair.assumed = pair.assumed || b.assumed
+			if arm.o.Removed >= 0 && !slices.Contains(pair.removed, arm.o.Removed) {
+				pair.removed = append(pair.removed, arm.o.Removed)
+			}
+		}
+	}
+	// Both orders can work for the same pair of currencies. If the
+	// removal condition is identical, the player may continue on either
+	// qualifying first hit. Those outcomes are mutually exclusive.
+	if bits.OnesCount(set.want) == 2 {
+		missing := set.want
+		for k, pair := range pairs {
+			if bits.OnesCount(k.gained) != 1 {
+				continue
+			}
+			other := pairs[targetFollow{k.step, missing ^ k.gained}]
+			if other == nil {
+				continue
+			}
+			slices.Sort(pair.removed)
+			slices.Sort(other.removed)
+			if !slices.Equal(pair.removed, other.removed) {
+				continue
+			}
+			pairs[targetFollow{k.step, missing}] = &targetPair{
+				instruction: pair.instruction, hit: pair.hit + other.hit, loss: pair.loss + other.loss, continueP: pair.continueP + other.continueP,
+				removed: pair.removed, assumed: pair.assumed || other.assumed,
+			}
+		}
+	}
+	var routes []TargetRoute
+	for k, pair := range pairs {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		second := variant{step: k.step}
+		ad.price(&second)
+		pair.continueP = min(1, pair.continueP)
+		r := TargetRoute{Steps: []string{a.instruction(), pair.instruction}, StepCosts: []float64{first.cost, second.cost}, Cost: first.cost + pair.continueP*second.cost, MaxCost: first.cost + second.cost, Known: first.costKnown && second.costKnown, Chance: min(1, direct+pair.hit)}
+		if pair.continueP < 1-eps {
+			var conditions []string
+			if bits.OnesCount(k.gained) == 2 {
+				conditions = append(conditions, "you hit either new target")
+			} else if k.gained != 0 {
+				g := set.goals[bits.TrailingZeros(k.gained)]
+				label := p.mods[g.ID].Label()
+				if g.Tier > 0 {
+					label += fmt.Sprintf(" at T%d or better", g.Tier)
+				}
+				conditions = append(conditions, "you roll "+label)
+			}
+			if len(pair.removed) > 0 {
+				conditions = append(conditions, p.removalCondition(pair.removed))
+			}
+			r.Steps[1] = "Continue only if " + strings.Join(conditions, " and ") + ".\n" + pair.instruction
+			r.Notes = append(r.Notes, share(pair.continueP)+" chance of reaching step 2.")
+		}
+		r.risks(loss+pair.loss, a.assumed || pair.assumed)
+		routes = append(routes, r)
+	}
+	return routes, nil
+}
+
+func (p *TargetPlanner) removalCondition(removed []int) string {
+	var names, kept []string
+	var prefix, suffix int
+	for i, m := range p.it.Mods {
+		text := strings.Join(m.Lines, " / ")
+		if slices.Contains(removed, i) {
+			names = append(names, text)
+			if m.Side == "prefix" {
+				prefix++
+			} else {
+				suffix++
+			}
+		} else if !m.Fractured {
+			kept = append(kept, text)
+		}
+	}
+	switch {
+	case prefix == 0 && suffix == len(p.it.Suffixes()):
+		return "a suffix is removed"
+	case suffix == 0 && prefix == len(p.it.Prefixes()):
+		return "a prefix is removed"
+	case len(kept) == 0:
+		return "a modifier is removed"
+	case len(kept) < len(names):
+		return "you keep " + strings.Join(kept, " and ")
+	case len(names) == 2:
+		return "you lose either " + strings.Join(names, " or ")
+	default:
+		return "you lose " + strings.Join(names, " or ")
+	}
+}

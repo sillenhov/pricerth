@@ -1,0 +1,142 @@
+# Planning a craft
+
+After checking an item, choose **P Plan** for a build goal or **S Crafts**
+to judge the next step for resale. All actions in the overlay are previews.
+Use the game to perform a craft, then check the changed item again.
+
+## Make a plan
+
+1. Check the name and base in the header. Plan uses this exact copy.
+2. On the right, click **Keep** beside the rolls that must survive.
+   Click **Remove** beside any modifier you want gone. Unmarked rolls can
+   change. Fractured modifiers are locked automatically.
+3. Search for a modifier. Try `es`, `fire res`, `hp` or `dex`. The search
+   accepts partial names and common typos. It keeps selected rows visible.
+   Scroll prefixes and suffixes separately.
+4. Click **Add**. Choose **Any tier** or set a minimum. T2+ accepts T2
+   and T1. The **Tier** control on an existing roll lets you target
+   a replacement at a better tier. Click a selected action again to clear
+   it. **Reset** starts over.
+5. On the left, check the cost and chance before following the numbered
+   steps. Stop when you reach the goal. Only take a conditional second
+   step if its condition actually happened. Recheck a failed roll.
+
+**Keep** excludes any modeled action that could remove that exact modifier
+at any step, even if a fresh roll could have the same stat. **Remove** requires
+the entire modifier to be absent on that side at the end. A new copy of
+the same modifier fails that goal. Removal can leave a different roll in
+the slot. **Add** requires the modifier at the chosen tier or better.
+
+The counts show slots in the planned item. Keeping a three-line hybrid
+reserves one slot. A removal reserves none. A modifier can have one action
+at a time. If your locks rule out every ordinary route, the planner explains
+the conflict and leaves the locks in place.
+
+## Two examples
+
+**A magic tiara for personal use.** Keep increased Energy Shield and Lightning
+Resistance. Find `maximum life` and choose Add. A fixed Life essence can
+satisfy all three goals in one use. A Regal Orb has a random outcome.
+Compare the range, cost per attempt and chance. A good fit for a build can
+still be a poor use of currency for resale.
+
+**Bramble Cloak.** Keep all three defence prefixes. Remove reduced Ignite
+Duration. Add Fire Resistance. This allows other suffixes to change.
+If Dexterity and Lightning Resistance are essential, keep those as well.
+An ordinary random suffix removal now risks a lock. When an eligible
+Forgemark can select the unwanted modifier directly, the permanent option
+has its own comparison. A miss can lock an unwanted stat onto the item.
+
+## Reading the numbers
+
+| Label | Meaning |
+| --- | --- |
+| Step cost | Price of this currency and its required omen, if any. |
+| Chance of meeting all goals | Probability that the final item meets every request, including removals and minimum tiers. |
+| Chance of progress | Probability of at least one requested change while retaining existing matches. The full goal needs more steps. |
+| Average spend per attempt | Full first cost plus the second cost multiplied by the chance of taking that step. |
+| Maximum spend per attempt | Cost if you take every step. A positive `crafts.budget_divine` filters known prices against this amount. |
+| Currency per success | Average spend per attempt divided by success probability, assuming identical starting items. Acquiring or restoring each base costs extra. |
+| Unknown | At least one price is unavailable. Check the missing price before relying on your budget. |
+
+For example, spend 1 divine now and another 2 only on half of first rolls.
+Average spend is 2 divine and maximum spend is 3. If one in four attempts
+meets every goal, the estimate is 8 divine per success, plus replacement
+items. It does not predict the number of rolls on this one item.
+
+The suggested ordinary route has the lowest modeled currency cost per
+success among eligible, fully priced candidates. When prices are missing
+for every route the planner ranks by chance. Prices come from the same
+currency quotes as Crafts. Changing a search does not send a trade query.
+
+## Advice and permanent changes
+
+**S** opens the resale advice. Press a displayed number to switch tabs.
+The available tabs depend on the item. On Linux, hover a row for details.
+On Windows, click the row. The amount on the right follows the heading.
+
+- **Advice** gives a verdict. A low-value magic item can show a recommendation
+  to save currency alongside the cheapest quoted rarity upgrade.
+- **Orbs** and **Essences** show the cost per use and examples of random
+  and guaranteed rolls. A highly rated stat follows your modifier settings.
+- **Rolls** compares net gains and losses after material costs. A status
+  or reason replaces a number when the model cannot price a step.
+- **Marks** covers eligible Forgemarks, Bloodmarks and fractures. Check
+  which modifier would be sacrificed. Apply the intended marks before
+  reforging. A fracture prevents new marks.
+  [Forgemark rules](https://poe2db.tw/us/Forgemarks) and
+  [Bloodmark rules](https://poe2db.tw/us/Bloodmarks).
+- **Finish** covers sanctification, corruption and eligible quality options.
+  Check sockets and quality first. On an already corrupted item the first
+  tab can show double corruption and the value at risk. Equipment and skill
+  gems use different currencies. See [corruption](https://poe2db.tw/us/Corrupted_Items)
+  and [sanctification](https://poe2db.tw/us/Sanctified_Items).
+- **Bones** compares offers subject to the assumptions in the
+  [resale guide](../README.md#craft-advice).
+
+## Coverage and assumptions
+
+Plan uses the embedded [POE2 How To Craft data](../internal/htc/NOTICE.md).
+Advanced item text with modifier headers is needed to place existing
+affixes. A new check starts with fresh goals. Unsupported bases, missing
+headers, ambiguous rolls and locked items can prevent planning.
+
+The ordinary comparison evaluates supported one-step actions and selected
+two-step continuations. These include upgrades, additions, annulments,
+replacements, compatible essences and supported omens. An optional second
+step follows a useful first roll or removal. Direct hits count immediately.
+For more than two missing additions or more than two required removals the
+planner shows single-step progress. It does not search arbitrary sequences,
+retries, every reroll after a miss, bones or chains of permanent crafts.
+
+**Permanent options stay separate from ordinary rankings.**
+
+- For a single eligible removal and at most one missing addition, Plan can
+  compare individual Forgemarks. The model fixes the chosen removal, limits
+  the ordinary roll pool to that side and grade, then measures how many
+  weighted results satisfy all goals. The exact bench probabilities are
+  unknown. Even a failed replacement is permanent. In Crafts the resale
+  examples skip key, valuable, local and hybrid targets and require every
+  considered outcome to be valued. They omit the market effect of a fracture.
+- The Marks tab uses item level and material class to filter grades. It
+  limits basic marks to level 64, early upgrading marks to level 35 and
+  Bloodmarks to level 65 or above. The latter is a conservative filter
+  based on the available modifiers. Check the bench before spending.
+- The sanctification estimate samples 400 outcomes, drawing one multiplier
+  per eligible modifier from 78% through 122% in whole percentage steps.
+  Hybrid lines share a draw. The model holds fixed numbers and fractured
+  rolls constant. It omits any resale discount for lost craftability.
+- Corruption has uncertain outcome weights. The double corruption loss
+  includes the item and material when both can be priced. The equipment
+  break-even example assumes half survive. This is a
+  [community estimate](https://www.poe2wiki.net/wiki/Architect%27s_Orb).
+  The overlay makes no sale-price prediction from it.
+
+## Offline example
+
+From a built development checkout, open the sample tiara with two protected
+modifiers and a Life goal. The example uses illustrative currency prices.
+
+```sh
+go run ./cmd/uidemo -scenario targets -goals 'es;light res;maximum life'
+```

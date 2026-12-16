@@ -1,0 +1,10 @@
+Item Class: Helmets
+Rarity: Magic
+Unassailable Ancestral Tiara of the Lightning
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+96(92-100)% increased Energy Shield
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++36(36-40)% to Lightning Resistance
