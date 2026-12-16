@@ -1,0 +1,31 @@
+Item Class: Body Armours
+Rarity: Rare
+Victory Suit
+Flowing Raiment
+--------
+Energy Shield: 422 (augmented)
+--------
+Requires: Level 70, 121 Int
+--------
+Sockets: S S S 
+--------
+Item Level: 76
+--------
+{ Implicit Modifier }
+47(40-50)% increased Mana Regeneration Rate
+--------
+{ Prefix Modifier "Glowing" (Tier: 8) }
++33(31-35) to maximum Energy Shield
+{ Prefix Modifier "Archon's" (Tier: 2) }
++23(21-25) to maximum Energy Shield
+37(33-38)% increased Energy Shield
+{ Prefix Modifier "Fearless" (Tier: 5) }
+65(56-67)% increased Energy Shield
+{ Suffix Modifier "of the Sage" (Tier: 3) }
++27(25-27) to Intelligence
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++37(36-40)% to Cold Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++21(20-23)% to Chaos Resistance
+--------
+Corrupted

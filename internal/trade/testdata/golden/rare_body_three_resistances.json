@@ -9,21 +9,39 @@
         "type": "and",
         "filters": [
           {
-            "id": "pseudo.pseudo_total_life",
+            "id": "explicit.stat_3299347043",
             "value": {
               "min": 99
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
+            "id": "explicit.stat_4220027924",
             "value": {
-              "min": 114
+              "min": 36
             }
           },
           {
-            "id": "pseudo.pseudo_total_chaos_resistance",
+            "id": "explicit.stat_3372524247",
             "value": {
-              "min": 31
+              "min": 32
+            }
+          },
+          {
+            "id": "explicit.stat_2923486259",
+            "value": {
+              "min": 19
+            }
+          },
+          {
+            "id": "explicit.stat_1671376347",
+            "value": {
+              "min": 34
+            }
+          },
+          {
+            "id": "explicit.stat_378817135",
+            "value": {
+              "min": 12
             }
           }
         ]
@@ -34,7 +52,7 @@
         "disabled": false,
         "filters": {
           "es": {
-            "min": 281
+            "min": 337
           }
         }
       },

@@ -16,9 +16,13 @@ const (
 	// MinBaitListings: below this many priced listings nothing is dropped as
 	// bait (with 2 listings the cheaper one may well be the real price).
 	MinBaitListings = 5
-	// EstimateWindow: the estimate is the median of the cheapest ≤ 10 listings
-	// left after outlier removal.
-	EstimateWindow = 10
+	// EstimateWindow / MinEstimateWindow: the estimate is the median of the
+	// cheaper half of the listings left after outlier removal, at least
+	// MinEstimateWindow (3) and at most EstimateWindow (10) of them (never
+	// more than are kept): 20+ kept → 10, 10 kept → 5, 3–6 kept → 3. With few
+	// listings the dearer half is mostly asks nobody pays (spec section 5).
+	EstimateWindow    = 10
+	MinEstimateWindow = 3
 	// Confidence thresholds on the listings backing an estimate.
 	HighConfidenceListings   = 8
 	MediumConfidenceListings = 3
@@ -34,7 +38,7 @@ const (
 
 // estimate is the result of the outlier rule and median.
 type estimate struct {
-	Value   float64 // median of the cheapest ≤ EstimateWindow kept listings
+	Value   float64 // median of the estimate window (see estimateWindow)
 	Low     float64 // cheapest kept listing
 	High    float64 // most expensive listing in the estimate window
 	Used    int     // listings in the estimate window
@@ -60,6 +64,12 @@ func estimatePrices(prices []float64) (estimate, bool) {
 // above, bait, duplicate, or unpriced (value <= 0). ok is false when there are
 // no positive values.
 func estimateListings(ls []pricedListing) (est estimate, status []ListingStatus, ok bool) {
+	return estimateListingsBy(ls, true)
+}
+
+// estimateListingsBy is estimateListings; with perSeller false a seller's
+// further listings are kept like anyone's (no duplicate status).
+func estimateListingsBy(ls []pricedListing, perSeller bool) (est estimate, status []ListingStatus, ok bool) {
 	status = make([]ListingStatus, len(ls))
 	cheapest := map[string]int{} // lower-cased seller → index of their cheapest listing
 	var cands []int
@@ -72,7 +82,7 @@ func estimateListings(ls []pricedListing) (est estimate, status []ListingStatus,
 			status[i] = ListingUnpriced
 			continue
 		}
-		if seller := strings.ToLower(l.raw.Seller); seller != "" {
+		if seller := strings.ToLower(l.raw.Seller); seller != "" && perSeller {
 			if j, seen := cheapest[seller]; seen {
 				if l.value >= ls[j].value {
 					status[i] = ListingDuplicate
@@ -106,7 +116,7 @@ func estimateListings(ls []pricedListing) (est estimate, status []ListingStatus,
 			}
 		}
 	}
-	win := kept[:min(EstimateWindow, len(kept))]
+	win := kept[:estimateWindow(len(kept))]
 	wv := make([]float64, len(win))
 	for k, i := range win {
 		wv[k] = ls[i].value
@@ -127,6 +137,13 @@ func estimateListings(ls []pricedListing) (est estimate, status []ListingStatus,
 		est.Wide = quantile(wv, 0.75)/q1 > WideSpreadRatio
 	}
 	return est, status, true
+}
+
+// estimateWindow is how many of kept listings the estimate uses: the cheaper
+// half (rounded up), at least MinEstimateWindow, at most EstimateWindow, never
+// more than kept.
+func estimateWindow(kept int) int {
+	return min(kept, EstimateWindow, max(MinEstimateWindow, (kept+1)/2))
 }
 
 // quantile of an ascending slice by linear interpolation (h = (n−1)·p).

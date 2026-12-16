@@ -3,6 +3,7 @@ package price
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"pricerth/internal/sources"
@@ -91,9 +92,20 @@ func (r *runner) quoteSource(ctx context.Context, name string) (o outcome) {
 	}
 	if q.Stale {
 		notes = append(notes, "cached data, source unreachable")
+		o.staleCopy = staleCopyCaution(o.res.Source, q.StaleAge)
 	}
 	o.res.Note = joinNotes(notes)
 	return o
+}
+
+// staleCopyCaution is the caution of an aggregator's headline served from an expired copy
+// because the source could not be reached: its age, or "up to 24 h old" (sources.StaleIfError)
+// when unknown.
+func staleCopyCaution(source string, age time.Duration) string {
+	if age <= 0 {
+		return fmt.Sprintf("%s could not be reached: this price is up to %s old.", source, ageText(sources.StaleIfError))
+	}
+	return fmt.Sprintf("%s could not be reached: this price is %s old.", source, ageText(age))
 }
 
 // currencyConfidence rates an aggregated currency price. poe.ninja exchange

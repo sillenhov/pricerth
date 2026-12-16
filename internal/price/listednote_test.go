@@ -17,11 +17,12 @@ func TestWindowListings(t *testing.T) {
 	}
 	est, status, _ := estimateListings(ls)
 	win := usedListings(ls, status)
-	if est.Dropped != 1 || est.Used != 10 || len(win) != 10 {
+	// 13 kept: the cheaper 7 are the window.
+	if est.Dropped != 1 || est.Used != 7 || len(win) != 7 {
 		t.Fatalf("dropped %d used %d window %d", est.Dropped, est.Used, len(win))
 	}
 	want := []listing{{Amount: 150, Currency: "chaos"}, {Amount: 10, Currency: "divine"}, {Amount: 11, Currency: "divine"}, {Amount: 12, Currency: "divine"}, {Amount: 13, Currency: "divine"},
-		{Amount: 14, Currency: "divine"}, {Amount: 15, Currency: "divine"}, {Amount: 16, Currency: "divine"}, {Amount: 17, Currency: "divine"}, {Amount: 18, Currency: "divine"}}
+		{Amount: 14, Currency: "divine"}, {Amount: 15, Currency: "divine"}}
 	if !reflect.DeepEqual(win, want) {
 		t.Errorf("window = %v", win)
 	}

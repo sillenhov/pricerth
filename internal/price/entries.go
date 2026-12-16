@@ -8,6 +8,7 @@ import (
 // entry is the Listing for l with the given status; the caller sets Divine.
 func (r *runner) entry(l listing, status ListingStatus) Listing {
 	return Listing{
+		ID:           l.ID,
 		Amount:       l.Amount,
 		Currency:     l.Currency,
 		CurrencyName: r.lookupName(l.Currency),
@@ -84,8 +85,9 @@ func (r *runner) skipStatus(l listing, reason *string) ListingStatus {
 }
 
 // withCurrentRoles returns ls with every listed item's mod roles assigned from
-// the current rules: cached summaries carry the roles of the run that fetched
-// them. The cached items are copied, never changed.
+// the current rules, and its lines' InProps by the current build: cached
+// summaries carry those of the run that fetched them. The cached items are
+// copied, never changed.
 func (r *runner) withCurrentRoles(ls []listing) []listing {
 	out := make([]listing, len(ls))
 	for i, l := range ls {
@@ -98,6 +100,7 @@ func (r *runner) withCurrentRoles(ls []listing) []listing {
 		for j := range it.Mods {
 			it.Mods[j].Role = r.rules.Role(r.item.Class, it.Mods[j].Text)
 		}
+		markLines(&it, r.item.Class)
 		out[i].Item = &it
 	}
 	return out

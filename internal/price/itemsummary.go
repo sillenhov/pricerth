@@ -1,6 +1,7 @@
 package price
 
 import (
+	"math"
 	"regexp"
 	"sort"
 	"strconv"
@@ -51,7 +52,8 @@ func average(vs []float64) float64 {
 }
 
 // propOrder is the order of well-known properties; others follow by name.
-var propOrder = []string{"Physical Damage", "Elemental Damage", "Chaos Damage", "Critical Hit Chance", "Attacks per Second",
+var propOrder = []string{"Physical Damage", "Elemental Damage", "Fire Damage", "Cold Damage", "Lightning Damage", "Chaos Damage",
+	"Critical Hit Chance", "Attacks per Second",
 	"Armour", "Evasion Rating", "Energy Shield", "Ward", "Block chance", "Spirit"}
 
 func sortProps(ps []ItemProp) {
@@ -71,7 +73,14 @@ func sortProps(ps []ItemProp) {
 	})
 }
 
-// withDPS appends the derived weapon properties (same for both items).
+// elementalDamage are the properties of elemental damage: several elements
+// print as "Elemental Damage", one as its own property ("Fire Damage").
+var elementalDamage = []string{"Elemental Damage", "Fire Damage", "Cold Damage", "Lightning Damage"}
+
+// withDPS appends the derived weapon properties (same for both items, the
+// trade site's formulas, spec 7.2): physical DPS from the physical damage
+// (already at 20 % quality), elemental DPS from every element, total DPS
+// adding chaos damage.
 func withDPS(ps []ItemProp) []ItemProp {
 	get := func(name string) (float64, bool) {
 		for _, p := range ps {
@@ -86,27 +95,66 @@ func withDPS(ps []ItemProp) []ItemProp {
 		return ps
 	}
 	phys, hasPhys := get("Physical Damage")
-	ele, hasEle := get("Elemental Damage")
+	ele, hasEle := 0.0, false
+	for _, name := range elementalDamage {
+		if v, ok := get(name); ok {
+			ele, hasEle = ele+v, true
+		}
+	}
+	chaos, hasChaos := get("Chaos Damage")
 	if hasPhys {
 		ps = append(ps, ItemProp{PropPhysicalDPS, phys * aps})
 	}
 	if hasEle {
 		ps = append(ps, ItemProp{PropElementalDPS, ele * aps})
 	}
-	if hasPhys || hasEle {
-		ps = append(ps, ItemProp{PropTotalDPS, (phys + ele) * aps})
+	if hasPhys || hasEle || hasChaos {
+		ps = append(ps, ItemProp{PropTotalDPS, phys*aps + ele*aps + chaos*aps})
 	}
 	return ps
 }
 
-// matchedMod builds an ItemMod. id is the stat id the item itself reports
-// ("" if none); the matcher's id fills in when it is empty.
-func matchedMod(m stats.Matcher, text, domain, id, tier string, values []float64) ItemMod {
+// qualityProps are the properties the trade site compares at 20 % quality;
+// round says the value is shown as a whole number.
+var qualityProps = map[string]bool{"Armour": true, "Evasion Rating": true, "Energy Shield": true, "Physical Damage": false}
+
+// atFullQuality scales ps's quality properties (see qualityProps) of an item
+// of quality % to 20 % quality (modvalue.QualityNorm).
+func atFullQuality(ps []ItemProp, quality int) {
+	for i, p := range ps {
+		round, ok := qualityProps[p.Name]
+		if !ok {
+			continue
+		}
+		v := modvalue.QualityNorm(p.Value, quality)
+		if round {
+			v = math.Round(v)
+		}
+		ps[i].Value = v
+	}
+}
+
+// hasQualityProp reports whether s has a property compared at 20 % quality.
+func hasQualityProp(s *ItemSummary) bool {
+	for _, p := range s.Props {
+		if _, ok := qualityProps[p.Name]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// matchedMod builds an ItemMod of an item of class. id is the stat id the item itself reports
+// ("" if none); the matcher's id fills in when it is empty. The matcher is given the class, so
+// that it picks the variant the trade site files on such an item ("(Local)" on a weapon or an
+// armour piece: a weapon's flat accuracy matched without it was the global stat, which no
+// listing has).
+func matchedMod(m stats.Matcher, class, text, domain, id, tier string, values []float64) ItemMod {
 	mod := ItemMod{Text: text, Domain: domain, StatID: id, Tier: tier, Value: average(values)}
 	if m == nil {
 		return mod
 	}
-	match, ok := m.Match(parser.Mod{Text: text, Type: parser.ModType(domain), Values: values})
+	match, ok := m.Match(parser.Mod{Text: text, Type: parser.ModType(domain), Values: values, ItemClass: class})
 	if !ok || match.ID == "" {
 		return mod
 	}
@@ -144,7 +192,8 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 	if d.BaseType == "" && d.TypeLine == "" && d.Name == "" && len(d.Mods) == 0 && len(d.Properties) == 0 {
 		return nil
 	}
-	s := &ItemSummary{BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted}
+	s := &ItemSummary{BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted,
+		Sockets: len(d.Sockets)}
 	if s.BaseType == "" {
 		s.BaseType = stripMarkup(d.TypeLine)
 	}
@@ -167,9 +216,20 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 			s.Props = append(s.Props, ItemProp{name, vals[0]})
 		}
 	}
+	if !trade.QualityAsIs(s.Corrupted, false) {
+		atFullQuality(s.Props, s.Quality) // a corrupted listing as it is
+	}
 	sortProps(s.Props)
 	s.Props = withDPS(s.Props)
 
+	if trade.IsTablet(class) {
+		for _, em := range d.Mods["implicitMods"] {
+			if n, ok := trade.UsesRemaining(em.Description); ok {
+				s.Uses = n
+				break
+			}
+		}
+	}
 	keys := make([]string, 0, len(d.Mods))
 	for k := range d.Mods {
 		keys = append(keys, k)
@@ -202,7 +262,7 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 				id = d.Extended.Hashes[group][i]
 			}
 			text := stripMarkup(em.Description)
-			mod := matchedMod(m, text, domain, id, em.Tier, numbersIn(text))
+			mod := matchedMod(m, class, text, domain, id, em.Tier, numbersIn(text))
 			mod.Role = rules.Role(class, text)
 			mod.Affix = affixOf(em.Tier)
 			s.Mods = append(s.Mods, mod)
@@ -230,7 +290,49 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 		}
 		s.OpenPrefixes, s.OpenSuffixes, s.SlotsKnown = max(maxP-usedP, 0), max(maxS-usedS, 0), true
 	}
+	markLines(s, class)
 	return s
+}
+
+// markLines sets InProps on the lines of s (an item of class; "" = judge by the properties)
+// whose effect is in a compared property: an armour piece's local defence lines, a DPS-priced
+// weapon's local damage and attack-speed lines, "reduced" forms included (itemKind and
+// isLocalLine, the value model's tests). It gives an ignored rune effect (ignoredRuneEffect) the
+// trash role, whatever the rules gave it, and so a local increased crit line of a weapon whose
+// Critical Hit Chance is 0 (trade.DeadCrit) and a tablet's uses-remaining implicit (its uses are
+// a term of their own). Every summary passes here last: the user's item, a listing, and a cached
+// listing given today's roles.
+func markLines(s *ItemSummary, class string) {
+	armour, weapon := itemKind(s, class)
+	props := map[string]float64{}
+	for _, p := range s.Props {
+		props[p.Name] = p.Value
+	}
+	deadCrit := trade.DeadCrit(props)
+	tablet := trade.IsTablet(class)
+	for i := range s.Mods {
+		m := &s.Mods[i]
+		m.InProps = isLocalLine(m.Text, armour, weapon)
+		_, uses := trade.UsesRemaining(m.Text)
+		switch {
+		case ignoredRuneEffect(*m, armour), deadCrit && trade.IsLocalCritText(m.Text):
+			m.Role = modvalue.Trash
+		case tablet && uses:
+			// A tablet's uses are their own term (Comparison.UsesTerm): the implicit carries no
+			// units, and its number is the Uses remaining row.
+			m.Role, m.InProps = modvalue.Trash, true
+		}
+	}
+}
+
+// ignoredRuneEffect reports whether m is a socketed rune's effect the value model ignores
+// (estimator spec 8.2): a rune line ("Bonded:" lines included) whose effect is neither in a
+// compared property (InProps; set first) nor part of a pseudo total the model compares. Such a
+// line counts 0 value units on both sides of a comparison, is never searched, counted in Better
+// / Worse / Missing / Extra or a key, and every view shows it as ignored (the trash role). A
+// leave-one-out over both calibration sets measured it at 0.4, 0.1 and 0 units: see the spec.
+func ignoredRuneEffect(m ItemMod, armour bool) bool {
+	return m.Domain == string(parser.ModRune) && !m.InProps && len(stats.PseudoContributions(m.Text, armour)) == 0
 }
 
 // affixOf is "P" or "S" for a tier like "P5" / "S3", else "".
@@ -278,7 +380,10 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 		return nil
 	}
 	s := &ItemSummary{BaseType: it.BaseType, Rarity: string(it.Rarity), ItemLevel: it.ItemLevel,
-		Quality: it.Quality, Corrupted: it.Corrupted}
+		Quality: it.Quality, Corrupted: it.Corrupted || it.TwiceCorrupted, Sockets: it.RuneSockets, Uses: trade.TabletUses(it)}
+	if it.IsGem() {
+		s.Sockets = it.GemSockets // its support sockets, as a gem listing counts them
+	}
 	if rules != nil {
 		s.OpenSlotValue = rules.OpenSlotValue
 	}
@@ -289,6 +394,9 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 		if name != "Quality" && name != "Item Level" {
 			s.Props = append(s.Props, ItemProp{name, v})
 		}
+	}
+	if !trade.QualityAsIs(it.Corrupted, it.TwiceCorrupted) {
+		atFullQuality(s.Props, s.Quality) // a corrupted item as it is
 	}
 	sortProps(s.Props)
 	s.Props = withDPS(s.Props)
@@ -311,7 +419,7 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 		if pm.Tier > 0 && side != "" {
 			tier = side + strconv.Itoa(pm.Tier)
 		}
-		mod := matchedMod(m, pm.Text, string(pm.Type), "", tier, pm.Values)
+		mod := matchedMod(m, it.Class, pm.Text, string(pm.Type), "", tier, pm.Values)
 		mod.Role = rules.Role(it.Class, pm.Text)
 		mod.Affix = side
 		s.Mods = append(s.Mods, mod)
@@ -338,5 +446,6 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 	if maxP, maxS, ok := modvalue.MaxAffixes(it.Class, string(it.Rarity)); ok && slotsKnown {
 		s.OpenPrefixes, s.OpenSuffixes, s.SlotsKnown = max(maxP-usedP, 0), max(maxS-usedS, 0), true
 	}
+	markLines(s, it.Class)
 	return s
 }

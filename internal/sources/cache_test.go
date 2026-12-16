@@ -135,6 +135,9 @@ func TestFetcherStaleIfError(t *testing.T) {
 	if err != nil || !r.Stale || string(r.Body) != `{"ok":true}` {
 		t.Fatalf("stale: %+v %v", r, err)
 	}
+	if r.Age != 2*time.Hour { // the copy's age
+		t.Errorf("stale copy age %v, want 2h", r.Age)
+	}
 	clk.Advance(25 * time.Hour)
 	_, err = f.Get(ctx, srv.URL+"/s")
 	var he *HTTPError

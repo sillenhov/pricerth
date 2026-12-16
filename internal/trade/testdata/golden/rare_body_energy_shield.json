@@ -9,38 +9,36 @@
         "type": "and",
         "filters": [
           {
-            "id": "pseudo.pseudo_total_intelligence",
-            "value": {
-              "min": 27
-            }
-          }
-        ]
-      },
-      {
-        "type": "count",
-        "filters": [
-          {
             "id": "explicit.stat_3981240776",
             "value": {
               "min": 41
             }
           },
           {
-            "id": "pseudo.pseudo_total_life",
+            "id": "explicit.stat_4220027924",
+            "value": {
+              "min": 36
+            }
+          },
+          {
+            "id": "explicit.stat_1671376347",
+            "value": {
+              "min": 34
+            }
+          },
+          {
+            "id": "explicit.stat_3299347043",
             "value": {
               "min": 27
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
+            "id": "explicit.stat_328541901",
             "value": {
-              "min": 70
+              "min": 27
             }
           }
-        ],
-        "value": {
-          "min": 2
-        }
+        ]
       }
     ],
     "filters": {

@@ -1,0 +1,257 @@
+{
+  "stats": [
+    {
+      "Label": "Upgrades Radius to Medium",
+      "Valuable": false,
+      "Tier": 0,
+      "Minor": false,
+      "Units": 0.4
+    },
+    {
+      "Label": "1.5% increased Cast Speed",
+      "Valuable": false,
+      "Tier": 0,
+      "Minor": false,
+      "Units": 0.4
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3891355829|1"
+              },
+              {
+                "id": "explicit.stat_2891184298",
+                "value": {
+                  "min": 1.2
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "jewel"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "Upgrades Radius to Medium",
+      "1.5% increased Cast Speed"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3891355829|1"
+              },
+              {
+                "id": "explicit.stat_2891184298",
+                "value": {
+                  "min": 1.4
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "jewel"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "Upgrades Radius to Medium",
+      "1.5% increased Cast Speed"
+    ],
+    "Dropped": null
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3891355829|1"
+              },
+              {
+                "id": "explicit.stat_2891184298",
+                "value": {
+                  "min": 1.4
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "jewel"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "Upgrades Radius to Medium",
+      "1.5% increased Cast Speed"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3891355829|1"
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "jewel"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": [
+      "Upgrades Radius to Medium"
+    ],
+    "Dropped": [
+      "1.5% increased Cast Speed"
+    ]
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "stats": [
+    {
+      "Label": "+44 to Accuracy Rating",
+      "Valuable": false,
+      "Tier": 1,
+      "Minor": true,
+      "Units": 0.5
+    },
+    {
+      "Label": "Leeches 7.58% of Physical Damage as Mana",
+      "Valuable": false,
+      "Tier": 2,
+      "Minor": true,
+      "Units": 0.425
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_691932474",
+                "value": {
+                  "min": 35
+                }
+              },
+              {
+                "id": "explicit.stat_669069897",
+                "value": {
+                  "min": 6.1
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.26
+              },
+              "dps": {
+                "min": 619.1
+              },
+              "pdps": {
+                "min": 439
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "+44 to Accuracy Rating",
+      "Leeches 7.58% of Physical Damage as Mana"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_691932474",
+                "value": {
+                  "min": 40
+                }
+              },
+              {
+                "id": "explicit.stat_669069897",
+                "value": {
+                  "min": 6.8
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.33
+              },
+              "dps": {
+                "min": 619.1
+              },
+              "pdps": {
+                "min": 439
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+44 to Accuracy Rating",
+      "Leeches 7.58% of Physical Damage as Mana"
+    ],
+    "Dropped": null
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_691932474",
+                "value": {
+                  "min": 40
+                }
+              },
+              {
+                "id": "explicit.stat_669069897",
+                "value": {
+                  "min": 6.8
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.33
+              },
+              "dps": {
+                "min": 619.1
+              },
+              "pdps": {
+                "min": 439
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+44 to Accuracy Rating",
+      "Leeches 7.58% of Physical Damage as Mana"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.26
+              },
+              "dps": {
+                "min": 586.5
+              },
+              "pdps": {
+                "min": 416
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": null,
+    "Dropped": [
+      "+44 to Accuracy Rating",
+      "Leeches 7.58% of Physical Damage as Mana"
+    ],
+    "DroppedMinor": [
+      "+44 to Accuracy Rating",
+      "Leeches 7.58% of Physical Damage as Mana"
+    ]
+  }
+}

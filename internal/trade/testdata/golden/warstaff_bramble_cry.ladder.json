@@ -1,0 +1,315 @@
+{
+  "stats": [
+    {
+      "Label": "Leeches 7.48% of Physical Damage as Mana",
+      "Valuable": false,
+      "Tier": 2,
+      "Minor": true,
+      "Units": 0.425
+    },
+    {
+      "Label": "Causes 58% increased Stun Buildup",
+      "Valuable": false,
+      "Tier": 3,
+      "Minor": true,
+      "Units": 0.35
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_669069897",
+                "value": {
+                  "min": 6
+                }
+              },
+              {
+                "id": "explicit.stat_791928121",
+                "value": {
+                  "min": 46
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.35
+              },
+              "dps": {
+                "min": 594.9
+              },
+              "pdps": {
+                "min": 343.4
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "Leeches 7.48% of Physical Damage as Mana",
+      "Causes 58% increased Stun Buildup"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_669069897",
+                "value": {
+                  "min": 6.7
+                }
+              },
+              {
+                "id": "explicit.stat_791928121",
+                "value": {
+                  "min": 52
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.42
+              },
+              "dps": {
+                "min": 594.9
+              },
+              "pdps": {
+                "min": 343.4
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "Leeches 7.48% of Physical Damage as Mana",
+      "Causes 58% increased Stun Buildup"
+    ],
+    "Dropped": null
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_669069897",
+                "value": {
+                  "min": 6.7
+                }
+              },
+              {
+                "id": "explicit.stat_791928121",
+                "value": {
+                  "min": 52
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.42
+              },
+              "dps": {
+                "min": 594.9
+              },
+              "pdps": {
+                "min": 343.4
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "Leeches 7.48% of Physical Damage as Mana",
+      "Causes 58% increased Stun Buildup"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.35
+              },
+              "dps": {
+                "min": 563.6
+              },
+              "pdps": {
+                "min": 325.4
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.warstaff"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": null,
+    "Dropped": [
+      "Leeches 7.48% of Physical Damage as Mana",
+      "Causes 58% increased Stun Buildup"
+    ],
+    "DroppedMinor": [
+      "Leeches 7.48% of Physical Damage as Mana",
+      "Causes 58% increased Stun Buildup"
+    ]
+  }
+}

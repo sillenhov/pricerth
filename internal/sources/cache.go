@@ -67,6 +67,8 @@ type Response struct {
 	FromCache bool      // served from the cache without a network round-trip
 	Stale     bool      // the source failed and an expired copy was served
 	Fetched   time.Time // when the server last confirmed this body
+	// Age is a stale copy's age (now − Fetched on the fetcher's clock); 0 when it is not stale.
+	Age time.Duration
 }
 
 // NewFetcher returns a Fetcher caching under cacheDir/http ("" = no disk cache).
@@ -185,7 +187,7 @@ func (f *Fetcher) get(ctx context.Context, url string) (*Response, error) {
 // stale serves an expired copy (StaleIfError) or returns err.
 func (f *Fetcher) stale(cached *entry, now time.Time, err error) (*Response, error) {
 	if cached != nil && now.Sub(cached.Fetched) < StaleIfError {
-		return &Response{Body: cached.Body, FromCache: true, Stale: true, Fetched: cached.Fetched}, nil
+		return &Response{Body: cached.Body, FromCache: true, Stale: true, Fetched: cached.Fetched, Age: now.Sub(cached.Fetched)}, nil
 	}
 	return nil, err
 }

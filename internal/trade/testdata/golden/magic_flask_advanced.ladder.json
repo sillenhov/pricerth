@@ -1,0 +1,269 @@
+{
+  "stats": [
+    {
+      "Label": "50% increased Life Recovery rate",
+      "Valuable": false,
+      "Tier": 1,
+      "Minor": false,
+      "Units": 1
+    },
+    {
+      "Label": "25% reduced Flask Charges used",
+      "Valuable": false,
+      "Tier": 2,
+      "Minor": false,
+      "Units": 0.85
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3240073117",
+                "value": {
+                  "min": 40
+                }
+              },
+              {
+                "id": "explicit.stat_644456512",
+                "value": {
+                  "min": 20
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "flask.life"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "50% increased Life Recovery rate",
+      "25% reduced Flask Charges used"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3240073117",
+                "value": {
+                  "min": 45
+                }
+              },
+              {
+                "id": "explicit.stat_644456512",
+                "value": {
+                  "min": 23
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "flask.life"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "50% increased Life Recovery rate",
+      "25% reduced Flask Charges used"
+    ],
+    "Dropped": null
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3240073117",
+                "value": {
+                  "min": 45
+                }
+              },
+              {
+                "id": "explicit.stat_644456512",
+                "value": {
+                  "min": 23
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "flask.life"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "50% increased Life Recovery rate",
+      "25% reduced Flask Charges used"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3240073117",
+                "value": {
+                  "min": 40
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "flask.life"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": [
+      "50% increased Life Recovery rate"
+    ],
+    "Dropped": [
+      "25% reduced Flask Charges used"
+    ]
+  }
+}

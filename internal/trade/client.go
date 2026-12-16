@@ -3,6 +3,8 @@ package trade
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -61,10 +63,14 @@ func (c *Client) Search(ctx context.Context, league string, req *SearchRequest) 
 }
 
 // Fetch fetches up to FetchBatch listings of the search queryID. Listings that
-// disappeared since the search (null entries) are skipped.
-func (c *Client) Fetch(ctx context.Context, queryID string, ids []string) ([]FetchResult, error) {
+// disappeared since the search (null entries) or were sold or removed
+// ("gone": true) are skipped.
+//
+// unreadable counts the listings of the answer that did not decode: they are left out, the
+// others kept.
+func (c *Client) Fetch(ctx context.Context, queryID string, ids []string) (res []FetchResult, unreadable int, err error) {
 	if len(ids) == 0 {
-		return nil, nil
+		return nil, 0, nil
 	}
 	if len(ids) > FetchBatch {
 		ids = ids[:FetchBatch]
@@ -72,38 +78,52 @@ func (c *Client) Fetch(ctx context.Context, queryID string, ids []string) ([]Fet
 	u := fmt.Sprintf("%s/api/trade2/fetch/%s?query=%s", c.base(), strings.Join(ids, ","), url.QueryEscape(queryID))
 	var out FetchResponse
 	if err := c.do(ctx, PolicyFetch, "fetch", http.MethodGet, u, nil, &out); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	res := make([]FetchResult, 0, len(out.Result))
+	res = make([]FetchResult, 0, len(out.Result))
 	for _, r := range out.Result {
-		if r != nil {
+		if r != nil && !r.Gone {
+			r.Listing.Account.Name = SellerKey(r.Listing.Account.Name)
 			res = append(res, *r)
 		}
 	}
-	return res, nil
+	return res, out.Unreadable, nil
+}
+
+// SellerKey stands for a seller's account name wherever pricerth keeps or
+// shows a seller: the first 8 bytes of the SHA-256 of the name (lower case,
+// as the trade site's account names compare), in hex; "" for none. Client
+// replaces every account name by it as soon as an answer is decoded.
+func SellerKey(name string) string {
+	if name == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(strings.ToLower(name)))
+	return hex.EncodeToString(sum[:8])
 }
 
 // FetchFirst fetches the first max (≤ 20 for pricing) results of a search in
 // batches of FetchBatch. On an error after the first batch it returns the
-// listings fetched so far together with the error.
-func (c *Client) FetchFirst(ctx context.Context, s *SearchResponse, max int) ([]FetchResult, error) {
+// listings fetched so far together with the error. unreadable counts the
+// listings left out because they did not decode (Fetch).
+func (c *Client) FetchFirst(ctx context.Context, s *SearchResponse, max int) (all []FetchResult, unreadable int, err error) {
 	if s == nil {
-		return nil, nil
+		return nil, 0, nil
 	}
 	ids := s.Result
 	if len(ids) > max {
 		ids = ids[:max]
 	}
-	var all []FetchResult
 	for i := 0; i < len(ids); i += FetchBatch {
 		end := min(i+FetchBatch, len(ids))
-		res, err := c.Fetch(ctx, s.ID, ids[i:end])
+		res, n, err := c.Fetch(ctx, s.ID, ids[i:end])
+		unreadable += n
 		if err != nil {
-			return all, err
+			return all, unreadable, err
 		}
 		all = append(all, res...)
 	}
-	return all, nil
+	return all, unreadable, nil
 }
 
 // Exchange runs a bulk-exchange query in league.
@@ -112,6 +132,11 @@ func (c *Client) Exchange(ctx context.Context, league string, req *ExchangeReque
 	var out ExchangeResponse
 	if err := c.do(ctx, PolicyExchange, "exchange", http.MethodPost, u, req, &out); err != nil {
 		return nil, err
+	}
+	for _, r := range out.Result {
+		if r != nil {
+			r.Listing.Account.Name = SellerKey(r.Listing.Account.Name)
+		}
 	}
 	return &out, nil
 }
@@ -141,23 +166,20 @@ func SearchURLForQuery(league string, req *SearchRequest) string {
 // maxBody caps response bodies (a fetch of 10 items is ~30 KB).
 const maxBody = 8 << 20
 
+// do sends one request and decodes its answer into out. An error from before
+// the request went out matches ErrNotSent.
 func (c *Client) do(ctx context.Context, policy, endpoint, method, u string, body, out any) error {
-	if c.Limiter != nil {
-		if err := c.Limiter.Acquire(ctx, policy); err != nil {
-			return err
-		}
-	}
 	var rd io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)
 		if err != nil {
-			return fmt.Errorf("trade %s: encode request: %w", endpoint, err)
+			return notSent{fmt.Errorf("trade %s: encode request: %w", endpoint, err)}
 		}
 		rd = bytes.NewReader(b)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, u, rd)
 	if err != nil {
-		return fmt.Errorf("trade %s: %w", endpoint, err)
+		return notSent{fmt.Errorf("trade %s: %w", endpoint, err)}
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
@@ -173,13 +195,26 @@ func (c *Client) do(ctx context.Context, policy, endpoint, method, u string, bod
 	if httpClient == nil {
 		httpClient = http.DefaultClient
 	}
+	// The ticket is taken once the request is built, so that no early return leaves it in
+	// flight.
+	var ticket Ticket
+	if c.Limiter != nil {
+		t, err := c.Limiter.Acquire(ctx, policy)
+		if err != nil {
+			return notSent{err}
+		}
+		ticket = t
+	}
 	resp, err := httpClient.Do(req)
 	if err != nil {
+		if c.Limiter != nil {
+			c.Limiter.Observe(ticket, nil, 0) // no answer: it counts from now
+		}
 		return fmt.Errorf("trade %s: %w", endpoint, err)
 	}
 	defer resp.Body.Close()
 	if c.Limiter != nil {
-		c.Limiter.Observe(policy, resp.Header, resp.StatusCode)
+		c.Limiter.Observe(ticket, resp.Header, resp.StatusCode)
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 	if err != nil {
@@ -191,6 +226,9 @@ func (c *Client) do(ctx context.Context, policy, endpoint, method, u string, bod
 			wait = c.Limiter.Wait(policy)
 		}
 		return &RateLimitError{Policy: policy, Wait: wait, Server: true}
+	}
+	if maintenanceStatus[resp.StatusCode] && isHTML(resp.Header.Get("Content-Type"), data) {
+		return &MaintenanceError{Endpoint: endpoint, Status: resp.StatusCode}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		apiErr := &APIError{Endpoint: endpoint, Status: resp.StatusCode}
@@ -211,6 +249,12 @@ func (c *Client) do(ctx context.Context, policy, endpoint, method, u string, bod
 		return fmt.Errorf("trade %s: decode response: %w", endpoint, err)
 	}
 	return nil
+}
+
+// isHTML reports whether an answer is an HTML page: its content type says
+// so, or its body starts with "<".
+func isHTML(contentType string, body []byte) bool {
+	return strings.Contains(strings.ToLower(contentType), "text/html") || bytes.HasPrefix(bytes.TrimSpace(body), []byte("<"))
 }
 
 func truncate(b []byte, n int) []byte {

@@ -9,19 +9,37 @@
         "type": "and",
         "filters": [
           {
-            "id": "pseudo.pseudo_increased_movement_speed",
+            "id": "enchant.stat_2250533757",
+            "value": {
+              "min": 9
+            }
+          },
+          {
+            "id": "explicit.stat_2250533757",
+            "value": {
+              "min": 27
+            }
+          },
+          {
+            "id": "explicit.stat_4220027924",
             "value": {
               "min": 36
             }
           },
           {
-            "id": "pseudo.pseudo_total_life",
+            "id": "desecrated.stat_3372524247",
             "value": {
-              "min": 117
+              "min": 38
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
+            "id": "explicit.stat_1671376347",
+            "value": {
+              "min": 34
+            }
+          },
+          {
+            "id": "fractured.stat_3299347043",
             "value": {
               "min": 108
             }

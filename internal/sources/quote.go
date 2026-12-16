@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -37,6 +38,8 @@ type Quote struct {
 	URL string
 	// Stale is set when the source was down and an expired cached copy was used.
 	Stale bool
+	// StaleAge is that copy's age; 0 when not stale or unknown.
+	StaleAge time.Duration
 }
 
 // Rates are currency conversion rates from one source.

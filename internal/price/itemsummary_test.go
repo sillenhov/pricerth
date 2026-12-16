@@ -2,6 +2,7 @@ package price
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"testing"
 
@@ -47,13 +48,17 @@ func TestListedItemSummary(t *testing.T) {
 	if s.BaseType != "Wicker Tiara" || s.Name != "Vortex Peak" || s.Rarity != "Rare" || s.ItemLevel != 21 {
 		t.Errorf("summary = %+v", s)
 	}
-	if v, ok := propValue(s, "Energy Shield"); !ok || v != 37 {
+	// 37 at 0 % quality is 44 at 20 % (spec 7.1).
+	if v, ok := propValue(s, "Energy Shield"); !ok || v != 44 {
 		t.Errorf("props = %+v", s.Props)
 	}
 	if _, ok := propValue(s, "Helmet"); ok {
 		t.Errorf("valueless property kept: %+v", s.Props)
 	}
-	want := ItemMod{Text: "26% increased Energy Shield", Domain: "explicit", StatID: "explicit.stat_4015621042", Value: 26, Tier: "P6", Affix: "P"}
+	// A local defence line of an armour piece (judged by its properties):
+	// InProps (spec 9.7).
+	want := ItemMod{Text: "26% increased Energy Shield", Domain: "explicit", StatID: "explicit.stat_4015621042", Value: 26, Tier: "P6", Affix: "P",
+		InProps: true}
 	if len(s.Mods) != 7 || s.Mods[0] != want {
 		t.Fatalf("mods[0] = %+v of %d, want %+v", s.Mods[0], len(s.Mods), want)
 	}
@@ -137,7 +142,7 @@ func TestMineSummary(t *testing.T) {
 		t.Errorf("summary = %+v", s)
 	}
 	want := []ItemMod{
-		{Text: "+82 to Armour", Domain: "explicit", StatID: "explicit.stat_809229260", Value: 82, Tier: "P2", Affix: "P"},
+		{Text: "+82 to Armour", Domain: "explicit", StatID: "explicit.stat_809229260", Value: 82, Tier: "P2", Affix: "P", InProps: true}, // a helmet's local defence (spec 9.7)
 		{Text: "+35% to Fire Resistance", Domain: "explicit", StatID: "explicit.stat_3372524247", Value: 35, Tier: "S3", Affix: "S"},
 	}
 	var got []ItemMod
@@ -152,8 +157,14 @@ func TestMineSummary(t *testing.T) {
 	if last := s.Mods[len(s.Mods)-1]; last.Text != "unmatched 12 and 14" || last.StatID != "" || last.Value != 13 || last.Domain != "implicit" {
 		t.Errorf("unmatched = %+v", last)
 	}
+	// A corrupted item's defences as they are; uncorrupted, at 20 % quality: 400 × 120 / 112.
 	if v, _ := propValue(s, "Armour"); v != 400 {
 		t.Errorf("props = %+v", s.Props)
+	}
+	unc := *it
+	unc.Corrupted = false
+	if v, _ := propValue(mineSummary(&unc, summaryMatcher), "Armour"); v != 429 {
+		t.Errorf("uncorrupted armour %v, want 429", v)
 	}
 	// The same property order on both sides.
 	if len(s.Props) != 2 || s.Props[0].Name != "Armour" || s.Props[1].Name != "Energy Shield" {
@@ -166,7 +177,7 @@ func TestMineSummary(t *testing.T) {
 }
 
 func TestMineSummaryDPS(t *testing.T) {
-	it := &parser.Item{Rarity: parser.RarityRare, BaseType: "Heavy Bow", Properties: map[string]float64{
+	it := &parser.Item{Rarity: parser.RarityRare, BaseType: "Heavy Bow", Quality: 20, Properties: map[string]float64{
 		"Physical Damage": 55.5, "Attacks per Second": 1.2}}
 	s := mineSummary(it, stats.Matcher(nil))
 	if v, _ := propValue(s, PropPhysicalDPS); !near(v, 66.6) {
@@ -276,5 +287,132 @@ func TestSlotsCountAffixesNotLines(t *testing.T) {
 		if !s.SlotsKnown || s.OpenPrefixes != want[0] || s.OpenSuffixes != want[1] {
 			t.Errorf("%s: open %dP %dS (known %v), want %dP %dS", file, s.OpenPrefixes, s.OpenSuffixes, s.SlotsKnown, want[0], want[1])
 		}
+	}
+}
+
+// Spec 7.1: defences and physical damage are summarised at 20 % quality on
+// both sides, so the comparison says so when either item is below it.
+func TestItemSummaryQualityNorm(t *testing.T) {
+	mine := mineSummary(&parser.Item{Class: "Body Armours", Rarity: parser.RarityRare, BaseType: "Vile Robe",
+		Properties: map[string]float64{"Energy Shield": 612}}, nil)
+	theirs := listedItemSummary(trade.ItemDetails{BaseType: "Vile Robe", Rarity: "Rare", Properties: []trade.ItemProperty{
+		{Name: "Body Armour"},
+		{Name: "[Quality]", Values: []trade.PropertyValue{{Text: "+20%"}}},
+		{Name: "[EnergyShield|Energy Shield]", Values: []trade.PropertyValue{{Text: "714"}}},
+	}}, nil)
+	if v, _ := propValue(mine, "Energy Shield"); v != 734 {
+		t.Errorf("mine ES = %v, want 734 (612 at 20%% quality)", v)
+	}
+	if v, _ := propValue(theirs, "Energy Shield"); v != 714 {
+		t.Errorf("theirs ES = %v, want 714", v)
+	}
+	if c := Compare(mine, theirs); c.Note != QualityNote || QualityNote != "defences and physical DPS compared at 20% quality" {
+		t.Errorf("note = %q", c.Note)
+	}
+	// A listing below 20 % is scaled up the same way.
+	low := listedItemSummary(trade.ItemDetails{BaseType: "Vile Robe", Rarity: "Rare", Properties: []trade.ItemProperty{
+		{Name: "[Quality]", Values: []trade.PropertyValue{{Text: "+17%"}}},
+		{Name: "[EnergyShield|Energy Shield]", Values: []trade.PropertyValue{{Text: "695"}}},
+	}}, nil)
+	if v, _ := propValue(low, "Energy Shield"); v != 713 {
+		t.Errorf("17%% listing ES = %v, want 713", v)
+	}
+	// Both at 20 %: nothing to say.
+	mine20 := mineSummary(&parser.Item{Class: "Body Armours", Rarity: parser.RarityRare, BaseType: "Vile Robe", Quality: 20,
+		Properties: map[string]float64{"Energy Shield": 714}}, nil)
+	if c := Compare(mine20, theirs); c.Note != "" {
+		t.Errorf("both at 20%%: note %q", c.Note)
+	}
+	// Nothing scaled (a ring): nothing to say either.
+	ring := &ItemSummary{BaseType: "Topaz Ring", Props: []ItemProp{{"Spirit", 30}}}
+	if c := Compare(ring, ring); c.Note != "" {
+		t.Errorf("ring: note %q", c.Note)
+	}
+	// Physical damage is scaled, elemental and chaos damage, Spirit and
+	// Runic Ward are not.
+	weapon := mineSummary(&parser.Item{Class: "Bows", Rarity: parser.RarityRare, BaseType: "Fanatic Bow", Quality: 10,
+		Properties: map[string]float64{"Physical Damage": 110, "Fire Damage": 50, "Chaos Damage": 20, "Spirit": 30, "Runic Ward": 40, "Attacks per Second": 1.5}}, nil)
+	for name, want := range map[string]float64{"Physical Damage": 120, "Fire Damage": 50, "Chaos Damage": 20, "Spirit": 30, "Runic Ward": 40,
+		PropPhysicalDPS: 180, PropElementalDPS: 75, PropTotalDPS: 285} {
+		if v, ok := propValue(weapon, name); !ok || !near(v, want) {
+			t.Errorf("weapon %s = %v (%v), want %v", name, v, ok, want)
+		}
+	}
+}
+
+// Spec 7.2: the game prints one element as its own property ("Lightning
+// Damage: 3-81"): it is elemental DPS too.
+func TestWithDPSSingleElement(t *testing.T) {
+	ps := withDPS([]ItemProp{{"Physical Damage", 55.5}, {"Lightning Damage", 42}, {"Attacks per Second", 1.15}})
+	for name, want := range map[string]float64{PropPhysicalDPS: 55.5 * 1.15, PropElementalDPS: 42 * 1.15, PropTotalDPS: (55.5 + 42) * 1.15} {
+		found := false
+		for _, p := range ps {
+			if p.Name == name {
+				found = true
+				if !near(p.Value, want) {
+					t.Errorf("%s = %v, want %v", name, p.Value, want)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("no %s in %+v", name, ps)
+		}
+	}
+	// Several single elements and chaos: chaos counts in the total only.
+	ps = withDPS([]ItemProp{{"Fire Damage", 10}, {"Cold Damage", 20}, {"Chaos Damage", 30}, {"Attacks per Second", 2}})
+	want := map[string]float64{PropElementalDPS: 60, PropTotalDPS: 120}
+	for _, p := range ps {
+		if w, ok := want[p.Name]; ok && !near(p.Value, w) {
+			t.Errorf("%s = %v, want %v", p.Name, p.Value, w)
+		}
+		if p.Name == PropPhysicalDPS {
+			t.Errorf("physical DPS without physical damage: %+v", ps)
+		}
+	}
+}
+
+// The recorded listings (testdata/quality_listings.json: armour and weapons at
+// quality 0, 5–19 and 20, one with chaos damage) carry the trade site's own
+// ar / ev / es / dps / pdps / edps at 20 % quality in item.extended: the
+// summary's props match them within ±1.
+func TestListingPropsMatchExtended(t *testing.T) {
+	b, err := os.ReadFile("testdata/quality_listings.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var resp trade.FetchResponse
+	if err := json.Unmarshal(b, &resp); err != nil {
+		t.Fatal(err)
+	}
+	var raw struct {
+		Result []struct {
+			Item struct {
+				Name     string         `json:"name"`
+				Extended map[string]any `json:"extended"`
+			} `json:"item"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		t.Fatal(err)
+	}
+	props := map[string]string{"ar": "Armour", "ev": "Evasion Rating", "es": "Energy Shield", "dps": PropTotalDPS, "pdps": PropPhysicalDPS, "edps": PropElementalDPS}
+	checked := 0
+	for i, r := range resp.Result {
+		s := listedItemSummary(r.Item, nil)
+		name := raw.Result[i].Item.Name
+		for key, prop := range props {
+			v, ok := raw.Result[i].Item.Extended[key].(float64)
+			if !ok {
+				continue
+			}
+			got, has := propValue(s, prop)
+			if !has || math.Abs(got-v) > 1 {
+				t.Errorf("%s: %s = %v (%v), site %s %v", name, prop, got, has, key, v)
+			}
+			checked++
+		}
+	}
+	if len(resp.Result) < 8 || checked < 18 {
+		t.Errorf("%d listings, %d values checked", len(resp.Result), checked)
 	}
 }

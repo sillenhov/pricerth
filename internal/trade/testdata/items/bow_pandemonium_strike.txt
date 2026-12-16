@@ -1,0 +1,35 @@
+Item Class: Bows
+Rarity: Rare
+Pandemonium Strike
+Warmonger Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 274-421 (augmented)
+Lightning Damage: 2-178 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.39 (augmented)
+--------
+Requires: Level 77, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 80
+--------
+40% increased Physical Damage (rune)
+Bonded: 40% increased effect of Fully Broken Armour (rune)
+--------
+{ Prefix Modifier "Tyrannical" (Tier: 2) }
+160(155-169)% increased Physical Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 2(1-10) to 178(157-196) Lightning Damage
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) }
+Adds 20(16-24) to 33(28-42) Physical Damage
+{ Fractured Suffix Modifier "of Legend" (Tier: 1) }
+Gain 75(69-84) Life per enemy killed
+{ Fractured Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.18(7-7.9)% of Physical Damage as Mana
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+16(12-18)% increased Attack Speed
+Companions have 12(12-18)% increased Attack Speed
+--------
+Fractured Item

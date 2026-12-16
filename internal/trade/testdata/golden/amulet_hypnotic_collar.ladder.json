@@ -1,0 +1,352 @@
+{
+  "stats": [
+    {
+      "Label": "+36 to Spirit",
+      "Valuable": true,
+      "Tier": 4,
+      "Minor": false,
+      "Units": 0.8250000000000001
+    },
+    {
+      "Label": "4% increased maximum Life",
+      "Valuable": false,
+      "Tier": 3,
+      "Minor": false,
+      "Units": 0.7
+    },
+    {
+      "Label": "+24% total Elemental Resistance",
+      "Valuable": false,
+      "Tier": 5,
+      "Minor": false,
+      "Units": 0.45
+    },
+    {
+      "Label": "32.6 Life Regeneration per second",
+      "Valuable": false,
+      "Tier": 1,
+      "Minor": true,
+      "Units": 0.5
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_124131830",
+                "value": {
+                  "min": 3
+                }
+              },
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 29
+                }
+              },
+              {
+                "id": "explicit.stat_983749596",
+                "value": {
+                  "min": 3
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 19
+                }
+              },
+              {
+                "id": "explicit.stat_3325883026",
+                "value": {
+                  "min": 26.1
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "fractured_item": {
+                "option": "true"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.amulet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "+36 to Spirit",
+      "4% increased maximum Life",
+      "+24% total Elemental Resistance",
+      "32.6 Life Regeneration per second"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_124131830",
+                "value": {
+                  "min": 3
+                }
+              },
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 32
+                }
+              },
+              {
+                "id": "explicit.stat_983749596",
+                "value": {
+                  "min": 4
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.amulet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "drop",
+    "Kept": [
+      "+36 to Spirit",
+      "4% increased maximum Life"
+    ],
+    "Dropped": [
+      "+24% total Elemental Resistance",
+      "32.6 Life Regeneration per second"
+    ],
+    "DroppedMinor": [
+      "32.6 Life Regeneration per second"
+    ]
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_124131830",
+                "value": {
+                  "min": 3
+                }
+              },
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 32
+                }
+              },
+              {
+                "id": "explicit.stat_983749596",
+                "value": {
+                  "min": 4
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 22
+                }
+              },
+              {
+                "id": "explicit.stat_3325883026",
+                "value": {
+                  "min": 29.3
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "fractured_item": {
+                "option": "true"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.amulet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+36 to Spirit",
+      "4% increased maximum Life",
+      "+24% total Elemental Resistance",
+      "32.6 Life Regeneration per second"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_124131830",
+                "value": {
+                  "min": 3
+                }
+              },
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 29
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.amulet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": [
+      "+36 to Spirit"
+    ],
+    "Dropped": [
+      "4% increased maximum Life",
+      "+24% total Elemental Resistance",
+      "32.6 Life Regeneration per second"
+    ],
+    "DroppedMinor": [
+      "32.6 Life Regeneration per second"
+    ]
+  }
+}

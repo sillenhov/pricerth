@@ -1,0 +1,13 @@
+Item Class: Tablet
+Rarity: Unique
+Mastered Domain
+Irradiated Tablet
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Adds Irradiated to a Map 
+1 use remaining
+--------
+{ Unique Modifier }
+Map also counts as a Swamp Map

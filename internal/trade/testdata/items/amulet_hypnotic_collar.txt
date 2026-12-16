@@ -1,0 +1,25 @@
+Item Class: Amulets
+Rarity: Rare
+Hypnotic Collar
+Solar Amulet
+--------
+Requires: Level 60
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
++13(10-15) to Spirit
+--------
+{ Prefix Modifier "Hopeful" (Tier: 3) }
+4(3-4)% increased maximum Life
+{ Desecrated Prefix Modifier "Baronness'" (Tier: 4) }
++36(34-37) to Spirit
+{ Fractured Suffix Modifier "of the Yeti" (Tier: 5) }
++24(21-25)% to Cold Resistance
+{ Fractured Suffix Modifier "of Immortality" (Tier: 1) }
+32.6(29.1-33) Life Regeneration per second
+{ Suffix Modifier "of the Sorcerer" (Tier: 1) }
++3 to Level of all Spell Skills
+Greater Forgemark
+--------
+Fractured Item

@@ -3,51 +3,38 @@
     "status": {
       "option": "securable"
     },
+    "type": "Pious Quarterstaff",
     "stats": [
       {
         "type": "and",
         "filters": [
           {
-            "id": "pseudo.pseudo_total_intelligence",
+            "id": "explicit.stat_669069897",
             "value": {
-              "min": 24
+              "min": 6.7
+            }
+          },
+          {
+            "id": "explicit.stat_791928121",
+            "value": {
+              "min": 52
             }
           }
         ]
-      },
-      {
-        "type": "count",
-        "filters": [
-          {
-            "id": "explicit.stat_3981240776",
-            "value": {
-              "min": 37
-            }
-          },
-          {
-            "id": "pseudo.pseudo_total_life",
-            "value": {
-              "min": 24
-            }
-          },
-          {
-            "id": "pseudo.pseudo_total_elemental_resistance",
-            "value": {
-              "min": 62
-            }
-          }
-        ],
-        "value": {
-          "min": 1
-        }
       }
     ],
     "filters": {
       "equipment_filters": {
         "disabled": false,
         "filters": {
-          "es": {
-            "min": 279
+          "aps": {
+            "min": 1.42
+          },
+          "dps": {
+            "min": 594.9
+          },
+          "pdps": {
+            "min": 343.4
           }
         }
       },
@@ -69,10 +56,10 @@
         "disabled": false,
         "filters": {
           "category": {
-            "option": "armour.chest"
+            "option": "weapon.warstaff"
           },
           "ilvl": {
-            "min": 82
+            "min": 75
           },
           "rarity": {
             "option": "nonunique"

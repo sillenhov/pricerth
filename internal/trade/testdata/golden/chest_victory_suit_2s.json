@@ -3,26 +3,41 @@
     "status": {
       "option": "securable"
     },
+    "type": "Flowing Raiment",
     "stats": [
       {
         "type": "and",
         "filters": [
           {
-            "id": "explicit.stat_3240073117",
+            "id": "explicit.stat_4220027924",
             "value": {
-              "min": 40
+              "min": 33
             }
           },
           {
-            "id": "explicit.stat_644456512",
+            "id": "explicit.stat_2923486259",
             "value": {
-              "min": 20
+              "min": 19
+            }
+          },
+          {
+            "id": "explicit.stat_328541901",
+            "value": {
+              "min": 24
             }
           }
         ]
       }
     ],
     "filters": {
+      "equipment_filters": {
+        "disabled": false,
+        "filters": {
+          "es": {
+            "min": 455.8
+          }
+        }
+      },
       "misc_filters": {
         "disabled": false,
         "filters": {
@@ -41,7 +56,7 @@
         "disabled": false,
         "filters": {
           "category": {
-            "option": "flask.life"
+            "option": "armour.chest"
           },
           "ilvl": {
             "min": 75

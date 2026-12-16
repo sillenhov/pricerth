@@ -2,6 +2,8 @@ package trade
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"sort"
@@ -28,6 +30,31 @@ var defaultRules = map[string]map[string]string{
 
 // DefaultMaxWait is how long Acquire waits for a free slot before failing fast.
 const DefaultMaxWait = 3 * time.Second
+
+// Limiter headroom (spec 2026-12-15-hard-stat-fallback-design.md section 3,
+// revision 3).
+const (
+	// LimiterPad lengthens every wait computed from a window: our clock
+	// stamps a request when it is sent, the server counts it when it arrives.
+	// (A Retry-After or "restricted" lock-out is not padded.)
+	LimiterPad = 400 * time.Millisecond
+	// fullCountAge: a window is used to its full count while the newest
+	// observation of its rule is at most this old and showed no hits that
+	// were not ours; otherwise one request of headroom stays.
+	fullCountAge = 60 * time.Second
+	// maxInFlight: a request without an answer this long after it was sent (its process died)
+	// counts as answered then; until then it counts as sent now.
+	maxInFlight = 60 * time.Second
+)
+
+// Ticket is one request Acquire reserved. Observe takes it with the response
+// (or with no headers when there was none): the request then counts from that
+// moment, the latest the server can have counted it. A Ticket with no ID
+// stands for no request of ours (an observation alone).
+type Ticket struct {
+	Policy string
+	ID     string
+}
 
 // Window is one rate-limit window: at most Max requests per Period, or the
 // client is locked out for Penalty ("max:period:penalty").
@@ -132,6 +159,18 @@ type Limiter struct {
 	store *fileStore    // nil = in-memory only
 	mu    sync.Mutex    // serialises access within this process
 	mem   *limiterState // used when store is nil or unusable
+	// storeErr is why the state went to memory (the store could not be
+	// written); nil while it is saved or was never meant to be.
+	storeErr error
+}
+
+// StoreError is why the limiter's state is no longer saved to the cache directory, so checks in
+// other processes do not see this one's requests; nil when it is saved (or there is no cache
+// directory).
+func (l *Limiter) StoreError() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.storeErr
 }
 
 // NewLimiter returns a limiter persisting to cacheDir/ratelimit.json; an empty
@@ -152,11 +191,13 @@ func (l *Limiter) update(fn func(*limiterState)) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.store != nil {
-		if err := l.store.update(fn); err == nil {
+		err := l.store.update(fn)
+		if err == nil {
 			return
 		}
-		// Unusable cache dir: fall back to in-memory state for this process.
-		l.store = nil
+		// Unusable cache dir: fall back to in-memory state for this process,
+		// and keep why (StoreError).
+		l.store, l.storeErr = nil, err
 	}
 	fn(l.mem)
 }
@@ -168,6 +209,15 @@ func (l *Limiter) Wait(policy string) time.Duration {
 	return w
 }
 
+// Now is the time on the limiter's clock.
+func (l *Limiter) Now() time.Time { return l.clock.Now() }
+
+// Sleep waits d on the limiter's clock; it returns ctx.Err() if ctx ends first.
+// Callers that wait for Wait(policy) themselves (longer than MaxWait) use it.
+func (l *Limiter) Sleep(ctx context.Context, d time.Duration) error {
+	return l.clock.Sleep(ctx, d)
+}
+
 // CanAcquireNow reports whether a request under policy could go out right now
 // without any wait. It reads the shared state like Acquire (under the same
 // lock) but reserves nothing, so callers can skip optional requests rather
@@ -176,39 +226,50 @@ func (l *Limiter) CanAcquireNow(policy string) bool {
 	return l.Wait(policy) <= 0
 }
 
-// Acquire reserves one request under policy. It sleeps when the needed wait is
-// at most MaxWait (in total) and otherwise returns a *RateLimitError saying how
-// long to wait. It returns ctx.Err() if ctx ends while sleeping.
-func (l *Limiter) Acquire(ctx context.Context, policy string) error {
+// Acquire reserves one request under policy and returns its ticket for
+// Observe. It sleeps when the needed wait is at most MaxWait (in total) and
+// otherwise returns a *RateLimitError saying how long to wait. It returns
+// ctx.Err() if ctx ends while sleeping.
+func (l *Limiter) Acquire(ctx context.Context, policy string) (Ticket, error) {
 	var waited time.Duration
 	for {
 		if err := ctx.Err(); err != nil {
-			return err
+			return Ticket{}, err
 		}
 		var w time.Duration
+		t := Ticket{Policy: policy, ID: newTicketID()}
 		l.update(func(s *limiterState) {
 			now := l.clock.Now()
 			w = s.wait(policy, now)
 			if w <= 0 {
-				s.reserve(policy, now)
+				s.reserve(policy, t.ID, now)
 			}
 		})
 		if w <= 0 {
-			return nil
+			return t, nil
 		}
 		if waited+w > l.MaxWait {
-			return &RateLimitError{Policy: policy, Wait: w}
+			return Ticket{}, &RateLimitError{Policy: policy, Wait: w}
 		}
 		if err := l.clock.Sleep(ctx, w); err != nil {
-			return err
+			return Ticket{}, err
 		}
 		waited += w
 	}
 }
 
-// Observe records the rate-limit headers of a response (and a 429's Retry-After).
-func (l *Limiter) Observe(policy string, h http.Header, status int) {
-	l.update(func(s *limiterState) { s.observe(policy, h, status, l.clock.Now()) })
+// newTicketID is a request id unique across processes.
+func newTicketID() string {
+	var b [8]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+// Observe records the answer to t's request: it counts from now on, and the
+// rate-limit headers of the response (and a 429's Retry-After) are recorded.
+// h nil: the request got no response.
+func (l *Limiter) Observe(t Ticket, h http.Header, status int) {
+	l.update(func(s *limiterState) { s.observe(t, h, status, l.clock.Now()) })
 }
 
 // ---- state ------------------------------------------------------------------
@@ -222,11 +283,33 @@ type limiterState struct {
 // policyState is the state of one policy. Rules and observed states are kept
 // in their header format ("max:period:penalty", "hits:period:restricted").
 type policyState struct {
-	Name            string                 `json:"name,omitempty"`
-	Rules           map[string]string      `json:"rules"`
-	Requests        []time.Time            `json:"requests,omitempty"` // our own requests, oldest first
+	Name  string            `json:"name,omitempty"`
+	Rules map[string]string `json:"rules"`
+	// Requests is the log of our own requests, oldest first.
+	Requests        []request              `json:"log,omitempty"`
 	Observed        map[string]observation `json:"observed,omitempty"`
 	RestrictedUntil time.Time              `json:"restricted_until,omitempty"`
+}
+
+// request is one of our requests: sent at At, answered at Answered (zero
+// while in flight).
+type request struct {
+	ID       string    `json:"id,omitempty"`
+	At       time.Time `json:"at"`
+	Answered time.Time `json:"answered,omitzero"`
+}
+
+// counted is when r counts for the waits: its answer (the latest the server
+// can have counted it); while in flight, now (it may arrive any moment), at
+// most maxInFlight after it was sent.
+func (r request) counted(now time.Time) time.Time {
+	if !r.Answered.IsZero() {
+		return r.Answered
+	}
+	if limit := r.At.Add(maxInFlight); now.After(limit) {
+		return limit
+	}
+	return now
 }
 
 // observation is the last X-Rate-Limit-{Rule}-State seen for a rule. Extra[i]
@@ -238,8 +321,13 @@ type observation struct {
 	Extra []int     `json:"extra,omitempty"`
 }
 
+// limiterStateVersion is the state file's format: 2 logs requests with their answers (version 1
+// is migrated on load; a newer version is read for its stable parts and never written, this
+// build's state then going to the sidecar ratelimit.v2.json; others are dropped).
+const limiterStateVersion = 2
+
 func newLimiterState() *limiterState {
-	return &limiterState{Version: 1, Policies: map[string]*policyState{}}
+	return &limiterState{Version: limiterStateVersion, Policies: map[string]*policyState{}}
 }
 
 func (s *limiterState) policy(name string) *policyState {
@@ -303,8 +391,11 @@ func (p *policyState) maxPenalty() time.Duration {
 	return m
 }
 
-// wait computes how long until one more request fits every window of policy,
-// keeping one request of headroom per window.
+// wait computes how long until one more request fits every window of policy.
+// A window is used to its full count when the newest observation of its rule
+// is at most fullCountAge old and counted no hits beyond ours in that window;
+// otherwise one request of headroom stays. A wait computed from a window is
+// LimiterPad longer.
 func (s *limiterState) wait(policy string, now time.Time) time.Duration {
 	p := s.policy(policy)
 	var wait time.Duration
@@ -318,7 +409,7 @@ func (s *limiterState) wait(policy string, now time.Time) time.Duration {
 			states, _ = ParseStates(obs.State)
 		}
 		for _, w := range windows {
-			events := p.requestsIn(now.Add(-w.Period), now)
+			events := p.countedIn(now.Add(-w.Period), now)
 			if hasObs && obs.At.Add(w.Period).After(now) {
 				for i, st := range states {
 					if st.Period != w.Period || i >= len(obs.Extra) {
@@ -332,6 +423,9 @@ func (s *limiterState) wait(policy string, now time.Time) time.Duration {
 				}
 			}
 			allowed := w.Max - 1 // safety margin of one request
+			if hasObs && !now.After(obs.At.Add(fullCountAge)) && noForeignHits(states, obs.Extra, w.Period) {
+				allowed = w.Max
+			}
 			if allowed < 1 {
 				allowed = 1
 			}
@@ -339,7 +433,7 @@ func (s *limiterState) wait(policy string, now time.Time) time.Duration {
 				sort.Slice(events, func(i, j int) bool { return events[i].Before(events[j]) })
 				// After events[k] leaves the window, allowed-1 remain and ours fits.
 				k := len(events) - allowed
-				if d := events[k].Add(w.Period).Sub(now); d > wait {
+				if d := events[k].Add(w.Period).Sub(now) + LimiterPad; d > wait {
 					wait = d
 				}
 			}
@@ -348,20 +442,58 @@ func (s *limiterState) wait(policy string, now time.Time) time.Duration {
 	return wait
 }
 
-// requestsIn returns our requests with from < t <= to.
-func (p *policyState) requestsIn(from, to time.Time) []time.Time {
+// noForeignHits reports whether an observation's states have a window of
+// period whose hits were all ours (Extra 0).
+func noForeignHits(states []WindowState, extra []int, period time.Duration) bool {
+	for i, st := range states {
+		if st.Period == period && i < len(extra) {
+			return extra[i] == 0
+		}
+	}
+	return false
+}
+
+// countedIn returns when our requests count (request.counted) for those
+// counted with from < t <= now.
+func (p *policyState) countedIn(from, now time.Time) []time.Time {
 	var out []time.Time
-	for _, t := range p.Requests {
-		if t.After(from) && !t.After(to) {
+	for _, r := range p.Requests {
+		if t := r.counted(now); t.After(from) && !t.After(now) {
 			out = append(out, t)
 		}
 	}
 	return out
 }
 
-func (s *limiterState) reserve(policy string, now time.Time) {
+// answeredIn counts, of our requests sent with from < At <= to, the one with id (being answered)
+// and those answered no later than it was sent: they certainly reached the server before it, so
+// the header of its answer includes them. A request answered later may or may not be in that
+// header (answers come back in any order: a slower search answers later); leaving it out, like a
+// request still in flight, can only make the hits beyond ours too many, never hide a foreign
+// one. Without id (or an unknown one) every answered request counts.
+func (p *policyState) answeredIn(from, to time.Time, id string) int {
+	sent := to
+	if id != "" {
+		for _, r := range p.Requests {
+			if r.ID == id {
+				sent = r.At
+			}
+		}
+	}
+	n := 0
+	for _, r := range p.Requests {
+		mine := id != "" && r.ID == id
+		before := !r.Answered.IsZero() && !r.Answered.After(sent)
+		if (mine || before) && r.At.After(from) && !r.At.After(to) {
+			n++
+		}
+	}
+	return n
+}
+
+func (s *limiterState) reserve(policy, id string, now time.Time) {
 	p := s.policy(policy)
-	p.Requests = append(p.Requests, now)
+	p.Requests = append(p.Requests, request{ID: id, At: now})
 	s.prune(now)
 }
 
@@ -370,9 +502,9 @@ func (s *limiterState) prune(now time.Time) {
 	for _, p := range s.Policies {
 		cut := now.Add(-p.maxPeriod())
 		kept := p.Requests[:0]
-		for _, t := range p.Requests {
-			if t.After(cut) {
-				kept = append(kept, t)
+		for _, r := range p.Requests {
+			if r.counted(now).After(cut) {
+				kept = append(kept, r)
 			}
 		}
 		p.Requests = kept
@@ -387,8 +519,11 @@ func (s *limiterState) prune(now time.Time) {
 	}
 }
 
-func (s *limiterState) observe(policy string, h http.Header, status int, now time.Time) {
-	p := s.policy(policy)
+func (s *limiterState) observe(t Ticket, h http.Header, status int, now time.Time) {
+	p := s.policy(t.Policy)
+	if h == nil {
+		h = http.Header{}
+	}
 	if name := h.Get("X-Rate-Limit-Policy"); name != "" {
 		p.Name = name
 	}
@@ -413,7 +548,7 @@ func (s *limiterState) observe(policy string, h http.Header, status int, now tim
 			}
 			obs := observation{At: now, State: st, Extra: make([]int, len(states))}
 			for i, ws := range states {
-				obs.Extra[i] = max(0, ws.Hits-len(p.requestsIn(now.Add(-ws.Period), now)))
+				obs.Extra[i] = max(0, ws.Hits-p.answeredIn(now.Add(-ws.Period), now, t.ID))
 				if ws.Restricted > 0 {
 					p.restrictUntil(now.Add(ws.Restricted))
 				}
@@ -430,6 +565,12 @@ func (s *limiterState) observe(policy string, h http.Header, status int, now tim
 			d = p.maxPenalty()
 		}
 		p.restrictUntil(now.Add(d))
+	}
+	// The request counts from its answer from now on.
+	for i := range p.Requests {
+		if t.ID != "" && p.Requests[i].ID == t.ID && p.Requests[i].Answered.IsZero() {
+			p.Requests[i].Answered = now
+		}
 	}
 	s.prune(now)
 }

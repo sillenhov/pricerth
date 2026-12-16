@@ -1,0 +1,37 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Maelström Weaver
+Dreaming Quarterstaff
+--------
+Physical Damage: 234-316 (augmented)
+Elemental Damage: 46-68, 51-75, 1-30 (fire)
+Critical Hit Chance: 0.00%
+Attacks per Second: 1.40
+--------
+Requires: Level 78, 82 Dex, 32 Int
+--------
+Sockets: S S 
+--------
+Item Level: 79
+--------
+Adds 1 to 30 Lightning Damage (rune)
+50% increased Attack Damage against Rare or Unique Enemies (rune)
+Bonded: +1 to Level of all Attack Skills (rune)
+Bonded: 30% increased Magnitude of Shock you inflict (rune)
+--------
+{ Implicit Modifier }
+50% increased Broken Stance Magnitude
+--------
+{ Prefix Modifier "Cruel" (Tier: 3) }
+141(135-154)% increased Physical Damage
+{ Prefix Modifier "Scorching" (Tier: 5) }
+Adds 46(36-49) to 68(54-74) Fire Damage
+{ Prefix Modifier "Glaciated" (Tier: 4) }
+Adds 51(42-53) to 75(64-81) Cold Damage
+{ Suffix Modifier "of Radiance" (Tier: 1) }
++44(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.58(7-7.9)% of Physical Damage as Mana

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,17 +17,25 @@ import (
 // ResultTTL is how long the listings of an identical trade query are reused.
 const ResultTTL = 5 * time.Minute
 
+// resultCacheVersion is in every result file's name; files of other versions are removed when a
+// cache on their directory is made. Version 2: sellers are trade.SellerKey keys, not account
+// names. Version 3: summaries carry Sockets and Uses, and a corrupted item's quality properties
+// are as they are.
+const resultCacheVersion = 3
+
 // listing is one asking price as listed on the trade site.
 type listing struct {
+	ID       string  `json:"id,omitempty"` // trade item id; "" for exchange offers and old cache entries
 	Amount   float64 `json:"a"`
 	Currency string  `json:"c"`
 	// Metadata for the listings view; zero when unknown (old cache entries).
-	Seller  string    `json:"s,omitempty"` // account name
+	Seller  string    `json:"s,omitempty"` // the seller's trade.SellerKey, never the account name
 	Indexed time.Time `json:"i,omitzero"`
 	Stack   int       `json:"k,omitempty"` // trade: stack size of the item
 	Stock   int       `json:"n,omitempty"` // exchange: units the seller has
 	// Item is the listed item (trade only); absent in older cache files.
-	Item *ItemSummary `json:"it,omitempty"`
+	MagicName string       `json:"magic_name,omitempty"` // full type line, including affixes
+	Item      *ItemSummary `json:"it,omitempty"`
 }
 
 // queryResult is what a trade search/fetch or exchange query returned.
@@ -34,12 +43,13 @@ type queryResult struct {
 	Saved    time.Time `json:"saved"`
 	QueryID  string    `json:"query_id"`
 	Total    int       `json:"total"`
+	Fetched  int       `json:"fetched,omitempty"` // ids fetched: min(ids the search returned, maxFetch)
 	Listings []listing `json:"listings"`
 	// Status is "available" in results cached by versions that fell back to
 	// old-style listings; those are never used.
 	Status string `json:"status,omitempty"`
 
-	note string // e.g. partial fetch; never cached
+	FetchNote string `json:"fetch_note,omitempty"` // incomplete or unreadable results
 }
 
 // resultCache keeps queryResults for ResultTTL under <CacheDir>/results/,
@@ -63,11 +73,41 @@ func newResultCache(cacheDir string, now func() time.Time) *resultCache {
 	dir := ""
 	if cacheDir != "" {
 		dir = filepath.Join(cacheDir, "results")
+		if _, done := cleanedDirs.LoadOrStore(dir, true); !done {
+			dropOtherVersions(dir)
+		}
 	}
 	if now == nil {
 		now = time.Now
 	}
 	return &resultCache{dir: dir, now: now}
+}
+
+// cleanedDirs are the result directories dropOtherVersions has cleaned in
+// this process.
+var cleanedDirs sync.Map
+
+// dropOtherVersions removes the result files in dir that another version
+// wrote (older ones hold account names).
+func dropOtherVersions(dir string) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	prefix := resultFilePrefix()
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".json") && !strings.HasPrefix(e.Name(), prefix) {
+			os.Remove(filepath.Join(dir, e.Name()))
+		}
+	}
+}
+
+// resultFilePrefix starts the name of every result file of this version.
+func resultFilePrefix() string { return fmt.Sprintf("v%d-", resultCacheVersion) }
+
+// file is the path of key's result file.
+func (c *resultCache) file(key string) string {
+	return filepath.Join(c.dir, resultFilePrefix()+key+".json")
 }
 
 // cacheKey hashes kind, league and the query JSON.
@@ -130,7 +170,7 @@ func (c *resultCache) get(key string) *queryResult {
 	if c.dir == "" {
 		return nil
 	}
-	b, err := os.ReadFile(filepath.Join(c.dir, key+".json"))
+	b, err := os.ReadFile(c.file(key))
 	if err != nil {
 		return nil
 	}
@@ -155,7 +195,7 @@ func (c *resultCache) put(key string, r *queryResult) {
 	if err != nil || os.MkdirAll(c.dir, 0o755) != nil {
 		return
 	}
-	_ = writeFileAtomic(filepath.Join(c.dir, key+".json"), b)
+	_ = writeFileAtomic(c.file(key), b)
 	c.prune()
 }
 

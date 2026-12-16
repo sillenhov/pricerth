@@ -1,0 +1,22 @@
+Item Class: Helmets
+Rarity: Unique
+Alpha's Howl
+Plumed Cap
+--------
+Evasion Rating: 533 (augmented)
+--------
+Requires: Level 61, 86 Dex
+--------
+Sockets: S 
+--------
+Item Level: 81
+--------
++93 to Accuracy Rating (enchant)
+--------
+91% increased Evasion Rating
++60 to Spirit
++54% to Cold Resistance
+Presence Radius is doubled
+Packleader
+--------
+Corrupted

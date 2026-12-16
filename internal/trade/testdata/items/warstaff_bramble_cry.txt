@@ -1,0 +1,39 @@
+Item Class: Quarterstaves
+Rarity: Rare
+Bramble Cry
+Pious Quarterstaff
+--------
+Quality: +20% (augmented)
+Physical Damage: 181-301 (augmented)
+Elemental Damage: 41-58, 9-15, 10-220 (fire)
+Critical Hit Chance: 10.00%
+Attacks per Second: 1.50 (augmented)
+--------
+Requires: Level 76, 112 Dex, 68 Int
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+14% increased Physical Damage (rune)
+Adds 9 to 15 Cold Damage (rune)
+Bonded: 30% increased Freeze Buildup (rune)
+Bonded: 20% increased effect of Fully Broken Armour (rune)
+--------
+{ Implicit Modifier }
+12(10-12)% increased Spirit
+--------
+{ Fractured Prefix Modifier "Scorching" (Tier: 5) }
+Adds 41(36-49) to 58(54-74) Fire Damage
+{ Prefix Modifier "Cruel" (Tier: 3) }
+142(135-154)% increased Physical Damage
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 10(1-15) to 220(219-275) Lightning Damage
+{ Suffix Modifier "of Renown" (Tier: 5) }
+15(14-16)% increased Attack Speed
+{ Suffix Modifier "of the Drought" (Tier: 2) }
+Leeches 7.48(7-7.9)% of Physical Damage as Mana
+{ Desecrated Suffix Modifier "of the Combatant" (Tier: 3) }
+Causes 58(51-60)% increased Stun Buildup
+--------
+Fractured Item

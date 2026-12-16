@@ -4,76 +4,39 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
+	"pricerth/internal/parser"
 	"pricerth/internal/sources"
 	"pricerth/internal/trade"
+)
+
+// The fallback ladder's budget (spec 2026-12-15-hard-stat-fallback-design.md §3).
+const (
+	// MaxFallbackSearches is how many ladder searches may go out to the
+	// trade site after the exact one (cached results are free).
+	MaxFallbackSearches = 5
+	// MaxLadderWait is the longest the exact, near and core searches wait
+	// for the search rate limit; a longer wait ends the ladder (the exact
+	// search fails with the rate-limit error).
+	MaxLadderWait = 10 * time.Second
+	// MinTightenListings: an accepted search with fewer listings in total
+	// is not tightened further.
+	MinTightenListings = 8
 )
 
 // Notes of the trade source.
 const (
 	// noInstantNote: item searches only use instant-buyout (securable) listings.
 	noInstantNote = "no instant-buyout listings"
-	// relaxedNote marks a result from the relaxed retry (trade.Plan.Relaxed).
-	relaxedNote = "similar items (relaxed search)"
-	// relaxedSkippedNote: the relaxed retry would have had to wait for the
-	// search rate limit, so it was left out to keep budget for the next check.
-	relaxedSkippedNote = "relaxed search skipped (rate limit)"
-	// relaxedWarning is the Result warning when the relaxed retry priced the
-	// item: similar items can floor-price a good item with a thin market.
-	relaxedWarning = "priced from similar items: check exact matches on the trade site"
 	// exchangeSkippedNote: the bulk exchange would have had to wait for its
 	// rate limit while poe.ninja / poe2scout price the item anyway.
 	exchangeSkippedNote = "skipped (rate limit)"
 	// wideSpreadNote marks an estimate whose window prices vary widely.
 	wideSpreadNote = "prices vary widely"
 )
-
-// tradeSource runs the item search (see searches), fetches the first
-// maxFetch listings and estimates the price from them.
-func (r *runner) tradeSource(ctx context.Context) (o outcome) {
-	start := time.Now()
-	o = outcome{res: SourceResult{Source: SourceTrade}}
-	defer func() { o.res.Elapsed = time.Since(start) }()
-
-	sr, err := r.searches(ctx)
-	qr := sr.used
-	// "Open on trade site" shows the exact matches when there are any, even
-	// when the price comes from the relaxed search.
-	linked, linkedQuery := qr, sr.query
-	if sr.relaxed && len(sr.strict.Listings) > 0 {
-		linked, linkedQuery = sr.strict, r.plan.Search
-	}
-	if linked != nil && linked.QueryID != "" {
-		o.res.URL = trade.SearchURL(r.league, linked.QueryID)
-	} else {
-		o.res.URL = trade.SearchURLForQuery(r.league, linkedQuery)
-	}
-	if err != nil {
-		o.res.Err, o.res.Note = err, errNote(err)
-		return o
-	}
-	o.res.Total = qr.Total
-	if len(qr.Listings) == 0 {
-		o.res.Note = joinNotes([]string{noInstantNote, sr.note})
-		return o
-	}
-	var notes []string
-	if sr.relaxed {
-		notes = append(notes, relaxedNote, r.exactMatchesNote(ctx, sr.strict))
-	}
-	notes = append(notes, sr.note, qr.note)
-	notes = append(notes, r.priceListings(ctx, &o, qr.Listings)...)
-	if sr.relaxed && !o.res.Estimate.IsZero() {
-		// Similar items, not this one: a good item with a thin market would
-		// be floor-priced, so the estimate is never more than low confidence.
-		o.res.Confidence = ConfidenceLow
-		o.warning = relaxedWarning
-	}
-	o.res.Note = joinNotes(notes)
-	return o
-}
 
 // priceListings estimates a price from listings and fills o's estimate,
 // range, listing count and confidence: in divines (shown in the display unit)
@@ -87,6 +50,7 @@ func (r *runner) priceListings(ctx context.Context, o *outcome, listings []listi
 	var status []ListingStatus
 	var ok, rated bool
 	var reason string // the key mod the incomparable listings lack
+	perSeller := !sellsInBulk(r.item)
 	conv, _, rerr := r.rates.get(ctx)
 	if rerr == nil {
 		rated = true
@@ -101,7 +65,7 @@ func (r *runner) priceListings(ctx context.Context, o *outcome, listings []listi
 		if unknown > 0 {
 			notes = append(notes, fmt.Sprintf("%d listings in unknown currencies ignored", unknown))
 		}
-		est, status, ok = estimateListings(priced)
+		est, status, ok = estimateListingsBy(priced, perSeller)
 		if ok {
 			r.present(o, est, "divine", conv)
 		}
@@ -115,7 +79,7 @@ func (r *runner) priceListings(ctx context.Context, o *outcome, listings []listi
 			}
 			priced = append(priced, pricedListing{value: v, raw: l, skip: r.skipStatus(l, &reason)})
 		}
-		est, status, ok = estimateListings(priced)
+		est, status, ok = estimateListingsBy(priced, perSeller)
 		if ok {
 			r.present(o, est, cur, converter{})
 			notes = append(notes, fmt.Sprintf("no currency rates: only %d %s listings used", len(prices), cur))
@@ -141,72 +105,187 @@ func (r *runner) priceListings(ctx context.Context, o *outcome, listings []listi
 	return notes
 }
 
-// exactMatchesNote summarises the strict search's listings when the relaxed
-// search priced the item: "exact matches: 2 at ~5.00 divine" ("exact match: 1
-// at ..."); "" when the strict search priced nothing.
-func (r *runner) exactMatchesNote(ctx context.Context, strict *queryResult) string {
-	if strict == nil || len(strict.Listings) == 0 {
-		return ""
+// sellsInBulk reports whether item is a good that one seller lists many of and that is not
+// searched by its stats (spec 9.1: waystones, gems, currency through the trade source; not
+// uniques): each of a seller's listings is an instant buyout at its price, so the asking-price
+// estimator keeps them all instead of the seller's cheapest.
+func sellsInBulk(item *parser.Item) bool {
+	return item != nil && !needsStats(item) && !item.IsUnique()
+}
+
+// fromPool compares the pooled listings with the user's item and, when the user's item has value
+// units and the pool can price (estimator spec 8.4, 8.5: a comparable listing — compared, not
+// incomparable, priced — and some weight), prices o from them (8.6): the estimate in the display
+// unit, the listings behind it, the confidence and its reason, the basis, the stuck caution and
+// the compared listings as o's entries. Their statuses are then the pool's: used, unpriced,
+// incomparable, or not compared (no item details). It reports whether it priced o. o.compared is
+// set whenever a listing was compared; when the pool does not price, its statuses stay the ones
+// the asking-price estimator set. pool is not changed.
+func (r *runner) fromPool(ctx context.Context, o *outcome, pool []Listing) bool {
+	if r.mine == nil {
+		return false
 	}
-	var exact outcome
-	r.priceListings(ctx, &exact, strict.Listings)
-	n := exact.res.Listings
-	if n == 0 || exact.res.Estimate.IsZero() {
+	class := r.item.Class
+	mine := profileOf(r.mine, class)
+	pool = slices.Clone(pool)
+	compared := false
+	for i := range pool {
+		l := &pool[i]
+		if l.Item == nil {
+			continue
+		}
+		c := compareIn(class, r.mine, l.Item)
+		l.Cmp, l.Standing, l.Gap = &c, standingOf(c), gapOf(mine, profileOf(l.Item, class), c)
+		compared = true
+	}
+	if !compared {
+		return false
+	}
+	pool = sortEntries(pool)
+	// Unless the pool prices, the estimate is o's own search's: its listings carry its statuses,
+	// and no other listing is "used".
+	status := map[string]ListingStatus{}
+	for _, e := range o.res.Entries {
+		if e.ID != "" {
+			status[e.ID] = e.Status
+		}
+	}
+	for i := range pool {
+		l := &pool[i]
+		if s, ok := status[l.ID]; ok && l.ID != "" {
+			l.Status = s
+		} else if l.Status == ListingUsed {
+			l.Status = ListingAbove
+		}
+	}
+	o.compared = pool
+	if mine.units() <= 0 {
+		return false
+	}
+	priced := slices.Clone(pool)
+	for i := range priced {
+		l := &priced[i]
+		switch {
+		case l.Cmp == nil:
+			l.Status = ListingNotCompared
+		case l.Cmp.Incomparable:
+			l.Status = ListingIncomparable
+		case l.Divine <= 0:
+			l.Status = ListingUnpriced
+		default:
+			l.Status = ListingUsed
+		}
+	}
+	if !slices.ContainsFunc(priced, inPool) {
+		return false
+	}
+	conv, _, err := r.rates.get(ctx)
+	if err != nil {
+		return false
+	}
+	now := r.now()
+	e := estimatePoolWith(priced, class, now, defaultParams())
+	o.at = now
+	if e.Value <= 0 {
+		return false // no weight: nothing like the user's item
+	}
+	u := chooseUnit(e.Value, r.prefer, r.plan.ExchangeID, conv)
+	o.res.Estimate, o.res.Low, o.res.High = conv.amount(e.Value, u), conv.amount(e.Low, u), conv.amount(e.High, u)
+	o.divine = e.Value
+	o.res.Listings, o.res.Confidence, o.res.Entries = e.Used, e.Confidence, priced
+	o.basis, o.reason, o.like, o.compared = e.Basis, e.Reason, e.Like, priced
+	if e.Stuck >= 0 {
+		s := priced[e.Stuck]
+		o.stuck = stuckCaution(s.Indexed, now, conv.amount(s.Divine, u))
+	}
+	if e.Better >= 0 {
+		o.better = betterCautionOf(priced[e.Better], func(d float64) Amount { return conv.amount(d, u) })
+	}
+	if e.Fresh > 0 {
+		o.fresh = freshDiagnostic(e.Fresh, e.FreshAge)
+	}
+	return true
+}
+
+// poolSupport is the estimator's support (8.5) of pool against the user's item at the check's
+// clock, and whether the pool can price the item at all (fromPool's conditions short of the
+// rates: the user's item has value units, a listing has item details and a price in divine).
+// pool is not changed.
+func (r *runner) poolSupport(pool []Listing) (float64, bool) {
+	if r.mine == nil {
+		return 0, false
+	}
+	class := r.item.Class
+	if profileOf(r.mine, class).units() <= 0 {
+		return 0, false
+	}
+	var ls []Listing
+	for _, l := range pool {
+		if l.Item == nil {
+			continue
+		}
+		c := compareIn(class, r.mine, l.Item)
+		l.Cmp, l.Status = &c, ListingUsed
+		switch {
+		case c.Incomparable:
+			l.Status = ListingIncomparable
+		case l.Divine <= 0:
+			l.Status = ListingUnpriced
+		}
+		ls = append(ls, l)
+	}
+	if !slices.ContainsFunc(ls, inPool) {
+		return 0, false
+	}
+	return estimatePoolWith(ls, class, r.now(), defaultParams()).Support, true
+}
+
+// now is the time on the check's clock (Deps.Clock through the limiter).
+func (r *runner) now() time.Time {
+	if r.client != nil && r.client.Limiter != nil {
+		return r.client.Limiter.Now()
+	}
+	return time.Now()
+}
+
+// pooledMatchesNote says how many of the exact search's listings are in the
+// pool's estimate when a ladder search priced the item: "exact matches: 2"
+// ("exact match: 1"); "" for none. No per-search price beside the pool's
+// (spec section 4).
+func pooledMatchesNote(exact *attempt, pool []Listing) string {
+	ids := map[string]bool{}
+	for _, e := range exact.o.res.Entries {
+		if e.ID != "" {
+			ids[e.ID] = true
+		}
+	}
+	n := 0
+	for _, l := range pool {
+		if l.ID != "" && ids[l.ID] && l.Status == ListingUsed {
+			n++
+		}
+	}
+	switch n {
+	case 0:
+		return ""
+	case 1:
+		return "exact match: 1"
+	}
+	return fmt.Sprintf("exact matches: %d", n)
+}
+
+// exactMatchesNote summarises the exact search's estimate when a ladder
+// search priced the item: "exact matches: 2 at ~5.00 divine" ("exact match:
+// 1 at ..."); "" when the exact search priced nothing.
+func exactMatchesNote(exact SourceResult) string {
+	n := exact.Listings
+	if n == 0 || exact.Estimate.IsZero() {
 		return ""
 	}
 	if n == 1 {
-		return "exact match: 1 at ~" + exact.res.Estimate.String()
+		return "exact match: 1 at ~" + cautionAmount(exact.Estimate)
 	}
-	return fmt.Sprintf("exact matches: %d at ~%s", n, exact.res.Estimate)
-}
-
-// searches runs the item search; at most 2 searches go out, instant-buyout (securable) only:
-//   - without a relaxed retry: the plan's search;
-//   - with one (rare / magic gear with stat filters): the strict search; if
-//     it has fewer than MediumConfidenceListings listings, the relaxed
-//     search, whose result is used only if it has more listings. The
-//     relaxed search is skipped (with a note) when the search limiter could
-//     not grant it right away and its result is not cached.
-//
-// Results are cached per kind, so strict and relaxed never share an entry.
-func (r *runner) searches(ctx context.Context) (searchOutcome, error) {
-	strict, retry := r.plan.Search, r.plan.Relaxed
-	if retry == nil {
-		qr, err := r.cachedSearch(ctx, "search", strict)
-		return searchOutcome{used: qr, query: strict}, err
-	}
-	qr, err := r.cachedSearch(ctx, "search-strict", strict)
-	out := searchOutcome{used: qr, query: strict}
-	if err != nil || len(qr.Listings) >= MediumConfidenceListings {
-		return out, err
-	}
-	if !r.searchFreeNow() && r.cache.get(cacheKey("search-relaxed", r.league, retry)) == nil {
-		out.note = relaxedSkippedNote
-		return out, nil
-	}
-	rq, rerr := r.cachedSearch(ctx, "search-relaxed", retry)
-	switch {
-	case rerr != nil:
-		out.note = "relaxed search: " + errNote(rerr)
-	case len(rq.Listings) > len(qr.Listings):
-		return searchOutcome{used: rq, query: retry, relaxed: true, strict: qr}, nil
-	}
-	return out, nil
-}
-
-// searchOutcome is what searches found.
-type searchOutcome struct {
-	used    *queryResult         // the result to price (nil if the search failed)
-	query   *trade.SearchRequest // its query
-	relaxed bool                 // used is the relaxed retry's result
-	strict  *queryResult         // with relaxed: the strict search's result (the exact matches)
-	note    string               // a failed or skipped relaxed search
-}
-
-// searchFreeNow reports whether a trade search could go out without waiting
-// for the rate limiter (always true without a limiter).
-func (r *runner) searchFreeNow() bool {
-	return r.client.Limiter == nil || r.client.Limiter.CanAcquireNow(trade.PolicySearch)
+	return fmt.Sprintf("exact matches: %d at ~%s", n, cautionAmount(exact.Estimate))
 }
 
 // skipExchange reports whether the bulk-exchange row of an exchange item is
@@ -239,8 +318,8 @@ func (r *runner) search(ctx context.Context, q *trade.SearchRequest) (*queryResu
 	if err != nil {
 		return nil, false, err
 	}
-	out := &queryResult{QueryID: s.ID, Total: s.Total}
-	fetched, ferr := r.client.FetchFirst(ctx, s, maxFetch)
+	out := &queryResult{QueryID: s.ID, Total: s.Total, Fetched: min(len(s.Result), maxFetch)}
+	fetched, unreadable, ferr := r.client.FetchFirst(ctx, s, maxFetch)
 	for _, f := range fetched {
 		p := f.Listing.Price
 		if p == nil || p.Amount <= 0 || p.Currency == "" {
@@ -250,20 +329,33 @@ func (r *runner) search(ctx context.Context, q *trade.SearchRequest) (*queryResu
 		if n := f.Item.StackSize; n > 1 {
 			amount /= float64(n)
 		}
+		var magicName string
+		if f.Item.Rarity == "Magic" {
+			magicName = stripMarkup(f.Item.TypeLine)
+		}
 		out.Listings = append(out.Listings, listing{
-			Amount: amount, Currency: p.Currency, Seller: f.Listing.Account.Name,
+			MagicName: magicName,
+			ID:        f.ID, Amount: amount, Currency: p.Currency, Seller: f.Listing.Account.Name,
 			Indexed: parseIndexed(f.Listing.Indexed), Stack: f.Item.StackSize,
 			Item: listedItemSummaryWith(f.Item, r.matcher, r.rules, r.item.Class),
 		})
+	}
+	var unread string
+	switch {
+	case unreadable == 1:
+		unread = "1 listing could not be read"
+	case unreadable > 1:
+		unread = fmt.Sprintf("%d listings could not be read", unreadable)
 	}
 	if ferr != nil {
 		if len(fetched) == 0 {
 			return out, false, ferr
 		}
 		// Partial: price from what we have, but do not cache it.
-		out.note = fmt.Sprintf("only %d listings fetched (%s)", len(fetched), errNote(ferr))
+		out.FetchNote = joinNotes([]string{fmt.Sprintf("only %d listings fetched (%s)", len(fetched), errNote(ferr)), unread})
 		return out, false, nil
 	}
+	out.FetchNote = unread
 	return out, true, nil
 }
 
@@ -447,12 +539,19 @@ func joinNotes(notes []string) string {
 	return strings.Join(out, "; ")
 }
 
+// maintenanceNote is the trade source's note while the trade site is down
+// for maintenance (*trade.MaintenanceError).
+const maintenanceNote = "the trade site is down for maintenance"
+
 // errNote is the short note shown for a failed source.
 func errNote(err error) string {
 	var rl *trade.RateLimitError
 	var ae *trade.APIError
 	var he *sources.HTTPError
+	var me *trade.MaintenanceError
 	switch {
+	case errors.As(err, &me):
+		return maintenanceNote
 	case errors.As(err, &rl):
 		return fmt.Sprintf("rate limited, retry in %s", rl.Wait.Round(time.Second))
 	case errors.Is(err, trade.ErrBadQuery) && errors.As(err, &ae):

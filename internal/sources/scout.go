@@ -142,6 +142,7 @@ func (s *Scout) Currency(ctx context.Context, league, apiID string) (*Quote, err
 		Name:             c.Text,
 		URL:              ScoutSite,
 		Stale:            resp.Stale,
+		StaleAge:         resp.Age,
 	}, nil
 }
 
@@ -185,6 +186,7 @@ func (s *Scout) Unique(ctx context.Context, league, name, baseType, class string
 		Name:             pick.Name + ", " + pick.Type,
 		URL:              ScoutSite,
 		Stale:            resp.Stale,
+		StaleAge:         resp.Age,
 	}, nil
 }
 

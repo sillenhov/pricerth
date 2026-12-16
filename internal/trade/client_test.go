@@ -131,12 +131,12 @@ func TestClientSearch(t *testing.T) {
 		t.Errorf("wait after one search = %v", w)
 	}
 	for i := 0; i < 2; i++ {
-		if err := l.Acquire(context.Background(), PolicySearch); err != nil {
+		if _, err := l.Acquire(context.Background(), PolicySearch); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if w := l.Wait(PolicySearch); w != 10*time.Second {
-		t.Errorf("wait after server-observed hits = %v, want 10s", w)
+	if w := l.Wait(PolicySearch); w != 10*time.Second+LimiterPad {
+		t.Errorf("wait after server-observed hits = %v, want 10.4s", w)
 	}
 }
 
@@ -156,7 +156,7 @@ func TestClientFetchFirstTwoBatches(t *testing.T) {
 	if err := json.Unmarshal(readTestdata(t, "search_helmets.json"), &s); err != nil {
 		t.Fatal(err)
 	}
-	res, err := c.FetchFirst(context.Background(), &s, 20)
+	res, _, err := c.FetchFirst(context.Background(), &s, 20)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,11 +182,30 @@ func TestClientFetchSkipsNullEntries(t *testing.T) {
 	}))
 	defer srv.Close()
 	c := newTestClient(srv, nil)
-	res, err := c.Fetch(context.Background(), "q", []string{"x", "a"})
+	res, _, err := c.Fetch(context.Background(), "q", []string{"x", "a"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(res) != 1 || res[0].ID != "a" {
+		t.Fatalf("res = %+v", res)
+	}
+}
+
+// Sold or removed listings come back with "gone": true; they are not
+// listings.
+func TestClientFetchSkipsGoneEntries(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"result":[`+
+			`{"id":"sold","gone":true,"listing":{"price":{"type":"~b/o","amount":1,"currency":"divine"}},"item":{"name":"X"}},`+
+			`{"id":"live","listing":{"price":{"type":"~b/o","amount":2,"currency":"divine"}},"item":{"name":"Y"}}]}`)
+	}))
+	defer srv.Close()
+	c := newTestClient(srv, nil)
+	res, _, err := c.Fetch(context.Background(), "q", []string{"sold", "live"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != 1 || res[0].ID != "live" {
 		t.Fatalf("res = %+v", res)
 	}
 }
@@ -218,6 +237,47 @@ func TestClient429IsRecorded(t *testing.T) {
 	}
 }
 
+// B3-M1: an error says whether the request went out. Held back by the
+// limiter or by a context that ended first: ErrNotSent (the RateLimitError
+// and the context error still match). Answered by the server (429, 503) or
+// failed on the way: not ErrNotSent.
+func TestClientNotSent(t *testing.T) {
+	var calls int32
+	rp := replay(t, "hdr_429.txt", "resp_429.json")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&calls, 1)
+		rp(w, r)
+	}))
+	defer srv.Close()
+	c := newTestClient(srv, NewLimiter(t.TempDir(), newFakeClock()))
+	_, err := c.Search(context.Background(), "Standard", &SearchRequest{})
+	var rl *RateLimitError
+	if !errors.As(err, &rl) || !rl.Server || errors.Is(err, ErrNotSent) {
+		t.Errorf("a 429 was sent: %v", err)
+	}
+	_, err = c.Search(context.Background(), "Standard", &SearchRequest{})
+	if !errors.As(err, &rl) || rl.Server || !errors.Is(err, ErrNotSent) || err.Error() != rl.Error() {
+		t.Errorf("held back by the limiter: %v", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err = newTestClient(srv, NewLimiter(t.TempDir(), newFakeClock())).Search(ctx, "Standard", &SearchRequest{})
+	if !errors.Is(err, context.Canceled) || !errors.Is(err, ErrNotSent) {
+		t.Errorf("cancelled before: %v", err)
+	}
+	if calls != 1 {
+		t.Errorf("server calls = %d, want 1", calls)
+	}
+	down := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		io.WriteString(w, `{"error":{"code":1,"message":"Service unavailable"}}`)
+	}))
+	defer down.Close()
+	if _, err := newTestClient(down, nil).Search(context.Background(), "Standard", &SearchRequest{}); err == nil || errors.Is(err, ErrNotSent) {
+		t.Errorf("a 503 was sent: %v", err)
+	}
+}
+
 func TestClientBadQuery(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
@@ -240,14 +300,67 @@ func TestClientBadQuery(t *testing.T) {
 
 func TestClientServerErrorIsNotBadQuery(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusServiceUnavailable)
-		io.WriteString(w, "<html>maintenance</html>")
+		io.WriteString(w, `{"error":{"code":1,"message":"Service unavailable"}}`)
 	}))
 	defer srv.Close()
 	_, err := newTestClient(srv, nil).Search(context.Background(), "Standard", &SearchRequest{})
 	var ae *APIError
-	if !errors.As(err, &ae) || ae.Status != 503 || errors.Is(err, ErrBadQuery) {
+	var me *MaintenanceError
+	if !errors.As(err, &ae) || ae.Status != 503 || errors.Is(err, ErrBadQuery) || errors.As(err, &me) {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// An HTML page with status 405, 502, 503 or 504 (the site's maintenance:
+// POST search answered "405 Not Allowed" from openresty, GET endpoints 503)
+// is a *MaintenanceError whose message carries no body; another status with
+// an HTML page stays an *APIError.
+func TestClientMaintenance(t *testing.T) {
+	const page = `<html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>openresty</center>\r\n</body>\r\n</html>`
+	for _, c := range []struct {
+		name   string
+		status int
+		ctype  string
+		call   func(*Client) error
+		want   bool
+	}{
+		{"search 405", 405, "text/html", func(c *Client) error {
+			_, err := c.Search(context.Background(), "Standard", &SearchRequest{})
+			return err
+		}, true},
+		{"fetch 503", 503, "text/html; charset=utf-8", func(c *Client) error { _, _, err := c.Fetch(context.Background(), "Q", []string{"a"}); return err }, true},
+		{"exchange 502 without a content type", 502, "", func(c *Client) error {
+			_, err := c.Exchange(context.Background(), "Standard", &ExchangeRequest{})
+			return err
+		}, true},
+		{"search 504", 504, "text/html", func(c *Client) error {
+			_, err := c.Search(context.Background(), "Standard", &SearchRequest{})
+			return err
+		}, true},
+		{"search 500", 500, "text/html", func(c *Client) error {
+			_, err := c.Search(context.Background(), "Standard", &SearchRequest{})
+			return err
+		}, false},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if c.ctype != "" {
+				w.Header().Set("Content-Type", c.ctype)
+			}
+			w.WriteHeader(c.status)
+			io.WriteString(w, page)
+		}))
+		err := c.call(newTestClient(srv, nil))
+		srv.Close()
+		var me *MaintenanceError
+		if got := errors.As(err, &me); got != c.want {
+			t.Errorf("%s: err = %v (%T), maintenance %v", c.name, err, err, got)
+			continue
+		}
+		if c.want && (me.Status != c.status || strings.Contains(err.Error(), "openresty") || strings.Contains(err.Error(), "<") || errors.Is(err, ErrBadQuery)) {
+			t.Errorf("%s: %+v %q", c.name, me, err)
+		}
 	}
 }
 
@@ -342,5 +455,30 @@ func TestItemDetailsSkipsNullMods(t *testing.T) {
 	got := d.Mods["explicitMods"]
 	if len(got) != 2 || got[0].Description != "+5 to Spirit" || got[1].Hash != "stat.explicit.stat_1" {
 		t.Errorf("mods = %+v", got)
+	}
+}
+
+// The seller's account name is replaced by SellerKey as soon as a fetch or
+// an exchange answer is decoded: no name leaves the client.
+func TestClientSellerKey(t *testing.T) {
+	if k := SellerKey("Some_Seller#1234"); len(k) != 16 || k != SellerKey("some_seller#1234") || k == SellerKey("Other#1") || SellerKey("") != "" {
+		t.Fatalf("SellerKey = %q", k)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/fetch/") {
+			io.WriteString(w, `{"result":[{"id":"a","listing":{"account":{"name":"Some_Seller#1234"},"price":{"type":"~b/o","amount":1,"currency":"divine"}},"item":{"name":"X"}}]}`)
+			return
+		}
+		io.WriteString(w, `{"id":"E","total":1,"result":{"x":{"id":"x","listing":{"account":{"name":"Some_Seller#1234"},"offers":[]}}}}`)
+	}))
+	defer srv.Close()
+	c := newTestClient(srv, nil)
+	res, _, err := c.Fetch(context.Background(), "q", []string{"a"})
+	if err != nil || len(res) != 1 || res[0].Listing.Account.Name != SellerKey("Some_Seller#1234") {
+		t.Fatalf("fetch: %+v %v", res, err)
+	}
+	ex, err := c.Exchange(context.Background(), "Standard", &ExchangeRequest{})
+	if err != nil || ex.Result["x"].Listing.Account.Name != SellerKey("Some_Seller#1234") {
+		t.Fatalf("exchange: %+v %v", ex, err)
 	}
 }

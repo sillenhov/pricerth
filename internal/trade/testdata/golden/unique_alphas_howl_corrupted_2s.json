@@ -1,0 +1,39 @@
+{
+  "query": {
+    "status": {
+      "option": "securable"
+    },
+    "name": "Alpha's Howl",
+    "type": "Plumed Cap",
+    "filters": {
+      "equipment_filters": {
+        "disabled": false,
+        "filters": {
+          "total_augment_sockets": {
+            "min": 2
+          }
+        }
+      },
+      "misc_filters": {
+        "disabled": false,
+        "filters": {
+          "corrupted": {
+            "option": "true"
+          },
+          "mirrored": {
+            "option": "false"
+          },
+          "sanctified": {
+            "option": "false"
+          },
+          "twice_corrupted": {
+            "option": "false"
+          }
+        }
+      }
+    }
+  },
+  "sort": {
+    "price": "asc"
+  }
+}

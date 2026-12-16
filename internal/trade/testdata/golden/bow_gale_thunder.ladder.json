@@ -1,0 +1,371 @@
+{
+  "stats": [
+    {
+      "Label": "Grants 5 Life per Enemy Hit",
+      "Valuable": false,
+      "Tier": 1,
+      "Minor": true,
+      "Units": 0.5
+    },
+    {
+      "Label": "Companions have 12% increased Attack Speed",
+      "Valuable": false,
+      "Tier": 1,
+      "Minor": true,
+      "Units": 0.5
+    },
+    {
+      "Label": "+152 to Accuracy Rating",
+      "Valuable": false,
+      "Tier": 2,
+      "Minor": true,
+      "Units": 0.425
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3035140377",
+                "value": {
+                  "min": 2
+                }
+              },
+              {
+                "id": "explicit.stat_821021828",
+                "value": {
+                  "min": 4
+                }
+              },
+              {
+                "id": "explicit.stat_666077204",
+                "value": {
+                  "min": 10
+                }
+              },
+              {
+                "id": "explicit.stat_691932474",
+                "value": {
+                  "min": 122
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.21
+              },
+              "dps": {
+                "min": 484.5
+              },
+              "pdps": {
+                "min": 314
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.bow"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "Grants 5 Life per Enemy Hit",
+      "Companions have 12% increased Attack Speed",
+      "+152 to Accuracy Rating"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3035140377",
+                "value": {
+                  "min": 2
+                }
+              },
+              {
+                "id": "explicit.stat_821021828",
+                "value": {
+                  "min": 5
+                }
+              },
+              {
+                "id": "explicit.stat_666077204",
+                "value": {
+                  "min": 11
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.28
+              },
+              "dps": {
+                "min": 484.5
+              },
+              "pdps": {
+                "min": 314
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.bow"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "drop",
+    "Kept": [
+      "Grants 5 Life per Enemy Hit",
+      "Companions have 12% increased Attack Speed"
+    ],
+    "Dropped": [
+      "+152 to Accuracy Rating"
+    ]
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3035140377",
+                "value": {
+                  "min": 2
+                }
+              },
+              {
+                "id": "explicit.stat_821021828",
+                "value": {
+                  "min": 5
+                }
+              },
+              {
+                "id": "explicit.stat_666077204",
+                "value": {
+                  "min": 11
+                }
+              },
+              {
+                "id": "explicit.stat_691932474",
+                "value": {
+                  "min": 137
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.28
+              },
+              "dps": {
+                "min": 484.5
+              },
+              "pdps": {
+                "min": 314
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.bow"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "Grants 5 Life per Enemy Hit",
+      "Companions have 12% increased Attack Speed",
+      "+152 to Accuracy Rating"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3035140377",
+                "value": {
+                  "min": 2
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "aps": {
+                "min": 1.21
+              },
+              "dps": {
+                "min": 459
+              },
+              "pdps": {
+                "min": 297.4
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "weapon.bow"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": null,
+    "Dropped": [
+      "Grants 5 Life per Enemy Hit",
+      "Companions have 12% increased Attack Speed",
+      "+152 to Accuracy Rating"
+    ],
+    "DroppedMinor": [
+      "Grants 5 Life per Enemy Hit",
+      "Companions have 12% increased Attack Speed",
+      "+152 to Accuracy Rating"
+    ]
+  }
+}

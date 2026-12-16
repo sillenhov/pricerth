@@ -1,0 +1,354 @@
+{
+  "stats": [
+    {
+      "Label": "+46 to Spirit",
+      "Valuable": true,
+      "Tier": 3,
+      "Minor": false,
+      "Units": 1.0499999999999998
+    },
+    {
+      "Label": "+78% total Elemental Resistance",
+      "Valuable": false,
+      "Tier": 3,
+      "Minor": false,
+      "Units": 1.25
+    },
+    {
+      "Label": "+30 total maximum Life",
+      "Valuable": false,
+      "Tier": 5,
+      "Minor": false,
+      "Units": 0.45
+    },
+    {
+      "Label": "+30 total to Intelligence",
+      "Valuable": false,
+      "Tier": 2,
+      "Minor": true,
+      "Units": 0.425
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 37
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 62
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 24
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_intelligence",
+                "value": {
+                  "min": 24
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 279
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.chest"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "+46 to Spirit",
+      "+78% total Elemental Resistance",
+      "+30 total maximum Life",
+      "+30 total to Intelligence"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 41
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 70
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 314
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.chest"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "drop",
+    "Kept": [
+      "+46 to Spirit",
+      "+78% total Elemental Resistance"
+    ],
+    "Dropped": [
+      "+30 total maximum Life",
+      "+30 total to Intelligence"
+    ],
+    "DroppedMinor": [
+      "+30 total to Intelligence"
+    ]
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 41
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 70
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 27
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_intelligence",
+                "value": {
+                  "min": 27
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 314
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.chest"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+46 to Spirit",
+      "+78% total Elemental Resistance",
+      "+30 total maximum Life",
+      "+30 total to Intelligence"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 37
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 279
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.chest"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": [
+      "+46 to Spirit"
+    ],
+    "Dropped": [
+      "+78% total Elemental Resistance",
+      "+30 total maximum Life",
+      "+30 total to Intelligence"
+    ],
+    "DroppedMinor": [
+      "+30 total to Intelligence"
+    ]
+  }
+}

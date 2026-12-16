@@ -3,38 +3,42 @@
     "status": {
       "option": "securable"
     },
+    "type": "Solar Amulet",
     "stats": [
       {
-        "type": "count",
+        "type": "and",
         "filters": [
           {
-            "id": "explicit.stat_2144192055",
+            "id": "explicit.stat_124131830",
             "value": {
-              "min": 7
+              "min": 3
             }
           },
           {
-            "id": "explicit.stat_803737631",
+            "id": "explicit.stat_3981240776",
             "value": {
-              "min": 47
+              "min": 32
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
-            "value": {
-              "min": 30
-            }
-          },
-          {
-            "id": "pseudo.pseudo_total_strength",
+            "id": "explicit.stat_983749596",
             "value": {
               "min": 4
             }
+          },
+          {
+            "id": "explicit.stat_4220027924",
+            "value": {
+              "min": 22
+            }
+          },
+          {
+            "id": "explicit.stat_3325883026",
+            "value": {
+              "min": 29.3
+            }
           }
-        ],
-        "value": {
-          "min": 2
-        }
+        ]
       }
     ],
     "filters": {
@@ -43,6 +47,9 @@
         "filters": {
           "corrupted": {
             "option": "false"
+          },
+          "fractured_item": {
+            "option": "true"
           },
           "mirrored": {
             "option": "false"
@@ -56,7 +63,10 @@
         "disabled": false,
         "filters": {
           "category": {
-            "option": "accessory.ring"
+            "option": "accessory.amulet"
+          },
+          "ilvl": {
+            "min": 75
           },
           "rarity": {
             "option": "nonunique"

@@ -21,9 +21,9 @@
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
+            "id": "explicit.stat_3372524247",
             "value": {
-              "min": 44
+              "min": 32
             }
           }
         ]

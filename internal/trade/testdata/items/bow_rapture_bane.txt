@@ -1,0 +1,35 @@
+Item Class: Bows
+Rarity: Rare
+Rapture Bane
+Warmonger Bow
+--------
+Physical Damage: 80-119 (augmented)
+Elemental Damage: 97-143, 74-114, 2-60 (fire)
+Critical Hit Chance: 7.30% (augmented)
+Attacks per Second: 1.41 (augmented)
+--------
+Requires: Level 77, 163 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+Adds 2 to 60 Lightning Damage (rune)
+Bonded: 60% increased Magnitude of Shock you inflict (rune)
+--------
+{ Fractured Prefix Modifier "Mercenary's" (Tier: 5) }
+42(35-44)% increased Physical Damage
++96(73-97) to Accuracy Rating
+{ Prefix Modifier "Carbonising" (Tier: 1) }
+Adds 97(88-101) to 143(133-154) Fire Damage
+{ Prefix Modifier "Crystalising" (Tier: 1) }
+Adds 74(72-81) to 114(110-123) Cold Damage
+{ Suffix Modifier "of Vanquishing" (Tier: 4) }
+Gain 33(29-40) Life per enemy killed
+{ Desecrated Suffix Modifier "of Amanamu" (Tier: 1) }
+17(12-18)% increased Attack Speed
+Companions have 13(12-18)% increased Attack Speed
+{ Crafted Suffix Modifier "of Calamity" (Tier: 3) }
+46(37-46)% increased Critical Hit Chance
+--------
+Fractured Item

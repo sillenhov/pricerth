@@ -119,32 +119,34 @@ type NinjaItemLine struct {
 	Corrupted    bool    `json:"corrupted"`
 }
 
-// ExchangeOverview fetches one exchange overview type.
-func (n *Ninja) ExchangeOverview(ctx context.Context, league, typ string) (*NinjaExchangeOverview, bool, error) {
+// ExchangeOverview fetches one exchange overview type. The Response says whether it is a stale
+// copy and how old.
+func (n *Ninja) ExchangeOverview(ctx context.Context, league, typ string) (*NinjaExchangeOverview, *Response, error) {
 	u := fmt.Sprintf("%s/poe2/api/economy/exchange/current/overview?league=%s&type=%s", n.base(), url.QueryEscape(league), url.QueryEscape(typ))
 	var out NinjaExchangeOverview
 	r, err := n.Fetcher.GetJSON(ctx, u, &out)
 	if err != nil {
-		return nil, false, err
+		return nil, nil, err
 	}
-	return &out, r.Stale, nil
+	return &out, r, nil
 }
 
-// ItemOverview fetches one stash item overview type.
-func (n *Ninja) ItemOverview(ctx context.Context, league, typ string) (*NinjaItemOverview, bool, error) {
+// ItemOverview fetches one stash item overview type. The Response says whether it is a stale
+// copy and how old.
+func (n *Ninja) ItemOverview(ctx context.Context, league, typ string) (*NinjaItemOverview, *Response, error) {
 	u := fmt.Sprintf("%s/poe2/api/economy/stash/current/item/overview?league=%s&type=%s", n.base(), url.QueryEscape(league), url.QueryEscape(typ))
 	var out NinjaItemOverview
 	r, err := n.Fetcher.GetJSON(ctx, u, &out)
 	if err != nil {
-		return nil, false, err
+		return nil, nil, err
 	}
-	return &out, r.Stale, nil
+	return &out, r, nil
 }
 
 // Rates reads divine/exalted/chaos rates and every currency's divine value
 // from the Currency overview.
 func (n *Ninja) Rates(ctx context.Context, league string) (*Rates, error) {
-	ov, stale, err := n.ExchangeOverview(ctx, league, "Currency")
+	ov, resp, err := n.ExchangeOverview(ctx, league, "Currency")
 	if err != nil {
 		return nil, err
 	}
@@ -153,7 +155,7 @@ func (n *Ninja) Rates(ctx context.Context, league string) (*Rates, error) {
 		ExaltedPerDivine: ov.Core.PerDivine("exalted"),
 		ChaosPerDivine:   ov.Core.PerDivine("chaos"),
 		Values:           map[string]float64{},
-		Stale:            stale,
+		Stale:            resp.Stale,
 	}
 	if r.ExaltedPerDivine <= 0 {
 		return nil, fmt.Errorf("poe.ninja: no exalted rate in core %+v", ov.Core.Rates)
@@ -182,7 +184,7 @@ func (n *Ninja) Currency(ctx context.Context, league, id, name, class, category 
 	var firstErr error
 	searched := 0
 	for _, typ := range types {
-		ov, stale, err := n.ExchangeOverview(ctx, league, typ)
+		ov, resp, err := n.ExchangeOverview(ctx, league, typ)
 		if err != nil {
 			if stop := scanError(ctx, err); stop != nil {
 				return nil, stop
@@ -220,7 +222,8 @@ func (n *Ninja) Currency(ctx context.Context, league, id, name, class, category 
 				Volume:           vol,
 				Name:             itemName(ov, lineID),
 				URL:              NinjaExchangePageURL(league, typ, knownDetailsID(ov, lineID), knownName(ov, lineID)),
-				Stale:            stale,
+				Stale:            resp.Stale,
+				StaleAge:         resp.Age,
 			}
 			return q, nil
 		}
@@ -236,7 +239,7 @@ func (n *Ninja) Unique(ctx context.Context, league, name, baseType, class string
 	var firstErr error
 	searched := 0
 	for _, typ := range ninjaUniqueTypesFor(class) {
-		ov, stale, err := n.ItemOverview(ctx, league, typ)
+		ov, resp, err := n.ItemOverview(ctx, league, typ)
 		if err != nil {
 			if stop := scanError(ctx, err); stop != nil {
 				return nil, stop
@@ -274,7 +277,8 @@ func (n *Ninja) Unique(ctx context.Context, league, name, baseType, class string
 			Listings:         l.ListingCount,
 			Name:             label,
 			URL:              uniquePageURL(league, typ, l.DetailsID),
-			Stale:            stale,
+			Stale:            resp.Stale,
+			StaleAge:         resp.Age,
 		}, nil
 	}
 	return nil, notFoundOr(searched, firstErr)

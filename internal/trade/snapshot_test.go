@@ -3,6 +3,7 @@ package trade
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -109,8 +110,8 @@ func clipboardFixtures(t *testing.T) []string {
 	return files
 }
 
-// TestFixtureQueriesUseListedStats builds the query (and the relaxed retry)
-// for every clipboard fixture with the real stat index and game data, and
+// TestFixtureQueriesUseListedStats builds the query (every search of its
+// ladder included: see ladderSearches) for every clipboard fixture with the real stat index and game data, and
 // checks every stat filter id against stats.json and every other filter
 // against filters.json. 1.0 lists no option blocks, so no stat filter may
 // carry an option value.
@@ -158,12 +159,13 @@ func TestFixtureQueriesUseListedStats(t *testing.T) {
 		}
 		checkStats(name, p.Search)
 		validateSearch(t, name, p.Search, valid)
-		if p.Relaxed != nil {
-			checkStats(name+" (relaxed)", p.Relaxed)
-			validateSearch(t, name+" (relaxed)", p.Relaxed, valid)
+		for i, s := range ladderSearches(p.Ladder) {
+			at := fmt.Sprintf("%s (ladder %d %s)", name, i, s.Kind)
+			checkStats(at, s.Search)
+			validateSearch(t, at, s.Search, valid)
 		}
 	}
-	t.Logf("%d fixtures (%d searches incl. relaxed, %d exchange), %d stat filters checked (%d option ids), invalid ids found = %d",
+	t.Logf("%d fixtures (%d searches incl. ladders, %d exchange), %d stat filters checked (%d option ids), invalid ids found = %d",
 		fixtures, searches, exchanges, statFilters, optionIDs, invalid)
 	if statFilters == 0 || optionIDs == 0 {
 		t.Errorf("checked %d stat filters, %d option ids: the fixtures should exercise both", statFilters, optionIDs)

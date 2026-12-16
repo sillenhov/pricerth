@@ -28,23 +28,13 @@ type Query struct {
 
 // Listing statuses (status_filters.status options in 1.0).
 const (
-	// StatusSecurable ("Instant Buyout") is what item searches ask for first:
-	// it is the trade site's and the in-game Market's default.
+	// StatusSecurable ("Instant Buyout") is what every item search asks for: the trade site's
+	// and the in-game Market's default, and only listings that can be bought at once (no item
+	// search asks for any other status).
 	StatusSecurable = "securable"
-	// StatusAvailable (instant buyout or online seller) is the one fallback
-	// when a securable search finds nothing.
-	StatusAvailable = "available"
 	// StatusOnline ("In Person (Online)") is used by the bulk exchange.
 	StatusOnline = "online"
 )
-
-// WithStatus returns a copy of r searching for listings with status. The
-// copy shares r's stat and filter values, which must not be modified.
-func (r *SearchRequest) WithStatus(status string) *SearchRequest {
-	c := *r
-	c.Query.Status = &Option{Option: status}
-	return &c
-}
 
 // Option is an {"option": "..."} value.
 type Option struct {
@@ -143,9 +133,38 @@ type SearchResponse struct {
 }
 
 // FetchResponse is the answer of GET /api/trade2/fetch/{ids}.
-// Entries can be null when a listing disappeared between search and fetch.
+// Entries can be null when a listing disappeared between search and fetch,
+// or marked gone when it was sold or removed.
 type FetchResponse struct {
 	Result []*FetchResult `json:"result"`
+	// Unreadable counts the listings of the answer that did not decode (a field of an unexpected
+	// type); they are left out.
+	Unreadable int `json:"-"`
+}
+
+// UnmarshalJSON decodes the listings one by one, so one that does not
+// decode is skipped and counted and the others of the answer are kept.
+func (r *FetchResponse) UnmarshalJSON(b []byte) error {
+	var raw struct {
+		Result []json.RawMessage `json:"result"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	r.Result, r.Unreadable = make([]*FetchResult, 0, len(raw.Result)), 0
+	for _, m := range raw.Result {
+		if bytes.Equal(bytes.TrimSpace(m), []byte("null")) {
+			r.Result = append(r.Result, nil)
+			continue
+		}
+		var f FetchResult
+		if err := json.Unmarshal(m, &f); err != nil {
+			r.Unreadable++
+			continue
+		}
+		r.Result = append(r.Result, &f)
+	}
+	return nil
 }
 
 // FetchResult is one fetched listing.
@@ -153,6 +172,9 @@ type FetchResult struct {
 	ID      string      `json:"id"`
 	Listing Listing     `json:"listing"`
 	Item    ItemDetails `json:"item"`
+	// Gone marks a listing that was sold or removed since the search;
+	// Client.Fetch drops these.
+	Gone bool `json:"gone"`
 }
 
 // Listing is the trade side of a fetched result.
@@ -163,7 +185,8 @@ type Listing struct {
 	Price   *Price  `json:"price"`
 }
 
-// Account is the seller account.
+// Account is the seller account. Client.Fetch and Client.Exchange replace
+// Name by its SellerKey: no account name is kept past the decoding.
 type Account struct {
 	Name   string `json:"name"`
 	Online *struct {
@@ -190,6 +213,8 @@ type ItemDetails struct {
 	StackSize  int            `json:"stackSize,omitempty"`
 	Properties []ItemProperty `json:"properties,omitempty"`
 	Extended   ItemExtended   `json:"extended"`
+	// Sockets is one entry per socket ({"group":0,"type":"rune"}); only their number is used.
+	Sockets []json.RawMessage `json:"sockets,omitempty"`
 	// Mods holds every "*Mods" array of the item by its key
 	// ("implicitMods", "explicitMods", "fracturedMods", ...).
 	Mods map[string][]ItemMod `json:"-"`

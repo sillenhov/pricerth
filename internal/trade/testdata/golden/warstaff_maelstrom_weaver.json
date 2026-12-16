@@ -3,26 +3,21 @@
     "status": {
       "option": "securable"
     },
+    "type": "Dreaming Quarterstaff",
     "stats": [
       {
         "type": "and",
         "filters": [
           {
-            "id": "pseudo.pseudo_increased_movement_speed",
+            "id": "explicit.stat_691932474",
             "value": {
-              "min": 36
+              "min": 40
             }
           },
           {
-            "id": "pseudo.pseudo_total_life",
+            "id": "explicit.stat_669069897",
             "value": {
-              "min": 104
-            }
-          },
-          {
-            "id": "pseudo.pseudo_total_elemental_resistance",
-            "value": {
-              "min": 96
+              "min": 6.8
             }
           }
         ]
@@ -32,14 +27,14 @@
       "equipment_filters": {
         "disabled": false,
         "filters": {
-          "es": {
-            "min": 51
+          "aps": {
+            "min": 1.33
           },
-          "ev": {
-            "min": 150
+          "dps": {
+            "min": 619.1
           },
-          "ward": {
-            "min": 24
+          "pdps": {
+            "min": 439
           }
         }
       },
@@ -47,19 +42,13 @@
         "disabled": false,
         "filters": {
           "corrupted": {
-            "option": "true"
-          },
-          "fractured_item": {
-            "option": "true"
+            "option": "false"
           },
           "mirrored": {
             "option": "false"
           },
           "sanctified": {
             "option": "false"
-          },
-          "twice_corrupted": {
-            "option": "true"
           }
         }
       },
@@ -67,10 +56,10 @@
         "disabled": false,
         "filters": {
           "category": {
-            "option": "armour.boots"
+            "option": "weapon.warstaff"
           },
           "ilvl": {
-            "min": 82
+            "min": 75
           },
           "rarity": {
             "option": "nonunique"

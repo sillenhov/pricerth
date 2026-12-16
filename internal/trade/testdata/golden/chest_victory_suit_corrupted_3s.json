@@ -3,48 +3,41 @@
     "status": {
       "option": "securable"
     },
+    "type": "Flowing Raiment",
     "stats": [
       {
         "type": "and",
         "filters": [
           {
-            "id": "explicit.stat_2162097452",
+            "id": "explicit.stat_4220027924",
             "value": {
-              "min": 2
+              "min": 33
             }
           },
           {
-            "id": "explicit.stat_3917489142",
+            "id": "explicit.stat_2923486259",
             "value": {
-              "min": 15
+              "min": 19
+            }
+          },
+          {
+            "id": "explicit.stat_328541901",
+            "value": {
+              "min": 24
             }
           }
         ]
-      },
-      {
-        "type": "count",
-        "filters": [
-          {
-            "id": "pseudo.pseudo_total_elemental_resistance",
-            "value": {
-              "min": 39
-            }
-          }
-        ],
-        "value": {
-          "min": 1
-        }
       }
     ],
     "filters": {
       "equipment_filters": {
         "disabled": false,
         "filters": {
-          "ar": {
-            "min": 78
-          },
           "es": {
-            "min": 106
+            "min": 380
+          },
+          "total_augment_sockets": {
+            "min": 3
           }
         }
       },
@@ -52,12 +45,15 @@
         "disabled": false,
         "filters": {
           "corrupted": {
-            "option": "false"
+            "option": "true"
           },
           "mirrored": {
             "option": "false"
           },
           "sanctified": {
+            "option": "false"
+          },
+          "twice_corrupted": {
             "option": "false"
           }
         }
@@ -66,10 +62,10 @@
         "disabled": false,
         "filters": {
           "category": {
-            "option": "armour.helmet"
+            "option": "armour.chest"
           },
           "ilvl": {
-            "min": 65
+            "min": 75
           },
           "rarity": {
             "option": "nonunique"

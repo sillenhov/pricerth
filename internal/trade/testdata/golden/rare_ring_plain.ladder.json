@@ -1,0 +1,321 @@
+{
+  "stats": [
+    {
+      "Label": "+37% total Elemental Resistance",
+      "Valuable": false,
+      "Tier": 0,
+      "Minor": false,
+      "Units": 0.8
+    },
+    {
+      "Label": "+9 to Evasion Rating",
+      "Valuable": false,
+      "Tier": 0,
+      "Minor": true,
+      "Units": 0.2
+    },
+    {
+      "Label": "+59 to Accuracy Rating",
+      "Valuable": false,
+      "Tier": 0,
+      "Minor": true,
+      "Units": 0.2
+    },
+    {
+      "Label": "+5 total to Strength",
+      "Valuable": false,
+      "Tier": 0,
+      "Minor": true,
+      "Units": 0.2
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 30
+                }
+              },
+              {
+                "id": "explicit.stat_2144192055",
+                "value": {
+                  "min": 7
+                }
+              },
+              {
+                "id": "explicit.stat_803737631",
+                "value": {
+                  "min": 47
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_strength",
+                "value": {
+                  "min": 4
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "+37% total Elemental Resistance",
+      "+9 to Evasion Rating",
+      "+59 to Accuracy Rating",
+      "+5 total to Strength"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 33
+                }
+              },
+              {
+                "id": "explicit.stat_2144192055",
+                "value": {
+                  "min": 8
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "drop",
+    "Kept": [
+      "+37% total Elemental Resistance",
+      "+9 to Evasion Rating"
+    ],
+    "Dropped": [
+      "+59 to Accuracy Rating",
+      "+5 total to Strength"
+    ]
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 33
+                }
+              },
+              {
+                "id": "explicit.stat_2144192055",
+                "value": {
+                  "min": 8
+                }
+              },
+              {
+                "id": "explicit.stat_803737631",
+                "value": {
+                  "min": 53
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_strength",
+                "value": {
+                  "min": 5
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+37% total Elemental Resistance",
+      "+9 to Evasion Rating",
+      "+59 to Accuracy Rating",
+      "+5 total to Strength"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 30
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": [
+      "+37% total Elemental Resistance"
+    ],
+    "Dropped": [
+      "+9 to Evasion Rating",
+      "+59 to Accuracy Rating",
+      "+5 total to Strength"
+    ],
+    "DroppedMinor": [
+      "+9 to Evasion Rating",
+      "+59 to Accuracy Rating",
+      "+5 total to Strength"
+    ]
+  }
+}

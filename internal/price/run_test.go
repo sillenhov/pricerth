@@ -1,11 +1,13 @@
 package price
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -90,20 +93,65 @@ type fakeAPI struct {
 	prices     []trade.Price     // trade listings, cheapest first
 	stacks     []int             // stack size per listing (0 = not stackable)
 	sellers    []string          // seller account per listing ("" = none)
+	total      int               // matches the item searches report; 0 = listings + 100
 	indexed    []string          // RFC 3339 indexed time per listing ("" = none)
 	items      []map[string]any  // extra item fields per listing (name, explicitMods, ...)
-	// Item searches are "strict" or "relaxed" (no name and no type).
+	// Item searches are "strict" or "anybase" (no name and no base type:
+	// the ladder's searches but the totals one).
 	searches      []string             // "<kind>/<status>" of each search, in order
-	relaxedBody   []byte               // body of the last relaxed search
-	relaxedPrices []trade.Price        // listings of relaxed searches
-	relaxedErr    int                  // HTTP status to fail relaxed searches with
+	anyBasePrices []trade.Price        // listings of anybase searches
 	empty         map[string]bool      // "<kind>/<status>" searches that find nothing
 	ninjaTypes    []string             // overview type of each poe.ninja request
 	offers        map[string][]float64 // exchange: exalted paid per unit, by wanted id
 	searchErr     int                  // HTTP status to fail search with (0 = ok)
 	exchangeErr   int
+	errHTML       bool   // searchErr and exchangeErr answer with an HTML page (maintenance), not JSON
+	errMessage    string // the JSON error's message ("" = "Invalid query")
 	ninjaDown     bool
 	scoutDown     bool
+
+	// answer, when set, answers every item search by its query (see
+	// ladderKey) instead of prices / anyBasePrices; queries records the key
+	// of each search in order, answered the listings of each (by search
+	// number, from 1).
+	answer   func(key string) searchAnswer
+	queries  []string
+	answered map[int]searchAnswer
+	listed   map[string][2]int // listing id → search number and index, for searchAnswer.ids
+}
+
+// searchAnswer is how the fake trade API answers one item search.
+type searchAnswer struct {
+	prices   []trade.Price    // listings, cheapest first; each from its own seller
+	total    int              // matches reported; 0 = len(prices)
+	status   int              // HTTP status to fail the search with (0 = ok)
+	restrict int              // seconds the search limiter is restricted after this search
+	items    []map[string]any // item details per listing (nil = none)
+	ids      []string         // listing ids ("" or missing = a new id per search)
+	indexed  []time.Time      // when each listing was indexed (zero or missing = unknown)
+	gone     int              // the last gone listings come back sold ("gone": true)
+	html     bool             // status answers with an HTML page (maintenance)
+}
+
+// maintenancePage is how the trade site answers during maintenance.
+const maintenancePage = "<html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>openresty</center>\r\n</body>\r\n</html>\r\n"
+
+// writeError answers with status: the trade API's JSON error, or the HTML
+// page of the maintenance when html.
+func writeError(w http.ResponseWriter, status int, html bool, msg ...string) {
+	if html {
+		w.Header().Set("Content-Type", "text/html")
+		w.WriteHeader(status)
+		io.WriteString(w, maintenancePage)
+		return
+	}
+	m := "Invalid query"
+	if len(msg) > 0 && msg[0] != "" {
+		m = msg[0]
+	}
+	w.WriteHeader(status)
+	b, _ := json.Marshal(map[string]any{"error": map[string]any{"code": 2, "message": m}})
+	w.Write(b)
 }
 
 func testdataFile(t *testing.T, path string) []byte {
@@ -145,7 +193,7 @@ func newFakeAPI(t *testing.T) *fakeAPI {
 			}
 			kind := "strict"
 			if req.Query.Type == "" && req.Query.Name == "" {
-				kind = "relaxed"
+				kind = "anybase"
 			}
 			key := kind + "/" + st
 			f.mu.Lock()
@@ -154,22 +202,57 @@ func newFakeAPI(t *testing.T) *fakeAPI {
 				f.searchBody = body
 			}
 			f.searches = append(f.searches, key)
-			status, n, prefix := f.searchErr, len(f.prices), "id"
-			if kind == "relaxed" {
-				f.relaxedBody = body
-				n, prefix = len(f.relaxedPrices), "rx"
-				if f.relaxedErr != 0 {
-					status = f.relaxedErr
+			// Generous limits, so only a restriction makes the ladder wait
+			// (the default rules allow four searches per 10 s).
+			h := w.Header()
+			h.Set("X-Rate-Limit-Policy", trade.PolicySearch)
+			h.Set("X-Rate-Limit-Rules", "Ip")
+			h.Set("X-Rate-Limit-Ip", "100:10:60")
+			h.Set("X-Rate-Limit-Ip-State", "1:10:0")
+			if f.answer != nil {
+				lk := ladderKey(req.Query)
+				f.queries = append(f.queries, lk)
+				no := len(f.queries)
+				a := f.answer(lk)
+				if f.answered == nil {
+					f.answered, f.listed = map[int]searchAnswer{}, map[string][2]int{}
 				}
-			}
-			empty := f.empty[key]
-			f.mu.Unlock()
-			if status != 0 {
-				w.WriteHeader(status)
-				io.WriteString(w, `{"error":{"code":2,"message":"Invalid query"}}`)
+				f.answered[no] = a
+				ids := make([]string, len(a.prices))
+				for i := range ids {
+					ids[i] = fmt.Sprintf("L%03d%02d", no, i)
+					if i < len(a.ids) && a.ids[i] != "" {
+						ids[i] = a.ids[i]
+					}
+					f.listed[ids[i]] = [2]int{no, i}
+				}
+				f.mu.Unlock()
+				h.Set("X-Rate-Limit-Ip-State", fmt.Sprintf("1:10:%d", a.restrict))
+				if a.status != 0 {
+					writeError(w, a.status, a.html)
+					return
+				}
+				total := a.total
+				if total == 0 {
+					total = len(a.prices)
+				}
+				json.NewEncoder(w).Encode(map[string]any{"id": fmt.Sprintf("S%d", no), "result": ids, "total": total})
 				return
 			}
-			id := map[string]string{"strict/securable": "Q1", "strict/available": "Q2", "relaxed/securable": "R1", "relaxed/available": "R2"}[key]
+			status, n, prefix := f.searchErr, len(f.prices), "id"
+			if kind == "anybase" {
+				n, prefix = len(f.anyBasePrices), "rx"
+			}
+			empty, html, total, msg := f.empty[key], f.errHTML, f.total, f.errMessage
+			f.mu.Unlock()
+			if total == 0 {
+				total = n + 100
+			}
+			if status != 0 {
+				writeError(w, status, html, msg)
+				return
+			}
+			id := map[string]string{"strict/securable": "Q1", "strict/available": "Q2", "anybase/securable": "R1", "anybase/available": "R2"}[key]
 			if empty || n == 0 {
 				json.NewEncoder(w).Encode(map[string]any{"id": id, "result": []string{}, "total": 0})
 				return
@@ -178,19 +261,42 @@ func newFakeAPI(t *testing.T) *fakeAPI {
 			for i := range ids {
 				ids[i] = fmt.Sprintf("%s%02d", prefix, i)
 			}
-			json.NewEncoder(w).Encode(map[string]any{"id": id, "result": ids, "total": n + 100})
+			json.NewEncoder(w).Encode(map[string]any{"id": id, "result": ids, "total": total})
 		case host == "www.pathofexile.com" && strings.HasPrefix(p, "/api/trade2/fetch/"):
 			f.mu.Lock()
 			f.calls["fetch"]++
-			prices, stacks, relaxedPrices := f.prices, f.stacks, f.relaxedPrices
+			prices, stacks, anyBasePrices := f.prices, f.stacks, f.anyBasePrices
 			sellers, indexed, items := f.sellers, f.indexed, f.items
+			answered, listed := f.answered, f.listed
 			f.mu.Unlock()
+			h := w.Header()
+			h.Set("X-Rate-Limit-Policy", trade.PolicyFetch)
+			h.Set("X-Rate-Limit-Rules", "Ip")
+			h.Set("X-Rate-Limit-Ip", "100:4:10")
+			h.Set("X-Rate-Limit-Ip-State", "1:4:0")
 			var out []map[string]any
 			for _, id := range strings.Split(strings.TrimPrefix(p, "/api/trade2/fetch/"), ",") {
 				var i int
+				if at, ok := listed[id]; ok {
+					a, i := answered[at[0]], at[1]
+					if i >= len(a.prices)-a.gone {
+						out = append(out, map[string]any{"id": id, "gone": true})
+						continue
+					}
+					item := map[string]any{}
+					if i < len(a.items) && a.items[i] != nil {
+						item = a.items[i]
+					}
+					l := map[string]any{"price": a.prices[i], "account": map[string]any{"name": fmt.Sprintf("seller-%d-%d", at[0], i)}}
+					if i < len(a.indexed) && !a.indexed[i].IsZero() {
+						l["indexed"] = a.indexed[i].UTC().Format(time.RFC3339)
+					}
+					out = append(out, map[string]any{"id": id, "item": item, "listing": l})
+					continue
+				}
 				prices := prices
 				if strings.HasPrefix(id, "rx") {
-					prices, stacks = relaxedPrices, nil
+					prices, stacks = anyBasePrices, nil
 				}
 				fmt.Sscanf(id[2:], "%d", &i)
 				item := map[string]any{}
@@ -219,9 +325,13 @@ func newFakeAPI(t *testing.T) *fakeAPI {
 			json.NewDecoder(r.Body).Decode(&req)
 			f.mu.Lock()
 			f.calls["exchange"]++
-			status := f.exchangeErr
+			status, html := f.exchangeErr, f.errHTML
 			f.mu.Unlock()
 			if status != 0 {
+				if html {
+					writeError(w, status, true)
+					return
+				}
 				w.WriteHeader(status)
 				return
 			}
@@ -350,22 +460,30 @@ func TestRunRareFromTrade(t *testing.T) {
 	res, ups := collect(t, func(ch chan<- Update) *Result { return Run(context.Background(), item, opts(), deps, ch) })
 
 	// Listings in divines (68.14 exalted per divine): the 1-exalted bait is
-	// dropped; the estimate is the median of the cheapest 10 remaining.
+	// dropped; the estimate is the median of the cheaper half (6) of the 11
+	// remaining.
 	const e = 68.14
-	window := []float64{60 / e, 65 / e, 1, 70 / e, 72 / e, 1.1, 75 / e, 80 / e, 1.2, 2}
-	want := (window[4] + window[5]) / 2
+	window := []float64{60 / e, 65 / e, 1, 70 / e, 72 / e, 1.1}
+	want := (window[2] + window[3]) / 2
 	if res.Headline.Unit != UnitDivine || !near(res.Headline.Value, want) || res.HeadlineSource != SourceTrade {
 		t.Fatalf("headline = %+v from %q, want %.4f divine from trade", res.Headline, res.HeadlineSource, want)
 	}
-	if !near(res.Low.Value, 60/e) || res.High.Value != 2 || res.Confidence != ConfidenceHigh || res.Listings != 10 {
+	if !near(res.Low.Value, 60/e) || res.High.Value != 1.1 || res.Confidence != ConfidenceMedium || res.Listings != 6 {
 		t.Errorf("low/high/conf = %v %v %v", res.Low, res.High, res.Confidence)
 	}
-	if len(res.Sources) != 1 || len(ups) != 1 || ups[0].Source.Source != SourceTrade {
+	// After the priced exact search the all-stats search on any base runs
+	// (an interim update first); it finds nothing.
+	if len(res.Sources) != 1 || len(ups) != 2 || !ups[0].Source.Pending || ups[1].Source.Source != SourceTrade || ups[1].Source.Pending {
 		t.Fatalf("sources = %+v, updates = %+v", res.Sources, ups)
 	}
+	// (e) The listings carry no item details: nothing is compared, the
+	// asking-price estimator's numbers stand (estimator spec 8.5).
+	if res.Basis != BasisAsks || len(res.Compared) != 0 || len(res.Drivers) != 0 || res.ConfidenceReason != "" {
+		t.Errorf("basis %q, compared %d, drivers %d, reason %q", res.Basis, len(res.Compared), len(res.Drivers), res.ConfidenceReason)
+	}
 	s := res.Sources[0]
-	// 6 of the 10 listings in the window are in exalted; the headline is in divine.
-	if s.Listings != 10 || s.Total != 112 || s.Note != "1 bait listing ignored; mostly listed at 60–80 Exalted Orb" || s.Elapsed <= 0 {
+	// 4 of the 6 listings in the window are in exalted; the headline is in divine.
+	if s.Listings != 6 || s.Total != 112 || s.Note != "1 bait listing ignored; mostly listed at 60–72 Exalted Orb" || s.Elapsed <= 0 {
 		t.Errorf("trade source = %+v", s)
 	}
 	if res.TradeURL != trade.SearchURL(testLeague, "Q1") || s.URL != res.TradeURL {
@@ -374,7 +492,7 @@ func TestRunRareFromTrade(t *testing.T) {
 	if res.Rates != (Rates{ExaltedPerDivine: 68.14, ChaosPerDivine: 16.55, Source: SourceNinja}) {
 		t.Errorf("rates = %+v", res.Rates)
 	}
-	if api.count("search") != 1 || api.count("fetch") != 2 || api.count("ninja") != 1 || api.count("exchange") != 0 {
+	if api.count("search") != 2 || api.count("fetch") != 2 || api.count("ninja") != 1 || api.count("exchange") != 0 {
 		t.Errorf("calls = %v", api.calls)
 	}
 	// The search body is exactly BuildQuery's query.
@@ -422,19 +540,6 @@ func TestRunNoAvailableFallback(t *testing.T) {
 	}
 }
 
-func TestRunRelaxedSecurableOnly(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(5)}
-	api.empty = map[string]bool{"strict/securable": true, "relaxed/securable": true}
-	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
-	if got := strings.Join(api.searches, ","); got != "strict/securable,relaxed/securable" {
-		t.Errorf("searches = %s, want securable only", got)
-	}
-	if s := res.Sources[0]; s.Note != "no instant-buyout listings" || !s.Estimate.IsZero() || res.TradeURL != trade.SearchURL(testLeague, "Q1") {
-		t.Errorf("source %+v, url %q", s, res.TradeURL)
-	}
-}
-
 // A result cached by the previous version after the "available" fallback is not used.
 func TestRunIgnoresCachedAvailable(t *testing.T) {
 	api := newFakeAPI(t)
@@ -474,141 +579,10 @@ func hasWarning(res *Result, w string) bool {
 	return n == 1
 }
 
-// A rare whose strict search finds too few listings gets one relaxed search.
-// Its price comes from similar items: always low confidence, a warning, the
-// exact matches in the note, and the trade link opens the exact matches.
-func TestRunRelaxedSearch(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(5)}
-	api.relaxedPrices = repeat(9, div(2))
-	dir := t.TempDir()
-	for i := 0; i < 2; i++ { // the second run comes from the result cache
-		res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, dir), nil)
-		s := res.Sources[0]
-		if res.Headline != (Amount{Value: 2, Unit: UnitDivine}) || res.HeadlineSource != SourceTrade || s.Listings != 9 {
-			t.Fatalf("run %d: headline %v from %q, source %+v", i, res.Headline, res.HeadlineSource, s)
-		}
-		// 9 listings would be high; similar items are always low.
-		if res.Confidence != ConfidenceLow || s.Confidence != ConfidenceLow {
-			t.Errorf("run %d: confidence %s / %s, want low", i, res.Confidence, s.Confidence)
-		}
-		if want := relaxedNote + "; exact match: 1 at ~5.00 divine"; s.Note != want {
-			t.Errorf("run %d: note = %q, want %q", i, s.Note, want)
-		}
-		if res.TradeURL != trade.SearchURL(testLeague, "Q1") || s.URL != res.TradeURL {
-			t.Errorf("run %d: trade url = %q, source url %q, want the strict search", i, res.TradeURL, s.URL)
-		}
-		if !hasWarning(res, relaxedWarning) {
-			t.Errorf("run %d: warnings = %q, want %q once", i, res.Warnings, relaxedWarning)
-		}
-	}
-	if got := strings.Join(api.searches, ","); got != "strict/securable,relaxed/securable" {
-		t.Errorf("searches = %s", got)
-	}
-	// The relaxed query is the plan's: no base type, category kept.
-	plan := trade.BuildQuery(rareHelmet(), helmetMatcher, fakeLookup{})
-	want, _ := json.Marshal(plan.Relaxed)
-	if strings.TrimSpace(string(api.relaxedBody)) != string(want) || strings.Contains(string(want), `"type":"Archon Crown"`) ||
-		!strings.Contains(string(want), `"category":{"option":"armour.helmet"}`) {
-		t.Errorf("relaxed body\n got %s\nwant %s", api.relaxedBody, want)
-	}
-	// Strict and relaxed results are cached separately.
-	if files, _ := filepath.Glob(filepath.Join(dir, "results", "*.json")); len(files) != 2 {
-		t.Errorf("result files = %v", files)
-	}
-}
-
-// Several exact matches are summarised in the display unit (here exalted:
-// 60 exalted ≈ 0.88 divine is shown in exalted).
-func TestRunRelaxedSearchExactMatchesNote(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{ex(50), ex(70)}
-	api.relaxedPrices = repeat(9, ex(20))
-	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
-	s := res.Sources[0]
-	if want := relaxedNote + "; exact matches: 2 at ~60.0 exalted"; s.Note != want {
-		t.Errorf("note = %q, want %q", s.Note, want)
-	}
-	if res.Headline.Unit != UnitExalted || !near(res.Headline.Value, 20) || res.Confidence != ConfidenceLow ||
-		res.TradeURL != trade.SearchURL(testLeague, "Q1") || !hasWarning(res, relaxedWarning) {
-		t.Errorf("headline %v (%s), url %q, warnings %q", res.Headline, res.Confidence, res.TradeURL, res.Warnings)
-	}
-}
-
-func TestRunRelaxedSearchNotBetter(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(5), div(6)}
-	api.relaxedPrices = []trade.Price{div(2), div(2)}
-	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
-	s := res.Sources[0]
-	if s.Listings != 2 || s.Note != "" || res.TradeURL != trade.SearchURL(testLeague, "Q1") || res.Headline != (Amount{Value: 5.5, Unit: UnitDivine}) {
-		t.Errorf("headline %v, source %+v, url %q; want the strict result", res.Headline, s, res.TradeURL)
-	}
-	if len(res.Warnings) != 0 {
-		t.Errorf("warnings = %q, want none for the strict result", res.Warnings)
-	}
-	if got := strings.Join(api.searches, ","); got != "strict/securable,relaxed/securable" {
-		t.Errorf("searches = %s", got)
-	}
-}
-
-func TestRunRelaxedSearchFails(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(5)}
-	api.relaxedErr = http.StatusBadRequest
-	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
-	s := res.Sources[0]
-	if s.Err != nil || s.Listings != 1 || s.Note != "relaxed search: query rejected: Invalid query" || res.TradeURL != trade.SearchURL(testLeague, "Q1") {
-		t.Errorf("source %+v, url %q", s, res.TradeURL)
-	}
-}
-
-// The relaxed retry only runs if the search limiter can grant it right away:
-// waiting for it would eat the budget the next price check needs.
-func TestRunRelaxedSearchSkippedWhenRateLimited(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(5)}
-	api.relaxedPrices = repeat(9, div(2))
-	dir := t.TempDir()
-	// Another pricerth process used 3 of the 4 searches allowed per 10 s; the
-	// strict search takes the last one.
-	other := trade.NewLimiter(dir, nil)
-	for i := 0; i < 3; i++ {
-		if err := other.Acquire(context.Background(), trade.PolicySearch); err != nil {
-			t.Fatal(err)
-		}
-	}
-	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, dir), nil)
-	s := res.Sources[0]
-	if got := strings.Join(api.searches, ","); got != "strict/securable" {
-		t.Errorf("searches = %s", got)
-	}
-	if s.Err != nil || s.Listings != 1 || s.Note != relaxedSkippedNote || res.Headline != (Amount{Value: 5, Unit: UnitDivine}) ||
-		res.TradeURL != trade.SearchURL(testLeague, "Q1") {
-		t.Errorf("source %+v, headline %v, url %q", s, res.Headline, res.TradeURL)
-	}
-}
-
-// A cached relaxed result needs no search, so it is used even when the
-// limiter has no budget left.
-func TestRunRelaxedSearchCachedWhenRateLimited(t *testing.T) {
-	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(5)}
-	api.relaxedPrices = repeat(9, div(2))
-	dir := t.TempDir()
-	Run(context.Background(), rareHelmet(), opts(), api.deps(t, dir), nil)
-	trade.NewLimiter(dir, nil).Observe(trade.PolicySearch, http.Header{"Retry-After": {"120"}}, http.StatusTooManyRequests)
-	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, dir), nil)
-	if s := res.Sources[0]; s.Listings != 9 || s.Note != relaxedNote+"; exact match: 1 at ~5.00 divine" || s.Confidence != ConfidenceLow {
-		t.Errorf("source %+v", s)
-	}
-	if got := strings.Join(api.searches, ","); got != "strict/securable,relaxed/securable" {
-		t.Errorf("searches = %s", got)
-	}
-}
-
-// Uniques, gems, waystones, bases without stats and exchange items are never relaxed.
-func TestRunNoRelaxedSearch(t *testing.T) {
+// Uniques, gems, waystones, bases without stats and items without a category
+// have no ladder: exactly one search, even when searches on any base would
+// find listings.
+func TestRunOneSearchOnly(t *testing.T) {
 	E := parser.ModExplicit
 	for name, item := range map[string]*parser.Item{
 		"unique":   kaomsHeart(),
@@ -620,7 +594,7 @@ func TestRunNoRelaxedSearch(t *testing.T) {
 	} {
 		api := newFakeAPI(t)
 		api.prices = []trade.Price{div(5)}
-		api.relaxedPrices = repeat(9, div(2))
+		api.anyBasePrices = repeat(9, div(2))
 		Run(context.Background(), item, opts(), api.deps(t, t.TempDir()), nil)
 		if got := strings.Join(api.searches, ","); got != "strict/securable" {
 			t.Errorf("%s: searches = %s", name, got)
@@ -631,17 +605,17 @@ func TestRunNoRelaxedSearch(t *testing.T) {
 func TestRunStacksPricedPerUnit(t *testing.T) {
 	api := newFakeAPI(t)
 	// A stackable without an exchange id is priced by trade search.
-	api.prices = []trade.Price{ex(100), ex(30), ex(10), ex(55)}
+	api.prices = []trade.Price{ex(100), ex(30), ex(10), ex(45)}
 	api.stacks = []int{10, 3, 0, 5}
 	item := currency("Unlisted Shard")
 	item.StackSize = 7
 	res := Run(context.Background(), item, opts(), api.deps(t, t.TempDir()), nil)
-	if s := res.Sources[0]; s.Source != SourceTrade || s.Listings != 4 {
+	if s := res.Sources[0]; s.Source != SourceTrade || s.Listings != 3 {
 		t.Fatalf("trade source = %+v", s)
 	}
-	// Per unit: 10, 10, 10, 11 exalted.
-	if res.Headline.Unit != UnitExalted || !near(res.Headline.Value, 10) || !near(res.High.Value, 11) {
-		t.Errorf("headline = %v, high = %v; want 10 exalted per unit, high 11", res.Headline, res.High)
+	// Per unit: 9, 10, 10, 10 exalted; the cheaper 3 are used.
+	if res.Headline.Unit != UnitExalted || !near(res.Headline.Value, 10) || !near(res.Low.Value, 9) {
+		t.Errorf("headline = %v, low = %v; want 10 exalted per unit, low 9", res.Headline, res.Low)
 	}
 }
 
@@ -668,22 +642,24 @@ func TestRunReusesResultsForFiveMinutes(t *testing.T) {
 			t.Fatalf("run %d headline = %v", i, res.Headline)
 		}
 	}
-	if api.count("search") != 1 || api.count("fetch") != 1 {
-		t.Errorf("calls = %v, want one search and one fetch", api.calls)
+	// Two searches (exact, any base) and one fetch, the first run only.
+	if api.count("search") != 2 || api.count("fetch") != 1 {
+		t.Errorf("calls = %v, want two searches and one fetch", api.calls)
 	}
-	if files, _ := filepath.Glob(filepath.Join(dir, "results", "*.json")); len(files) != 1 {
+	if files, _ := filepath.Glob(filepath.Join(dir, "results", "*.json")); len(files) != 2 {
 		t.Errorf("result files = %v", files)
 	}
 }
 
 func TestRunUnmatchedModsWarn(t *testing.T) {
 	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(1)}
+	api.prices = repeat(3, div(1)) // the exact search prices: no thin-result warning
 	item := rareHelmet()
 	item.Mods = append(item.Mods, parser.Mod{Type: parser.ModExplicit, Text: "Something new in 1.0"})
 	res := Run(context.Background(), item, opts(), api.deps(t, t.TempDir()), nil)
-	if len(res.Warnings) != 1 || !strings.Contains(res.Warnings[0], `1 mod not matched`) || !strings.Contains(res.Warnings[0], "Something new") {
-		t.Errorf("warnings = %v", res.Warnings)
+	want := []string{`1 mod is not in the price: "Something new in 1.0".`}
+	if !slices.Equal(res.Warnings, want) || !slices.Equal(res.Cautions, want) || len(res.Diagnostics) != 0 {
+		t.Errorf("warnings = %q, cautions %q", res.Warnings, res.Cautions)
 	}
 }
 
@@ -701,9 +677,9 @@ func TestRunDivineOrb(t *testing.T) {
 		t.Fatalf("sources = %+v", res.Sources)
 	}
 	// The trade-site exchange stays as its own row. Recorded exalted→divine
-	// offers: 1,1 (bait),70,78,79,80,80,140,140,200,5555.
-	if ex := res.Sources[0]; ex.Estimate != (Amount{Value: 80, Unit: UnitExalted}) || !near(ex.Low.Value, 70) || !near(ex.High.Value, 5555) ||
-		ex.Listings != 9 || ex.Total != 11 || ex.Note != "2 bait listings ignored" {
+	// offers: 1,1 (bait),70,78,79,80,80,140,140,200,5555; the cheaper 5 of 9 used.
+	if ex := res.Sources[0]; ex.Estimate != (Amount{Value: 79, Unit: UnitExalted}) || !near(ex.Low.Value, 70) || !near(ex.High.Value, 80) ||
+		ex.Listings != 5 || ex.Total != 11 || ex.Note != "2 bait listings ignored" {
 		t.Errorf("exchange = %+v", ex)
 	}
 	if n := res.Sources[1]; n.Estimate != (Amount{Value: 68.14, Unit: UnitExalted}) || n.Confidence != ConfidenceHigh ||
@@ -728,8 +704,8 @@ func TestRunExaltedOrbInverted(t *testing.T) {
 		t.Errorf("String() = %q", got)
 	}
 	ex := res.Sources[0]
-	if ex.Source != SourceExchange || ex.Estimate.Unit != UnitDivine || !near(ex.Estimate.Value, 1.0/80) ||
-		!near(ex.Low.Value, 1.0/5555) || !near(ex.High.Value, 1.0/70) {
+	if ex.Source != SourceExchange || ex.Estimate.Unit != UnitDivine || !near(ex.Estimate.Value, 1.0/79) ||
+		!near(ex.Low.Value, 1.0/80) || !near(ex.High.Value, 1.0/70) {
 		t.Errorf("exchange = %+v", ex)
 	}
 	if ex.Note != "2 bait listings ignored" {
@@ -754,8 +730,8 @@ func TestRunUniqueFallsBackToNinja(t *testing.T) {
 	// With enough listings the trade estimate leads.
 	api.prices = []trade.Price{div(45), div(46), div(47), div(48)}
 	res = Run(context.Background(), item, opts(), api.deps(t, t.TempDir()), nil)
-	if res.Headline != (Amount{Value: 46.5, Unit: UnitDivine}) || res.Confidence != ConfidenceMedium || res.Listings != 4 || res.HeadlineSource != SourceTrade {
-		t.Errorf("headline = %v (%s), want trade 46.5 divine", res.Headline, res.Confidence)
+	if res.Headline != (Amount{Value: 46, Unit: UnitDivine}) || res.Confidence != ConfidenceMedium || res.Listings != 3 || res.HeadlineSource != SourceTrade {
+		t.Errorf("headline = %v (%s), want trade 46 divine", res.Headline, res.Confidence)
 	}
 }
 
@@ -784,8 +760,8 @@ func TestRunExchangeHeadlineWithoutThirdParty(t *testing.T) {
 	o := opts()
 	o.DisableNinja, o.DisableScout = true, true
 	res := Run(context.Background(), currency("Divine Orb"), o, api.deps(t, t.TempDir()), nil)
-	if res.Headline != (Amount{Value: 80, Unit: UnitExalted}) || res.Confidence != ConfidenceHigh || res.Listings != 9 || res.HeadlineSource != SourceExchange {
-		t.Errorf("headline = %v (%s, %d listings), want the exchange's 80 exalted", res.Headline, res.Confidence, res.Listings)
+	if res.Headline != (Amount{Value: 79, Unit: UnitExalted}) || res.Confidence != ConfidenceMedium || res.Listings != 5 || res.HeadlineSource != SourceExchange {
+		t.Errorf("headline = %v (%s, %d listings), want the exchange's 79 exalted", res.Headline, res.Confidence, res.Listings)
 	}
 }
 
@@ -803,7 +779,7 @@ func TestRunRateLimitedFailsFast(t *testing.T) {
 	api.prices = []trade.Price{div(1)}
 	dir := t.TempDir()
 	// Another pricerth process got a 429 a moment ago.
-	trade.NewLimiter(dir, nil).Observe(trade.PolicySearch, http.Header{"Retry-After": {"120"}}, http.StatusTooManyRequests)
+	trade.NewLimiter(dir, nil).Observe(trade.Ticket{Policy: trade.PolicySearch}, http.Header{"Retry-After": {"120"}}, http.StatusTooManyRequests)
 
 	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, dir), nil)
 	if api.count("search") != 0 {
@@ -837,7 +813,7 @@ func TestRunRatesFromExchange(t *testing.T) {
 	o := opts()
 	o.DisableNinja, o.DisableScout = true, true
 	res := Run(context.Background(), rareHelmet(), o, api.deps(t, t.TempDir()), nil)
-	if res.Rates.Source != SourceExchange || res.Rates.ExaltedPerDivine != 80 {
+	if res.Rates.Source != SourceExchange || res.Rates.ExaltedPerDivine != 79 {
 		t.Fatalf("rates = %+v", res.Rates)
 	}
 	// 40 exalted = 0.5 divine → shown in exalted.
@@ -991,7 +967,8 @@ func TestRunMostlyListedInChaos(t *testing.T) {
 	api.prices = []trade.Price{c(8), c(8), c(9), c(10), ex(8), ex(9)}
 	item := &parser.Item{Class: "Body Armours", Rarity: parser.RarityUnique, Name: "Kaom's Heart", BaseType: "Conqueror Plate", ItemLevel: 80}
 	res := Run(context.Background(), item, opts(), api.deps(t, t.TempDir()), nil)
-	if s := res.Sources[0]; s.Source != SourceTrade || !strings.HasSuffix(s.Note, "mostly listed at 8–10 Chaos Orb") || res.Headline.Unit != UnitExalted {
+	// 4 kept (the exalted ones are bait): the cheaper 3 are the window.
+	if s := res.Sources[0]; s.Source != SourceTrade || !strings.HasSuffix(s.Note, "mostly listed at 8–9 Chaos Orb") || res.Headline.Unit != UnitExalted {
 		t.Errorf("headline %v, trade source = %+v", res.Headline, s)
 	}
 }
@@ -1004,7 +981,7 @@ func TestRunExchangeMostlyListedNote(t *testing.T) {
 	o.DisableNinja, o.DisableScout = true, true
 	res := Run(context.Background(), currency("Ancient Trinket"), o, api.deps(t, t.TempDir()), nil)
 	ex := res.Sources[0]
-	if ex.Source != SourceExchange || ex.Estimate.Unit != UnitDivine || ex.Note != "mostly listed at 150–170 Exalted Orb" {
+	if ex.Source != SourceExchange || ex.Estimate.Unit != UnitDivine || ex.Note != "mostly listed at 150–160 Exalted Orb" {
 		t.Fatalf("exchange = %+v", ex)
 	}
 	if res.Headline != ex.Estimate || res.Confidence != ConfidenceMedium {
@@ -1023,7 +1000,7 @@ func TestRunExchangeMostlyListedNote(t *testing.T) {
 func limitExchange(t *testing.T, dir string) {
 	t.Helper()
 	// Another pricerth process got a 429 from the exchange a moment ago.
-	trade.NewLimiter(dir, nil).Observe(trade.PolicyExchange, http.Header{"Retry-After": {"120"}}, http.StatusTooManyRequests)
+	trade.NewLimiter(dir, nil).Observe(trade.Ticket{Policy: trade.PolicyExchange}, http.Header{"Retry-After": {"120"}}, http.StatusTooManyRequests)
 }
 
 // poe.ninja leads the headline for currency, so the bulk-exchange row is
@@ -1058,7 +1035,7 @@ func TestRunExchangeCachedWhenRateLimited(t *testing.T) {
 	Run(context.Background(), currency("Divine Orb"), opts(), api.deps(t, dir), nil)
 	limitExchange(t, dir)
 	res := Run(context.Background(), currency("Divine Orb"), opts(), api.deps(t, dir), nil)
-	if ex := res.Sources[0]; ex.Source != SourceExchange || ex.Estimate != (Amount{Value: 80, Unit: UnitExalted}) || ex.Note == exchangeSkippedNote {
+	if ex := res.Sources[0]; ex.Source != SourceExchange || ex.Estimate != (Amount{Value: 79, Unit: UnitExalted}) || ex.Note == exchangeSkippedNote {
 		t.Errorf("exchange row = %+v", ex)
 	}
 	if api.count("exchange") != 1 {
@@ -1082,7 +1059,7 @@ func TestRunExchangeKeptWithoutThirdParty(t *testing.T) {
 	}
 	// Not rate limited: it prices the item.
 	res = Run(context.Background(), currency("Divine Orb"), o, api.deps(t, t.TempDir()), nil)
-	if res.HeadlineSource != SourceExchange || res.Headline != (Amount{Value: 80, Unit: UnitExalted}) {
+	if res.HeadlineSource != SourceExchange || res.Headline != (Amount{Value: 79, Unit: UnitExalted}) {
 		t.Errorf("headline = %v from %q, want the exchange's", res.Headline, res.HeadlineSource)
 	}
 }
@@ -1103,11 +1080,12 @@ func statsCache(t *testing.T, dir string) {
 }
 
 // A caller whose stat load failed passes the empty index: Run does not load
-// the stat data again, and does not list every mod as unmatched (the caller
-// warns once that stat data is missing).
+// the stat data again, and does not list every mod as unmatched: one
+// caution says that no mod is in the price (the caller adds the error as a
+// diagnostic).
 func TestRunEmptyStatsIndexIsNotReloaded(t *testing.T) {
 	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(1)}
+	api.prices = repeat(3, div(1)) // the exact search prices: no thin-result warning
 	dir := t.TempDir()
 	statsCache(t, dir) // a reload would find this and match the rarity mod
 	deps := api.deps(t, dir)
@@ -1116,8 +1094,8 @@ func TestRunEmptyStatsIndexIsNotReloaded(t *testing.T) {
 	if strings.Contains(string(api.searchBody), "stat_3917489142") {
 		t.Errorf("stat data was loaded again: %s", api.searchBody)
 	}
-	if len(res.Warnings) != 0 {
-		t.Errorf("warnings = %q, want none from Run", res.Warnings)
+	if want := []string{noModDataCaution}; !slices.Equal(res.Warnings, want) {
+		t.Errorf("warnings = %q, want %q", res.Warnings, want)
 	}
 	if res.Headline != (Amount{Value: 1, Unit: UnitDivine}) {
 		t.Errorf("headline = %v", res.Headline)
@@ -1222,30 +1200,32 @@ func TestRunTradeEntries(t *testing.T) {
 		}
 		prev = e.Divine
 	}
-	if last := es[13]; last.Status != ListingUnpriced || last.Divine != 0 || last.Currency != "mystery" || last.Seller != "n" {
+	// Sellers are keys, not names; "bob" and "BOB" are one seller.
+	if last := es[13]; last.Status != ListingUnpriced || last.Divine != 0 || last.Currency != "mystery" || last.Seller != trade.SellerKey("n") {
 		t.Errorf("last = %+v", last)
 	}
-	want := map[string]ListingStatus{"c": ListingBait, "BOB": ListingDuplicate, "bob": ListingUsed}
+	want := map[string]ListingStatus{"id02": ListingBait, "id03": ListingDuplicate, "id01": ListingUsed} // c, BOB, bob
 	for _, e := range es {
-		if w, ok := want[e.Seller]; ok && e.Status != w {
-			t.Errorf("%s status = %s, want %s", e.Seller, e.Status, w)
+		if w, ok := want[e.ID]; ok && (e.Status != w || e.Seller != trade.SellerKey("bob") && e.ID != "id02") {
+			t.Errorf("%s status = %s, want %s (seller %s)", e.ID, e.Status, w, e.Seller)
 		}
 	}
-	// 14 listings: bait, duplicate and unpriced dropped, 10 used, 1 above.
+	// 14 listings: bait, duplicate and unpriced dropped; of the 11 kept the
+	// cheaper 6 are used, 5 above.
 	count := map[ListingStatus]int{}
 	for _, e := range es {
 		count[e.Status]++
 	}
-	if count[ListingUsed] != 10 || count[ListingAbove] != 1 || count[ListingBait] != 1 || count[ListingDuplicate] != 1 || count[ListingUnpriced] != 1 {
+	if count[ListingUsed] != 6 || count[ListingAbove] != 5 || count[ListingBait] != 1 || count[ListingDuplicate] != 1 || count[ListingUnpriced] != 1 {
 		t.Errorf("status counts = %v", count)
 	}
 	first := es[0]
-	if first.Seller != "c" || first.Amount != 0.5 || first.Currency != "divine" || first.CurrencyName != "Divine Orb" || first.Divine != 0.5 {
+	if first.Seller != trade.SellerKey("c") || first.Amount != 0.5 || first.Currency != "divine" || first.CurrencyName != "Divine Orb" || first.Divine != 0.5 {
 		t.Errorf("first = %+v", first)
 	}
 	// "a" (5 divine) is the listing with the index time and the stack of 2: per unit.
 	for _, e := range es {
-		if e.Seller == "a" {
+		if e.Seller == trade.SellerKey("a") {
 			if e.Stack != 2 || !e.Indexed.Equal(time.Date(2026, 12, 13, 10, 30, 0, 0, time.UTC)) || !near(e.Amount, 2.5) || !near(e.Divine, 2.5) {
 				t.Errorf("a = %+v", e)
 			}
@@ -1264,8 +1244,13 @@ func TestRunEntriesWithoutRates(t *testing.T) {
 	if len(es) != 5 {
 		t.Fatalf("entries = %+v", es)
 	}
+	// 4 kept in exalted: the cheaper 3 are used.
 	for i, wantAmount := range []float64{10, 20, 30, 40} {
-		if es[i].Amount != wantAmount || es[i].Currency != "exalted" || es[i].Divine != 0 || es[i].Status != ListingUsed {
+		wantStatus := ListingUsed
+		if i == 3 {
+			wantStatus = ListingAbove
+		}
+		if es[i].Amount != wantAmount || es[i].Currency != "exalted" || es[i].Divine != 0 || es[i].Status != wantStatus {
 			t.Errorf("entry %d = %+v", i, es[i])
 		}
 	}
@@ -1281,9 +1266,14 @@ func TestRunExchangeEntries(t *testing.T) {
 	if len(es) != 4 {
 		t.Fatalf("entries = %+v", es)
 	}
+	// 4 offers: the cheaper 3 are used.
 	for i, e := range es {
+		wantStatus := ListingUsed
+		if i == 3 {
+			wantStatus = ListingAbove
+		}
 		if e.Amount != []float64{150, 155, 160, 170}[i] || e.Currency != "exalted" || e.CurrencyName != "Exalted Orb" ||
-			e.Stock != 10 || e.Seller == "" || e.Status != ListingUsed || !near(e.Divine, e.Amount/68.14) {
+			e.Stock != 10 || e.Seller == "" || e.Status != wantStatus || !near(e.Divine, e.Amount/68.14) {
 			t.Errorf("entry %d = %+v", i, e)
 		}
 		if !e.Indexed.Equal(time.Date(2026, 12, 13, 0, 0, 0, 0, time.UTC)) {
@@ -1340,7 +1330,9 @@ func TestRunEntriesSurviveCache(t *testing.T) {
 
 func TestRunWideSpreadLowersConfidence(t *testing.T) {
 	api := newFakeAPI(t)
-	api.prices = []trade.Price{div(1.6), div(2), div(3), div(4), div(5), div(6), div(7), div(9)}
+	// 16 listings: the cheaper 8 (2.1 … 6) are the window, Q3 / Q1 ≈ 2.5.
+	api.prices = []trade.Price{div(2.1), div(2.2), div(2.3), div(4), div(5), div(5.5), div(6), div(6),
+		div(6), div(6), div(6), div(6), div(6), div(6), div(6), div(6)}
 	res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
 	s := res.Sources[0]
 	if s.Listings != 8 || s.Confidence != ConfidenceMedium || res.Confidence != ConfidenceMedium {
@@ -1351,7 +1343,8 @@ func TestRunWideSpreadLowersConfidence(t *testing.T) {
 	}
 	// Tight prices keep high confidence.
 	api = newFakeAPI(t)
-	api.prices = []trade.Price{div(4), div(4.2), div(4.4), div(4.6), div(5), div(5), div(5.2), div(5.4)}
+	api.prices = []trade.Price{div(4), div(4.1), div(4.2), div(4.3), div(4.4), div(4.5), div(4.6), div(4.7),
+		div(4.8), div(4.9), div(5), div(5.1), div(5.2), div(5.3), div(5.4), div(5.5)}
 	res = Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
 	if s := res.Sources[0]; s.Confidence != ConfidenceHigh || strings.Contains(s.Note, "vary") {
 		t.Errorf("tight: %s %q", s.Confidence, s.Note)
@@ -1450,11 +1443,16 @@ func TestTradeSourceIncomparableExcluded(t *testing.T) {
 			t.Errorf("entry %d status %s", i, e.Status)
 		}
 	}
-	if got[ListingIncomparable] != 2 || got[ListingUsed] != 3 || s.Listings != 3 {
+	if got[ListingIncomparable] != 2 || got[ListingUsed] != 3 || s.Listings != 1 {
 		t.Errorf("statuses = %v, listings %d", got, s.Listings)
 	}
-	if res.Headline != (Amount{Value: 4, Unit: UnitDivine}) {
-		t.Errorf("headline = %v, want the median of the comparable listings (4 divine)", res.Headline)
+	// Priced from the comparable listings only: each lacks the user's
+	// rarity and resistance (D 2.2, P 0.8), so the cheapest of them (3
+	// divine) is moved up by its 1.4 net units at the default slope of 1,
+	// bounded by MaxCorrection: 3 × 10^0.3 (estimator spec 8.5).
+	if want := 3 * math.Pow(10, MaxCorrection); res.Basis != BasisAbove || res.Headline.Unit != UnitDivine || math.Abs(res.Headline.Value-want) > 1e-9 ||
+		res.Listings != 1 || len(res.Compared) != 5 {
+		t.Errorf("headline = %v (want %.4f), basis %q, listings %d, compared %d", res.Headline, want, res.Basis, res.Listings, len(res.Compared))
 	}
 }
 
@@ -1527,4 +1525,91 @@ func TestRunListingRolesFollowCurrentRules(t *testing.T) {
 	if first.Sources[0].Entries[0].Item.Mods[0].Role != modvalue.Trash {
 		t.Error("cached summary mutated")
 	}
+}
+
+// Spec 7.5: one 5–10 s rate-limit wait plus a few searches fit in the
+// default budget.
+func TestDefaultTimeout(t *testing.T) {
+	if defaultTimeout != 25*time.Second {
+		t.Errorf("default timeout = %v, want 25s", defaultTimeout)
+	}
+}
+
+// The trade site down for maintenance (an HTML page with 405 for a search,
+// 503 for the exchange): the trade source fails with the maintenance note
+// and an errors.As-able *trade.MaintenanceError, the ladder sends nothing
+// more, and the other sources still price what they can.
+func TestRunMaintenance(t *testing.T) {
+	api := newFakeAPI(t)
+	api.searchErr, api.exchangeErr, api.errHTML = http.StatusMethodNotAllowed, http.StatusServiceUnavailable, true
+	item := &parser.Item{Class: "Two Hand Maces", Rarity: parser.RarityUnique, Name: "Tidebreaker", BaseType: "Runeforged Pointed Maul", ItemLevel: 80}
+	res := Run(context.Background(), item, opts(), api.deps(t, t.TempDir()), nil)
+	var me *trade.MaintenanceError
+	if s := res.Sources[0]; s.Source != SourceTrade || !errors.As(s.Err, &me) || s.Note != maintenanceNote ||
+		maintenanceNote != "the trade site is down for maintenance" || strings.Contains(s.Err.Error(), "<html") {
+		t.Errorf("trade source %+v", s)
+	}
+	if res.Headline != (Amount{Value: 50, Unit: UnitDivine}) || res.HeadlineSource != SourceNinja {
+		t.Errorf("headline %v from %q, want poe.ninja's 50 divine", res.Headline, res.HeadlineSource)
+	}
+
+	// A rare: no other source; the exact search is the only one sent.
+	res = Run(context.Background(), rareHelmet(), opts(), api.deps(t, t.TempDir()), nil)
+	if s := res.Sources[0]; !errors.As(s.Err, &me) || s.Note != maintenanceNote || api.count("search") != 2 {
+		t.Errorf("rare: source %+v, %d searches", s, api.count("search"))
+	}
+}
+
+// Maintenance in the middle of the ladder ends it: no search after the one
+// that met it.
+func TestRunMaintenanceEndsLadder(t *testing.T) {
+	item, m := ladderHelmet(t, "dmg:1", "spell:2", "cast:3", "fire:4")
+	ls := newLadderSetup(t, map[string]searchAnswer{
+		ring4Exact: n(1, div(5)),
+		ring4Near:  {status: http.StatusServiceUnavailable, html: true},
+	})
+	_, s, _ := ls.run(t, context.Background(), item, m)
+	if q := ls.queries(); !slices.Equal(q, []string{ring4Exact, ring4Near}) {
+		t.Errorf("searches = %q", q)
+	}
+	if !strings.Contains(s.Note, "closer search: "+maintenanceNote) || s.Err != nil || s.Estimate != (Amount{Value: 5, Unit: UnitDivine}) {
+		t.Errorf("source %+v", s)
+	}
+	if len(s.Tried) != 2 || s.Tried[1] != "near: failed: "+maintenanceNote {
+		t.Errorf("tried = %q", s.Tried)
+	}
+}
+
+// No account name is kept: the result cache holds the sellers' keys, and
+// the one-listing-per-seller rule still holds when the listings come from
+// the cache. Result files of older versions (with names) are dropped.
+func TestRunSellerKeyCached(t *testing.T) {
+	api := newFakeAPI(t)
+	api.prices = []trade.Price{div(1), div(2), div(3), div(4)}
+	api.sellers = []string{"Seller_One#1234", "seller_one#1234", "Seller_Two#99", "Seller_Three#7"}
+	dir := t.TempDir()
+	old := filepath.Join(dir, "results", "0123456789abcdef0123456789abcdef.json")
+	os.MkdirAll(filepath.Dir(old), 0o755)
+	os.WriteFile(old, []byte(`{"listings":[{"a":1,"c":"divine","s":"Seller_Old#1"}]}`), 0o644)
+	for run := range 2 {
+		res := Run(context.Background(), rareHelmet(), opts(), api.deps(t, dir), nil)
+		s := res.Sources[0]
+		if s.Listings != 3 || s.Entries[1].Status != ListingDuplicate || s.Entries[0].Seller != trade.SellerKey("Seller_One#1234") {
+			t.Errorf("run %d: %d used, entries %+v", run+1, s.Listings, s.Entries)
+		}
+	}
+	if api.count("fetch") != 1 {
+		t.Fatalf("%d fetches, want the second run from the cache", api.count("fetch"))
+	}
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Errorf("old result file kept: %v", err)
+	}
+	filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			if b, _ := os.ReadFile(path); bytes.Contains(bytes.ToLower(b), []byte("seller_")) {
+				t.Errorf("%s holds an account name: %s", path, b)
+			}
+		}
+		return nil
+	})
 }

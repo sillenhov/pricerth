@@ -6,8 +6,14 @@
     "type": "Sapphire Ring",
     "stats": [
       {
-        "type": "count",
+        "type": "and",
         "filters": [
+          {
+            "id": "explicit.stat_3372524247",
+            "value": {
+              "min": 8
+            }
+          },
           {
             "id": "explicit.stat_2144192055",
             "value": {
@@ -21,21 +27,12 @@
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
-            "value": {
-              "min": 33
-            }
-          },
-          {
-            "id": "pseudo.pseudo_total_strength",
+            "id": "explicit.stat_4080418644",
             "value": {
               "min": 5
             }
           }
-        ],
-        "value": {
-          "min": 3
-        }
+        ]
       }
     ],
     "filters": {

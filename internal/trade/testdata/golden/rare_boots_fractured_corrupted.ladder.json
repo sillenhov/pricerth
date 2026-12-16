@@ -1,0 +1,370 @@
+{
+  "stats": [
+    {
+      "Label": "+120% total Elemental Resistance",
+      "Valuable": false,
+      "Tier": 2,
+      "Minor": false,
+      "Units": 2.4
+    },
+    {
+      "Label": "+130 total maximum Life",
+      "Valuable": false,
+      "Tier": 4,
+      "Minor": false,
+      "Units": 0.55
+    }
+  ],
+  "near": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_increased_movement_speed",
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 96
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 104
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 51
+              },
+              "ev": {
+                "min": 150
+              },
+              "ward": {
+                "min": 24
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "true"
+              },
+              "fractured_item": {
+                "option": "true"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              },
+              "twice_corrupted": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "near",
+    "Kept": [
+      "+120% total Elemental Resistance",
+      "+130 total maximum Life"
+    ],
+    "Dropped": null
+  },
+  "top2": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_increased_movement_speed",
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 108
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 117
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 58
+              },
+              "ev": {
+                "min": 168
+              },
+              "ward": {
+                "min": 27
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "true"
+              },
+              "fractured_item": {
+                "option": "true"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              },
+              "twice_corrupted": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+120% total Elemental Resistance",
+      "+130 total maximum Life"
+    ],
+    "Dropped": null
+  },
+  "all": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_increased_movement_speed",
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 108
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 117
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 58
+              },
+              "ev": {
+                "min": 168
+              },
+              "ward": {
+                "min": 27
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "true"
+              },
+              "fractured_item": {
+                "option": "true"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              },
+              "twice_corrupted": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "base",
+    "Kept": [
+      "+120% total Elemental Resistance",
+      "+130 total maximum Life"
+    ],
+    "Dropped": null
+  },
+  "loose": {
+    "Search": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_increased_movement_speed",
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 96
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "equipment_filters": {
+            "disabled": false,
+            "filters": {
+              "es": {
+                "min": 51
+              },
+              "ev": {
+                "min": 150
+              },
+              "ward": {
+                "min": 24
+              }
+            }
+          },
+          "misc_filters": {
+            "disabled": false,
+            "filters": {
+              "corrupted": {
+                "option": "true"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              },
+              "twice_corrupted": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "disabled": false,
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "Kind": "loose",
+    "Kept": [
+      "+120% total Elemental Resistance"
+    ],
+    "Dropped": [
+      "+130 total maximum Life"
+    ]
+  }
+}

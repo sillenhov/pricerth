@@ -3,45 +3,50 @@
     "status": {
       "option": "securable"
     },
+    "type": "Fanatic Bow",
     "stats": [
       {
         "type": "and",
         "filters": [
           {
-            "id": "pseudo.pseudo_total_life",
+            "id": "explicit.stat_3035140377",
             "value": {
-              "min": 88
+              "min": 2
             }
           },
           {
-            "id": "pseudo.pseudo_total_elemental_resistance",
+            "id": "explicit.stat_821021828",
             "value": {
-              "min": 102
+              "min": 5
+            }
+          },
+          {
+            "id": "explicit.stat_666077204",
+            "value": {
+              "min": 11
+            }
+          },
+          {
+            "id": "explicit.stat_691932474",
+            "value": {
+              "min": 137
             }
           }
         ]
-      },
-      {
-        "type": "count",
-        "filters": [
-          {
-            "id": "pseudo.pseudo_total_chaos_resistance",
-            "value": {
-              "min": 27
-            }
-          }
-        ],
-        "value": {
-          "min": 1
-        }
       }
     ],
     "filters": {
       "equipment_filters": {
         "disabled": false,
         "filters": {
-          "es": {
-            "min": 250
+          "aps": {
+            "min": 1.28
+          },
+          "dps": {
+            "min": 484.5
+          },
+          "pdps": {
+            "min": 314
           }
         }
       },
@@ -63,7 +68,7 @@
         "disabled": false,
         "filters": {
           "category": {
-            "option": "armour.chest"
+            "option": "weapon.bow"
           },
           "ilvl": {
             "min": 75
