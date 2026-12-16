@@ -1,0 +1,19 @@
+Item Class: Wands
+Rarity: Rare
+Blood Charm
+Dueling Wand
+--------
+Requires: Level 64, 108 Int
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Flamebound" (Tier: 1) }
+Gain 29(28-30)% of Damage as Extra Fire Damage
+{ Prefix Modifier "Frostbitten" (Tier: 2) }
++3 to Level of all Cold Spell Skills
+{ Suffix Modifier "of Finesse" (Tier: 1) }
+28(28-30)% increased Cast Speed
+{ Suffix Modifier "of the Philosopher" (Tier: 4) }
++21(21-24) to Intelligence
+{ Suffix Modifier "of the Hyperboreal" (Tier: 2) }
+65(61-70)% increased Freeze Buildup

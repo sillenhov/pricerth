@@ -1,0 +1,22 @@
+Item Class: Rings
+Rarity: Rare
+Rift Eye
+Pearl Ring
+--------
+Requires: Level 48
+--------
+Item Level: 70
+--------
+{ Implicit Modifier }
+10(7-10)% increased Cast Speed
+--------
+{ Prefix Modifier "Robust" (Tier: 3) }
++85(80-99) to maximum Life
+{ Prefix Modifier "Teal" (Tier: 9) }
++46(35-54) to maximum Mana
+{ Suffix Modifier "of the Lion" (Tier: 5) }
++17(17-20) to Strength
+{ Suffix Modifier "of Variegation" (Tier: 2) }
++13(12-14)% to all Elemental Resistances
+{ Crafted Suffix Modifier "of the Polar Bear" (Tier: 3) }
++32(31-35)% to Cold Resistance

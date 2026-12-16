@@ -1,0 +1,24 @@
+Item Class: Rings
+Rarity: Rare
+Skull Whorl
+Topaz Ring
+--------
+Requires: Level 60
+--------
+Item Level: 75
+--------
+{ Implicit Modifier — Elemental, Lightning, Resistance }
++23(20-30)% to Lightning Resistance
+--------
+{ Prefix Modifier "Electrocuting" (Tier: 1) — Damage, Elemental, Lightning, Attack }
+Adds 3(1-4) to 66(60-71) Lightning damage to Attacks
+{ Prefix Modifier "Blue" (Tier: 2) — Mana }
++158(150-164) to maximum Mana
+{ Prefix Modifier "Collector's" (Tier: 2) }
+14(12-15)% increased Rarity of Items found
+{ Suffix Modifier "of the Thunderhead" (Tier: 5) — Elemental, Lightning, Resistance }
++24(21-25)% to Lightning Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) — Elemental, Cold, Resistance }
++36(36-40)% to Cold Resistance
+{ Desecrated Suffix Modifier "of Raiding" (Tier: 2) }
+13(11-14)% increased Rarity of Items found

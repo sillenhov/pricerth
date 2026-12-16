@@ -1,0 +1,26 @@
+Best next step: Exalted Orb with Omen of Dextral Exaltation.
+Activate Omen of Dextral Exaltation, then use Exalted Orb.
+  Cost  0.07 div
+  Exalted Orb 0.01 div and Omen of Dextral Exaltation 0.06 div.
+  Worth now  0.35 div
+  Worth after, on average  0.47 div
+  Estimated profit  +0.05 div
+  Chance of a profit  34%
+  Chance it ends worth less  41%
+  Chance of a modifier buyers ignore  30%
+  One result in twenty is worth at least  1.1 div
+  Most likely gain: +(16–30)% to Fire Resistance, 5%, then worth about 0.9 div.
+  66 outcomes from 16 modifiers.
+Also profitable on average  Average net
+  Chaos Orb with Omen of Whittling  +0.02 div
+Could not be valued  Status
+  Preserved Collarbone  rough odds
+Loses on average  Average net
+  Swift Alloy  −0.05 div
+  Orb of Annulment  −0.08 div
+  Divine Orb  −0.64 div
+Cannot be used on this item  Reason
+  Perfect Exalted Orb  item level too low
+  Reforge  no cheap target
+Profit is the average worth after a step, minus the worth now and the step's cost. Values are this item's price, scaled by what its modifiers are worth after the craft.
+Odds from POE2 How To Craft, patch 1.0.0.

@@ -1,0 +1,24 @@
+Item Class: Belts
+Rarity: Rare
+Ghoul Harness
+Double Belt
+--------
+Requires: Level 56
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
+Has 1(1-2) Charm Slot
+{ Implicit Modifier }
+26(20-30)% increased Charm Charges gained
+--------
+{ Prefix Modifier "Lacquered" (Tier: 10) }
++14(12-22) to Armour
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++146(140-159) to maximum Life
+{ Suffix Modifier "of the Tempest" (Tier: 4) }
++28(26-30)% to Lightning Resistance
+{ Suffix Modifier "of the Harvest" (Tier: 2) }
+30(29-34)% increased Charm Charges gained
+{ Crafted Suffix Modifier "of the Polar Bear" (Tier: 3) }
++34(31-35)% to Cold Resistance

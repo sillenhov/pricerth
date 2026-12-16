@@ -1,0 +1,22 @@
+Item Class: Amulets
+Rarity: Rare
+Sorrow Rosary
+Solar Amulet
+--------
+Requires: Level 60
+--------
+Item Level: 79
+--------
+{ Implicit Modifier }
++12(10-15) to Spirit
+--------
+{ Prefix Modifier "Impregnable" (Tier: 1) }
+45(45-50)% increased Armour
+{ Prefix Modifier "Virile" (Tier: 2) }
++121(120-139) to maximum Life
+{ Fractured Suffix Modifier "of the Augur" (Tier: 5) }
++18(17-20) to Intelligence
+{ Suffix Modifier "of the Sharpshooter" (Tier: 1) }
++3 to Level of all Projectile Skills
+--------
+Fractured Item

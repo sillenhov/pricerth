@@ -1,0 +1,25 @@
+Item Class: Body Armours
+Rarity: Rare
+Hate Pelt
+Slipstrike Vest
+--------
+Evasion Rating: 1091 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Antelope's" (Tier: 1) }
++84(71-90) to Evasion Rating
+41(39-42)% increased Evasion Rating
+{ Prefix Modifier "Stag's" (Tier: 1) }
+40(39-42)% increased Evasion Rating
++45(42-49) to maximum Life
+{ Prefix Modifier "Rotund" (Tier: 7) }
++108(100-119) to maximum Life
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++28(26-30)% to Fire Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++36(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Corundum Skin" (Tier: 2) }
++224(207-253) to Stun Threshold

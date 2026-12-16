@@ -1,0 +1,13 @@
+Leave it as it is: no step makes a profit on average.
+Loses on average  Average net
+  Divine Orb  −0.31 div
+  Orb of Annulment with Omen of Light  −0.35 div
+  Perfect Essence of the Mind with Omen of Sinistral Crystallisation  −0.48 div
+  Chaos Orb with Omen of Dextral Erasure  −0.62 div
+Cannot be used on this item  Reason
+  Exalted Orb  no open slot
+  Desecration  already desecrated
+  Omen of Whittling  not confirmed here
+  Reforge  no cheap target
+Profit is the average worth after a step, minus the worth now and the step's cost. Values are this item's price, scaled by what its modifiers are worth after the craft.
+Odds from POE2 How To Craft, patch 1.0.0.
