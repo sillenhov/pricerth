@@ -12,6 +12,7 @@ import (
 )
 
 type marketView struct {
+	premiums            []price.Premium
 	res                 *price.Result
 	evidence            price.MarketEvidence
 	actions             []craft.CraftAction
@@ -27,7 +28,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	}
 	v := &vm.desk.market
 	if v.res != r {
-		*v = marketView{res: r, evidence: r.Evidence()}
+		*v = marketView{res: r, evidence: r.Evidence(), premiums: r.Premiums()}
 	}
 	e := v.evidence
 	left := []formRow{heading("What supports this estimate")}
@@ -60,6 +61,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	if s := r.Suggestions; s != nil {
 		left = append(left, heading("Suggested asking prices"), fact("Quick listing", vm.estimateText(s.Quick)), fact("Market estimate", vm.estimateText(s.Fair)), fact("Patient listing", vm.estimateText(s.Patient)))
 	}
+	left = append(left, vm.premiumRows(v.premiums)...)
 	if h := r.History; h != nil && h.Count > 0 {
 		left = append(left, heading("Earlier checks · "+plural(h.Count, "estimate", "estimates")), fact(h.At.Local().Format("2 Jan 15:04"), vm.estimateText(h.Previous)), fact("Previous range", vm.estimateText(h.Min)+" – "+vm.estimateText(h.Max)))
 	}
@@ -142,7 +144,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 func (vm *viewModel) potentialRows() ([]formRow, []formRow) {
 	d, s := &vm.desk.market, &vm.target
 	if d.res != vm.res || d.generation != s.generation {
-		*d = marketView{res: vm.res, evidence: vm.res.Evidence(), generation: s.generation}
+		*d = marketView{res: vm.res, evidence: vm.res.Evidence(), premiums: vm.res.Premiums(), generation: s.generation}
 	}
 	p := vm.plannerForItem()
 	l := []formRow{heading("What could one step be worth?"), hint("Choose a craft to compare it with selling now. Keep locks apply. This preview uses the existing market pool and representative rolls.")}
@@ -244,4 +246,60 @@ func (vm *viewModel) potentialRows() ([]formRow, []formRow) {
 		r = append(r, hint(o.Name), fact(targetOdds(o.Chance), vm.targetCost(o.Value)))
 	}
 	return l, r
+}
+
+func (vm *viewModel) premiumRows(premiums []price.Premium) []formRow {
+	r := vm.res
+	var rows []formRow
+	if len(premiums) > 0 {
+		var goals map[string]float64
+		if vm.sessions.store.Dir != "" {
+			goals = vm.characterView().profile.Goals
+		}
+		rows = append(rows, heading("Which features attract higher asks?"))
+		ordered := slices.Clone(premiums)
+		slices.SortStableFunc(ordered, func(a, b price.Premium) int {
+			if a.MatchesGoal(goals) == b.MatchesGoal(goals) {
+				return 0
+			}
+			if a.MatchesGoal(goals) {
+				return -1
+			}
+			return 1
+		})
+		for i, p := range ordered[:min(len(ordered), 3)] {
+			title := p.Label()
+			if p.MatchesGoal(goals) {
+				title += " · your goal"
+			}
+			match, control := "Both stats", "One stat"
+			if p.Base != "" {
+				match, control = "This base", "Other bases"
+			}
+			rows = append(rows, heading(title), fact(fmt.Sprintf("%s · %d sellers", match, p.Matched), vm.targetCost(p.Median)), fact(fmt.Sprintf("%s · %d sellers", control, p.Others), vm.targetCost(p.Typical)))
+			if i == 0 && r.Suggestions != nil && p.Low > r.Suggestions.Fair {
+				ask := min(p.Low, r.Suggestions.Patient)
+				if ask > r.Suggestions.Fair {
+					rows = append(rows, fact("Ask to try for this feature", vm.estimateText(ask)))
+				}
+			}
+		}
+		rows = append(rows, hint("Median asking prices from close items. Pairs use the same base with each stat at 90–115% of yours. Other differences can affect prices. Don’t add these premiums together."))
+	}
+	if vm.sessions.store.Dir != "" && r.Suggestions != nil && r.Basis == price.BasisSimilar && r.Mine != nil && (r.Mine.Rarity == "Magic" || r.Mine.Rarity == "Rare") {
+		if err := vm.loadLibrary(); err != nil {
+			return append(rows, warning(err.Error()))
+		}
+		c := vm.desk.projects.library.PersonalAsk(vm.leagueName(), r, time.Now())
+		rows = append(rows, heading("Based on your confirmed sales"))
+		switch {
+		case c.Ask > 0:
+			rows = append(rows, fact("Personal asking price", vm.estimateText(c.Ask)), hint(fmt.Sprintf("You received a median %.0f%% of the estimate on %d comparable sales in 30 days. Adjusted by at most 15%% within the market range.", 100*c.Ratio, c.Count)))
+		case c.Count >= 5:
+			rows = append(rows, hint("Your sales vary too widely for an adjustment."))
+		default:
+			rows = append(rows, hint(fmt.Sprintf("%d of 5 comparable sales in 30 days. Record completed trades in Projects → Sales.", c.Count)))
+		}
+	}
+	return rows
 }

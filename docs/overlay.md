@@ -291,8 +291,25 @@ Use **Sales** on the checked item to record the amount actually received
 in divine. Asking price and total cost are optional. Include the purchase
 price and materials in the cost. Blank means unknown. A zero cost means
 you obtained the item for free. When an estimate was available, the
-summary compares actual sales to estimates using the median ratio. Sales
-stay separate from future pricing.
+summary compares actual sales to estimates using the median ratio.
+
+**F3 → Evidence** shows a personal asking price when at least five
+sales in the last 30 days match the league, class, base, rarity,
+corruption state and approximate value (half to twice the current price).
+It uses the median received divided by the original estimate, with five
+neutral observations of weight, a 15% adjustment limit and the existing
+market range as hard limits. Wide variation blocks the adjustment.
+Older records without base information remain in Sales. The public
+market estimate stays independent of this local history.
+
+The same page compares strong pairs of stats on a single base and the
+checked base against alternatives. Each group needs at least three
+different sellers with close items. A median premium of at least 20%
+and separated middle halves are required. Pairs relevant to Character
+goals appear first. A feature-specific asking price uses the lower
+quartile of matched asks, capped at the patient price. Treat these as
+alternative listing strategies. Price differences alone cannot establish
+build popularity, a sale or which feature caused the difference.
 
 **Export league history** saves a JSON report in `projects/exports` under
 the configuration directory. It contains project names, steps, changes,

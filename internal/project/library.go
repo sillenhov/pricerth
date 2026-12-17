@@ -38,6 +38,8 @@ type Preset struct {
 
 type Sale struct {
 	Name, League, Class                string
+	Base, Rarity                       string
+	Corrupted                          bool
 	Estimated, Asking, Received, Spent float64
 	SpentKnown                         bool
 	At                                 time.Time
@@ -183,7 +185,7 @@ func (l Library) validate() error {
 		}
 	}
 	for _, s := range l.Sales {
-		if strings.TrimSpace(s.Name) == "" || !libraryLabel(s.Name) || !libraryLabel(s.Class) || !libraryLabel(s.League) ||
+		if strings.TrimSpace(s.Name) == "" || !libraryLabel(s.Name) || !libraryLabel(s.Class) || !libraryLabel(s.Base) || !libraryLabel(s.Rarity) || !libraryLabel(s.League) ||
 			!money(s.Estimated) || !money(s.Asking) || !money(s.Received) || s.Received == 0 || !money(s.Spent) {
 			return errors.New("invalid sale name or amount")
 		}

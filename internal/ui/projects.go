@@ -357,6 +357,9 @@ func (vm *viewModel) recordSale() {
 	}
 	sale.SpentKnown = d.paid != ""
 	if r := vm.res; r.BoundKind == price.BoundNone && r.Basis != price.BasisAbove && r.Basis != price.BasisBelow {
+		if r.Mine != nil {
+			sale.Base, sale.Rarity, sale.Corrupted = r.Mine.BaseType, r.Mine.Rarity, r.Mine.Corrupted
+		}
 		if n, ok := r.Rates.ToDivine(r.Headline); ok && n > 0 {
 			sale.Estimated = n
 		}
@@ -405,7 +408,7 @@ func (vm *viewModel) salesRows() ([]formRow, []formRow) {
 	if len(ratios) > 0 {
 		slices.Sort(ratios)
 		median := (ratios[len(ratios)/2] + ratios[(len(ratios)-1)/2]) / 2
-		left = append(left, heading("Your sales with price estimates"), fact("Median received vs estimate", fmt.Sprintf("%.0f%%", median*100)), hint(plural(len(ratios), "sale", "sales")+" · recorded sales do not change future estimates."))
+		left = append(left, heading("Your sales with price estimates"), fact("Median received vs estimate", fmt.Sprintf("%.0f%%", median*100)), hint(plural(len(ratios), "sale", "sales")+" · see Evidence for a personal ask after five comparable sales."))
 	}
 	return left, right
 }
@@ -414,15 +417,8 @@ func (vm *viewModel) projectRows() ([]formRow, []formRow) {
 	if vm.sessions.store.Dir == "" {
 		return []formRow{hint("Local projects are disabled in this preview.")}, nil
 	}
-	if !d.loaded {
-		lib, err := vm.sessions.store.LoadLibrary()
-		if err != nil {
-			return []formRow{warning(err.Error())}, nil
-		}
-		d.library, d.loaded = lib, true
-		if d.page == "" {
-			d.page = "Sessions"
-		}
+	if err := vm.loadLibrary(); err != nil {
+		return []formRow{warning(err.Error())}, nil
 	}
 	var tabs []formButton
 	for _, name := range []string{"Sessions", "Presets", "Sales"} {
@@ -445,4 +441,19 @@ func (vm *viewModel) projectRows() ([]formRow, []formRow) {
 		a, b = vm.projectList()
 	}
 	return append(left, a...), b
+}
+
+func (vm *viewModel) loadLibrary() error {
+	d := &vm.desk.projects
+	if !d.loaded {
+		lib, err := vm.sessions.store.LoadLibrary()
+		if err != nil {
+			return err
+		}
+		d.library, d.loaded = lib, true
+		if d.page == "" {
+			d.page = "Sessions"
+		}
+	}
+	return nil
 }
