@@ -100,3 +100,8 @@ applet: build
 [windows]
 applet: windows
     dist/windows-amd64/pricerth.exe hotkey
+
+# Click through the GTK workspace with synthetic prices on a private X display.
+[linux]
+desktop-check:
+    scripts/check-desktop.sh

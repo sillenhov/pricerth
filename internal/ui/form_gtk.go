@@ -55,10 +55,27 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			e.SetPlaceholderText(r.hint)
 			e.SetText(r.value)
 			page := o.deskPage
+			if r.label == "Search settings" && o.vm.desk.settings.focusSearch {
+				o.vm.desk.settings.focusSearch = false
+				o.restoreEntry = e
+			}
 			if o.editFocus[page] == r.label {
 				o.restoreEntry = e
 			}
 			e.ConnectChanged(func() { o.editFocus[page] = r.label })
+			if r.label == "Search settings" {
+				e.ConnectActivate(o.vm.openMatchedSetting)
+				// Finish the edit before replacing the focused entry.
+				e.ConnectChanged(func() {
+					q := e.Text()
+					o.vm.post(func() {
+						s := &o.vm.desk.settings
+						if s.tab == "Setup" && s.query == q && o.vm.renderPage() == "Display" {
+							o.vm.redraw()
+						}
+					})
+				})
+			}
 			if o.vm.desk.page == "Compare" && o.vm.desk.tree.trials != nil {
 				changed := wrapped("Inputs changed. Run again to update the results.", "target-warning")
 				changed.SetVisible(false)

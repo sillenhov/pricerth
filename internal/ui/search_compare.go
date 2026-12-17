@@ -99,6 +99,9 @@ func (vm *viewModel) filterRows() ([]formRow, []formRow) {
 	}
 	redraw := vm.redraw
 	left := []formRow{heading("Choose comparable items"), hint("Require keeps the base or minimum roll. Weight changes how much a difference matters.")}
+	if vm.practice {
+		left[1] = hint("Choose Require to keep only helmets with 37% Lightning Resistance or more. Preview the two remaining offers.")
+	}
 	if s.pending {
 		left = append(left, callout("Checking your draft…"))
 	}
@@ -187,7 +190,7 @@ func (vm *viewModel) filterRows() ([]formRow, []formRow) {
 		if vm.sessions.store.Dir != "" {
 			right = append(right, buttons(button("Save draft as preset…", func() { vm.desk.projects.page = "Presets"; vm.goPanel("Projects") })))
 		}
-		if vm.res != nil && !s.dirty() && vm.res.OfferRule() != nil {
+		if !vm.practice && vm.res != nil && !s.dirty() && vm.res.OfferRule() != nil {
 			right = append(right, buttons(button("Watch this search…", func() { vm.desk.watches.gear = true; vm.goPanel("Watch") })))
 		}
 	}

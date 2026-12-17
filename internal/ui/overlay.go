@@ -182,6 +182,37 @@ func (o *overlay) run(start func()) {
 	o.closed.Store(true)
 }
 
+func displayArea(x, y int) (rect, bool) {
+	display := gdk.DisplayGetDefault()
+	if display == nil {
+		return rect{}, false
+	}
+	list := display.Monitors()
+	var first rect
+	for i := uint(0); i < list.NItems(); i++ {
+		obj := list.Item(i)
+		if obj == nil {
+			continue
+		}
+		m, ok := obj.Cast().(*gdk.Monitor)
+		if !ok {
+			continue
+		}
+		g := m.Geometry()
+		area := rect{g.X(), g.Y(), g.Width(), g.Height()}
+		if area.W <= 0 || area.H <= 0 {
+			continue
+		}
+		if area.contains(x, y) {
+			return area, true
+		}
+		if first.W == 0 {
+			first = area
+		}
+	}
+	return first, first.W != 0
+}
+
 // consume forwards updates and the final result to the main loop, in order.
 func (o *overlay) consume(updates <-chan price.Update, final <-chan *price.Result) {
 	for updates != nil || final != nil {
@@ -458,6 +489,7 @@ func (o *overlay) build() {
 	w.AddController(palette)
 	keys.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
 		if o.vm.home && keyval == gdk.KEY_Escape && state&chordMods == 0 {
+			o.vm.cancelKeyTest()
 			o.window.SetVisible(false)
 			return true
 		}
@@ -550,6 +582,11 @@ func (o *overlay) build() {
 		}
 	}
 
+	// Desktop sessions without compositor geometry still need a limit in
+	// logical pixels, especially with larger text and scaled displays.
+	if !o.place.haveArea && o.opts.DemoPNG == "" {
+		o.place.area, o.place.haveArea = displayArea(o.place.anchorX, o.place.anchorY)
+	}
 	o.motion = o.opts.DemoPNG == "" && animationsEnabled()
 	if o.vm.Done && o.opts.StartDetails && o.vm.togglePanel(panelDetails) {
 		// ShowError: no final result will come to open it (cmd/uidemo).

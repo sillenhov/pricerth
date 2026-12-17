@@ -28,6 +28,12 @@ func TestAttentionRestoreFiltersOnSavedItemOnly(t *testing.T) {
 		t.Fatal(opened)
 	}
 	vm.desk.items.review = opened.Review
+	vm.desk.page = "Filters"
+	vm.toggleWorkspace()
+	if vm.renderPage() != "Valuation" || vm.desk.items.problem == "" {
+		t.Fatal("silently dropped unrepeatable criteria")
+	}
+	vm.toggleWorkspace()
 	s := &vm.filters
 	s.init(&price.Result{League: "A", Filters: []price.FilterRow{{ID: "guard", LockOnly: true}, {ID: "life"}}})
 	vm.restoreWatchFilters()

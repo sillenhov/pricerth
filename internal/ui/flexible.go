@@ -326,7 +326,7 @@ func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 			}
 		}
 	}
-	if len(s.goals) > 0 {
+	if !vm.practice && len(s.goals) > 0 {
 		right = append(right, buttons(button("Compare starting items", func() { vm.desk.reverse = reverseView{usePlan: true}; vm.changePage("Recreate") })))
 	}
 	return left, right

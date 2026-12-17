@@ -9,6 +9,9 @@ import (
 )
 
 type settingsView struct {
+	query, testResult                                       string
+	testUntil                                               time.Time
+	focusSearch                                             bool
 	tools                                                   dataTools
 	tab, confirm, notice, problem                           string
 	loaded, history, searches, drafts, market, ninja, scout bool
@@ -83,15 +86,23 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		s.tab = "Display"
 	}
 	var tabs []formButton
-	for _, name := range []string{"Display", "Pricing & crafts", "Data", "Dashboard"} {
-		tabs = append(tabs, formButton{name, func() {
-			if s.tab != name {
-				*s = settingsView{tab: name}
+	for _, name := range []string{"Setup", "Display", "Dashboard", "Pricing & crafts", "Data"} {
+		label := name
+		if name == "Setup" {
+			label = "Setup & search"
+		}
+		tabs = append(tabs, formButton{label, func() {
+			if s.tab != name || s.tools.tab != "" || s.query != "" {
+				vm.cancelJob()
+				*s = settingsView{tab: name, focusSearch: name == "Setup"}
 			}
 			vm.redraw()
 		}, s.tab == name})
 	}
-	head := []formRow{buttons(tabs...)}
+	head := []formRow{buttons(tabs[:3]...), buttons(tabs[3:]...)}
+	if s.tab == "Setup" {
+		return vm.setupRows(head)
+	}
 	if s.tab == "Dashboard" {
 		return vm.dashboardRows(head)
 	}
@@ -164,14 +175,14 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		if action == "Clear cache" {
 			msg = "Remove cached trade responses? Future checks may need a new search."
 		}
-		return left, append(right, warning(msg), hint("Keeps saved items, crafts, sales, watches and rate limits."), buttons(button("Cancel", func() { s.confirm = ""; vm.redraw() }), button("Confirm "+action, func() { vm.cleanData(action) })))
+		return left, append(right, warning(msg), hint("Keeps saved items, the queue, projects, inventory, sales, watches, backups, settings and rate limits."), buttons(button("Cancel", func() { s.confirm = ""; vm.redraw() }), button("Confirm "+action, func() { vm.cleanData(action) })))
 	}
 	choose := func(action string) formButton {
 		return button(action+"…", func() { s.notice = ""; s.confirm = action; vm.redraw() })
 	}
 	right = append(right, heading("Prune older than "+plural(s.pruneDays, "day", "days")))
 	right = append(right, vm.settingDays(&s.pruneDays)...)
-	right = append(right, buttons(choose("Prune"), choose("Clear history")), hint("Pruning frees space for reuse inside the database. Clearing history removes the file."), heading("Trade result cache"), fact(plural(s.cacheCount, "file", "files"), fmt.Sprintf("%.1f KiB", float64(s.cacheBytes)/1024)), buttons(choose("Clear cache")))
+	right = append(right, buttons(choose("Prune"), choose("Clear history")), hint("Pruning frees space for reuse inside the database. Clearing history removes the price database. Your items, projects, watches, sales, backups and settings stay saved."), heading("Trade result cache"), fact(plural(s.cacheCount, "file", "files"), fmt.Sprintf("%.1f KiB", float64(s.cacheBytes)/1024)), buttons(choose("Clear cache")))
 	return left, right
 }
 

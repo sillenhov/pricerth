@@ -451,3 +451,79 @@ func TestPendingNativeKeys(t *testing.T) {
 		t.Fatal(w.vm.renderPage())
 	}
 }
+
+// Paint into a memory DC so this journey uses the same clipped hit regions
+// and font measurements as the resident Windows workspace.
+func TestNativeSettingsClickAndSearch(t *testing.T) {
+	guiLock.Lock()
+	defer guiLock.Unlock()
+	for _, width := range []int{940, 1120} {
+		t.Run(count(width), func(t *testing.T) {
+			dc, _, _ := createDC.Call(0)
+			if dc == 0 {
+				t.Fatal("no memory DC")
+			}
+			defer deleteDC.Call(dc)
+			brush, _, _ := getStock.Call(18)
+			w := nativeTestWindow(t)
+			w.owner = &WindowSet{}
+			w.bindModel()
+			w.large = width == 940
+			w.openFonts()
+			defer w.closeFonts()
+			vm := w.vm
+			vm.home = true
+			vm.setupSessions(Options{ProjectDir: t.TempDir()})
+			vm.desk.open, vm.desk.page = true, "Projects"
+			vm.desk.prefs.Large = w.large
+			vm.priceKey = func() (string, bool) { return "Ctrl+Shift+F", false }
+			w.owner.links.join(vm, func() {})
+			vm.redraw()
+			paint := func() {
+				w.hits = nil
+				c := canvas{w: w, dc: dc, brush: brush, width: width, clip: rect{0, 0, width, 580}}
+				c.workspace(580)
+			}
+			click := func(x, y int) {
+				t.Helper()
+				for i := len(w.hits) - 1; i >= 0; i-- {
+					if h := w.hits[i]; h.contains(x, y) {
+						h.action()
+						return
+					}
+				}
+				t.Fatal("no visible control at", x, y)
+			}
+			paint()
+			click(width/10, 58)
+			if vm.renderPage() != "Display" || vm.desk.find.active {
+				t.Fatal("Settings click landed in", vm.renderPage())
+			}
+			paint()
+			click(64, w.scroll[0].Y+12)
+			paint()
+			if w.input.label != "Search settings" || w.input.column != 0 {
+				t.Fatalf("search focus = %q", w.input.label)
+			}
+			for _, ch := range "backup" {
+				w.inputChar(uintptr(ch))
+				w.tick()
+				paint()
+			}
+			if vm.desk.settings.query != "backup" {
+				t.Fatal("query lost across repaints")
+			}
+			// One search result under the entry. Click its real clipped rectangle.
+			var last hitRegion
+			for _, h := range w.hits {
+				if h.X < width/2 && h.Y > last.Y {
+					last = h
+				}
+			}
+			click(last.X+5, last.Y+4)
+			if vm.desk.settings.tools.tab != "Backup" {
+				t.Fatal("missed backup preview", vm.desk.settings.tools.tab)
+			}
+		})
+	}
+}

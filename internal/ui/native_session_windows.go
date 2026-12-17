@@ -14,13 +14,16 @@ import (
 // WindowSet belongs to the calling Win32 message loop. Register one class
 // per process and route callbacks by HWND, including hidden workspaces.
 type WindowSet struct {
-	Reopen  Reopen
-	links   projectWindows
-	class   windowClass
-	windows []*nativeWindow
-	tray    bool
+	PriceShortcut func() (string, bool)
+	Reopen        Reopen
+	links         projectWindows
+	class         windowClass
+	windows       []*nativeWindow
+	tray          bool
 }
 
+// TestShortcut intercepts only a user-armed test, before any game lookup.
+func (set *WindowSet) TestShortcut() bool { return set.links.consumeShortcutTest() }
 func NewResidentWindows() (*WindowSet, error) {
 	// A separate class keeps the single-shot CLI's EndPrevious from finding
 	// and destroying resident windows from another process.
@@ -99,6 +102,7 @@ func (w *nativeWindow) hide() {
 	}
 	w.giveBackFocus()
 	user.NewProc("ShowWindow").Call(w.handle, 0)
+	w.vm.cancelKeyTest()
 	w.hidden = true
 }
 

@@ -51,7 +51,8 @@ const (
 type viewModel struct {
 	retireCompanion                            func()
 	links                                      projectWindows
-	home                                       bool
+	home, practice                             bool
+	priceKey                                   func() (string, bool)
 	windows                                    func() []formRow
 	recent                                     RecentQuote
 	summarize                                  summarizeItem
@@ -629,6 +630,9 @@ func (vm *viewModel) band() bandView {
 		return bandView{Title: "pricerth", Plain: true}
 	}
 	b := bandView{Title: it.DisplayName(), Rarity: rarityClass(it.Rarity)}
+	if vm.practice && !vm.desk.open {
+		b.Facts = append(b.Facts, "Practice · fictional prices")
+	}
 	if b.Title == "" {
 		b.Title = "Unknown item"
 	}

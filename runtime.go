@@ -101,6 +101,9 @@ func (r *checkRuntime) remember(k [32]byte, res *price.Result) {
 // Only workbench entries can use this path. The saved league means start
 // can return the check immediately, without a clipboard or league lookup.
 func (r *checkRuntime) reopen(ctx context.Context, w project.WorkItem) (c ui.Check) {
+	if w.Practice {
+		return practiceCheck()
+	}
 	r.start(ctx, checkFlags{stored: &w}, "", func(check ui.Check) { c = check })
 	c.Options.Review = w.Review
 	c.Options.Asks = w.Asks

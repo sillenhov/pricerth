@@ -55,6 +55,15 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 		return width
 	}
 	a, b := vm.deskRows()
+	if o.opts.Debug {
+		if o.deskPage == "Display" {
+			s := &vm.desk.settings
+			o.debugf("Settings tab %s tool %s search length %d", s.tab, s.tools.tab, len(s.query))
+		}
+		if o.deskPage == "Filters" {
+			o.debugf("Filters draft %t preview %t active %t", vm.filters.dirty(), vm.filters.preview != nil, vm.filters.active())
+		}
+	}
 	grid := gtk.NewBox(gtk.OrientationHorizontal, 0)
 	grid.AddCSSClass("target-panel")
 	grid.SetHomogeneous(true)

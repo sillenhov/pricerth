@@ -9,7 +9,7 @@ Pricerth for this account. The installed copy is in
 `%LOCALAPPDATA%\Programs\Pricerth`. Use **Pricerth** in the Start
 Menu to reopen it. The standalone `pricerth.exe` is also portable.
 
-**Launch at sign-in** starts off. Enable it from **Settings → Display** or run
+**Launch at sign-in** starts off. Enable it from **Settings → Setup & search** or run
 `.\pricerth.exe startup on`. Use `off` to remove the [Windows startup
 entry](https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473)
 or `status` to inspect it. The launcher starts the installed copy.
@@ -60,6 +60,15 @@ The Windows listener runs the checks and workspace windows in one process. Press
 - **Quit** closes every window, including hidden ones. Open **Items** to [resume a saved draft](overlay.md#resume-a-draft). Use **Track this craft** to record actual spending.
 
 If the tray is unavailable, the console stays open and the Hide controls are disabled. The standalone command-line check has a separate window and lifetime.
+
+## Test the shortcut
+
+Open **Home → Shortcut setup** in the resident app. The running listener
+shows the current binding, including a one-session override. Choose
+**Test price shortcut** and press it once within 15 seconds. The test
+consumes one press before looking for a game window. If paused, resume
+the listener first. Use **Try the offline Tiara** or run `.\pricerth.exe practice`
+to try the planner with fictional prices.
 
 ## Change the shortcut
 

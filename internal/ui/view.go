@@ -206,7 +206,7 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 		header.Append(o.pinButton)
 	}
 	if o.release != nil && o.vm.desk.open {
-		hide := targetButton("Hide", "target-grade", func() { o.window.SetVisible(false) })
+		hide := targetButton("Hide", "target-grade", func() { o.vm.cancelKeyTest(); o.window.SetVisible(false) })
 		hide.SetVAlign(gtk.AlignCenter)
 		hide.SetTooltipText("Restore this workspace from the tray")
 		header.Append(hide)

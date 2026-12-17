@@ -116,6 +116,7 @@ func (d *desktop) command(c DesktopCommand) {
 			d.pending = nil
 		}
 		for _, o := range d.windows {
+			o.vm.cancelKeyTest()
 			o.window.SetVisible(false)
 		}
 	case "workspace":
@@ -138,7 +139,7 @@ func (d *desktop) command(c DesktopCommand) {
 			o.window.Present()
 		}
 	case "check", "open":
-		if c.Action == "check" && d.paused {
+		if c.Action == "check" && (d.paused || d.links.consumeShortcutTest()) {
 			return
 		}
 		d.request(c)
@@ -160,6 +161,7 @@ func (d *desktop) request(c DesktopCommand) {
 			o.close()
 		} else if c.Action == "check" && o.window.IsActive() {
 			// Let the game regain focus, retaining the workspace in the tray.
+			o.vm.cancelKeyTest()
 			o.window.SetVisible(false)
 		}
 	}
@@ -202,7 +204,8 @@ func (d *desktop) request(c DesktopCommand) {
 func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 	o := newOverlay(c.model(), c.Options)
 	o.app = d.app
-	if d.reopen != nil {
+	if d.reopen != nil && !c.Options.Practice {
+		o.vm.priceKey = func() (string, bool) { return "Hyprland binding", d.paused }
 		o.vm.desk.items.open = func(w project.WorkItem) {
 			ctx, stop := context.WithCancel(context.Background())
 			d.present(uint64(time.Now().UnixNano()), d.reopen(ctx, w), stop)

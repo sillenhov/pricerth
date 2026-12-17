@@ -131,10 +131,16 @@ func (vm *viewModel) deskPages() []string {
 		return []string{"Projects", "Items", "Queue", "Watch", "Trends", "Display"}
 	}
 	pages := itemPages(vm.targets && vm.canCraft())
+	if vm.practice {
+		pages = []string{"Valuation"}
+	}
 	for _, p := range itemPanels {
 		if vm.panelAvailable(p.panel) {
 			pages = append(pages, p.page)
 		}
+	}
+	if vm.practice {
+		pages = append(pages, "Plan", "Goals", "Compare", "Sandbox")
 	}
 	return pages
 }
@@ -150,6 +156,7 @@ func itemPages(craft bool) []string {
 	return append(pages, "Character", "Build goals", "Opportunities", "Items", "Queue", "Projects", "Watch", "Trends", "Roll log", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
+	vm.cancelKeyTest()
 	d := &vm.desk
 	if vm.res == nil {
 		if !vm.Done && vm.item != nil {
@@ -171,7 +178,12 @@ func (vm *viewModel) toggleWorkspace() {
 	vm.pinned, d.open = true, true
 	pages := vm.deskPages()
 	if !slices.Contains(pages, d.page) {
-		d.page = pages[0]
+		if d.page == "Filters" && d.items.review != nil {
+			d.items.problem = "Search filters unavailable for this check. Showing the unfiltered estimate."
+			d.page = "Valuation"
+		} else {
+			d.page = pages[0]
+		}
 	}
 	if vm.openTargets != nil && vm.targets && vm.canCraft() {
 		vm.openTargets()
@@ -179,6 +191,10 @@ func (vm *viewModel) toggleWorkspace() {
 	vm.redraw()
 }
 func (vm *viewModel) changePage(name string) {
+	if vm.practice && !slices.Contains(vm.deskPages(), name) {
+		return
+	}
+	vm.cancelKeyTest()
 	vm.desk.find = commandSearch{}
 	vm.remember(vm.currentPanel(), name)
 	if name == "Inventory" {
@@ -211,12 +227,18 @@ func (vm *viewModel) changePage(name string) {
 }
 func (vm *viewModel) deskNav() []formRow {
 	if vm.desk.find.active {
+		if vm.practice {
+			return []formRow{buttons(button("Esc   Back to "+vm.pageTitle(vm.currentPanel()), vm.toggleCommands))}
+		}
 		return []formRow{buttons(button("Esc   Back to "+vm.pageTitle(vm.currentPanel()), vm.toggleCommands), button("Settings", func() { vm.goPanel("Display") }))}
 	}
 	if vm.companionOpen() {
 		return []formRow{buttons(button("Full workspace", func() { vm.changePage("Progress") }), button("Stop following", func() { vm.desk.prefs.Companion = ""; vm.desk.page = "Progress"; vm.saveDisplay() }))}
 	}
 	tabs := vm.workspaceTabs()
+	if vm.practice {
+		return []formRow{buttons(tabs[:min(len(tabs), 5)]...), buttons(append(tabs[min(len(tabs), 5):], button("Back", vm.back), button("F1  Find", vm.toggleCommands))...)}
+	}
 	var rows []formRow
 	if vm.desk.items.preview {
 		rows = append(rows, warning("Saved copy · check the actual item before crafting or recording a step."))
@@ -351,9 +373,9 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		for _, size := range []deskPrefs{{Width: 940, Height: 640}, {Width: 1120, Height: 780}, {Width: 1360, Height: 920}} {
 			left = append(left, buttons(formButton{fmt.Sprintf("%d × %d", size.Width, size.Height), func() { p.Width, p.Height = size.Width, size.Height; vm.saveDisplay() }, p.Width == size.Width}))
 		}
-		right = []formRow{heading("Readability"), buttons(formButton{"Standard text", func() { p.Large = false; vm.saveDisplay() }, !p.Large}, formButton{"Large text", func() { p.Large = true; vm.saveDisplay() }, p.Large}), buttons(formButton{"Opaque", func() { p.Dim = false; vm.saveDisplay() }, !p.Dim}, formButton{"Slightly transparent", func() { p.Dim = true; vm.saveDisplay() }, p.Dim}), hint("Press F3 to switch between this workspace and the price popup. The workspace stays open when you move the cursor away.")}
+		right = []formRow{heading("Readability"), callout("Preview · 96% increased Energy Shield"), buttons(formButton{"Standard text", func() { p.Large = false; vm.saveDisplay() }, !p.Large}, formButton{"Large text", func() { p.Large = true; vm.saveDisplay() }, p.Large}), buttons(formButton{"Opaque", func() { p.Dim = false; vm.saveDisplay() }, !p.Dim}, formButton{"Slightly transparent", func() { p.Dim = true; vm.saveDisplay() }, p.Dim}), hint("Press F3 to switch between this workspace and the price popup. The workspace stays open when you move the cursor away.")}
 		left = append(left, hint("Press F1 on any page to resize and place it, or open a separate window."))
-		left = append(left, vm.startupRows()...)
+		left = append(left, hint("Open Setup & search to test the price shortcut, practice offline or change startup."))
 		right = append(right, vm.shortcutRows()...)
 		left, right = vm.settingsRows(left, right)
 	}

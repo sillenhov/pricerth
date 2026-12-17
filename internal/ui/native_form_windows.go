@@ -67,6 +67,9 @@ func (w *nativeWindow) inputKey(key uintptr) {
 	case 27, 13:
 		prev := *e
 		w.input = nativeInput{}
+		if key == 13 && prev.label == "Search settings" {
+			w.vm.openMatchedSetting()
+		}
 		if key == 27 && prev.initial != prev.raw {
 			prev.edit(prev.initial)
 		}
@@ -196,6 +199,11 @@ func (c *canvas) form(rows []formRow) {
 		case len(row.buttons) > 0:
 		// The button strip below owns the entire row.
 		case row.edit != nil:
+			if row.label == "Search settings" && c.w.vm.desk.settings.focusSearch {
+				c.w.vm.desk.settings.focusSearch = false
+				c.w.focusInput(row)
+				c.w.input.column = c.column
+			}
 			if w := c.w; w.resume.label == row.label && w.resume.col == c.column && w.input.edit == nil {
 				w.focusInput(row)
 				w.input.column = c.column

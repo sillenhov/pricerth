@@ -48,6 +48,18 @@ func run(args []string, stdout, stderr io.Writer, check func(checkFlags)) int {
 		return 1
 	}
 	switch args[0] {
+	case "practice":
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "usage: pricerth practice")
+			return 2
+		}
+		c := practiceCheck()
+		if c.Err != nil {
+			fmt.Fprintln(stderr, c.Err)
+			return 1
+		}
+		ui.Show(c.Item, c.Updates, c.Final, c.Options)
+		return 0
 	case "startup":
 		if len(args) != 2 || !slices.Contains([]string{"on", "off", "status"}, args[1]) {
 			fmt.Fprintln(stderr, "usage: pricerth startup on | off | status")
@@ -105,6 +117,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `pricerth - Path of Exile 2 price checker for %s
 
 Usage:
+  pricerth practice       try an offline price check and craft
   pricerth startup on | off | status   manage launch at sign-in
   pricerth plan ITEM.txt [REQUEST.json]
   pricerth check [--debug [--crafts] | --json | --dry-run] [--ui-debug] [--no-history] [--file PATH]

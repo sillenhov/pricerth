@@ -32,6 +32,7 @@ type Check struct {
 type Reopen func(context.Context, project.WorkItem) Check
 
 type Options struct {
+	Practice         bool
 	Review           *project.WatchOrigin
 	Asks             [2]float64
 	AlertID          uint64
@@ -134,6 +135,8 @@ func (c Check) model() *viewModel {
 		return errorViewModel(c.Err, opts.League)
 	}
 	vm := newViewModel(c.Item, opts.League)
+	vm.practice = opts.Practice
+	vm.pinned = opts.Practice
 	vm.recent = opts.Recent
 	vm.desk.items.review = opts.Review
 	vm.desk.items.asks = opts.Asks

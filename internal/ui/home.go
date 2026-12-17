@@ -120,5 +120,13 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 			right = append(right, heading("While checking an item"), fact("Pin or unpin the price popup", "F2"), fact("Open or close the workspace", "F3"), fact("Plan a craft", "P"), hint("Use Hide windows in the tray to return to the game. Your workspaces stay open."))
 		}
 	}
+	if vm.desk.items.open != nil && !prefs.HideHelp {
+		steps := []formRow{buttons(vm.practiceButton(), button("Shortcut setup", vm.openSetup))}
+		if len(items) == 0 && len(vm.sessions.list) == 0 {
+			right = append(steps, right...)
+		} else {
+			left = append(left, steps...)
+		}
+	}
 	return left, append(vm.attentionRows(groups), right...)
 }

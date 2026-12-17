@@ -7,6 +7,7 @@ Press **S** for advice or **P** to design a craft around specific modifiers.
 Supports PoE2 1.0 and the *Conquerors of Wraeclast* league.
 
 ```
+pricerth practice              # offline example with fictional prices and the real planner
 pricerth check                 # check the hovered item on Linux or clipboard text on Windows
 pricerth check --file i.txt    # price item text from a file
 pricerth check --debug         # print the parsed item and the result instead of the overlay
@@ -87,8 +88,13 @@ Linux supports StatusNotifier trays including Waybar. Without a tray use
 send a file to the applet. File-based `check`, text output and planning
 commands still run independently.
 
-In **Settings → Display**, assign **F4–F6** to your most-used pages and optionally
-enable **Launch at sign-in**. Run `pricerth startup status`, `on` or `off`
+From Home, open **Shortcut setup** or press **F1** and type **setup**.
+Choose **Test price shortcut** and press the binding once within 15 seconds.
+This checks that the applet received the key without copying an item. Use
+**Try the offline Tiara** to practice before opening the game.
+
+In **Settings → Display**, assign **F4–F6** to your most-used pages.
+**Settings → Setup & search** includes **Launch at sign-in**. Run `pricerth startup status`, `on` or `off`
 to manage the same setting from the command line. Linux uses [desktop
 autostart](https://specifications.freedesktop.org/autostart/latest/).
 If your Hyprland session skips it, use the optional login line in
@@ -109,7 +115,9 @@ After checking an item, press **F3** to expand the popup. **F3** returns
 to the price while keeping your choices. Open **Settings** here or from applet Home.
 **Settings → Dashboard** lets you hide Home sections or switch the workspace
 to five favorite pages with **More pages** for everything else.
-**Display** controls text size, window size, opacity, shortcuts and sign-in.
+**Display** previews text size, window size and opacity. **Setup & search**
+finds settings by keyword. Type "restore" and press Enter to open backup
+tools, or "quiet" for notification hours.
 **Pricing & crafts** sets the price unit, optional sources, budget and craft
 price checks. **Data** controls recording, retention and cleanup. Available
 workspace pages depend on the item.

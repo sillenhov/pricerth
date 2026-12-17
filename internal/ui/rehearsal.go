@@ -70,7 +70,7 @@ func (vm *viewModel) blockedRows() []formRow {
 		}
 		rows = append(rows, buttons(bs...))
 	}
-	if vm.res != nil && vm.res.OfferRule() != nil {
+	if !vm.practice && vm.res != nil && vm.res.OfferRule() != nil {
 		rows = append(rows, buttons(button("Watch comparable gear…", func() { vm.desk.watches.gear = true; vm.changePage("Watch") })))
 	}
 	return rows

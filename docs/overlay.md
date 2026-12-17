@@ -346,6 +346,10 @@ selected modifiers and route. The workspace holds the window open.
   are Items, Watch and Opportunities. These keys work while Pricerth has
   focus and skip pages unavailable on the current item. To change the
   global price key, use Hyprland bindings or Windows tray Settings.
+- **Settings → Setup & search** finds settings by keyword. Press Enter to
+  open a single result. Use **Test price shortcut** from the applet and
+  press the binding within 15 seconds. This checks delivery to the applet.
+  It skips clipboard access and game capture. Cancel or leave Setup to stop.
 - **Launch at sign-in** is optional. It starts the resident applet without
   requesting item text. **Home** shows open windows, drafts, saved items,
   watches and confirmed spending. Reopening an item requests a fresh price.
@@ -795,3 +799,22 @@ Change the price in game yourself. Sale history shows confirmed proceeds
 and actual net only when all costs are known. A confirmed single-item sale
 can contribute to personal calibration with a direct comparable estimate
 from the past day. Manual marks and estimates for earlier rolls are excluded.
+
+### Practice and desktop checks
+
+Open **Try the offline Tiara** from Home or run `pricerth practice`. Start in
+Valuation. Compare searches, require Lightning Resistance, preview the two
+remaining sellers and decide whether to use the result. In Plan, keep the 96%
+Energy Shield prefix and add maximum Life. Check the first step, chance and
+cost. Try a simulated change in Sandbox. The modifier pool and planner run
+locally. All example prices are fictional. Practice has no project directory
+and does not save observations, send searches or use the clipboard.
+
+On Linux, `just desktop-check` runs the GTK journeys with synthetic prices.
+It uses Bash, Xvfb, xauth, mcookie, dbus-run-session, xdotool and ImageMagick
+import. The report directory holds screenshots and logs. It asserts the
+destination of the Settings click, keyboard search focus, backup navigation,
+a pending filter preview across pages and the large-text window bounds at
+2× scale. The Windows suite also exercises clicks and typing with the native
+renderer. `just windows-check` runs those tests on Windows and cross-compiles
+the test binaries on Linux.

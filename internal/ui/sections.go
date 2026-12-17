@@ -93,6 +93,11 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		left = append(left, warning(line))
 	}
 	right := vm.priceBrief(a)
+	if vm.practice {
+		left = append(left, heading("Try a price check"), hint("Require 37% Lightning Resistance in Filters. Preview the change, then use the new result or return to the original."), primary("Compare searches", func() { vm.goPanel("Filters") }))
+		right = append(right, heading("Try a craft"), hint("Keep the Energy Shield prefix. Search for maximum Life and add a tier. Review the first step, chance and maximum cost before trying the sandbox."), primary("Plan a craft", func() { vm.goPanel("Plan") }))
+		return left, right
+	}
 	for _, line := range a.Evidence {
 		right = append(right, hint(line))
 	}
@@ -122,6 +127,7 @@ type commandSearch struct {
 }
 
 func (vm *viewModel) toggleCommands() {
+	vm.cancelKeyTest()
 	d := &vm.desk
 	if d.find.active {
 		popup := d.find.popup
@@ -203,6 +209,15 @@ func (vm *viewModel) pageCommands() []formButton {
 func (vm *viewModel) commands() []formButton {
 	d := &vm.desk
 	list := vm.pageCommands()
+	if vm.practice {
+		return vm.filterCommands(list)
+	}
+	if vm.priceKey != nil {
+		list = append(list, button("Setup · test price shortcut", vm.openSetup))
+	}
+	if vm.desk.items.open != nil {
+		list = append(list, button("Offline practice · Tiara", func() { vm.desk.find = commandSearch{}; vm.redraw(); vm.practiceButton().action() }))
+	}
 	list = append(list, button("Activity · jobs and alerts", func() { vm.tools("Activity") }), button("Layout · size and position", func() { vm.tools("Layout") }), button("Back", vm.back))
 	list = append(list, button("Inventory and sales", func() { vm.goPanel("Inventory") }))
 	if !d.noHistory && vm.sessions.store.Dir != "" {
@@ -297,6 +312,9 @@ func (vm *viewModel) commandRows() ([]formRow, []formRow) {
 	}
 	if len(list) > 7 {
 		left = append(left, hint(fmt.Sprintf("%d–%d of %d", start+1, min(start+7, len(list)), len(list))), buttons(button("Previous", func() { f.index = max(0, start-7); vm.redraw() }), button("Next", func() { f.index = (start + 7) % len(list); vm.redraw() })))
+	}
+	if vm.practice {
+		return left, []formRow{heading("Offline practice"), hint("Choose a page with the arrow keys and press Enter. Press Esc to go back."), fact("See example prices", "Valuation"), fact("Require a roll", "Filters"), fact("Choose a new modifier", "Plan"), fact("Simulate a step", "Sandbox")}
 	}
 	return left, vm.activityRows()
 }

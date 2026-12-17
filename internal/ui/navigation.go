@@ -67,6 +67,7 @@ func (vm *viewModel) back() {
 	}
 }
 func (vm *viewModel) tools(name string) {
+	vm.cancelKeyTest()
 	vm.desk.find = commandSearch{active: true, tool: name}
 	vm.redraw()
 }
@@ -86,7 +87,9 @@ func (vm *viewModel) itemContext() string {
 	parts := []string{vm.pageTitle(vm.renderPage())}
 	if !vm.home {
 		source := "Live check"
-		if vm.cmp != nil {
+		if vm.practice {
+			source = "Practice · fictional prices"
+		} else if vm.cmp != nil {
 			source = "Simulation"
 		}
 		if vm.desk.items.preview {
@@ -100,7 +103,7 @@ func (vm *viewModel) itemContext() string {
 		}
 		parts = append(parts, source)
 	}
-	if s := vm.leagueName(); s != "" {
+	if s := vm.leagueName(); s != "" && !vm.practice {
 		parts = append(parts, s)
 	}
 	return strings.Join(parts, "  ·  ")

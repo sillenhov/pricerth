@@ -97,6 +97,7 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 	}
 	r := newCheckRuntime()
 	l.runCheck, l.windows.Reopen = r.check, r.reopen
+	l.windows.PriceShortcut = func() (string, bool) { return l.key.label, l.paused }
 	if standalone {
 		l.console = ownedConsole()
 	}
@@ -141,7 +142,7 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 			return nil
 		}
 		if msg.ID == 0x0312 { // WM_HOTKEY
-			if !l.paused && msg.WParam == l.keyID && msg.LParam>>16 == l.key.vk {
+			if !l.paused && msg.WParam == l.keyID && msg.LParam>>16 == l.key.vk && !l.windows.TestShortcut() {
 				l.beginCheck()
 			}
 			continue
