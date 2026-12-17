@@ -27,3 +27,24 @@ func TestIndependentOfferBenchmark(t *testing.T) {
 		t.Fatal("weak evidence", b, err)
 	}
 }
+
+func TestFinishedBenchmarkAlwaysExcludesStartingOffer(t *testing.T) {
+	r, _ := bramblePool(t)
+	res := Result{Item: r.item, Mine: r.mine, Basis: BasisSimilar, EstimatedAt: poolNow}
+	for _, seller := range []string{"original", "A", "B", "C"} {
+		it := *r.mine
+		it.Name = seller
+		res.Compared = append(res.Compared, Listing{Seller: seller, Divine: 20, Item: &it})
+	}
+	first := res.Compared[0]
+	projected := *first.Item
+	b, err := res.BenchmarkCraft(context.Background(), first, &projected)
+	if err != nil || b.Near != 3 {
+		t.Fatal(b, err)
+	}
+	res.Compared[2].Seller = "ORIGINAL"
+	b, err = res.BenchmarkCraft(context.Background(), first, &projected)
+	if err != nil || b.Supported || b.Near != 2 {
+		t.Fatal(b, err)
+	}
+}

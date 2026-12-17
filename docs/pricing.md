@@ -326,3 +326,22 @@ Each gear target contributes equally up to its goal. Swaps that break an
 already-met target are excluded. Review item requirements and special
 equipment restrictions in game. Trade defences use the comparison
 quality. Imported equipment uses its displayed values.
+
+**Find profitable crafts** checks the cheapest eight eligible bases
+and looks up material costs on demand. The budget includes both purchase
+and materials. For each item it compares verified one-step additions that
+preserve every existing modifier. It tries smaller outcome tables first
+and skips whole tables beyond 384 rolls per base. Multiple-choice and
+estimated actions are excluded.
+
+The scan uses a representative roll for each tier. Each supported roll
+needs a price from at least three other close sellers of the finished
+base, rarity and corruption state. A missing property, unmatched addition
+or thin market may prevent a valuation. Unpriced outcomes contribute zero.
+The best step per item must beat the minimum after costs, have price
+coverage of 80% or more and beat total cost on at least 50% of the roll
+weight. When the unchanged item has an independent low estimate, crafting
+also has to improve on selling it unchanged after paying for materials.
+The estimated margin is the weighted sum of low asks less the purchase
+and craft costs. This excludes selling time and any subsequent crafting.
+Check the item and market again before spending.

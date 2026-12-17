@@ -91,6 +91,7 @@ func (vm *viewModel) invalidateCandidates() {
 	vm.cancelJob()
 	vm.desk.reverse.plans = nil
 	vm.desk.deals.report = nil
+	vm.desk.deals.flips = nil
 }
 func (vm *viewModel) candidateSource() *price.Result {
 	d := &vm.desk.library

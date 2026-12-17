@@ -20,6 +20,8 @@ type marketPick struct {
 	margin float64
 }
 type opportunities struct {
+	flips           *flipScan
+	crafting        bool
 	budget, minimum string
 	gear            bool
 	report          *scanReport
@@ -121,7 +123,7 @@ func (vm *viewModel) scanOffers() {
 		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		defer cancel()
 		err := report.scan(ctx, summarize, budget, minimum)
-		return func() { d.report = report }, err
+		return func() { d.report = report; d.crafting = false }, err
 	})
 }
 func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
@@ -131,9 +133,12 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 		d.budget = decimal(vm.desk.econ.Budget)
 	}
 	candidates := vm.candidates()
-	left := []formRow{heading("Check offers on demand"), hint("Use the existing pool, run one search or add your own items. No background searches or buying."), fact("Available offers", count(len(candidates))), field("Purchase budget in divine", &d.budget, "0 means no limit"), field("Minimum gap below the low estimate in divine", &d.minimum, "0 for any positive gap"), buttons(button("Analyze these offers", vm.scanOffers))}
+	left := []formRow{heading("Check offers on demand"), hint("Use the existing pool, run one search or add your own items. No background searches or buying."), fact("Available offers", count(len(candidates))), field("Total budget in divine", &d.budget, "0 means no limit"), field("Minimum gap or craft margin in divine", &d.minimum, "0 for any positive gap"), buttons(button("Analyze these offers", vm.scanOffers), button("Find profitable crafts", vm.scanFlips))}
 	left = append(left, vm.candidateRows()...)
-	right := []formRow{buttons(formButton{"Price gaps", func() { d.gear = false; vm.redraw() }, !d.gear}, formButton{"Gear upgrades", func() { d.gear = true; vm.redraw() }, d.gear})}
+	right := []formRow{buttons(formButton{"Price gaps", func() { d.gear, d.crafting = false, false; vm.redraw() }, !d.gear && !d.crafting}, formButton{"Gear upgrades", func() { d.gear, d.crafting = true, false; vm.redraw() }, d.gear && !d.crafting}, formButton{"Crafts", func() { d.crafting = true; vm.redraw() }, d.crafting})}
+	if d.crafting {
+		return left, append(right, vm.flipRows()...)
+	}
 	if d.gear {
 		right = append(right, hint("Compare one or two replacements. Each target has equal weight up to its goal. Keep every goal already met. Trade defences are shown at the comparison quality."))
 	} else {

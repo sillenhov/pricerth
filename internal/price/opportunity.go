@@ -2,13 +2,18 @@ package price
 
 import (
 	"context"
-	"pricerth/internal/parser"
 	"strings"
+
+	"pricerth/internal/parser"
 )
 
 // CandidateSummary uses the same item roles and trade matcher as the check.
 func CandidateSummary(it *parser.Item, deps Deps) *ItemSummary {
-	return mineSummaryWith(it, deps.Stats, deps.Mods)
+	s := mineSummaryWith(it, deps.Stats, deps.Mods)
+	if it != nil && it.Rarity == parser.RarityMagic {
+		s.BaseType = it.MagicBaseType()
+	}
+	return s
 }
 
 type Benchmark struct {
@@ -22,6 +27,21 @@ type Benchmark struct {
 // BenchmarkOffer removes this candidate and its seller before comparing
 // it with independent sellers in the already-fetched pool.
 func (r *Result) BenchmarkOffer(ctx context.Context, candidate Listing) (Benchmark, error) {
+	return r.benchmark(ctx, candidate, nil)
+}
+
+// BenchmarkCraft excludes the original offer even though the projected
+// item has a new summary. A manual copy can lack both ID and seller.
+func (r *Result) BenchmarkCraft(ctx context.Context, original Listing, finished *ItemSummary) (Benchmark, error) {
+	if r == nil || original.Item == nil || r.IsOwn(original) || finished == nil || !strings.EqualFold(original.Item.BaseType, finished.BaseType) {
+		return Benchmark{}, nil
+	}
+	changed := original
+	changed.Item = finished
+	return r.benchmark(ctx, changed, original.Item)
+}
+
+func (r *Result) benchmark(ctx context.Context, candidate Listing, original *ItemSummary) (Benchmark, error) {
 	no := func(reason string) (Benchmark, error) { return Benchmark{Reason: reason}, nil }
 	if r == nil || r.Item == nil || candidate.Item == nil || r.IsOwn(candidate) {
 		return no("No independent comparison for this item.")
@@ -42,6 +62,11 @@ func (r *Result) BenchmarkOffer(ctx context.Context, candidate Listing) (Benchma
 			return Benchmark{}, err
 		}
 		if l.Seller == "" || l.Item == nil || l.Item == candidate.Item || !validPrice(l.Divine) || l.fresh || l.Stuck || r.IsOwn(l) || l.Status == ListingDuplicate || l.Status == ListingBait || l.Status == ListingUnpriced || l.Status == ListingNotCompared {
+			continue
+		}
+		// A manual copy has no listing ID. If an offer at its price might
+		// be that same base, do not use it to support a projected gain.
+		if original != nil && (l.Item == original || candidate.Seller == "" && (exactRareCopy(original, l.Item) || l.Divine == candidate.Divine && l.Item.Rarity == original.Rarity && strings.EqualFold(l.Item.BaseType, original.BaseType))) {
 			continue
 		}
 		if l.ID != "" && l.ID == candidate.ID || strings.EqualFold(l.Seller, candidate.Seller) || r.OwnListing != nil && strings.EqualFold(l.Seller, r.OwnListing.Seller) {
@@ -81,4 +106,55 @@ func (r *Result) BenchmarkOffer(ctx context.Context, candidate Listing) (Benchma
 	}
 	b.Low, b.Fair, b.High, b.Supported = e.Low, e.Value, e.High, true
 	return b, nil
+}
+
+// ProjectAddition keeps the listing's normalized properties for nonlocal
+// additions. Changed local lines need real printed properties to back out
+// the base. Missing inputs or unmatched new stats leave the roll unpriced.
+func ProjectAddition(base, changed *parser.Item, original *ItemSummary, summarize func(*parser.Item) *ItemSummary) *ItemSummary {
+	if base == nil || changed == nil || original == nil || summarize == nil || base.Class != changed.Class {
+		return nil
+	}
+	added, removed := changedLines(changed.Mods, base.Mods)
+	if len(removed) > 0 || len(added) == 0 {
+		return nil
+	}
+	armour, weapon := itemKind(original, base.Class)
+	local := false
+	for _, m := range added {
+		if isLocalLine(m.Text, armour, weapon) {
+			local = true
+		}
+	}
+	copy := *changed
+	if local {
+		props, ok := recomputeProps(base, changed)
+		if !ok || armour && defencesDiffer(base.Properties, props) {
+			return nil
+		}
+		copy.Properties = props
+	}
+	result := summarize(&copy)
+	if result == nil {
+		return nil
+	}
+	for _, m := range added {
+		found := false
+		for _, mod := range result.Mods {
+			if mod.Text == m.Text && mod.StatID != "" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil
+		}
+	}
+	if !local {
+		result.Props = original.Props
+	}
+	if changed.Rarity == parser.RarityMagic {
+		result.BaseType = original.BaseType
+	}
+	return result
 }
