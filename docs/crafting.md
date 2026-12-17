@@ -230,8 +230,9 @@ alternatives and ranked complete policies. Use the same IDs in Keep,
 Remove and Add. Objective accepts Safe, Cheapest, Fastest, Budget, Profit
 and Maximum potential. The last compares completion chance for the chosen
 target. Fastest uses expected action count including failed attempts.
-Deep extends the search timeout from 20 seconds to three minutes. The
-examples enable it for slower machines. A search timeout sets
+Deep extends the offline search timeout from 20 seconds to three minutes
+and allows up to 30 seconds per engine call. This gives expensive reveal
+tables time to finish on slower machines. A search timeout sets
 `Result.Partial` and explains the limit in `Result.Message`. If only
 the savings comparison times out, the original rankings remain available
 with a `Warning`.
@@ -403,7 +404,21 @@ ends the branch. Always check that the original state is restored before
 continuing. The final miss stays on the item. These estimates assume
 repeatable pools and do not assign odds to reported Forgemark resets.
 
-The offline JSON option `RetrySteps` accepts 1 through 48 and adds a separate `Recovery` report. See [the tiara example](tiara.json).
+The offline JSON option `RetrySteps` accepts 1 through 48. Its separate
+`Recovery` report includes the spending trials for a priced recovery
+and any estimated Abyss routes under `Alternatives`. See [the tiara
+example](tiara.json) for ordinary steps. To try the [Bramble Cloak
+example](bramble-recovery.json), run this command.
+
+```sh
+./pricerth plan internal/price/testdata/bramble_cloak.txt docs/bramble-recovery.json
+```
+
+This example keeps five affixes and replaces the desecrated prefix with
+any tier of maximum Life. It uses illustrative prices of one divine per
+material and one for the starting item. With nine left for materials,
+compare one reveal with up to three reveals. The assumed offers stay
+outside `Ranked`.
 
 ## Follow a tracked craft
 

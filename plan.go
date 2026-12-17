@@ -116,6 +116,9 @@ func planCLI(args []string, w io.Writer) error {
 	timeout := 20 * time.Second
 	if req.Deep {
 		timeout = 3 * time.Minute
+		// The short interactive interpreter limit can exhaust its fallback
+		// before it evaluates the final bone variants on a slow machine.
+		eng.SetBudget(30 * time.Second)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
@@ -141,7 +144,7 @@ func planCLI(args []string, w io.Writer) error {
 				return enc.Encode(report)
 			}
 		}
-		recovery, err := p.Explore(ctx, req.GoalSet, budget, req.RetrySteps)
+		recovery, err := p.ExploreTrials(ctx, req.GoalSet, budget, req.RetrySteps)
 		if err != nil {
 			report.Warning = "Recovery comparison skipped. " + err.Error()
 		} else {

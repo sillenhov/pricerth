@@ -44,9 +44,37 @@ func TestOfflinePlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var out struct{ Result craft.TargetResult }
+	var out planReport
 	if err = json.Unmarshal(buf.Bytes(), &out); err != nil || len(out.Result.Routes) == 0 || out.Result.Partial {
 		t.Fatal(err, out.Result.Message)
+	}
+	if out.Recovery == nil || out.Recovery.Ordinary == nil || out.Recovery.Ordinary.Trials == nil {
+		t.Fatal("missing recovery spending trials")
+	}
+}
+
+func TestOfflineAbyssRecovery(t *testing.T) {
+	var buf bytes.Buffer
+	err := planCLI([]string{"internal/price/testdata/bramble_cloak.txt", "docs/bramble-recovery.json"}, &buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out planReport
+	if err := json.Unmarshal(buf.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	r := out.Recovery
+	if r == nil || r.Budget != 9 || r.Steps != 6 || len(r.Alternatives) != 2 || r.Ordinary != nil {
+		t.Fatal("expected separate priced reveal options after paying for the item", r)
+	}
+	loop, one := r.Alternatives[0], r.Alternatives[1]
+	if loop.Cost != 9 || one.Cost != 3 || loop.Chance <= one.Chance || loop.Evidence != "Estimated" || !loop.OddsKnown {
+		t.Fatal(r.Alternatives)
+	}
+	for _, p := range out.Ranked {
+		if p.Route.Estimated {
+			t.Fatal("estimated recovery entered safe rankings")
+		}
 	}
 }
 

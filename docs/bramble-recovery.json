@@ -1,0 +1,29 @@
+{
+  "Keep": [
+    "prefix|#% increased Evasion and Energy Shield\n+# to Evasion Rating\n+# to maximum Energy Shield",
+    "prefix|+# to Evasion Rating\n+# to maximum Energy Shield",
+    "suffix|#% reduced Ignite Duration on you",
+    "suffix|+# to Dexterity",
+    "suffix|+#% to Lightning Resistance"
+  ],
+  "Remove": [
+    "prefix|#% increased Evasion and Energy Shield"
+  ],
+  "Add": [
+    {
+      "ID": "prefix|+# to maximum Life"
+    }
+  ],
+  "Costs": {
+    "Budget": 10,
+    "Initial": 1
+  },
+  "Objective": "Safe",
+  "RetrySteps": 6,
+  "Deep": true,
+  "Prices": {
+    "Omen of Light": 1,
+    "Orb of Annulment": 1,
+    "Ancient Rib": 1
+  }
+}
