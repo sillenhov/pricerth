@@ -49,6 +49,7 @@ type SourcesConfig struct {
 type UIConfig struct {
 	// WindowsHotkey is read on listener startup. Linux uses the compositor binding.
 	WindowsHotkey string `json:"windows_hotkey,omitempty"`
+	AutoUpdate    bool   `json:"auto_update,omitempty"`
 	// CloseOnMouseMove closes the overlay when the cursor moves more than CloseDistance px. nil = true.
 	CloseOnMouseMove *bool `json:"close_on_mouse_move"`
 	// CloseDistance in pixels; 0 = 50.

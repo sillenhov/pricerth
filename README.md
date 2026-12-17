@@ -252,7 +252,9 @@ Other compositors: the overlay still opens, but it is not moved to the cursor an
 Run `just --list` for the available tasks. On Linux, `just build` writes
 `dist/pricerth`. Run `just windows` for `dist/windows-amd64/pricerth.exe`
 or `just windows-check` to check the Windows packages as well.
-See [Windows setup](docs/windows.md) for hotkeys and platform differences.
+Open the Windows tray icon for shortcut settings, pause and
+[optional startup updates](docs/windows.md#windows-updates).
+For local character calculations, see [PoB2 setup](docs/overlay.md#calculate-a-character-swap).
 
 ### Linux
 
@@ -312,6 +314,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
   "crafts": { "budget_divine": 0, "check_market": true },
   "ui": {
     "windows_hotkey": "Ctrl+Shift+F",
+    "auto_update": false,
     "close_on_mouse_move": true,
     "close_distance": 50,
     "position": "cursor",

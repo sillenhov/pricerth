@@ -4,7 +4,7 @@ The Windows x64 build includes a native Win32 overlay, price checking, the craft
 
 ## Use it in the game
 
-1. Double-click `pricerth.exe` or run `.\pricerth.exe hotkey`. Leave its console open. Close it to stop listening.
+1. Double-click `pricerth.exe`. Look for the gold **P** icon in the Windows notification area, including hidden icons. Right-click it to open **Settings**, pause or resume listening, install an update or quit. Use `.\pricerth.exe hotkey` to keep a visible console.
 2. Run Path of Exile 2 in a window or borderless fullscreen with English item text. Hover an item and press **Ctrl+Shift+F** or [your chosen shortcut](#change-the-shortcut), then release the keys.
 3. Read the estimate and use the controls below. Repeat the shortcut without moving the mouse to refresh the same item. A new check closes the previous overlay first.
 
@@ -31,14 +31,22 @@ In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gon
 
 ## Change the shortcut
 
-Close the existing listener console first. To try **Ctrl+Shift+P** for
+Right-click **P → Settings**, enter a shortcut such as **Ctrl+Shift+P**
+and select **Save**. It works immediately. A conflict or failed save
+leaves the previous binding in place. Pause releases the keys so another
+application can use them. Resume registers the shortcut again.
+The mouse dismissal setting applies to new checks. Use F3 → Display
+in a popup for workspace size and text controls.
+
+Quit the existing listener first if you prefer the command line.
+To try **Ctrl+Shift+P** for
 one session, run this from the folder containing the executable in PowerShell.
 
 ```powershell
 .\pricerth.exe hotkey Ctrl+Shift+P
 ```
 
-For a permanent change, open `%APPDATA%\pricerth\config.json`. Add
+For a permanent change by hand, open `%APPDATA%\pricerth\config.json`. Add
 `"windows_hotkey": "Ctrl+Shift+P"` to the existing `ui` object. If you have
 no configuration yet, create the folder and use this file.
 
@@ -48,7 +56,7 @@ no configuration yet, create the folder and use this file.
 }
 ```
 
-Double-click `pricerth.exe` again. The console shows the active shortcut.
+Restart the listener after editing JSON. Hover over the P icon to see the active binding.
 A command-line choice takes priority for that run. Removing the setting
 restores **Ctrl+Shift+F**.
 
@@ -59,6 +67,31 @@ expand the popup. **Ctrl+Alt+C** is reserved for copying. Choose a
 combination you do not use in other apps, because the shortcut stays
 registered while the listener runs. Linux users change the
 [Hyprland binding](../README.md#hyprland-setup) instead.
+
+## Windows updates
+
+Use **Check and install update** to install the latest eligible release.
+To run this automatically at listener startup, open **Settings**, enable
+**Check and install updates when Pricerth starts** and save. This writes
+`ui.auto_update`, which defaults to false. Automatic checks run in the
+background. They contact GitHub with no game credentials or item text.
+A push to the repository alone does not publish an update.
+
+The updater trusts releases published by the maintainers of
+[sillenhov/pricerth](https://github.com/sillenhov/pricerth/releases).
+It accepts stable [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases)
+tagged `vX.Y.Z`. It checks the [GitHub asset](https://docs.github.com/en/rest/releases/assets#get-a-release-asset)
+size and SHA-256 digest and checks the [Go binary metadata](https://pkg.go.dev/debug/buildinfo)
+against the tagged commit, platform and project. The installed and
+incoming executables must be clean Windows x64 Git builds. Older or
+same-time commits are skipped. These checks rely on GitHub and the
+repository maintainers. There is no separate publisher signature.
+
+Keep Pricerth in a writable folder. Windows [replaces the executable](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew)
+and saves the old version beside it as `pricerth.exe.before-<revision>.exe`.
+Quit and reopen the listener after an update. To roll back, quit it, keep
+a copy of the newer file and restore the backup under the original name.
+Turn off automatic updates if you want to keep using the earlier version.
 
 ## Configuration and command line
 
@@ -76,6 +109,11 @@ registered while the listener runs. Linux users change the
 ## Build and test
 
 Use Go 1.26 or newer. From the repository root on Linux or Windows, run `just windows`. The output is **`dist/windows-amd64/pricerth.exe`**. The first build needs access to the Go modules in `go.mod`.
+
+For maintainers, `just windows-asset` checks a clean Git build and
+prepares `dist/pricerth-windows-amd64.exe`. Attach this file to a draft
+GitHub release at that exact commit before publishing it with release
+immutability enabled. The task only prepares a local file.
 
 Without `just`, use this PowerShell command on Windows x64.
 
