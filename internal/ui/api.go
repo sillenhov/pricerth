@@ -14,6 +14,7 @@ import (
 // Options configures the overlay.
 type ValuerFunc func(context.Context, *price.Result) (craft.Valuer, error)
 type Options struct {
+	Summarize  func(*parser.Item) *price.ItemSummary
 	Valuer     ValuerFunc
 	ProjectDir string
 	Workspace  string // optional initial workspace page for offline previews

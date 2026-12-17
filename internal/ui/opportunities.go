@@ -1,0 +1,193 @@
+package ui
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"pricerth/internal/character"
+	"pricerth/internal/parser"
+	"pricerth/internal/price"
+)
+
+type summarizeItem func(*parser.Item) *price.ItemSummary
+type marketPick struct {
+	index  int
+	bench  price.Benchmark
+	margin float64
+}
+type opportunities struct {
+	budget, minimum string
+	gear            bool
+	report          *scanReport
+}
+type scanReport struct {
+	source                *price.Result
+	entries               []candidate
+	picks                 []marketPick
+	upgrades              []character.Upgrade
+	profile               character.Profile
+	weak, excess, skipped int
+}
+
+func gearFor(c candidate, class string) character.Option {
+	if c.offer == nil && c.item != nil {
+		return character.Option{Gear: character.Equipped(c.item), Cost: c.cost, Slots: character.Slots(c.item.Class)}
+	}
+	if c.offer == nil || c.offer.Item == nil {
+		return character.Option{}
+	}
+	it := c.offer.Item
+	props := map[string]float64{}
+	for _, p := range it.Props {
+		props[p.Name] = p.Value
+	}
+	var lines []string
+	for _, m := range it.Mods {
+		lines = append(lines, m.Text)
+	}
+	return character.Option{Gear: character.ReadGear(c.name, lines, props), Slots: character.Slots(class), Cost: c.cost}
+}
+func (s *scanReport) scan(ctx context.Context, summarize summarizeItem, budget, minimum float64) error {
+	var options []character.Option
+	res := s.source
+	if res == nil || res.Item == nil {
+		return fmt.Errorf("No item for this search.")
+	}
+	for i, c := range s.entries {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if budget > 0 && c.cost > budget {
+			s.excess++
+			continue
+		}
+		option := gearFor(c, res.Item.Class)
+		option.Key = i
+		if len(option.Slots) > 0 {
+			options = append(options, option)
+		}
+		if c.cost == 0 {
+			s.skipped++
+			continue
+		}
+		var offer price.Listing
+		if c.offer != nil {
+			offer = *c.offer
+		} else if c.item != nil && c.item.Class == res.Item.Class && summarize != nil {
+			offer = price.Listing{Item: summarize(c.item), Divine: c.cost}
+		} else {
+			s.skipped++
+			continue
+		}
+		bench, err := res.BenchmarkOffer(ctx, offer)
+		if err != nil {
+			return err
+		}
+		if !bench.Supported {
+			s.weak++
+			continue
+		}
+		if delta := bench.Low - c.cost; delta > 1e-8 && delta+1e-8 >= minimum {
+			s.picks = append(s.picks, marketPick{i, bench, delta})
+		}
+	}
+	slices.SortStableFunc(s.picks, func(a, b marketPick) int { return cmp.Compare(b.margin, a.margin) })
+	var err error
+	s.upgrades, err = s.profile.Upgrades(ctx, options, budget)
+	return err
+}
+func (vm *viewModel) scanOffers() {
+	d := &vm.desk.deals
+	budget, err := readAmount(d.budget)
+	minimum, other := readAmount(d.minimum)
+	if err != nil || other != nil {
+		vm.desk.problem = "Enter nonnegative costs in divine."
+		vm.redraw()
+		return
+	}
+	entries := vm.candidates()
+	if len(entries) == 0 {
+		vm.desk.problem = "Add an item or run the search first."
+		vm.redraw()
+		return
+	}
+	report := &scanReport{source: vm.candidateSource(), entries: entries, profile: vm.characterView().profile.Clone()}
+	summarize := vm.summarize
+	vm.runJob("Checking prices and gear combinations…", func(ctx context.Context) (func(), error) {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		err := report.scan(ctx, summarize, budget, minimum)
+		return func() { d.report = report }, err
+	})
+}
+func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
+	d := &vm.desk.deals
+	if d.budget == "" && d.minimum == "" {
+		d.minimum = "0"
+		d.budget = decimal(vm.desk.econ.Budget)
+	}
+	candidates := vm.candidates()
+	left := []formRow{heading("Check offers on demand"), hint("Use the existing pool, run one search or add your own items. No background searches or buying."), fact("Available offers", count(len(candidates))), field("Purchase budget in divine", &d.budget, "0 means no limit"), field("Minimum gap below the low estimate in divine", &d.minimum, "0 for any positive gap"), buttons(button("Analyze these offers", vm.scanOffers))}
+	left = append(left, vm.candidateRows()...)
+	right := []formRow{buttons(formButton{"Price gaps", func() { d.gear = false; vm.redraw() }, !d.gear}, formButton{"Gear upgrades", func() { d.gear = true; vm.redraw() }, d.gear})}
+	if d.gear {
+		right = append(right, hint("Compare one or two replacements. Each target has equal weight up to its goal. Keep every goal already met. Trade defences are shown at the comparison quality."))
+	} else {
+		right = append(right, hint("Compare each offer with three or more other close sellers of the same base. A gap to asking prices does not establish a resale price."))
+	}
+	report := d.report
+	if report == nil || report.source != vm.candidateSource() {
+		return left, append(right, hint("Analyze offers to see comparisons."))
+	}
+	right = append(right, heading("Last analysis · "+plural(len(report.entries), "offer", "offers")))
+	if report.excess > 0 {
+		right = append(right, fact("Over budget", count(report.excess)))
+	}
+	if d.gear {
+		if len(report.profile.Goals) == 0 {
+			return left, append(right, buttons(button("Set equipment targets", func() { vm.changePage("Character") })))
+		}
+		if len(report.upgrades) == 0 {
+			return left, append(right, hint("No supported swap improves your goals within budget."))
+		}
+		before := report.profile.Totals()
+		for _, u := range report.upgrades[:min(len(report.upgrades), 8)] {
+			right = append(right, fact("Purchase cost", vm.targetCost(u.Cost)))
+			for _, swap := range u.Swaps {
+				c := report.entries[swap.Key]
+				right = append(right, heading(swap.Slot+" · "+c.name))
+			}
+			for _, key := range character.Stats {
+				if goal := report.profile.Goals[key]; goal > 0 && u.Totals[key] != before[key] {
+					right = append(right, fact(key, fmt.Sprintf("%g → %g / %g", before[key], u.Totals[key], goal)))
+				}
+			}
+		}
+		return left, right
+	}
+	right = append(right, fact("Insufficient independent evidence", count(report.weak)), fact("Owned or unsupported offers", count(report.skipped)))
+	if len(report.picks) == 0 {
+		return left, append(right, hint("No offers clear the requested gap with enough evidence."))
+	}
+	for _, x := range report.picks[:min(len(report.picks), 12)] {
+		c := report.entries[x.index]
+		b := x.bench
+		right = append(right, heading(c.name), fact("Asked", vm.targetCost(c.cost)), fact("Comparable low – high", vm.targetCost(b.Low)+" – "+vm.targetCost(b.High)), fact("Gap below the low estimate", vm.targetCost(x.margin)), fact("Close sellers", count(b.Near)))
+		if c.offer != nil {
+			if c.offer.Gap != "" {
+				right = append(right, hint(c.offer.Gap))
+			}
+			if !c.offer.Indexed.IsZero() {
+				right = append(right, hint("Listed "+c.offer.Indexed.Local().Format("2 Jan 15:04")))
+			}
+		}
+		if c.item != nil && vm.plannerForItem() != nil && strings.EqualFold(c.item.Class, vm.item.Class) {
+			right = append(right, buttons(button("Check as a crafting base", func() { vm.changePage("Recreate"); vm.recreateFrom(&c) })))
+		}
+	}
+	return left, right
+}

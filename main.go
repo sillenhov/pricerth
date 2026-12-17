@@ -360,6 +360,7 @@ func runCheck(flags checkFlags) {
 		return res
 	}
 	uiOpts.Crafts = craftsFor(item, crafts)
+	uiOpts.Summarize = func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, crafts.deps()) }
 	uiOpts.Valuer = crafts.revaluer
 	uiOpts.Targets = targetsFor(item, crafts)
 	uiOpts.TargetBudget = crafts.budget

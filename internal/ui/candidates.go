@@ -90,6 +90,7 @@ func (vm *viewModel) addCandidate() {
 func (vm *viewModel) invalidateCandidates() {
 	vm.cancelJob()
 	vm.desk.reverse.plans = nil
+	vm.desk.deals.report = nil
 }
 func (vm *viewModel) candidateSource() *price.Result {
 	d := &vm.desk.library
@@ -104,12 +105,19 @@ func (vm *viewModel) candidates() []candidate {
 	if res == nil {
 		return ls
 	}
+	seen := map[string]bool{}
 	for _, l := range res.MarketListings() {
 		if l.Divine <= 0 || !finite(l.Divine) || res.IsOwn(l) || l.Status == price.ListingDuplicate || l.Status == price.ListingBait || l.Status == price.ListingUnpriced || l.Item == nil {
 			continue
 		}
 		if own := vm.res.OwnListing; own != nil && own.ID != "" && own.ID == l.ID {
 			continue
+		}
+		if l.ID != "" {
+			if seen[l.ID] {
+				continue
+			}
+			seen[l.ID] = true
 		}
 		name := l.Item.Name
 		if name == "" {

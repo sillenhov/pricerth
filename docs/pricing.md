@@ -303,3 +303,26 @@ priced outcomes only, weighted by the engine's probabilities. Missing price
 mass stays visible. Gain and loss chances then show lower bounds and there
 is no overall profit figure. Choice-based outcomes require a selection rule
 and are left unpriced. No extra trade search runs for these projections.
+
+## Find opportunities
+
+Choose **F3 → Opportunities**. The first pool is the current check.
+**Search with current filters** makes one user-requested search with the
+existing cache and rate limits. Add other items manually by pasting text
+or choosing a local file and entering the purchase price in divine.
+**Analyze these offers** compares the current pool locally. Results are
+a snapshot. Analyze again after changing the budget, filters or equipment.
+
+**Price gaps** removes the candidate, its seller and your listing before
+estimating the candidate from other sellers. It requires three close
+independent sellers with the same base, rarity and corruption state,
+medium or high confidence, and a sufficiently narrow range. The gap is
+the low estimate minus the asking price. A positive gap is a reason to
+inspect a listing, with no assurance of a sale or profit.
+
+**Gear upgrades** compares one or two replacements that fit the budget,
+including both ring positions. It does not reuse an offer or a slot.
+Each gear target contributes equally up to its goal. Swaps that break an
+already-met target are excluded. Review item requirements and special
+equipment restrictions in game. Trade defences use the comparison
+quality. Imported equipment uses its displayed values.

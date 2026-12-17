@@ -54,7 +54,8 @@ func (vm *viewModel) reverseInputs() ([]candidate, int) {
 	}
 	return inputs, omitted
 }
-func (vm *viewModel) recreate() {
+func (vm *viewModel) recreate() { vm.recreateFrom(nil) }
+func (vm *viewModel) recreateFrom(only *candidate) {
 	d := &vm.desk.reverse
 	p := vm.plannerForItem()
 	goals, err := vm.reverseGoals()
@@ -67,7 +68,9 @@ func (vm *viewModel) recreate() {
 	const batch = 8
 	start := min(len(options), d.offset)
 	options = options[start:min(start+batch, len(options))]
-	if d.blank != "" {
+	if only != nil {
+		options = []candidate{*only}
+	} else if d.blank != "" {
 		price, err := readAmount(d.blank)
 		if err != nil {
 			vm.desk.problem = err.Error()
