@@ -19,6 +19,7 @@ func targetSolve(t *testing.T, p *TargetPlanner, goals ...Goal) TargetResult {
 		t.Fatal(err)
 	}
 	for i, route := range r.Routes {
+		checkForecast(t, route)
 		if route.Chance <= 0 || route.Chance > 1 || !finite(route.Chance) {
 			t.Errorf("bad chance: %+v", route)
 		}

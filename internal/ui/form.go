@@ -21,3 +21,5 @@ func field(label string, value *string, placeholder string) formRow {
 }
 func buttons(b ...formButton) formRow               { return formRow{buttons: b} }
 func button(label string, action func()) formButton { return formButton{label: label, action: action} }
+
+func callout(text string) formRow { return formRow{kind: "callout", label: text} }

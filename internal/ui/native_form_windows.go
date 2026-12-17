@@ -170,6 +170,8 @@ func (c *canvas) form(rows []formRow) {
 		case row.edit != nil:
 			c.field(row)
 			found = found || c.w.input.label == row.label
+		case row.kind == "callout":
+			c.line(row.label, faceBold, colVerdigris)
 		case row.kind == "title":
 			c.pair(row.label, row.value, faceBold, colBrass)
 		case row.kind == "warning":

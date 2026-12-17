@@ -32,6 +32,7 @@ func TestTargetLongTiara(t *testing.T) {
 			t.Fatalf("expected a full plan, got %q", r.Message)
 		}
 		for _, route := range r.Routes {
+			checkForecast(t, route)
 			if route.Loss != 0 || budget > 0 && route.MaxCost > budget {
 				t.Errorf("risk %g, max %g, cap %g", route.Loss, route.MaxCost, budget)
 			}

@@ -247,6 +247,9 @@ func (vm *viewModel) sessionRows() []formRow {
 		return vm.ruleRows()
 	}
 	rows := vm.ruleRows()
+	if routes := vm.target.routes(); vm.desk.open && !vm.target.solving && vm.canSpend() && len(routes) > 0 && !vm.target.result.Partial && len(routes[0].Forecast) > 0 {
+		rows = append(rows, buttons(button("Explore rolls and costs", func() { vm.inspectRoute(routes[0]) })))
+	}
 	if d.problem != "" {
 		rows = append(rows, warning(d.problem))
 	}

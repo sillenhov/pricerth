@@ -72,6 +72,20 @@ type TargetChoice struct {
 	Next int // 1-based position in Steps
 }
 
+// StepForecast is conditional on reaching this step. Finish is the chance
+// to finish immediately. Success includes later actions on this same item.
+// Unassigned probability ends the attempt without meeting all goals.
+type StepForecast struct {
+	Finish, Success float64
+	Branches        []RollBranch
+}
+
+type RollBranch struct {
+	Condition   string
+	Probability float64
+	Next        int // 1-based position in Steps
+}
+
 // Cost is mean currency spend per attempt, including early stops. MaxCost
 // covers the longest branch. Neither includes obtaining or restoring a base.
 type TargetRoute struct {
@@ -81,6 +95,7 @@ type TargetRoute struct {
 	// has extra numbered rows for mutually exclusive continuations.
 	Depth                 int
 	Choices               [][]TargetChoice
+	Forecast              []StepForecast
 	Steps                 []string
 	StepCosts             []float64 // each step, including its omen, when all inputs have prices
 	Cost, MaxCost, Chance float64

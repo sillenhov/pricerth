@@ -294,6 +294,8 @@ button.other-unit .keycap { font-size: 14px; color: BRASS; }
 `
 
 const targetCSS = `
+.desk-callout { color: VERDIGRIS; background-color: SLATE; font-size: 17px; font-weight: 600; line-height: 1.25; padding: 10px 12px; border-left: 3px solid VERDIGRIS; border-radius: 4px; }
+.overlay.large .desk-callout { font-size: 20px; }
 .workspace-nav { padding: 9px 16px; }
 .workspace-pane, .workspace-pane.target-left { padding: 14px 18px; }
 .overlay.dim { opacity: 0.94; }

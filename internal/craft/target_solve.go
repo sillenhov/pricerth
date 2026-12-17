@@ -285,6 +285,7 @@ func (p *TargetPlanner) solveSet(ctx context.Context, set targetSet, removeIDs [
 		ad.price(&first)
 		if hit > 0 {
 			r := TargetRoute{Steps: []string{a.instruction()}, StepCosts: []float64{first.cost}, Cost: first.cost, MaxCost: first.cost, Known: first.costKnown, Chance: min(1, hit)}
+			r.Forecast = []StepForecast{{Finish: r.Chance, Success: r.Chance}}
 			r.risks(loss, a.assumed)
 			add(r)
 		}
@@ -560,6 +561,7 @@ func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a
 		ad.price(&second)
 		pair.continueP = min(1, pair.continueP)
 		r := TargetRoute{Steps: []string{a.instruction(), pair.instruction}, StepCosts: []float64{first.cost, second.cost}, Cost: first.cost + pair.continueP*second.cost, MaxCost: first.cost + second.cost, Known: first.costKnown && second.costKnown, Chance: min(1, direct+pair.hit)}
+		condition := ""
 		if pair.continueP < 1-eps {
 			var conditions []string
 			if bits.OnesCount(k.gained) == 2 {
@@ -578,8 +580,14 @@ func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a
 			if len(pair.removed) > 0 {
 				conditions = append(conditions, p.removalCondition(pair.removed))
 			}
-			r.Steps[1] = "Continue only if " + strings.Join(conditions, " and ") + ".\n" + pair.instruction
+			condition = "Continue only if " + strings.Join(conditions, " and ")
+			r.Steps[1] = condition + ".\n" + pair.instruction
 			r.Notes = append(r.Notes, share(pair.continueP)+" chance of reaching step 2.")
+		}
+		follow := min(1, pair.hit/pair.continueP)
+		r.Forecast = []StepForecast{
+			{Finish: direct, Success: r.Chance, Branches: []RollBranch{{condition, pair.continueP, 2}}},
+			{Finish: follow, Success: follow},
 		}
 		r.MeanActions = 1 + pair.continueP
 		r.risks(loss+pair.loss, a.assumed || pair.assumed)

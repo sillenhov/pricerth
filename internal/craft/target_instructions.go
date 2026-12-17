@@ -9,13 +9,14 @@ import (
 )
 
 type routeLine struct {
-	action string
-	cost   float64
-	paths  []routeLink
+	action                string
+	cost, finish, success float64
+	paths                 []routeLink
 }
 type routeLink struct {
-	on   string
-	line int
+	on          string
+	line        int
+	probability float64
 }
 
 func (g *craftGraph) rollLabel(mask uint) string {
@@ -118,13 +119,14 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 		if i, ok := seen[p]; ok {
 			return i
 		}
-		l := routeLine{action: p.move.instruction, cost: p.move.cost}
+		l := routeLine{action: p.move.instruction, cost: p.move.cost, finish: p.move.hit, success: p.chance}
 		type branch struct {
-			next    int
-			removed string
-			added   uint
-			side    string
-			names   []string
+			next        int
+			removed     string
+			added       uint
+			side        string
+			names       []string
+			probability float64
 		}
 		var groups []branch
 		for _, b := range p.branches {
@@ -134,6 +136,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 				idx = len(groups)
 				groups = append(groups, branch{next: next, removed: b.arm.removed, side: b.arm.setupSide})
 			}
+			groups[idx].probability += b.arm.p
 			groups[idx].added |= b.arm.added
 			if b.arm.setupSide != "" {
 				groups[idx].names = append(groups[idx].names, b.arm.setupName)
@@ -151,7 +154,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 			if b.removed != "" {
 				tests = append(tests, "lose "+b.removed)
 			}
-			l.paths = append(l.paths, routeLink{strings.Join(tests, " and "), b.next})
+			l.paths = append(l.paths, routeLink{strings.Join(tests, " and "), b.next, b.probability})
 		}
 		if p.move.hit > 0 && len(l.paths) > 0 {
 			// A continuation is optional when this roll can already finish.
@@ -173,7 +176,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 			}
 		}
 		i := slices.IndexFunc(lines, func(a routeLine) bool {
-			return l.action == a.action && l.cost == a.cost && slices.Equal(l.paths, a.paths)
+			return l.action == a.action && l.cost == a.cost && l.finish == a.finish && l.success == a.success && slices.Equal(l.paths, a.paths)
 		})
 		if i < 0 {
 			i = len(lines)
@@ -191,9 +194,15 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 	for i := len(lines) - 1; i >= 0; i-- {
 		l := lines[i]
 		s := l.action
+		forecast := StepForecast{Finish: l.finish, Success: l.success}
 		var choices []TargetChoice
 		for _, path := range l.paths {
 			idx := len(lines) - path.line
+			when := ""
+			if path.on != "" {
+				when = "If you " + path.on
+			}
+			forecast.Branches = append(forecast.Branches, RollBranch{when, path.probability, idx})
 			choices = append(choices, TargetChoice{When: path.on, Next: idx})
 			n := strconv.Itoa(idx)
 			if path.on == "" {
@@ -202,6 +211,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 				s += "\nIf you " + path.on + " → " + n
 			}
 		}
+		r.Forecast = append(r.Forecast, forecast)
 		r.Steps = append(r.Steps, s)
 		r.Choices = append(r.Choices, choices)
 		if r.Known {

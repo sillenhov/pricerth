@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	tree                                         branchView
 	retries                                      retryView
 	projects                                     projectsView
 	deals                                        opportunities
@@ -248,12 +249,24 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		return func() {
 			vm.cancelJob()
 			d.problem = ""
+			d.tree = branchView{}
 			v.visible = recovery
 			vm.redraw()
 		}
 	}
-	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible}, formButton{"Recover from misses", mode(true), v.visible}),
-		heading("Costs in divine · 0 budget means unlimited"), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned")}
+	tree := d.tree.route != nil
+	inspect := func() {
+		if routes := vm.target.routes(); len(routes) > 0 {
+			vm.inspectRoute(routes[0])
+		} else {
+			vm.inspectRoute(craft.TargetRoute{})
+		}
+	}
+	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible && !tree}, formButton{"Roll tree", inspect, tree}, formButton{"Recover from misses", mode(true), v.visible})}
+	if tree {
+		return vm.branchRows(left)
+	}
+	left = append(left, heading("Costs in divine · 0 budget means unlimited"), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"))
 	if v.visible {
 		if !vm.canSpend() {
 			return left, []formRow{warning("Review the project budget and Keep locks before spending.")}
@@ -353,7 +366,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 			s.chosenRoute = &r
 			vm.sessions.browse = vm.sessions.current != nil
 			vm.changePage("Plan")
-		})))
+		}), button("Explore this route", func() { vm.inspectRoute(r) })))
 	}
 	return left, right
 }

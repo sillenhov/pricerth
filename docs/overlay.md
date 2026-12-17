@@ -227,6 +227,11 @@ selected modifiers and route. The workspace holds the window open.
   target on a single item. A blank replacement price limits the budget
   calculation to one attempt. Repeated-attempt costs then exclude other
   copies. Percentile reserves allow for the most expensive branch.
+- **Roll tree** in Compare follows one possible path. **Explore this route**
+  opens a specific comparison. Read the total after each step on the left
+  and the chances of finishing, stopping or continuing on the right.
+  Every roll is conditional on reaching that step. Backtracking changes
+  only the preview. Use **Explore recovery** to model retries separately.
 - **Display** saves window size, text size and opacity in the local
   project directory. The compact view keeps its own sizing.
 

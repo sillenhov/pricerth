@@ -30,6 +30,8 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			e.SetText(r.value)
 			e.ConnectChanged(func() { r.edit(e.Text()) })
 			box.Append(e)
+		case r.kind == "callout":
+			box.Append(wrapped(r.label, "desk-callout"))
 		case r.kind == "title":
 			box.Append(wrapped(r.label, "target-head"))
 		case r.kind == "warning":
