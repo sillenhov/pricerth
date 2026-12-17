@@ -215,6 +215,36 @@ not close it.
 
 ## Desktop workspace
 
+Press **F1** and type part of a name such as `price tren` or `backup`.
+Use ↑ and ↓ to select, Enter to open and Esc to return. Opening Find
+leaves the current calculation running. The right pane lists active
+workspace and planner calculations across open windows, with cancellation
+controls, unread alerts and notification settings.
+
+| Section | Pages |
+| --- | --- |
+| Price | Valuation, Evidence, Trends and Decide. Valuation opens listings and search weights in the pinned price popup when available. |
+| Craft | Plan, Progress, Goals, Compare, Potential, Sandbox and Recreate on craftable items. |
+| Character | Equipment, build calculations and upgrade planning. |
+| Market | Opportunities, Watch and Inventory. |
+| Library | Projects, Items, Queue and Settings. |
+
+The page names below work directly in Find. Home retains its shortcuts.
+Compact mode in Dashboard keeps your favourites. In **F1**, adjust the
+current page size, position and text size. Layouts are remembered per
+page on Windows and Hyprland. Other compositors may choose the position.
+The companion has its own fixed size. **Detach copy** in the resident
+applet rechecks an item in a separate pinned preview. Its controls and
+unsaved edits are independent. Confirm spending on a fresh game check.
+
+In **Settings → Data → Backup**, choose three or seven daily copies.
+The first window opened each active day makes a snapshot. Older daily
+copies rotate only after the new file is saved. Turning backups off
+keeps existing copies. Select a copy and preview it before restoring.
+Backups are local and optional. They retain data even if you later clear
+history. The price database imports legacy JSON once, labels existing
+databases and refuses to write an unrecognised format.
+
 Use **F3 Workspace** after a check. Press **F3** again or **Esc** to
 return to the compact popup and its previous pin state. In Plan, Esc
 clears an open tier menu or search first. Switching views keeps the item,

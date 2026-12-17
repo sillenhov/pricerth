@@ -14,6 +14,9 @@ import (
 )
 
 type deskPrefs struct {
+	Version, Copies int
+	Panels          map[string]panelLayout
+
 	Companion     string
 	Queue, Quick  bool
 	Tags          [4]string
@@ -23,6 +26,9 @@ type deskPrefs struct {
 	Pages         [3]string
 }
 type workspace struct {
+	find          commandSearch
+	futureDisplay bool
+
 	queue                                        appraisalView
 	allPages                                     bool
 	inventory                                    inventoryView
@@ -65,7 +71,7 @@ func (vm *viewModel) setupWorkspace(o Options) {
 	vm.desk.risk.load = o.Crafts
 	d := &vm.desk
 	d.noHistory = o.NoHistory
-	d.prefs = deskPrefs{Width: 1120, Height: 780}
+	d.prefs = deskPrefs{Version: 1, Width: 1120, Height: 780}
 	d.budget = decimal(o.TargetBudget)
 	d.econ.Budget = o.TargetBudget
 	d.objective = craft.Safe
@@ -74,13 +80,29 @@ func (vm *viewModel) setupWorkspace(o Options) {
 	}
 	if b, err := os.ReadFile(filepath.Join(o.ProjectDir, "display.json")); err == nil {
 		var p deskPrefs
-		if json.Unmarshal(b, &p) == nil && p.Width >= 840 && p.Width <= 1800 && p.Height >= 540 && p.Height <= 1300 {
-			d.prefs = p
+		if json.Unmarshal(b, &p) == nil {
+			if p.Version > 1 {
+				d.futureDisplay = true
+				d.problem = "Settings from a newer version. Updates disabled."
+				return
+			}
+			if validSize(p.Width, p.Height) {
+				p.Version = 1
+				d.prefs = p
+				if !d.noHistory && (p.Copies == 3 || p.Copies == 7) {
+					startRotation(o.ProjectDir, p.Copies)
+				}
+			}
 		}
 	}
 }
 func (vm *viewModel) saveDisplay() {
 	dir := vm.sessions.store.Dir
+	if vm.desk.futureDisplay {
+		vm.desk.problem = "Settings from a newer version. Changes apply to this window only."
+		vm.redraw()
+		return
+	}
 	if dir != "" {
 		b, _ := json.Marshal(vm.desk.prefs)
 		err := os.MkdirAll(dir, 0700)
@@ -109,7 +131,7 @@ func itemPages(craft bool) []string {
 	if craft {
 		pages = append(pages, "Plan", "Progress", "Goals", "Compare")
 	}
-	pages = append(pages, "Decide", "Evidence")
+	pages = append(pages, "Valuation", "Decide", "Evidence")
 	if craft {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
@@ -121,6 +143,7 @@ func (vm *viewModel) toggleWorkspace() {
 	}
 	d := &vm.desk
 	if d.open {
+		d.find = commandSearch{}
 		d.open = false
 		vm.pinned = d.wasPinned
 		vm.cancelJob()
@@ -139,6 +162,7 @@ func (vm *viewModel) toggleWorkspace() {
 	vm.redraw()
 }
 func (vm *viewModel) changePage(name string) {
+	vm.desk.find = commandSearch{}
 	if vm.desk.page != name {
 		vm.cancelJob()
 		vm.desk.problem = ""
@@ -157,6 +181,9 @@ func (vm *viewModel) changePage(name string) {
 	vm.redraw()
 }
 func (vm *viewModel) deskNav() []formRow {
+	if vm.desk.find.active {
+		return []formRow{buttons(button("Esc   Back to "+pageLabel(vm.desk.page), vm.toggleCommands), button("Settings", func() { vm.goPanel("Display") }))}
+	}
 	if vm.companionOpen() {
 		return []formRow{buttons(button("Full workspace", func() { vm.changePage("Progress") }), button("Stop following", func() { vm.desk.prefs.Companion = ""; vm.desk.page = "Progress"; vm.saveDisplay() }))}
 	}
@@ -168,6 +195,10 @@ func (vm *viewModel) deskNav() []formRow {
 	if v := vm.desk.items.problem; v != "" {
 		rows = append(rows, warning(v))
 	}
+	if !vm.home && !vm.desk.prefs.Dashboard.Compact {
+		return vm.sectionNav(rows)
+	}
+	tabs = append(tabs, button("F1  Find", vm.toggleCommands))
 	per := len(tabs)
 	if per > 8 || per > 5 && (vm.desk.prefs.Large || vm.desk.prefs.Width < 1050) {
 		per = (per + 1) / 2
@@ -223,7 +254,12 @@ func (vm *viewModel) planSummary() string {
 }
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
+	if d.find.active {
+		return vm.commandRows()
+	}
 	switch d.page {
+	case "Valuation":
+		left, right = vm.valuationRows()
 	case "Companion":
 		left = vm.companionRows()
 	case "Trends":
@@ -270,6 +306,7 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 			left = append(left, buttons(formButton{fmt.Sprintf("%d × %d", size.Width, size.Height), func() { p.Width, p.Height = size.Width, size.Height; vm.saveDisplay() }, p.Width == size.Width}))
 		}
 		right = []formRow{heading("Readability"), buttons(formButton{"Standard text", func() { p.Large = false; vm.saveDisplay() }, !p.Large}, formButton{"Large text", func() { p.Large = true; vm.saveDisplay() }, p.Large}), buttons(formButton{"Opaque", func() { p.Dim = false; vm.saveDisplay() }, !p.Dim}, formButton{"Slightly transparent", func() { p.Dim = true; vm.saveDisplay() }, p.Dim}), hint("Press F3 to switch between this workspace and the price popup. The workspace stays open when you move the cursor away.")}
+		left = append(left, hint("Press F1 on any page to resize and place it, or open a separate window."))
 		left = append(left, vm.startupRows()...)
 		right = append(right, vm.shortcutRows()...)
 		left, right = vm.settingsRows(left, right)

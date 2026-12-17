@@ -13,6 +13,7 @@ func TestWatchFormsAndHome(t *testing.T) {
 	vm.res.Mine = &price.ItemSummary{Rarity: "Rare", BaseType: vm.item.BaseType}
 	vm.res.Filters = []price.FilterRow{{ID: "test"}}
 	vm.res.Compared = []price.Listing{{Divine: 2, Item: vm.res.Mine}}
+	pressForm(t, vm.deskNav(), "Market")
 	pressForm(t, vm.deskNav(), "Watch")
 	left, _ := vm.deskRows()
 	v := &vm.desk.watches
@@ -58,6 +59,7 @@ func TestGearDiscountControlsAndFollowup(t *testing.T) {
 		vm.res.Compared = append(vm.res.Compared, price.Listing{Item: vm.res.Mine, Seller: name, Divine: 5})
 	}
 	vm.res.Compared[0].Divine = 2
+	pressForm(t, vm.deskNav(), "Market")
 	pressForm(t, vm.deskNav(), "Watch")
 	l, _ := vm.deskRows()
 	pressForm(t, l, "20%")

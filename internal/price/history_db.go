@@ -80,6 +80,33 @@ func historyDB(dir string, write bool, fn func(*bolt.Bucket) error) error {
 			return err
 		}
 		defer db.Close()
+		// Both the old unversioned database and the JSON migration use the v2
+		// point layout. Mark it once and refuse a newer layout before any write.
+		meta := []byte("schema")
+		tagged := false
+		if err = db.View(func(tx *bolt.Tx) error {
+			if b := tx.Bucket(meta); b != nil {
+				k, v := b.Cursor().First()
+				if string(k) != "version" || string(v) != "2" {
+					return fmt.Errorf("unknown price history format, update Pricerth before opening it")
+				}
+				tagged = true
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		if !tagged {
+			if err = db.Update(func(tx *bolt.Tx) error {
+				b, e := tx.CreateBucketIfNotExists(meta)
+				if e != nil {
+					return e
+				}
+				return b.Put([]byte("version"), []byte("2"))
+			}); err != nil {
+				return err
+			}
+		}
 		points := []byte("prices")
 		if len(data) > 0 {
 			// Only delete the legacy file after a durable commit. Replaying a

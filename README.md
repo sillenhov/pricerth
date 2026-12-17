@@ -54,6 +54,7 @@ pricerth help                  # flags, config path and cache path
    | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. **F3 → Goals → Plan from final stats** works backward from totals. |
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
+   | **F1** | Find a page or action. Type a few words, use ↑ or ↓ and press Enter. Manage layout, background calculations and unread alerts on the right. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
    | **F7** – **F10** | Tag a check Sell, Craft, Keep or Discard. Enable the [appraisal queue](docs/overlay.md#appraisal-queue-and-local-data) first. |
    | **F4**, **F5**, **F6** | Jump to Items, Watch or Opportunities while the popup has focus. Change these in Settings → Display. |

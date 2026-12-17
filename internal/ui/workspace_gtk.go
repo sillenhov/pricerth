@@ -8,8 +8,8 @@ import (
 
 func (o *overlay) workspaceView(root *gtk.Box) int {
 	vm := o.vm
-	if o.deskPage != vm.desk.page {
-		o.deskPage = vm.desk.page
+	if o.deskPage != vm.renderPage() {
+		o.deskPage = vm.renderPage()
 		o.deskScroll = [2]float64{}
 	}
 	p := vm.desk.prefs
@@ -19,7 +19,8 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	if p.Dim {
 		root.AddCSSClass("dim")
 	}
-	width, h := p.Width, p.Height
+	layout := vm.panelSize()
+	width, h := layout.Width, layout.Height
 	if vm.companionOpen() {
 		width, h = 500, 636
 	}
@@ -33,7 +34,7 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	root.Append(nav)
 	_, head, _, _ := root.Measure(gtk.OrientationVertical, width)
 	limit := max(225, h-head-22)
-	if vm.desk.page == "Plan" {
+	if vm.renderPage() == "Plan" {
 		root.Append(o.targetsPanel(limit))
 		return width
 	}

@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-func (vm *viewModel) companionOpen() bool { return vm.desk.open && vm.desk.page == "Companion" }
+func (vm *viewModel) companionOpen() bool { return vm.desk.open && vm.renderPage() == "Companion" }
 func (vm *viewModel) followCraft(id string) {
 	if id == "" || vm.sessions.current == nil || vm.sessions.current.ID != id || vm.desk.items.preview {
 		return

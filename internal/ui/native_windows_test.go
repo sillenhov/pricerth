@@ -417,3 +417,20 @@ func TestResidentWindowLifetimes(t *testing.T) {
 		t.Fatalf("destroyed window remained in tray menu: %+v", got)
 	}
 }
+
+func TestSectionsNativeKeys(t *testing.T) {
+	vm := deskFixture(t)
+	vm.toggleWorkspace()
+	w := &nativeWindow{vm: vm}
+	w.handleKey(vkF2 - 1)
+	for _, k := range "TRE" {
+		w.handleKey(uintptr(k))
+	}
+	if w.inPlanner() || vm.desk.find.query != "tre" {
+		t.Fatal(vm.desk.find)
+	}
+	w.handleKey(13)
+	if vm.renderPage() != "Trends" {
+		t.Fatal(vm.renderPage())
+	}
+}

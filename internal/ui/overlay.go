@@ -117,7 +117,8 @@ type overlay struct {
 	lastY       int
 
 	sizes     chan sizeEvent // surface sizes for the placer goroutine
-	lastSize  [2]int         // last size sent on sizes (main loop only)
+	dock      atomic.Int32
+	lastSize  [2]int // last size sent on sizes (main loop only)
 	closed    atomic.Bool
 	urlOpened bool
 }
@@ -420,6 +421,37 @@ func (o *overlay) build() {
 			pinKeyDown = false
 		}
 	})
+	// Capture Find keystrokes before a focused button consumes Enter or Space.
+	palette := gtk.NewEventControllerKey()
+	palette.SetPropagationPhase(gtk.PhaseCapture)
+	palette.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
+		if state&chordMods == 0 {
+			if keyval == gdk.KEY_F1 {
+				o.vm.toggleCommands()
+				return true
+			}
+			if o.vm.desk.find.active {
+				k := rune(keyval)
+				switch keyval {
+				case gdk.KEY_Return, gdk.KEY_KP_Enter:
+					k = 13
+				case gdk.KEY_Escape:
+					k = 27
+				case gdk.KEY_BackSpace:
+					k = 8
+				case gdk.KEY_Up:
+					k = -1
+				case gdk.KEY_Down:
+					k = -2
+				}
+				if o.vm.commandKey(k) {
+					return true
+				}
+			}
+		}
+		return false
+	})
+	w.AddController(palette)
 	keys.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
 		if o.vm.home && keyval == gdk.KEY_Escape && state&chordMods == 0 {
 			o.window.SetVisible(false)
@@ -688,7 +720,9 @@ func (o *overlay) reconcile(sel string, pid int, c clientWindow) {
 	for attempt := 0; attempt < 3 && !o.closed.Load(); attempt++ {
 		o.setWinRect(c)
 		var x, y int
-		if o.useSticky {
+		if dock := int(o.dock.Load()); dock > 0 && o.place.haveArea {
+			x, y = dockPosition(o.place.area, dock, c.Size[0], c.Size[1])
+		} else if o.useSticky {
 			// Placed already: keep the top-left (not c.At: Hyprland keeps a
 			// resized window's centre), only clamp into the monitor.
 			x, y = o.place.stickyTarget(o.lastX, o.lastY, c.Size[0], c.Size[1])
@@ -951,6 +985,12 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 func (o *overlay) bindModel() {
 	vm := o.vm
 	vm.workCtx, vm.openTargets = o.ctx, o.startTargets
+	vm.startAdvice = o.startCrafts
+	vm.stopPlan = func() {
+		if o.targetCancel != nil {
+			o.targetCancel()
+		}
+	}
 	vm.post = func(f func()) {
 		glib.IdleAdd(func() {
 			if !o.closed.Load() {

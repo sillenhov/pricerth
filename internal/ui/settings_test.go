@@ -105,6 +105,7 @@ func TestTrendSummaryHasReadableChangeAndNoInventedPrices(t *testing.T) {
 	}
 	vm := deskFixture(t)
 	vm.desk.noHistory = true
+	pressForm(t, vm.deskNav(), "Price")
 	pressForm(t, vm.deskNav(), "Trends")
 	_, r := vm.deskRows()
 	if !strings.Contains(fmt.Sprint(r), "disabled") {

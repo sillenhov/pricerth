@@ -11,6 +11,7 @@ import (
 
 func TestInventoryFormsAcrossRestartAndStockWatch(t *testing.T) {
 	vm := deskFixture(t)
+	pressForm(t, vm.deskNav(), "Library")
 	pressForm(t, vm.deskNav(), "Items")
 	left, _ := vm.deskRows()
 	pressForm(t, left, "Inventory & wealth")

@@ -6,12 +6,18 @@ func (w *nativeWindow) bindModel() {
 	vm := w.vm
 	vm.solve, vm.refresh = w.solveGoals, w.refresh
 	vm.openTargets, vm.redraw = w.startTargets, w.redraw
+	vm.startAdvice = w.startCrafts
+	vm.stopPlan = func() {
+		if w.cancelGoals != nil {
+			w.cancelGoals()
+		}
+	}
 	vm.workCtx, vm.post = w.ctx, w.post
 }
 
 func (w *nativeWindow) inPlanner() bool {
 	if w.vm.desk.open {
-		return w.vm.desk.page == "Plan"
+		return w.vm.renderPage() == "Plan"
 	}
 	return w.vm.Panel == panelTargets
 }
@@ -29,7 +35,7 @@ func (w *nativeWindow) restartDismissal() {
 func (w *nativeWindow) redraw() {
 	page := ""
 	if w.vm.desk.open {
-		page = w.vm.desk.page
+		page = w.vm.renderPage()
 	}
 	if w.deskPage != page {
 		if page == "" && !w.vm.pinned {
@@ -55,7 +61,8 @@ func (w *nativeWindow) paintSize() (int, int) {
 	case w.vm.companionOpen():
 		width, height = 530, 660
 	case w.vm.desk.open:
-		width, height = w.vm.desk.prefs.Width, w.vm.desk.prefs.Height
+		layout := w.vm.panelSize()
+		width, height = layout.Width, layout.Height
 	case w.vm.Panel == panelTargets:
 		width = 954
 	case w.vm.Panel == panelFilters:
@@ -114,7 +121,7 @@ func (c *canvas) workspace(bottom int) {
 		c.y += h + 6
 	}
 	c.y += 6
-	if vm.desk.page == "Plan" {
+	if vm.renderPage() == "Plan" {
 		c.line(vm.planSummary(), faceBold, colBrass)
 		c.planner(bottom)
 		return

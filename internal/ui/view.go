@@ -37,6 +37,12 @@ func (o *overlay) clearContent() {
 func (o *overlay) render() {
 	vm := o.vm
 	vm.saveDraft()
+	dock := int32(vm.windowDock())
+	if o.dock.Swap(dock) != dock && o.lastSize[0] > 0 && o.sizes != nil {
+		sz := o.lastSize
+		o.lastSize = [2]int{}
+		o.sizeChanged(sz[0], sz[1])
+	}
 	// The open panel keeps its scroll position; another panel starts at
 	// the top. Only this render's scrolled window stores the position.
 	if vm.Panel != o.scrollPanel {
@@ -101,6 +107,12 @@ func (o *overlay) render() {
 	o.clearContent()
 	o.clamp = clamp
 	o.window.SetChild(content)
+	// Give the new tree a key target immediately when replacing the focused
+	// planner entry. Otherwise the first keystroke can vanish before layout.
+	if vm.desk.find.active {
+		clamp.SetFocusable(true)
+		clamp.GrabFocus()
+	}
 	if v := o.targetView; v != nil {
 		v.search.GrabFocusWithoutSelecting()
 	}

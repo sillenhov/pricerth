@@ -92,6 +92,7 @@ type scrollRegion struct {
 }
 
 type nativeWindow struct {
+	dock              int
 	vm                *viewModel
 	owner             *WindowSet
 	hidden            bool
@@ -450,6 +451,22 @@ func (w *nativeWindow) key(k uintptr) {
 func (w *nativeWindow) handleKey(k uintptr) {
 	// Win32 virtual key F2 shares the codepoint for lowercase q. Resolve
 	// it before routing ordinary commands or planner search keystrokes.
+	if k == vkF2-1 {
+		w.input = nativeInput{}
+		w.vm.toggleCommands()
+		return
+	}
+	if w.vm.desk.find.active && k < vkF2 {
+		key := rune(k)
+		if k == 38 {
+			key = -1
+		} else if k == 40 {
+			key = -2
+		}
+		if w.vm.commandKey(key) {
+			return
+		}
+	}
 	if w.vm.home && (k == vkF2 || k == vkF3) {
 		return
 	}

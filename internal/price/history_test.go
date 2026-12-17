@@ -213,3 +213,25 @@ func TestRecentHistoryIsBoundedAndNewestFirst(t *testing.T) {
 		t.Fatalf("%+v", h)
 	}
 }
+
+func TestHistoryNewerSchema(t *testing.T) {
+	dir := t.TempDir()
+	if err := historyDB(dir, true, func(b *bolt.Bucket) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	db, err := bolt.Open(filepath.Join(dir, historyFile), 0600, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.Update(func(tx *bolt.Tx) error { return tx.Bucket([]byte("schema")).Put([]byte("version"), []byte("3")) })
+	db.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := HistoryUsage(dir); err == nil {
+		t.Fatal("read newer database")
+	}
+	if err := historyDB(dir, true, func(b *bolt.Bucket) error { t.Fatal("modified newer database"); return nil }); err == nil {
+		t.Fatal("write allowed")
+	}
+}

@@ -84,6 +84,7 @@ func (vm *viewModel) transferRows(head []formRow) ([]formRow, []formRow) {
 			return func() { v.notice = "Backup saved in " + path; v.path = path }, e
 		})
 	}))
+	left = append(left, vm.backupChoices()...)
 	right := []formRow{heading("Import project or restore backup"), field("Local JSON file", &v.path, "Full path"), buttons(button("Preview file", func() {
 		v.preview = nil
 		v.notice = ""

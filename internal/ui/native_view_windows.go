@@ -143,10 +143,15 @@ func (w *nativeWindow) paint() {
 	height = min(height, c.y+14)
 	c.fill(rect{0, 0, width, 1}, colSeam)
 	c.fill(rect{0, height - 1, width, 1}, colSeam)
-	if w.bounds.W != width || w.bounds.H != height {
+	dock := vm.windowDock()
+	if w.dock != dock || w.bounds.W != width || w.bounds.H != height {
+		w.dock = dock
 		x, y := w.anchor.target(width, height)
 		if w.bounds.W != 0 {
 			x, y = w.anchor.stickyTarget(w.bounds.X, w.bounds.Y, width, height)
+		}
+		if dock > 0 && w.anchor.haveArea {
+			x, y = dockPosition(w.anchor.area, dock, width, height)
 		}
 		w.oldBounds = w.bounds
 		w.bounds = rect{x, y, width, height}
