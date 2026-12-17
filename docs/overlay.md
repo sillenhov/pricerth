@@ -237,7 +237,8 @@ or import a local Path of Building 2 XML file or export code. Pick the ring
 slot before comparing rings. Import replaces equipped items and retains
 your targets. **Save profile** stores the equipment names, supported
 bonuses, original summary stats and goals locally for this league. The raw
-build, clipboard, links and notes are discarded.
+build stays in memory for comparisons until **Forget build data**,
+reload or close. Saving never writes the export, links or notes.
 
 Choose a stat and enter the total contribution you want from gear.
 Comparisons show the sum of supported direct bonuses and displayed
@@ -245,6 +246,32 @@ defences before and after the swap. They exclude passive skills, buffs,
 conditions, conversions and caps. The separate PoB2 totals are the original
 snapshot. **Emphasize missing stats in Filters** raises matching draft
 weights. Review them in the popup before running a search.
+
+### Calculate a character swap
+
+After import choose **Calculate swap** to equip the checked item in
+a temporary copy of the active set using the local
+[PoB2 headless engine](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/01b8050f86f9bb5ec4680b0e27106b343ed95b48/src/HeadlessWrapper.lua).
+Pricerth recalculates both sides with the imported skills, passives,
+buffs and configuration. It reports changed supported metrics including
+DPS, effective hit pool, maximum hits and resistances. A swap that also
+unequips another slot is rejected. Manual edits here are separate.
+Check missing modifiers, item requirements and configuration in PoB2.
+
+On Linux, **just pob2** installs tested revisions of PoB2 and
+[luautf8](https://github.com/starwing/luautf8/tree/1bb70d45208d4033dcc75efee968be70534dd3ab)
+under the local data directory. It needs Git, Go, a C compiler, pkg-config
+and LuaJIT with headers. It runs a synthetic tiara swap before installation.
+On either platform you can set `PRICERTH_POB2` to an absolute, trusted
+PoB2 source `src` directory with the runtime modules and lua-utf8 available,
+and put `luajit` on PATH. The engine executes local code as your user.
+Only run trusted software and builds. No build is sent to a service.
+
+**Compare exports** works without the engine. Export after changing
+just the selected slot in PoB2. Use the same class, level, passives, skills
+and configuration. Pricerth checks other supported equipment names and
+direct stats, then compares shared exported numbers. It cannot verify
+all settings or that the second export contains the checked item.
 
 The importer follows PoB2's [equipment set selection](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ItemsTab.lua),
 [build XML](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/Build.lua)

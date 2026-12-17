@@ -12,9 +12,11 @@ import (
 )
 
 type characterView struct {
-	profile                                    character.Profile
-	league, input, copy, goal, minimum, notice string
-	second                                     bool
+	imported, secondBuild, comparedSlot, comparison string
+	result                                          *character.Performance
+	profile                                         character.Profile
+	league, input, copy, goal, minimum, notice      string
+	second                                          bool
 }
 
 func (vm *viewModel) characterView() *characterView {
@@ -69,6 +71,7 @@ func (vm *viewModel) importBuild() {
 		return func() {
 			p.Goals = maps.Clone(d.profile.Goals)
 			d.profile = p
+			d.imported, d.secondBuild, d.result = raw, "", nil
 			d.input = ""
 			d.notice = "Imported " + plural(len(p.Items), "item", "items") + ". Existing goals retained. Save to keep this profile."
 		}, nil
@@ -146,7 +149,20 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 			vm.redraw()
 		}), button("Reload saved", func() { vm.cancelJob(); *d = characterView{}; vm.redraw() })))
 	}
-	l = append(l, field("Path of Building 2 XML file or export code", &d.input, "Local file or pasted code"), buttons(button("Import build", vm.importBuild)), heading("Manual equipment"))
+	l = append(l, field("Path of Building 2 XML file or export code", &d.input, "Local file or pasted code"), buttons(button("Import build", vm.importBuild)))
+	if d.imported != "" {
+		l = append(l, heading("Character impact"), hint("Uses the build as imported, before any manual equipment edits here."))
+		if slot := d.slot(vm.item); slot != "" {
+			if character.EngineAvailable() && vm.item.Raw != "" && !vm.item.Unidentified {
+				l = append(l, buttons(button("Calculate swap · "+slot, func() { vm.performance(false) })))
+			} else {
+				l = append(l, hint("Use two exports, or set up local PoB2 and check an identified item for automatic swaps."))
+			}
+			l = append(l, field("After swap · PoB2 export or file", &d.secondBuild, "Only change "+slot), buttons(button("Compare exports", func() { vm.performance(true) })))
+		}
+		l = append(l, buttons(button("Forget build data", func() { vm.cancelJob(); d.imported, d.secondBuild, d.result = "", "", nil; vm.redraw() })))
+	}
+	l = append(l, heading("Manual equipment"))
 	l = append(l, hint("Slot for ring comparisons and imports"), buttons(formButton{"Ring 1", func() { d.second = false; vm.redraw() }, !d.second}, formButton{"Ring 2", func() { d.second = true; vm.redraw() }, d.second}))
 	if slot := d.slot(vm.item); slot != "" {
 		l = append(l, buttons(button("Equip checked item · "+slot, func() { vm.equip(vm.item) })))
@@ -165,6 +181,9 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 		l = append(l, fact(g.Name, slot), buttons(button("Unequip "+slot, func() { delete(d.profile.Items, slot); d.notice = "Equipment changed. Save to keep it."; vm.redraw() })))
 	}
 	r := []formRow{heading("Equipment targets"), hint("Choose a stat and enter the total you want from gear. Only supported direct bonuses and displayed defences count. Passives, conditions, caps and skill effects are excluded.")}
+	if d.result != nil && d.comparedSlot == d.slot(vm.item) {
+		r = append(performanceRows(d), r...)
+	}
 	var choices []formButton
 	for _, k := range character.Stats {
 		choices = append(choices, formButton{statShort(k), func() {
@@ -216,4 +235,69 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 		}
 	}
 	return l, r
+}
+
+func (vm *viewModel) performance(exports bool) {
+	d := vm.characterView()
+	slot, source, other, raw := d.slot(vm.item), d.imported, d.secondBuild, vm.item.Raw
+	label := "PoB2 · " + vm.item.DisplayName()
+	if exports {
+		label = "Export comparison · " + slot
+	}
+	d.result = nil
+	vm.runJob("Calculating character impact…", func(ctx context.Context) (func(), error) {
+		var result character.Performance
+		var err error
+		if exports {
+			text, e := localInput(other, character.MaxBuild)
+			if e != nil {
+				return nil, e
+			}
+			a, e := character.Import(source)
+			if e != nil {
+				return nil, e
+			}
+			b, e := character.Import(text)
+			if e != nil {
+				return nil, e
+			}
+			result, err = character.CompareExports(a, b, slot)
+		} else {
+			result, err = character.CalculateSwap(ctx, source, slot, raw)
+		}
+		if err != nil {
+			return nil, err
+		}
+		return func() {
+			d.result, d.comparedSlot, d.comparison = &result, slot, label
+			if exports {
+				d.secondBuild = ""
+			}
+		}, nil
+	})
+}
+
+func performanceRows(d *characterView) []formRow {
+	rows := []formRow{heading(d.comparison), hint("Imported build → after swap in " + d.comparedSlot + ". Compare the same skills, buffs and settings. Check requirements in PoB2.")}
+	if d.result.Partial {
+		rows = append(rows, warning("PoB2 could not read every modifier. These totals may be incomplete."))
+	}
+	format := func(v float64) string {
+		return strings.TrimSuffix(strings.TrimSuffix(fmt.Sprintf("%.2f", v), "0"), ".0")
+	}
+	for _, c := range d.result.Changes {
+		delta := c.After - c.Before
+		diff := format(delta)
+		if delta > 0 {
+			diff = "+" + diff
+		}
+		if c.Before > 0 {
+			diff += fmt.Sprintf(" · %+.1f%%", 100*delta/c.Before)
+		}
+		rows = append(rows, fact(c.Label, format(c.Before)+" → "+format(c.After)+"  ("+diff+")"))
+	}
+	if len(d.result.Changes) == 0 {
+		rows = append(rows, hint("No changes among shared supported metrics."))
+	}
+	return rows
 }

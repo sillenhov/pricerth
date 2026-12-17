@@ -40,6 +40,7 @@ type buildXML struct {
 		Sets  []struct {
 			ID     int        `xml:"id,attr"`
 			Weapon int        `xml:"weaponSet,attr"`
+			Second bool       `xml:"useSecondWeaponSet,attr"`
 			Slots  []itemSlot `xml:"Slot"`
 		} `xml:"ItemSet"`
 	} `xml:"Items"`
@@ -64,9 +65,15 @@ func parseGear(raw string) Gear {
 	return ReadGear(name, useful, nil)
 }
 func Import(input string) (Profile, error) {
-	p := Empty()
+	data, err := decodeBuild(input)
+	if err != nil {
+		return Empty(), err
+	}
+	return importXML(data)
+}
+func decodeBuild(input string) ([]byte, error) {
 	if len(input) > MaxBuild {
-		return p, fmt.Errorf("build exceeds 8 MiB")
+		return nil, fmt.Errorf("build exceeds 8 MiB")
 	}
 	input = strings.TrimPrefix(strings.TrimSpace(input), "\ufeff")
 	data := []byte(input)
@@ -74,18 +81,22 @@ func Import(input string) (Profile, error) {
 		code := strings.TrimRight(strings.Join(strings.Fields(input), ""), "=")
 		raw, err := base64.RawURLEncoding.DecodeString(code)
 		if err != nil {
-			return p, fmt.Errorf("choose a local PoB2 XML file or paste an export code")
+			return nil, fmt.Errorf("choose a local PoB2 XML file or paste an export code")
 		}
 		z, err := zlib.NewReader(bytes.NewReader(raw))
 		if err != nil {
-			return p, fmt.Errorf("invalid compressed build")
+			return nil, fmt.Errorf("invalid compressed build")
 		}
 		defer z.Close()
 		data, err = io.ReadAll(io.LimitReader(z, MaxBuild+1))
 		if err != nil || len(data) > MaxBuild {
-			return p, fmt.Errorf("invalid or oversized build")
+			return nil, fmt.Errorf("invalid or oversized build")
 		}
 	}
+	return data, nil
+}
+func importXML(data []byte) (Profile, error) {
+	p := Empty()
 	var doc buildXML
 	if err := xml.Unmarshal(data, &doc); err != nil {
 		return p, fmt.Errorf("expected a Path of Building 2 XML document")
@@ -97,8 +108,7 @@ func Import(input string) (Profile, error) {
 	for _, s := range doc.Build.Stats {
 		v, err := strconv.ParseFloat(s.Value, 64)
 		if err == nil && !math.IsNaN(v) && !math.IsInf(v, 0) {
-			switch s.Name {
-			case "Life", "Mana", "EnergyShield", "Armour", "Evasion", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "Spirit":
+			if _, ok := Metrics[s.Name]; ok {
 				p.Build[s.Name] = v
 			}
 		}
@@ -121,6 +131,9 @@ func Import(input string) (Profile, error) {
 				found = true
 				slots = s.Slots
 				weapon = max(1, s.Weapon)
+				if s.Weapon == 0 && s.Second {
+					weapon = 2
+				}
 				break
 			}
 		}

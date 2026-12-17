@@ -26,3 +26,30 @@ func TestCharacterProfile(t *testing.T) {
 		t.Fatal("unexpected league profile")
 	}
 }
+
+func TestCompareExportsInWorkspace(t *testing.T) {
+	vm := deskFixture(t)
+	vm.desk.page = "Character"
+	wait := jobQueue(vm)
+	d := vm.characterView()
+	xml := func(life string) string {
+		return `<PathOfBuilding2><Build className="Witch" level="85"><PlayerStat stat="Life" value="` + life + `"/></Build><Items><Item id="1">Rarity: Rare
+A
+Base</Item><Slot name="Helmet" itemId="1"/></Items></PathOfBuilding2>`
+	}
+	d.input = xml("1200")
+	vm.importBuild()
+	wait(t)
+	d.secondBuild = xml("1500")
+	l, _ := vm.characterRows()
+	pressForm(t, l, "Compare exports")
+	wait(t)
+	l, r := vm.characterRows()
+	if d.result == nil || len(d.result.Changes) != 1 || r[2].value != "1200 → 1500  (+300 · +25.0%)" || d.profile.Build["Life"] != 1200 {
+		t.Fatal(d.result, r[2].value)
+	}
+	pressForm(t, l, "Forget build data")
+	if d.imported != "" || d.result != nil {
+		t.Fatal("retained private import")
+	}
+}
