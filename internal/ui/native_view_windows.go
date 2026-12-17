@@ -277,6 +277,9 @@ func (c *canvas) rule() {
 func (c *canvas) header() {
 	w, vm := c.w, c.w.vm
 	b := vm.band()
+	if vm.home {
+		b.Title = "Pricerth · Workbench home"
+	}
 	color := colBone
 	for _, r := range rarityColours {
 		if r.class == b.Rarity {
@@ -290,6 +293,10 @@ func (c *canvas) header() {
 	reserved := controls
 	if vm.res != nil && !stack {
 		reserved += controls + 8
+	}
+	showHide := vm.pinned && !vm.desk.open && w.owner != nil && w.owner.tray
+	if showHide {
+		reserved += 84
 	}
 	title := rect{c.x, 9, c.width - reserved - 12, 10000}
 	title.H = c.text(title, b.Title, faceTitle, color, wordBreak|calculate)
@@ -307,6 +314,15 @@ func (c *canvas) header() {
 		pin = "F2  Pinned"
 	}
 	top := (h - 34) / 2
+	x := c.x + c.width - reserved
+	if showHide {
+		offset := 0
+		if stack {
+			offset = 20
+		}
+		c.button(rect{x, top - offset, 76, 34}, "Hide", false, w.hide)
+		x += 84
+	}
 	if vm.res != nil {
 		label := "F3  Workspace"
 		if vm.desk.open {
@@ -317,9 +333,14 @@ func (c *canvas) header() {
 			top -= 20
 			y += 20
 		}
-		c.button(rect{c.x + c.width - reserved, y, controls, 34}, label, vm.desk.open, vm.toggleWorkspace)
+		c.button(rect{x, y, controls, 34}, label, vm.desk.open, vm.toggleWorkspace)
 	}
-	c.button(rect{c.x + c.width - controls, top, 104, 34}, pin, vm.pinned, func() { w.action(keyPin, "") })
+	control := rect{c.x + c.width - controls, top, 104, 34}
+	if vm.desk.open && w.owner != nil && w.owner.tray {
+		c.button(control, "Hide", false, w.hide)
+	} else if !vm.home {
+		c.button(control, pin, vm.pinned, func() { w.action(keyPin, "") })
+	}
 	c.button(rect{c.x + c.width - 34, top, 34, 34}, "×", false, func() { w.action(keyClose, "") })
 	c.y = h + 11
 	if vm.desk.open {

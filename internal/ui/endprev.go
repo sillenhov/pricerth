@@ -107,13 +107,20 @@ func statAlive(stat string) bool {
 // activewindow`, with a short timeout: it is polled within EndPrevious's
 // 400 ms.
 func activeWindowClass(timeout time.Duration) (string, error) {
+	w, err := activeWindow(timeout)
+	return w.Class, err
+}
+
+func activeWindow(timeout time.Duration) (clientWindow, error) {
+	var w clientWindow
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, "hyprctl", "-j", "activewindow").Output()
 	if err != nil {
-		return "", err
+		return w, err
 	}
-	return parseActiveClass(out)
+	err = json.Unmarshal(out, &w)
+	return w, err
 }
 
 // parseActiveClass is the class in `hyprctl -j activewindow` output ("" when

@@ -102,7 +102,12 @@ func (vm *viewModel) answer() answerView {
 		if vm.provisional() {
 			return answerView{Kind: answerChecking, Sentence: textLooking, Hint: vm.tradeProgress()}
 		}
-		return answerView{Kind: answerChecking, Sentence: vm.waitingSentence()}
+		v := answerView{Kind: answerChecking, Sentence: vm.waitingSentence()}
+		if q := vm.recent; !q.At.IsZero() && !q.Amount.IsZero() {
+			v.Sentence = "Last check · " + toMoney(q.Amount, 3, price.Rates{}).String() + " at " + q.At.Local().Format("15:04:05")
+			v.Hint = vm.waitingSentence()
+		}
+		return v
 	case stateNoItem:
 		return answerView{Kind: answerMessage, Title: textNoItem, Sentence: textNoItemDo, Hint: textNoItemHint}
 	case stateError:

@@ -2,15 +2,24 @@
 -- Add these lines to ~/.config/hypr/hyprland.lua (or a file it require()s).
 -- For a hyprlang hyprland.conf (Hyprland before 0.57) see hyprland.conf.example.
 
--- Hotkey: Super+F checks the price of the item under the cursor.
--- Games rarely capture the Super key, so Hyprland receives it.
--- release = true is required: the bind must fire when F is let go. A bind that
--- fires on key press runs pricerth while F is still held, and PoE2 then ignores
--- the Ctrl+C that pricerth sends, so nothing is copied.
--- If Super+F is already bound (many setups use it for fullscreen), remove that
--- bind first; the key string is case-sensitive and must match exactly.
+-- Hover an item and release Super+F. The first check starts the applet.
+-- Optional login startup: hl.on("hyprland.start", function() hl.exec_cmd("pricerth applet") end)
 hl.unbind("SUPER + F")
-hl.bind("SUPER + F", hl.dsp.exec_cmd("pricerth check"), { release = true, description = "pricerth: price check hovered item" })
+hl.bind("SUPER + F", function()
+    local dir = os.getenv("XDG_RUNTIME_DIR")
+    local marker = dir and io.open(dir .. "/pricerth-shortcut.pid", "r")
+    if marker then
+        local pid = marker:read("*l")
+        marker:close()
+        local alive = pid and pid:match("^%d+$") and io.open("/proc/" .. pid .. "/comm", "r")
+        if alive then
+            alive:close()
+            hl.dispatch(hl.dsp.global("pricerth:check"))
+            return
+        end
+    end
+    hl.exec_cmd("pricerth check")
+end, { release = true, description = "pricerth: price check hovered item" })
 
 -- Window rules for the overlay (window class com.pricerth.overlay).
 hl.window_rule({

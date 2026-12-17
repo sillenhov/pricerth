@@ -10,15 +10,20 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"pricerth/internal/ui"
 )
 
 const (
-	trayEvent      = 0x8001
-	updateEvent    = 0x8002
-	actionPause    = 10
-	actionSettings = 11
-	actionUpdate   = 12
-	actionQuit     = 13
+	trayEvent       = 0x8001
+	updateEvent     = 0x8002
+	actionPause     = 10
+	actionSettings  = 11
+	actionUpdate    = 12
+	actionQuit      = 13
+	actionHome      = 14
+	actionHide      = 15
+	actionWorkspace = 100
 )
 
 var (
@@ -31,6 +36,9 @@ var (
 )
 
 type listener struct {
+	windows                                   *ui.WindowSet
+	runCheck                                  func(context.Context, string, func(ui.Check))
+	request                                   *residentCheck
 	console                                   uintptr
 	exe                                       string
 	key                                       shortcut
@@ -56,6 +64,7 @@ func (l *listener) togglePause() error {
 		}
 	} else {
 		l.unbind(l.keyID)
+		l.abortCheck()
 	}
 	l.paused = !l.paused
 	return nil
@@ -186,6 +195,7 @@ func (l *listener) restoreIcon() {
 		return
 	}
 	l.present = d.send(0) || d.send(1)
+	l.windows.SetTrayAvailable(l.present)
 	if l.console != 0 {
 		mode := uintptr(0)
 		if !l.present {
@@ -212,6 +222,7 @@ func (l *listener) note(msg string, balloon bool) {
 		fillText(d.Info[:], msg)
 		if !d.send(1) {
 			l.present = false
+			l.windows.SetTrayAvailable(false)
 		}
 	}
 }
@@ -228,6 +239,16 @@ func (l *listener) menu() {
 	}
 	add(0, "Pricerth · "+l.status(), 1)
 	add(0, "", 0x800)
+	add(actionHome, "Workbench &home", 0)
+	add(actionHide, "Hide &all windows", 0)
+	workspaces := l.windows.Workspaces()
+	if len(workspaces) > 0 {
+		add(0, "Workspaces and pinned checks", 1)
+		for i, desk := range workspaces {
+			add(actionWorkspace+uintptr(i), fmt.Sprintf("%d. %s", i+1, strings.ReplaceAll(desk.Label, "&", "&&")), 0)
+		}
+		add(0, "", 0x800)
+	}
 	pause := "&Pause"
 	if l.paused {
 		pause = "&Resume"
@@ -246,7 +267,21 @@ func (l *listener) menu() {
 	winUser.NewProc("SetForegroundWindow").Call(l.hwnd)
 	id, _, _ := winUser.NewProc("TrackPopupMenu").Call(menu, 0x102, uintptr(p.X), uintptr(p.Y), 0, l.hwnd, 0)
 	winUser.NewProc("PostMessageW").Call(l.hwnd, 0, 0, 0)
+	if id >= actionWorkspace && id-actionWorkspace < uintptr(len(workspaces)) {
+		workspaces[id-actionWorkspace].Recall()
+		return
+	}
 	switch id {
+	case actionHome:
+		if err := l.windows.ShowHome(l.ctx); err != nil {
+			l.note(err.Error(), true)
+		}
+	case actionHide:
+		l.abortCheck()
+		l.windows.HideAll()
+		if l.visible {
+			l.hideSettings()
+		}
 	case actionPause:
 		if err := l.togglePause(); err != nil {
 			l.note(err.Error(), true)

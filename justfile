@@ -81,3 +81,13 @@ windows-asset: windows-check
 [linux]
 package:
     bash scripts/package.sh
+
+# Run the resident tray app on the current desktop.
+[linux]
+applet: build
+    dist/pricerth applet
+
+# Run the native Windows tray listener.
+[windows]
+applet: windows
+    dist/windows-amd64/pricerth.exe hotkey

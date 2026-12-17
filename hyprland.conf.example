@@ -9,7 +9,11 @@
 # still held, and PoE2 then ignores the Ctrl+C that pricerth sends.
 # If Super+F is already bound (e.g. to fullscreen), remove that bind first.
 unbind = SUPER, F
+# First press starts the applet. Subsequent invocations forward the request.
 bindr = SUPER, F, exec, pricerth check
+# To dispatch directly instead, replace the bindr above with both lines below.
+# exec-once = pricerth applet
+# bindr = SUPER, F, global, pricerth:check
 
 # Window rules for the overlay (window class com.pricerth.overlay).
 # pricerth moves the window to the cursor itself, so no move rule is needed.

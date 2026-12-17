@@ -185,9 +185,9 @@ spending currency. The overlay never crafts the item for you.
 
 ## Waiting, failures and closing
 
-The hotkey closes the previous overlay and waits briefly for focus to return
-before sending Ctrl+C through `ydotool`. It clears the clipboard and waits up
-to 600 ms for item text through `wl-paste`. Both plain text and advanced
+The Linux hotkey dismisses the last temporary popup, verifies game focus
+and sends Ctrl+C through `ydotool`. It waits up to 600 ms for a new
+Wayland selection and reads it once through `wl-paste`. Both plain text and advanced
 modifier headers work. You can repeat the check without moving the mouse.
 The overlay ignores keys pressed with Ctrl, Alt or Super.
 
@@ -207,7 +207,9 @@ The overlay ignores keys pressed with Ctrl, Alt or Super.
 
 By default the overlay stays open within 50 pixels of the starting pointer
 position or the window. Moving away from both closes an unpinned check.
-A new check always replaces the previous popup, including a pinned one. Opening a panel
+The resident app keeps pinned checks and F3 workspaces across new checks.
+Use the tray to restore windows hidden to let the game regain focus.
+Close with × to release the window and cancel its work. Opening a panel
 anchors the window where possible. Shrinking it under the pointer does
 not close it.
 

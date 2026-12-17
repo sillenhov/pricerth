@@ -3,6 +3,7 @@
 package clipboard
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"runtime"
@@ -116,34 +117,30 @@ type keyInput struct {
 	_           uint64
 }
 
-// WaitShortcut lets the foreground window receive its key-up events
-// before closing a previous overlay and returning focus to the game.
-func WaitShortcut(trigger uintptr) error {
-	deadline := time.Now().Add(1500 * time.Millisecond)
-	for KeyDown(0x10) || KeyDown(0x11) || KeyDown(0x12) || KeyDown(trigger) {
-		if time.Now().After(deadline) {
-			return &CopyError{errors.New("release the shortcut keys")}
-		}
-		time.Sleep(15 * time.Millisecond)
-	}
-	return nil
+// ShortcutDown lets key-up events reach the original foreground window
+// before the listener returns keyboard focus to the game.
+func ShortcutDown(trigger uintptr) bool {
+	return KeyDown(0x10) || KeyDown(0x11) || KeyDown(0x12) || KeyDown(trigger)
 }
 
 // Hover requests the advanced copy. A sequence change is required, so a
 // second check of the same item works without falling back to stale text.
-func Hover(trigger uintptr) (string, error) {
+func Hover(ctx context.Context, game windows.HWND, trigger uintptr) (string, error) {
 	// After a previous overlay closes, activation can arrive asynchronously.
 	deadline := time.Now().Add(400 * time.Millisecond)
-	for !GameWindow(windows.GetForegroundWindow()) {
+	for windows.GetForegroundWindow() != game {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
 		if time.Now().After(deadline) {
 			return "", &CopyError{errors.New("bring Path of Exile 2 to the foreground")}
 		}
 		time.Sleep(15 * time.Millisecond)
 	}
-	if err := WaitShortcut(trigger); err != nil {
+	if err := ctx.Err(); err != nil {
 		return "", err
 	}
-	if !GameWindow(windows.GetForegroundWindow()) {
+	if ShortcutDown(trigger) || !GameWindow(game) || windows.GetForegroundWindow() != game {
 		return "", &CopyError{errors.New("bring Path of Exile 2 to the foreground")}
 	}
 	keys := []keyInput{{Type: 1, Key: 0x11}, {Type: 1, Key: 0x12}, {Type: 1, Key: 'C'}, {Type: 1, Key: 'C', Flags: 2}, {Type: 1, Key: 0x12, Flags: 2}, {Type: 1, Key: 0x11, Flags: 2}}
@@ -152,13 +149,31 @@ func Hover(trigger uintptr) (string, error) {
 	if n != uintptr(len(keys)) {
 		return "", &CopyError{fmt.Errorf("sent %d of %d key events (%v)", n, len(keys), err)}
 	}
-	deadline = time.Now().Add(800 * time.Millisecond)
+	return waitForItem(ctx, func() (bool, bool) {
+		now, _, _ := sequenceNumber.Call()
+		return now != before, windows.GetForegroundWindow() == game
+	}, Read)
+}
+
+// Poll the sequence number only. Each manual check may read the clipboard
+// once, even if the new content is empty, malformed or unavailable.
+func waitForItem(ctx context.Context, changed func() (bool, bool), read func() (string, error)) (string, error) {
+	deadline := time.Now().Add(800 * time.Millisecond)
 	for time.Now().Before(deadline) {
 		time.Sleep(15 * time.Millisecond)
-		if now, _, _ := sequenceNumber.Call(); now != before {
-			if text, err := Read(); err == nil && strings.HasPrefix(text, "Item Class:") {
-				return text, nil
+		fresh, focused := changed()
+		if ctx.Err() != nil || !focused {
+			return "", context.Canceled
+		}
+		if fresh {
+			text, err := read()
+			if err != nil {
+				return "", err
 			}
+			if !strings.HasPrefix(text, "Item Class:") {
+				return "", ErrNoText
+			}
+			return text, nil
 		}
 	}
 	return "", ErrNoText

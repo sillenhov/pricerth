@@ -3,8 +3,10 @@ module pricerth
 go 1.26.0
 
 require (
+	fyne.io/systray v1.12.2
 	github.com/diamondburned/gotk4/pkg v0.3.1
 	github.com/dop251/goja v0.0.0-20261213222414-9017140e7b25
+	github.com/godbus/dbus/v5 v5.2.4
 	github.com/mattn/go-sqlite3 v1.14.32
 	golang.org/x/sys v0.44.0
 )

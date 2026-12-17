@@ -15,13 +15,7 @@ import (
 	"time"
 )
 
-const (
-	// pollTimeout is how long CopyAndRead waits for the game to put the item
-	// text on the clipboard after Ctrl+C.
-	pollTimeout = 600 * time.Millisecond
-	// pollInterval is the delay between clipboard reads while waiting.
-	pollInterval = 20 * time.Millisecond
-)
+const pollTimeout = 600 * time.Millisecond
 
 // ErrNoText is CopyAndRead's error when Ctrl+C went out but no item text
 // arrived: no item was hovered, or the game was too slow.
@@ -37,10 +31,10 @@ func (e *CopyError) Error() string {
 
 func (e *CopyError) Unwrap() error { return e.Err }
 
-// ReadError is CopyAndRead's error when wl-paste or wl-copy is missing or
+// ReadError is CopyAndRead's error when wl-paste or Wayland is missing or
 // fails, and no text came back.
 type ReadError struct {
-	Tool string // "wl-paste" or "wl-copy"
+	Tool string // "wl-paste" or "Wayland"
 	Err  error
 }
 
@@ -84,93 +78,25 @@ func readOutput(output []byte, err error) (string, error) {
 	return strings.TrimSpace(string(output)), nil
 }
 
-// CopyAndRead clears the clipboard, sends Ctrl+C with ydotool and waits up to
-// 600 ms for the game to put the hovered item's text on the clipboard.
-//
-// Text that arrives after the clipboard was cleared, or that differs from
-// what was there before, is the copy. When the clipboard could not be cleared
-// (wl-copy failed, or a clipboard manager put the old text back) and no
-// different text arrived, the unchanged text is returned: most often the same
-// item copied again, but it may be the previously copied item, priced again;
-// only the item name in the overlay's band shows which. When nothing came
-// back, the error says why: *CopyError (Ctrl+C was not sent), *ReadError
-// (wl-paste or wl-copy is missing or failed) or ErrNoText.
-func CopyAndRead() (string, error) {
-	return copyAndRead(realSystem())
-}
-
-// system is what copyAndRead needs from the outside world (faked in tests).
-type system struct {
-	read     func() (string, error)
-	clear    func() error
-	sendCopy func() error
-	now      func() time.Time
-	sleep    func(time.Duration)
-}
-
-func realSystem() system {
-	return system{
-		read:     Read,
-		clear:    clearClipboard,
-		sendCopy: sendCtrlC,
-		now:      time.Now,
-		sleep:    time.Sleep,
+func copyOnce(send func() error, changed func() (bool, error), read func() (string, error)) (string, error) {
+	if err := send(); err != nil {
+		return "", &CopyError{Err: err}
 	}
-}
-
-func copyAndRead(s system) (string, error) {
-	prev, _ := s.read()
-
-	// Clear first, so that any text that appears afterwards is the new copy.
-	// Some setups restore the clipboard right away (clipboard persistence
-	// daemons); then fall back to waiting for text that differs from before.
-	cleared := false
-	clearErr := s.clear()
-	if clearErr == nil {
-		cur, _ := s.read()
-		cleared = cur == ""
+	ok, err := changed()
+	if err != nil {
+		return "", &ReadError{Tool: "Wayland", Err: err}
 	}
-
-	copyErr := s.sendCopy()
-
-	deadline := s.now().Add(pollTimeout)
-	last := ""
-	var readErr error
-	for {
-		text, err := s.read()
-		last, readErr = text, err
-		if text != "" && (cleared || text != prev) {
-			return text, nil
-		}
-		if !s.now().Before(deadline) {
-			break
-		}
-		s.sleep(pollInterval)
+	if !ok {
+		return "", ErrNoText
 	}
-	if copyErr != nil {
-		// Nothing new was copied and Ctrl+C never went out: whatever is on
-		// the clipboard is old text, never the hovered item.
-		return "", &CopyError{Err: copyErr}
+	text, err := read()
+	if err != nil {
+		return "", &ReadError{Tool: "wl-paste", Err: err}
 	}
-	if readErr != nil {
-		return "", &ReadError{Tool: "wl-paste", Err: readErr}
+	if text == "" {
+		return "", ErrNoText
 	}
-	if last != "" {
-		// The clipboard could not be cleared and did not change: the same
-		// item copied again, or the previous one (see CopyAndRead).
-		return last, nil
-	}
-	if clearErr != nil {
-		return "", &ReadError{Tool: "wl-copy", Err: clearErr}
-	}
-	return "", ErrNoText
-}
-
-// clearClipboard empties the clipboard with wl-copy --clear.
-func clearClipboard() error {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	return exec.CommandContext(ctx, "wl-copy", "--clear").Run()
+	return text, nil
 }
 
 // sendCtrlC presses Ctrl+C with ydotool (keycodes: 29 = Left Ctrl, 46 = C;

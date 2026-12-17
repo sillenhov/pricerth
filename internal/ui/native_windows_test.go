@@ -39,7 +39,7 @@ func TestPlanShortcutIsNotTypedIntoTheSearch(t *testing.T) {
 	w := &nativeWindow{vm: newViewModel(nil, ""), ignorePlanChar: true}
 	w.vm.Panel = panelTargets
 	before := active
-	active = w
+	active = &WindowSet{windows: []*nativeWindow{w}}
 	defer func() { active = before }()
 	for _, r := range "Pphys" {
 		nativeProc(0, wmChar, uintptr(r), 0)
@@ -376,5 +376,44 @@ func TestNativeWorkspaceJobDelivery(t *testing.T) {
 	stale()
 	if applied != 1 {
 		t.Fatal("completion for the closed workspace was applied")
+	}
+}
+
+func TestResidentWindowLifetimes(t *testing.T) {
+	set := new(WindowSet)
+	newWindow := func(h uintptr, name string) *nativeWindow {
+		w := nativeTestWindow(t)
+		w.owner, w.handle = set, h
+		w.vm.item.Name = name
+		w.ctx, w.cancel = context.WithCancel(t.Context())
+		t.Cleanup(w.cancel)
+		set.windows = append(set.windows, w)
+		return w
+	}
+	desk := newWindow(1, "Expanded")
+	desk.vm.desk.open = true
+	quick := newWindow(2, "Quick")
+	pin := newWindow(3, "Pinned")
+	pin.vm.pinned = true
+	home := newWindow(4, "Home")
+	home.vm.desk.open, home.vm.home, home.hidden = true, true, true
+	if rows := set.homeWindows(); len(rows) != 3 || rows[1].buttons[0].label != "Quick" {
+		t.Fatalf("home must list every item window: %+v", rows)
+	}
+	menu := set.Workspaces()
+	if len(menu) != 2 || menu[0].Label != "Pinned (pinned)" || menu[1].Label != "Expanded" {
+		t.Fatalf("expected pinned and expanded windows only, got %+v", menu)
+	}
+	if set.lookup(2) != quick || set.lookup(3) != pin || set.lookup(5) != nil {
+		t.Fatal("incorrect message route")
+	}
+	quick.destroyed()
+	if quick.ctx.Err() == nil || set.lookup(2) != nil || desk.ctx.Err() != nil || pin.ctx.Err() != nil {
+		t.Fatal("closing a quick check should cancel just that item")
+	}
+	pin.destroyed()
+	menu[0].Recall() // The original HWND could have been reused.
+	if got := set.Workspaces(); len(got) != 1 || got[0].Label != "Expanded" {
+		t.Fatalf("destroyed window remained in tray menu: %+v", got)
 	}
 }

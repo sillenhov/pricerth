@@ -36,6 +36,7 @@ func (w *nativeWindow) redraw() {
 			w.restartDismissal()
 		}
 		w.deskPage = page
+		w.owner.refreshHome()
 		w.input = nativeInput{}
 		w.ignorePlanChar = false
 		w.scroll = [3]scrollRegion{}

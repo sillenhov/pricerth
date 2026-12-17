@@ -17,7 +17,6 @@ import (
 	"pricerth/internal/auth"
 	"pricerth/internal/clipboard"
 	"pricerth/internal/gamedata"
-	"pricerth/internal/htc"
 	"pricerth/internal/modvalue"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
@@ -204,9 +203,26 @@ func parseCheckFlags(args []string) (checkFlags, error) {
 
 // runCheck runs a check with flags (run has parsed and checked them).
 func runCheck(flags checkFlags) {
-	// Text modes open no overlay: errors go to stderr.
-	cli := flags.debug || flags.json || flags.dryRun
+	if flags.file == "" && !flags.dryRun {
+		ui.EndPrevious()
+	}
+	text, err := readItemText(flags.file)
+	if err != nil {
+		fail(flags.debug || flags.json || flags.dryRun, ui.Options{}, err)
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	newCheckRuntime().start(ctx, flags, text, func(c ui.Check) {
+		if c.Err != nil {
+			fail(flags.debug || flags.json || flags.dryRun, c.Options, c.Err)
+			return
+		}
+		ui.Show(c.Item, c.Updates, c.Final, c.Options)
+	})
+}
 
+func (r *checkRuntime) start(parent context.Context, flags checkFlags, text string, show func(ui.Check)) {
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Warning: config %s: %v (using defaults)\n", config.Path(), err)
@@ -225,27 +241,16 @@ func runCheck(flags checkFlags) {
 		DemoTooltip:      flags.tooltip,
 	}
 
-	if flags.file == "" && !flags.dryRun {
-		// An overlay left open has the keyboard: end it first, so the
-		// copy's Ctrl+C reaches the game.
-		ui.EndPrevious()
-	}
-	text, err := readItemText(flags.file)
-	if err != nil {
-		fail(cli, uiOpts, err)
-		return
-	}
 	item, err := parser.Parse(text)
 	if err != nil || item == nil {
-		fail(cli, uiOpts, fmt.Errorf("could not read item data: hover an item in game, then press the hotkey"))
+		show(ui.Check{Options: uiOpts, Err: fmt.Errorf("could not read item data: hover an item in game, then press the hotkey")})
 		return
 	}
 
 	cacheDir := config.CacheDir()
-	stats.UserAgent = cfg.UserAgent()
-	game := newGameData(cacheDir, cfg.UserAgent())
-	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
-	defer cancel()
+	data := r.dataFor(cacheDir, cfg.UserAgent())
+	game := data.game
+	ctx, cancel := context.WithTimeout(parent, 25*time.Second)
 
 	// detected is the league when it was auto-detected (below).
 	detected := ""
@@ -259,7 +264,7 @@ func runCheck(flags checkFlags) {
 			poesess string
 		)
 		wg.Add(2)
-		go func() { defer wg.Done(); idx, idxErr = stats.LoadContext(ctx, cacheDir) }()
+		go func() { defer wg.Done(); idx, idxErr = data.stats(ctx) }()
 		go func() { defer wg.Done(); _ = game.LoadStatic(ctx) }()
 		if session {
 			wg.Add(1)
@@ -284,6 +289,7 @@ func runCheck(flags checkFlags) {
 
 	// A dry run prices nothing: no league, no session, no price request.
 	if flags.dryRun {
+		defer cancel()
 		runDryRun(item, loadDeps)
 		return
 	}
@@ -296,7 +302,8 @@ func runCheck(flags checkFlags) {
 
 		l, err := game.DefaultLeague(ctx)
 		if err != nil {
-			fail(cli, uiOpts, fmt.Errorf("could not detect the current league (set \"league\" in %s): %w", config.Path(), err))
+			cancel()
+			show(ui.Check{Options: uiOpts, Err: fmt.Errorf("could not detect the current league (set \"league\" in %s): %w", config.Path(), err)})
 			return
 		}
 		league, detected = l, l
@@ -333,15 +340,17 @@ func runCheck(flags checkFlags) {
 		depsMu.Lock()
 		defer depsMu.Unlock()
 		return checkDeps
-	}, htc.New)
+	}, r.engine)
 	crafts.budget = cfg.Crafts.BudgetDivine
 	crafts.market = config.Enabled(cfg.Crafts.CheckMarket)
 
 	switch {
 	case flags.json:
+		defer cancel()
 		runJSON(ctx, item, opts, prepare)
 		return
 	case flags.debug:
+		defer cancel()
 		var c *crafter
 		if flags.crafts {
 			c = crafts
@@ -365,19 +374,25 @@ func runCheck(flags checkFlags) {
 	uiOpts.Targets = targetsFor(item, crafts)
 	uiOpts.TargetBudget = crafts.budget
 
-	updates := make(chan price.Update, 8)
+	key := recentKey(text, cfg, opts)
+	uiOpts.Recent = r.recall(key)
+	updates := make(chan price.Update, 32)
 	final := make(chan *price.Result, 1)
 	go func() {
+		defer cancel()
 		deps, own := prepare()
 		res := price.Run(ctx, item, opts, deps, updates)
 		close(updates)
 		if res != nil {
 			own.addTo(res)
 		}
+		if ctx.Err() == nil {
+			r.remember(key, res)
+		}
 		final <- res
 		close(final)
 	}()
-	ui.Show(item, updates, final, uiOpts)
+	show(ui.Check{Item: item, Updates: updates, Final: final, Options: uiOpts})
 }
 
 // prepareFor is prepare, except for an item that is never searched (a quest

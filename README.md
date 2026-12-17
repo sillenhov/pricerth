@@ -20,7 +20,7 @@ pricerth help                  # flags, config path and cache path
 
 ## How it works
 
-1. **Hover and press.** On Linux, Super+F runs `pricerth check` and sends Ctrl+C
+1. **Hover and press.** On Linux, Super+F asks the resident applet to send Ctrl+C
    through `ydotool`. On Windows, the [configurable Ctrl+Shift+F listener](docs/windows.md#change-the-shortcut)
    requests Ctrl+Alt+C. The game client must be set to English. Both plain
    and advanced copies can be priced. Planning existing affixes needs
@@ -43,8 +43,8 @@ pricerth help                  # flags, config path and cache path
    - Read the confidence line and any cautions before you list. Press **I** to see
      all the cautions when the answer says there are more.
 3. **Look closer.** Press **F2** or click **Pin** to keep the overlay open while
-   you move away. Click **×** to close it. A new check replaces the current
-   popup, even when pinned. Outside Plan, the shortcuts below work when
+   you move away. Click **×** to close it. A new hotkey check replaces an unpinned
+   popup. Pinned checks and expanded workspaces stay available from the tray. Outside Plan, the shortcuts below work when
    the overlay has focus.
 
    | Key (or click) | |
@@ -61,6 +61,31 @@ pricerth help                  # flags, config path and cache path
    | **Esc**, **Q**, **×** | Close. Right-click also closes an unpinned popup. In Plan, letters go to search and Esc backs out of the tier menu, search and Plan in turn. |
 
 Everything the overlay can show, state by state, is in [docs/overlay.md](docs/overlay.md).
+
+## Resident app
+
+On Hyprland, run `pricerth applet` or use the [release binding](#hyprland-setup).
+On Windows, start the executable or run `pricerth hotkey`. Both keep one
+pricing process alive. Press **F3** on a checked item to keep working on it
+while checking other loot. **F2** keeps a compact check. Hide windows
+from the tray and bring back the one you need from Home. Use **Track this
+craft** in Plan to save a project across restarts. Quit closes unsaved windows.
+Home lets you read saved steps and budgets without opening the game.
+
+Linux supports StatusNotifier trays including Waybar. Without a tray use
+`pricerth applet home`, `workspace`, `hide`, `pause`, `resume`, `status` or
+`quit` as the applet subcommand. Use `pricerth applet open item.txt` to
+send a file to the applet. File-based `check`, text output and planning
+commands still run independently. To start on login, enable the optional
+startup line in the example. Quit and restart the applet after updating.
+
+The shortcut requests one copy when the game has focus. On Wayland a
+temporary listener waits for a new selection, then reads the text once.
+There is no idle clipboard monitor. A **Last check** line can appear while
+pricing the same item with the same settings. It uses a five-minute,
+64-entry memory cache of hashes, timestamps and prices. It never supplies
+the final result. The app reuses game data and loads the crafting engine
+on demand. A newer quick check cancels an unfinished one.
 
 ## Desktop workspace
 
@@ -242,10 +267,10 @@ the Windows x64 executable. On Linux x64, `just package` prepares
 |---|---|---|
 | Hyprland | the overlay is positioned with `hyprctl`. 0.57+ with a Lua config and older hyprlang configs both work | `hyprland` |
 | GTK 4 | the overlay window | `gtk4` |
-| wl-clipboard | `wl-copy --clear` / `wl-paste` | `wl-clipboard` |
+| wl-clipboard | `wl-paste` after a Wayland data-control event | `wl-clipboard` |
 | ydotool + a running `ydotoold` | sends Ctrl+C to the game | `ydotool` |
 | xdg-utils | "Open on trade site" | `xdg-utils` |
-| Go ≥ 1.26, a C compiler, GTK 4 headers | building (cgo: gotk4, go-sqlite3). cgo is on by default | `go gcc pkgconf gtk4` |
+| Go ≥ 1.26, a C compiler, GTK 4 and Wayland headers | building (cgo: gotk4, go-sqlite3). cgo is on by default | `go gcc pkgconf gtk4 wayland` |
 
 `ydotoold` must be running and you need access to its socket. pricerth uses
 `$YDOTOOL_SOCKET` if set; otherwise `$XDG_RUNTIME_DIR/.ydotool_socket` when that socket
@@ -277,15 +302,16 @@ install -Dm755 pricerth ~/.local/bin/pricerth   # anywhere on the PATH Hyprland 
 
 ## Hyprland setup
 
-**Hyprland 0.57+ with `hyprland.lua`**: copy [`hyprland.lua.example`](hyprland.lua.example)
-into your config. It binds **Super+F** to `pricerth check`, firing when the key is released,
-and adds a window rule for the overlay's class `com.pricerth.overlay` (float, pin, no
-border/shadow/blur/animation, opaque, open at the cursor). The bind must fire on release: a
-bind that fires on key press runs pricerth while F is still held, and PoE2 then ignores the
-Ctrl+C that pricerth sends.
+On **Hyprland 0.57+** copy [hyprland.lua.example](hyprland.lua.example)
+into your Lua config. It starts the applet on the first Super+F and uses
+the registered `pricerth:check` shortcut on subsequent releases. The
+compositor contacts the running app directly. The release flag matters
+because the game can ignore Ctrl+C while F is held. If your installation
+restricts Lua file access, use this simpler binding. It starts a short
+command to forward each request to the same applet.
 
 ```lua
-hl.unbind("SUPER + F")   -- only if Super+F is bound already, e.g. to fullscreen
+hl.unbind("SUPER + F")
 hl.bind("SUPER + F", hl.dsp.exec_cmd("pricerth check"), { release = true, description = "pricerth: price check hovered item" })
 hl.window_rule({
     name = "pricerth-overlay",
@@ -303,7 +329,7 @@ form of a bind that fires on release.
 pricerth works out which dispatch syntax the running Hyprland accepts: it tries
 `hyprctl dispatch 'hl.dsp.window.move({ window = "address:0x…", x = X, y = Y })'` and falls back to
 `hyprctl dispatch movewindowpixel exact X Y,address:0x…`. The window is addressed by its exact
-Hyprland address (looked up by process id), so no other window can be moved by mistake. It
+Hyprland address (looked up by process id and window title), so no other window can be moved by mistake. It
 also focuses the overlay (`hl.dsp.focus` / `focuswindow`) so Esc reaches it, and keeps the
 window inside the usable area of the monitor under the cursor (bars excluded), flipping it to
 the other side of the cursor near the right or bottom edge.
@@ -483,8 +509,8 @@ pricerth tries to be a good API citizen:
   its socket cannot be reached. Try `ydotool key 29:1 46:1 46:0 29:0` in a terminal with an
   item hovered, then `wl-paste`. Set `YDOTOOL_SOCKET` if your daemon listens somewhere
   unusual. The cause is in the overlay's Details.
-- **"Could not read the clipboard".** `wl-paste` or `wl-copy` is missing or failed: install
-  `wl-clipboard`. The cause is in the overlay's Details.
+- **"Could not read the clipboard".** Check `wl-paste` from `wl-clipboard` and
+  confirm the compositor supports ext or wlr data control. The cause is in the overlay's Details.
 - **"could not read item data".** The clipboard held something that is not PoE2 item text.
   Copy the item with Ctrl+C in game and try `pricerth check --file` with that text.
 - **The overlay opens in the middle of the screen or tiles.** Add the window rule from the

@@ -4,16 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
-	"strings"
-	"syscall"
 	"unsafe"
 
-	"golang.org/x/sys/windows"
-
 	"pricerth/config"
-	"pricerth/internal/clipboard"
 	"pricerth/internal/release"
 	"pricerth/internal/ui"
 )
@@ -74,6 +68,12 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	l.ctx = ctx
+	l.windows, err = ui.NewResidentWindows()
+	if err != nil {
+		cancel()
+		return err
+	}
+	l.runCheck = newCheckRuntime().check
 	if standalone {
 		l.console = ownedConsole()
 	}
@@ -82,6 +82,8 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 	}
 	defer func() {
 		cancel()
+		l.abortCheck()
+		l.windows.Close()
 		l.work.Wait()
 		l.cleanup()
 	}()
@@ -100,8 +102,12 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 		}
 		if msg.ID == 0x0312 { // WM_HOTKEY
 			if !l.paused && msg.WParam == l.keyID && msg.LParam>>16 == l.key.vk {
-				checkHovered(exe, l.key)
+				l.beginCheck()
 			}
+			continue
+		}
+		if msg.ID == 0x113 && msg.Window == 0 && l.request != nil && msg.WParam == l.request.timer {
+			l.pollCheck()
 			continue
 		}
 		if l.visible {
@@ -123,29 +129,6 @@ func registerKey(id uintptr, key shortcut) error {
 	return nil
 }
 func unregisterKey(id uintptr) { winUser.NewProc("UnregisterHotKey").Call(0, id) }
-
-func checkHovered(exe string, key shortcut) {
-	if err := clipboard.WaitShortcut(key.vk); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return
-	}
-	ui.EndPrevious()
-	text, err := clipboard.Hover(key.vk)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return
-	}
-	cmd := exec.Command(exe, "check", "--file", "-")
-	cmd.Stdin = strings.NewReader(text)
-	cmd.Stderr = os.Stderr
-	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}
-	if err := cmd.Start(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return
-	}
-	winUser.NewProc("AllowSetForegroundWindow").Call(uintptr(cmd.Process.Pid))
-	go func() { _ = cmd.Wait() }()
-}
 
 // MSG uses pointer-sized WPARAM and LPARAM on Win64.
 type windowsMessage struct {

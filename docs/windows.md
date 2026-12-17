@@ -6,9 +6,9 @@ The Windows x64 build includes a native Win32 overlay, price checking, the craft
 
 1. Double-click `pricerth.exe`. Look for the gold **P** icon in the Windows notification area, including hidden icons. Right-click it to open **Settings**, pause or resume listening, install an update or quit. Use `.\pricerth.exe hotkey` to keep a visible console.
 2. Run Path of Exile 2 in a window or borderless fullscreen with English item text. Hover an item and press **Ctrl+Shift+F** or [your chosen shortcut](#change-the-shortcut), then release the keys.
-3. Read the estimate and use the controls below. Repeat the shortcut without moving the mouse to refresh the same item. A new check closes the previous overlay first.
+3. Read the estimate and use the controls below. Repeat the shortcut without moving the mouse to refresh the same item. A new check replaces the last unpinned popup. Pinned checks and expanded workspaces stay open.
 
-The listener [registers the shortcut globally](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey). If another application already uses the shortcut, the console reports the conflict. The listener checks that the active window title is exactly `Path of Exile 2` before sending **Ctrl+Alt+C**. This replaces the clipboard with the advanced item text. The listener requires a [fresh clipboard update](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardsequencenumber) and the English item header before pricing.
+The listener [registers the shortcut globally](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey). If another application already uses the shortcut, the console reports the conflict. The listener checks that the active window title is exactly `Path of Exile 2` before sending **Ctrl+Alt+C**. This replaces the clipboard with the advanced item text. The listener waits for a [fresh clipboard update](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardsequencenumber), reads the content once and checks for the English item header. If the copy fails, press the shortcut again. If the game no longer has focus when a check is ready, the listener discards it.
 
 Run the game and Pricerth at the same privilege level. [Windows can block simulated input to an elevated process](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput). If the shortcut fails or the window title differs, copy manually with **Ctrl+Alt+C**, then run `.\pricerth.exe check` in PowerShell.
 
@@ -20,14 +20,25 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **S** | Open craft advice. Use the numbered tabs or click a step to see details. |
 | **P** | Open the [modifier planner](crafting.md). Type to search, for example `es` or `fire res`. |
 | **F** | Open [Filters](pricing.md#adjust-the-search-for-one-item). Set weights, require particular rolls, then click **Apply & reprice**. Reset restores the first check. |
-| **F2** | Pin or unpin this popup. Pin prevents movement, timeout, right-click and opening Trade from closing it. The next item check still replaces it. |
+| **F2** | Pin or unpin this popup. A pinned popup survives a new check, mouse movement, timeout, right-click and opening Trade. |
 | **F3** | Open the [desktop workspace](overlay.md#desktop-workspace) or return to the popup. Use Display for large text and Projects for saved crafts. |
 | **O** | Open the item's trade search in the default browser. |
-| **Esc**, **Q**, **×** | Close the overlay. Right-click also closes it when unpinned. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
+| **Esc**, **Q**, **×** | Close a compact popup. Right-click also closes it when unpinned. Esc in a workspace returns to the popup. Use × to close a workspace. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
 
 In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gone, and **Add** to target a modifier. Fractured modifiers are locked. Choose **Min tier** to set a minimum roll. **T2+** accepts T2 or T1. Repeat a selected action to clear it. Scroll over the routes, prefixes or suffixes separately. Use **Highest chance** to compare the best odds for a single item with the lowest average cost per success. Click the outcome you rolled to follow a branch. The chosen steps and their costs stay visible. Use **Back** to revisit a choice or **Start over** to keep the goals and clear the path. Currency estimates exclude replacement items. Recheck after each craft.
 
 **Forgemark** appears separately where available. Using the Reforging Bench locks the new roll even on a miss. The planner uses ordinary modifier weights to approximate chances because the bench odds are unknown.
+
+## Keep several items open
+
+The Windows listener runs the checks and workspace windows in one process. Press **F2** for a compact price to compare later or **F3** to keep a full workspace, including the active page and planner. Repeat on as many items as needed.
+
+- Select **Hide** to put a pinned check or workspace away. It keeps its state. A new check also hides a window if it has focus or covers the pointer. Other pinned items and workspaces stay visible.
+- Right-click the tray icon and choose an item under **Workspaces and pinned checks** to bring it back. **Hide all windows** cancels a pending request, closes the temporary popup and hides pinned checks and workspaces.
+- Choose **Workbench home** to see saved projects and open windows without copying an item. Select a window to resume it. **Esc** hides Home. To work on an actual item, check it in the game first.
+- **Quit** closes every window, including hidden ones. Use **Track this craft** in Plan to save a project across restarts.
+
+If the tray is unavailable, the console stays open and the Hide controls are disabled. The standalone command-line check has a separate window and lifetime.
 
 ## Change the shortcut
 

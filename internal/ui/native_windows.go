@@ -60,9 +60,9 @@ var (
 	loadCursor       = user.NewProc("LoadCursorW")
 	setCursor        = user.NewProc("SetCursor")
 	callback         = windows.NewCallback(nativeProc)
-	// Show is blocking. All window state is mutated only on its GUI thread.
+	// One GUI thread owns every overlay in this process.
 	guiLock sync.Mutex
-	active  *nativeWindow
+	active  *WindowSet
 )
 
 type windowClass struct {
@@ -92,6 +92,8 @@ type scrollRegion struct {
 
 type nativeWindow struct {
 	vm                *viewModel
+	owner             *WindowSet
+	hidden            bool
 	previousGame      windows.HWND
 	opts              Options
 	handle            uintptr
@@ -175,67 +177,26 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 		fmt.Fprintln(os.Stderr, "PNG snapshots require GTK on Linux.")
 		return
 	}
-	guiLock.Lock()
-	defer guiLock.Unlock()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	EndPrevious()
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	x, y := cursor()
-	p := placement{fixed: strings.EqualFold(opts.Position, "fixed"), anchorX: x, anchorY: y, haveArea: true}
-	if p.fixed {
-		p.anchorX, p.anchorY = opts.FixedX, opts.FixedY
-	}
-	p.area = activeArea(p.anchorX, p.anchorY)
-	if opts.CloseDistance <= 0 {
-		opts.CloseDistance = DefaultCloseDistance
-	}
-	w := &nativeWindow{vm: vm, opts: opts, ctx: ctx, cancel: cancel, events: make(chan func(), 128), updates: updates, final: final, anchor: p, cursorX: x, cursorY: y, prevX: x, prevY: y, mouseX: -1, mouseY: -1}
-	w.bindModel()
-	if before := windows.GetForegroundWindow(); clipboard.GameWindow(before) {
-		w.previousGame = before
-	}
-	if opts.AutoClose > 0 {
-		w.until = time.Now().Add(opts.AutoClose)
-	}
-	if vm.Done && opts.StartDetails {
-		vm.togglePanel(panelDetails)
-	}
-	var instance windows.Handle
-	if err := windows.GetModuleHandleEx(2, nil, &instance); err != nil {
+	set, err := newWindowSet(nativeClass)
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return
 	}
-	arrow, _, _ := loadCursor.Call(0, 32512)
-	class := windowClass{Proc: callback, Instance: uintptr(instance), Cursor: arrow, Name: wide(nativeClass)}
-	class.Size = uint32(unsafe.Sizeof(class))
-	if ok, _, err := registerClass.Call(uintptr(unsafe.Pointer(&class))); ok == 0 {
-		fmt.Fprintln(os.Stderr, "register overlay:", err)
+	defer set.Close()
+	EndPrevious()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	game := windows.GetForegroundWindow()
+	if !clipboard.GameWindow(game) {
+		game = 0
+	}
+	w, err := set.open(vm, ctx, cancel, updates, final, opts, game)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		return
 	}
-	defer unregisterClass.Call(uintptr(unsafe.Pointer(class.Name)), uintptr(instance))
-	active = w
-	defer func() { active = nil }()
-	w.openFonts()
-	defer w.closeFonts()
-	// WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, WS_POPUP.
-	px, py := p.target(564, 162)
-	h, _, err := createWindow.Call(0x80088, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(wide("Pricerth"))), 0x80000000, uintptr(px), uintptr(py), 564, 162, 0, 0, uintptr(instance), 0)
-	if h == 0 {
-		fmt.Fprintln(os.Stderr, "create overlay:", err)
-		return
-	}
-	w.handle = h
-	w.setOpacity(false)
-	if ok, _, err := user.NewProc("SetTimer").Call(h, 1, 32, 0); ok == 0 {
-		fmt.Fprintln(os.Stderr, "start overlay timer:", err)
-		destroyWindow.Call(h)
-		return
-	}
-	user.NewProc("ShowWindow").Call(h, 5)
-	user.NewProc("SetForegroundWindow").Call(h)
-	w.refresh()
 	var msg message
 	for w.handle != 0 {
 		ok, _, _ := getMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
@@ -250,21 +211,57 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 	}
 }
 
+func (set *WindowSet) open(vm *viewModel, ctx context.Context, cancel context.CancelFunc, updates <-chan price.Update, final <-chan *price.Result, opts Options, game windows.HWND) (*nativeWindow, error) {
+	x, y := cursor()
+	p := placement{fixed: strings.EqualFold(opts.Position, "fixed"), anchorX: x, anchorY: y, haveArea: true}
+	if p.fixed {
+		p.anchorX, p.anchorY = opts.FixedX, opts.FixedY
+	}
+	p.area = activeArea(p.anchorX, p.anchorY)
+	if opts.CloseDistance <= 0 {
+		opts.CloseDistance = DefaultCloseDistance
+	}
+	w := &nativeWindow{owner: set, previousGame: game, vm: vm, opts: opts, ctx: ctx, cancel: cancel, events: make(chan func(), 128), updates: updates, final: final, anchor: p, cursorX: x, cursorY: y, prevX: x, prevY: y, mouseX: -1, mouseY: -1}
+	w.bindModel()
+	if opts.AutoClose > 0 {
+		w.until = time.Now().Add(opts.AutoClose)
+	}
+	if vm.Done && opts.StartDetails {
+		vm.togglePanel(panelDetails)
+	}
+	// WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, WS_POPUP.
+	px, py := p.target(564, 162)
+	h, _, err := createWindow.Call(0x80088, uintptr(unsafe.Pointer(set.class.Name)), uintptr(unsafe.Pointer(wide("Pricerth"))), 0x80000000, uintptr(px), uintptr(py), 564, 162, 0, 0, set.class.Instance, 0)
+	if h == 0 {
+		return nil, fmt.Errorf("create overlay: %w", err)
+	}
+	w.handle = h
+	set.windows = append(set.windows, w)
+	w.openFonts()
+	w.setOpacity(false)
+	if ok, _, err := user.NewProc("SetTimer").Call(h, 1, 32, 0); ok == 0 {
+		destroyWindow.Call(h)
+		return nil, fmt.Errorf("start overlay timer: %w", err)
+	}
+	w.show()
+	set.refreshHome()
+	return w, nil
+}
+
 func nativeProc(h, id, wp, lp uintptr) uintptr {
-	w := active
-	if w != nil && w.handle == h {
+	w := active.lookup(h)
+	if w != nil {
 		switch id {
 		case wmRightDown:
 			if !w.vm.pinned && !w.vm.desk.open {
 				w.close()
 			}
 			return 0
-		case wmClose: // deliberate close, including another hotkey check
+		case wmClose:
 			w.close()
 			return 0
 		case wmDestroy:
-			w.handle = 0
-			w.cancel()
+			w.destroyed()
 			return 0
 		case wmEraseBackground:
 			return 1
@@ -336,9 +333,7 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 // Give keyboard focus back to the game before destroying the active
 // overlay. Closing after the player switches applications leaves focus alone.
 func (w *nativeWindow) close() {
-	if uintptr(windows.GetForegroundWindow()) == w.handle && clipboard.GameWindow(w.previousGame) {
-		user.NewProc("SetForegroundWindow").Call(uintptr(w.previousGame))
-	}
+	w.giveBackFocus()
 	destroyWindow.Call(w.handle)
 }
 
@@ -440,6 +435,9 @@ func (w *nativeWindow) key(k uintptr) {
 func (w *nativeWindow) handleKey(k uintptr) {
 	// Win32 virtual key F2 shares the codepoint for lowercase q. Resolve
 	// it before routing ordinary commands or planner search keystrokes.
+	if w.vm.home && (k == vkF2 || k == vkF3) {
+		return
+	}
 	if k == vkF2 {
 		w.action(keyPin, "")
 		return
@@ -456,6 +454,14 @@ func (w *nativeWindow) handleKey(k uintptr) {
 	}
 	if w.vm.desk.open {
 		if k == 27 {
+			if w.vm.home {
+				if w.owner != nil && w.owner.tray {
+					w.hide()
+				} else {
+					w.close()
+				}
+				return
+			}
 			w.vm.toggleWorkspace()
 			return
 		}
@@ -498,6 +504,7 @@ func (w *nativeWindow) action(cmd keyCommand, u price.Unit) {
 		return
 	case keyPin:
 		vm.pinned = !vm.pinned
+		w.owner.refreshHome()
 		if !vm.pinned {
 			w.restartDismissal()
 		}

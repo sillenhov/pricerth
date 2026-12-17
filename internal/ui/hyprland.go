@@ -59,6 +59,7 @@ func execHyprctl(args ...string) (string, error) {
 // usable; use newHyprland. A nil *hyprland means "not running under Hyprland";
 // its methods then do nothing and report an error or "not found".
 type hyprland struct {
+	title string // identifies one window in a resident process
 	run   runner
 	debug func(format string, args ...any)
 
@@ -223,12 +224,16 @@ type clientWindow struct {
 
 // findClient returns the mapped window owned by pid in `hyprctl -j clients` output.
 func findClient(out string, pid int) (clientWindow, bool) {
+	return findWindow(out, pid, "")
+}
+
+func findWindow(out string, pid int, title string) (clientWindow, bool) {
 	var cs []clientWindow
 	if err := json.Unmarshal([]byte(out), &cs); err != nil {
 		return clientWindow{}, false
 	}
 	for _, c := range cs {
-		if c.PID == pid && c.Mapped && !c.Hidden {
+		if c.PID == pid && (title == "" || title == c.Title) && c.Mapped && !c.Hidden {
 			return c, true
 		}
 	}
@@ -244,7 +249,7 @@ func (h *hyprland) client(pid int) (clientWindow, bool) {
 	if err != nil {
 		return clientWindow{}, false
 	}
-	return findClient(out, pid)
+	return findWindow(out, pid, h.title)
 }
 
 // waitForWindow polls the client list until the window owned by pid is mapped.

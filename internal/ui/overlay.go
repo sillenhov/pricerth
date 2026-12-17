@@ -30,10 +30,12 @@ const windowTitle = "pricerth"
 // overlay is one overlay window. vm and the widgets are only touched on the
 // GTK main loop.
 type overlay struct {
-	opts  Options
-	vm    *viewModel
-	hypr  *hyprland // nil when not running under Hyprland
-	place placement
+	title   string
+	release func() // non-nil on windows owned by the resident application
+	opts    Options
+	vm      *viewModel
+	hypr    *hyprland // nil when not running under Hyprland
+	place   placement
 
 	startX, startY int  // cursor position when the overlay opened
 	haveStart      bool // startX/startY are valid
@@ -399,7 +401,13 @@ func (o *overlay) build() {
 
 	w := gtk.NewApplicationWindow(o.app)
 	o.window = w
-	w.SetTitle(windowTitle)
+	if o.title == "" {
+		o.title = windowTitle
+	}
+	w.SetTitle(o.title)
+	if o.release != nil {
+		w.ConnectCloseRequest(func() bool { o.close(); return true })
+	}
 	w.SetDecorated(false)
 	// Not resizable: GTK then asks for a fixed size, which Hyprland floats
 	// even without a window rule.
@@ -414,6 +422,10 @@ func (o *overlay) build() {
 		}
 	})
 	keys.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
+		if o.vm.home && keyval == gdk.KEY_Escape && state&chordMods == 0 {
+			o.window.SetVisible(false)
+			return true
+		}
 		if keyval == gdk.KEY_F3 && state&chordMods == 0 {
 			o.vm.toggleWorkspace()
 			return true
@@ -533,6 +545,11 @@ func (o *overlay) close() {
 	}
 	o.armTip() // a pending tooltip never opens on the closed overlay
 	o.hideTip()
+	if o.release != nil {
+		o.release()
+		o.window.Destroy()
+		return
+	}
 	if o.window != nil {
 		o.window.Close()
 	}
@@ -582,13 +599,16 @@ func (o *overlay) placer() {
 	}
 	pid := os.Getpid()
 	c, ok := o.hypr.waitForWindow(pid, 2*time.Second)
-	if !ok {
+	if !ok || o.closed.Load() {
 		o.debugf("overlay window not found in hyprctl clients; not positioning")
 		return
 	}
 	sel := addressSelector(c.Address)
 	o.reconcile(sel, pid, c)
 	// Focus so Esc reaches the overlay.
+	if o.closed.Load() {
+		return
+	}
 	if err := o.hypr.focusWindow(sel); err != nil {
 		o.debugf("focus: %v", err)
 	}
@@ -636,7 +656,7 @@ func (o *overlay) placer() {
 // reconcile moves the window to its target position for its current size and
 // re-checks, since the compositor may still be applying a resize.
 func (o *overlay) reconcile(sel string, pid int, c clientWindow) {
-	for attempt := 0; attempt < 3; attempt++ {
+	for attempt := 0; attempt < 3 && !o.closed.Load(); attempt++ {
 		o.setWinRect(c)
 		var x, y int
 		if o.useSticky {
@@ -891,6 +911,16 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 	defer claimDefault()()
 	registerFonts(opts.Debug)
 	o := newOverlay(vm, opts)
+	o.bindModel()
+	if updates == nil && final == nil {
+		o.run(nil)
+		return
+	}
+	o.run(func() { go o.consume(updates, final) })
+}
+
+func (o *overlay) bindModel() {
+	vm := o.vm
 	vm.workCtx, vm.openTargets = o.ctx, o.startTargets
 	vm.post = func(f func()) {
 		glib.IdleAdd(func() {
@@ -899,12 +929,13 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 			}
 		})
 	}
-	vm.redraw = func() { o.mousePaused.Store(vm.pinned); o.resumed = time.Now(); o.render() }
+	vm.redraw = func() {
+		if !o.closed.Load() {
+			o.mousePaused.Store(vm.pinned)
+			o.resumed = time.Now()
+			o.render()
+		}
+	}
 	vm.solve = o.solveGoals
 	vm.refresh = func() { o.refreshTargets(true) }
-	if updates == nil && final == nil {
-		o.run(nil)
-		return
-	}
-	o.run(func() { go o.consume(updates, final) })
 }

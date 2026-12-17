@@ -49,6 +49,9 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
+	home                bool
+	windows             func() []formRow
+	recent              RecentQuote
 	summarize           summarizeItem
 	lookup              func(context.Context, []price.FilterChoice) *price.Result
 	valuer              ValuerFunc

@@ -76,6 +76,9 @@ func (vm *viewModel) saveDisplay() {
 	vm.redraw()
 }
 func (vm *viewModel) deskPages() []string {
+	if vm.home {
+		return []string{"Projects", "Display"}
+	}
 	var pages []string
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Plan", "Goals", "Compare")
@@ -169,6 +172,9 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
 	case "Projects":
+		if vm.home {
+			return vm.homeRows()
+		}
 		left, right = vm.projectRows()
 	case "Opportunities":
 		left, right = vm.opportunityRows()

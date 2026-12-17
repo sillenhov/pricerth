@@ -13,7 +13,23 @@ import (
 
 // Options configures the overlay.
 type ValuerFunc func(context.Context, *price.Result) (craft.Valuer, error)
+type RecentQuote struct {
+	Amount price.Amount
+	At     time.Time
+}
+
+// Check is one independently cancellable price check in a desktop session.
+type Check struct {
+	Home    bool
+	Item    *parser.Item
+	Err     error
+	Options Options
+	Updates <-chan price.Update
+	Final   <-chan *price.Result
+}
+
 type Options struct {
+	Recent     RecentQuote
 	Summarize  func(*parser.Item) *price.ItemSummary
 	Valuer     ValuerFunc
 	ProjectDir string
@@ -100,13 +116,28 @@ func Show(item *parser.Item, updates <-chan price.Update, final <-chan *price.Re
 	if refusePNG(opts) {
 		return
 	}
-	vm := newViewModel(item, opts.League)
+	vm := (Check{Item: item, Options: opts}).model()
+	runUI(vm, updates, final, opts)
+}
+
+func (c Check) model() *viewModel {
+	opts := c.Options
+	if c.Err != nil {
+		return errorViewModel(c.Err, opts.League)
+	}
+	vm := newViewModel(c.Item, opts.League)
+	vm.recent = opts.Recent
 	vm.setupSessions(opts)
+	if c.Home {
+		vm.home, vm.pinned, vm.Done = true, true, true
+		vm.desk.open, vm.desk.page = true, "Projects"
+		return vm
+	}
 	vm.cmp = opts.DemoCompare
 	vm.crafts = opts.Crafts != nil
 	vm.targets = opts.Targets != nil
 	vm.reprice = opts.Reprice != nil
-	runUI(vm, updates, final, opts)
+	return vm
 }
 
 // ShowError shows an error-only overlay and blocks until it is closed.

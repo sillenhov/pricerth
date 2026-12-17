@@ -175,6 +175,12 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	if !o.vm.desk.open {
 		header.Append(o.pinButton)
 	}
+	if o.release != nil && o.vm.desk.open {
+		hide := targetButton("Hide", "target-grade", func() { o.window.SetVisible(false) })
+		hide.SetVAlign(gtk.AlignCenter)
+		hide.SetTooltipText("Restore this workspace from the tray")
+		header.Append(hide)
+	}
 	closeButton := targetButton("×", "close-control", o.close)
 	closeButton.SetVAlign(gtk.AlignCenter)
 	closeButton.SetTooltipText("Close this price check")
@@ -186,7 +192,7 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 // in the planner, even while a long branch is open.
 func (o *overlay) updatePin() {
 	text, style := "F2  Pin", "target-button-label"
-	help := "Keep open when you move away, right-click or open Trade"
+	help := "Keep this check open while you inspect other items"
 	if o.vm.pinned {
 		text, style, help = "F2  Pinned", "pin-active", "Unpin to resume automatic closing"
 	}

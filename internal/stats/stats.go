@@ -83,11 +83,16 @@ func Load(cacheDir string) (*Index, error) {
 // empty cacheDir disables the disk cache. On error the returned Index is empty
 // (it matches nothing) but usable, never nil.
 func LoadContext(ctx context.Context, cacheDir string) (*Index, error) {
+	return LoadForAgent(ctx, cacheDir, UserAgent)
+}
+
+// LoadForAgent allows concurrent checks to use different configuration snapshots.
+func LoadForAgent(ctx context.Context, cacheDir, agent string) (*Index, error) {
 	cachePath := ""
 	if cacheDir != "" {
 		cachePath = filepath.Join(cacheDir, "data", "stats.json")
 	}
-	body, err := gamedata.CachedGet(ctx, nil, UserAgent, statsURL, cachePath, statsMaxAge)
+	body, err := gamedata.CachedGet(ctx, nil, agent, statsURL, cachePath, statsMaxAge)
 	if err != nil {
 		return &Index{}, fmt.Errorf("load trade stats: %w", err)
 	}
