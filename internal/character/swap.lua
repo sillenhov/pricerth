@@ -3,7 +3,7 @@
 local size = assert(tonumber(io.read("*l")))
 local xml = assert(io.read(size))
 local count = assert(tonumber(io.read("*l")))
-assert(count == 1 or count == 2)
+assert(count >= 1 and count <= 4)
 local replacements = {}
 for i = 1, count do
     local slot = assert(io.read("*l"))

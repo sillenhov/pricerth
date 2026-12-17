@@ -383,15 +383,29 @@ medium or high confidence, and a sufficiently narrow range. The gap is
 the low estimate minus the asking price. A positive gap is a reason to
 inspect a listing, with no assurance of a sale or profit.
 
-In **Gear upgrades**, use **Keep equipped** before analyzing to leave
-chosen slots alone. The comparison considers one or two replacements that fit the budget,
-including both ring positions. It does not reuse an offer or a slot.
-Each gear target contributes equally up to its goal. Swaps that break an
-already-met target are excluded. Review item requirements and special
-equipment restrictions in game. Trade defences use the comparison
-quality. Imported equipment uses its displayed values. With a local
-[PoB2 build](overlay.md#shop-with-your-build) you can also check both
-items together against the full build and your stat limits.
+In **Gear upgrades**, choose **Keep equipped** on slots to leave alone
+and enter one budget for the whole purchase. Add other item classes via
+local item copies or pinned checks. **Analyze these offers** compares
+sets of up to four replacements, including both ring positions. Each
+listing and slot can appear only once in a set. Every gear target earns
+up to 100 points. A set must improve the score and preserve targets you
+already meet. The planner checks smaller sets first and warns if it
+reaches the 500,000 search node limit.
+
+- **Total gain** shows the strongest set first and keeps cheaper options
+  with different tradeoffs. Check the equip order. An **Equip together**
+  warning means every order temporarily drops a met gear goal.
+- **Gain per divine** prioritizes progress for the money. Free
+  improvements appear first. **Best per slot** gives one independent
+  option per slot. The same ring may fit either position.
+- **Keep, buy or craft** compares equipped gear, the checked item and
+  the selected Sandbox result. The simulation shows the cost of that
+  specific outcome, excluding the starting item and retries.
+
+Trade defences use comparison quality. Imported items use displayed
+values. Check requirements and special equipment restrictions in game.
+Use a [local PoB2 build](overlay.md#shop-with-your-build) to test the
+combined setup, known attributes and build limits.
 
 **Find profitable crafts** checks the cheapest eight eligible bases
 and looks up material costs on demand. The budget includes both purchase

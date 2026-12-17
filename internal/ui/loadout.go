@@ -107,49 +107,133 @@ func (r *scanReport) replacements(u character.Upgrade) []character.Replacement {
 		}
 		items = append(items, character.Replacement{Slot: s.Slot, Raw: raw})
 	}
-	if len(items) == 2 && items[0].Slot == "Weapon 2" && items[1].Slot == "Weapon 1" {
-		slices.Reverse(items)
-	}
 	return items
 }
 
-func (vm *viewModel) verifyUpgrade(r *scanReport, n int) {
+func (vm *viewModel) verifyUpgrades(r *scanReport, indices ...int) {
 	h, d := vm.characterView(), &vm.desk.deals
 	build := h.imported
 	budget, err := readAmount(d.budget)
-	if err != nil || r.budget != budget || d.report != r || n < 0 || n >= len(r.upgrades) || r.source != vm.candidateSource() || build == "" {
+	if err != nil || r.budget != budget || d.report != r || r.source != vm.candidateSource() || build == "" {
 		vm.desk.problem = "Check the budget and imported build, then analyze offers again."
 		vm.redraw()
 		return
 	}
-	items := r.replacements(r.upgrades[n])
-	vm.runJob("Calculating this setup in PoB2…", func(ctx context.Context) (func(), error) {
-		perf, err := character.CalculateLoadout(ctx, build, items)
-		if err == nil && perf.Partial {
-			err = fmt.Errorf("PoB2 could not read every modifier. Try the advanced item text.")
+	type test struct {
+		index int
+		items []character.Replacement
+	}
+	var jobs []test
+	for _, n := range indices {
+		if n < 0 || n >= len(r.setups) {
+			continue
+		}
+		if items := r.replacements(r.setups[n]); len(items) > 0 {
+			jobs = append(jobs, test{n, items})
+		}
+		if len(jobs) == 4 {
+			break
+		}
+	}
+	if len(jobs) == 0 {
+		return
+	}
+	vm.runJob("Calculating "+plural(len(jobs), "setup", "setups")+" in PoB2…", func(ctx context.Context) (func(), error) {
+		passed := map[int]character.Performance{}
+		failed := map[int]string{}
+		for _, j := range jobs {
+			perf, err := character.CalculateLoadout(ctx, build, j.items)
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			switch {
+			case err != nil:
+				failed[j.index] = err.Error()
+			case perf.Partial:
+				failed[j.index] = "PoB2 could not read every modifier. Try the advanced item text."
+			default:
+				passed[j.index] = perf
+			}
 		}
 		return func() {
-			if d.report == r && build == h.imported {
-				if r.verified == nil {
-					r.verified = map[int]character.Performance{}
-				}
-				r.verified[n] = perf
+			if d.report != r || h.imported != build {
+				return
 			}
-		}, err
+			if r.verified == nil {
+				r.verified = map[int]character.Performance{}
+			}
+			if r.failed == nil {
+				r.failed = map[int]string{}
+			}
+			for n, p := range passed {
+				r.verified[n] = p
+				delete(r.failed, n)
+			}
+			for n, msg := range failed {
+				r.failed[n] = msg
+				delete(r.verified, n)
+			}
+		}, nil
 	})
 }
 
-func (vm *viewModel) upgradeRows(r *scanReport, n int, u character.Upgrade, before character.Values, canVerify bool) []formRow {
+func (r *scanReport) issues(n int, limits *buildLimits) []string {
+	p, ok := r.verified[n]
+	if !ok {
+		return []string{"Not checked in PoB2"}
+	}
+	problems := limits.problems(p)
+	required := map[string]int{}
+	for _, s := range r.setups[n].Swaps {
+		if item := r.entries[s.Key].item; item != nil {
+			req := item.Requirements
+			required["Strength"] = max(required["Strength"], req.Str)
+			required["Intelligence"] = max(required["Intelligence"], req.Int)
+			required["Dexterity"] = max(required["Dexterity"], req.Dex)
+		}
+	}
+	for _, k := range []string{"Strength", "Dexterity", "Intelligence"} {
+		if need := required[k]; need > 0 {
+			if stat, ok := p.Shared[k]; !ok || stat.After < float64(need) {
+				problems = append(problems, fmt.Sprintf("check %d %s required", need, k))
+			}
+		}
+	}
+	return problems
+}
+
+func (vm *viewModel) upgradeRows(r *scanReport, n, position int, u character.Upgrade, before character.Values, canVerify bool) []formRow {
 	title := "Single upgrade"
 	if len(u.Swaps) > 1 {
-		title = "Two items together"
+		title = count(len(u.Swaps)) + " items together"
 	}
-	rows := []formRow{heading(fmt.Sprintf("%d. %s", n+1, title)), fact("Total purchase cost", vm.targetCost(u.Cost))}
-	var slots []string
+	rows := []formRow{heading(fmt.Sprintf("%d. %s · +%.3g points", position+1, title, 100*u.Gain)), fact("Total purchase cost", vm.targetCost(u.Cost))}
+	if u.Cost > 0 {
+		rows = append(rows, fact("Points per divine", fmt.Sprintf("%.3g", 100*u.Gain/u.Cost)))
+	}
+	if r.budget > 0 {
+		rows = append(rows, fact("Budget left", vm.targetCost(max(0, r.budget-u.Cost))))
+	}
+	gear := map[int]character.Gear{}
 	for _, s := range u.Swaps {
+		gear[s.Key] = gearFor(r.entries[s.Key], r.source.Item.Class).Gear
+	}
+	order := r.profile.EquipOrder(u, gear)
+	if len(order) == 0 {
+		order = u.Swaps
+		rows = append(rows, warning("Equip together. Every order temporarily drops a met gear goal."))
+	} else if len(order) > 1 {
+		rows = append(rows, hint("Equip in this order to keep your current gear goals."))
+	}
+	var slots []string
+	for i, s := range order {
 		c := r.entries[s.Key]
 		slots = append(slots, s.Slot)
-		rows = append(rows, fact(s.Slot+" · "+c.name, vm.targetCost(c.cost)))
+		label := s.Slot + " · " + c.name
+		if len(order) > 1 {
+			label = fmt.Sprintf("%d. %s", i+1, label)
+		}
+		rows = append(rows, fact(label, vm.targetCost(c.cost)))
 	}
 	for _, key := range character.Stats {
 		if goal := r.profile.Goals[key]; goal > 0 && u.Totals[key] != before[key] {
@@ -161,7 +245,7 @@ func (vm *viewModel) upgradeRows(r *scanReport, n int, u character.Upgrade, befo
 	}
 	h := vm.characterView()
 	if p, ok := r.verified[n]; ok {
-		if issues := h.limits.problems(p); len(issues) > 0 {
+		if issues := r.issues(n, &h.limits); len(issues) > 0 {
 			rows = append(rows, warning("Outside your build limits · "+strings.Join(issues, " · ")))
 		} else if len(h.limits.minimum) > 0 {
 			rows = append(rows, callout("Meets your PoB2 limits"))
@@ -171,5 +255,8 @@ func (vm *viewModel) upgradeRows(r *scanReport, n int, u character.Upgrade, befo
 	if len(r.replacements(u)) == 0 {
 		return append(rows, hint("PoB2 needs an advanced copy of each item. Add any incomplete offers on the left."))
 	}
-	return append(rows, buttons(button("Test this setup in PoB2", func() { vm.verifyUpgrade(r, n) })))
+	if msg := r.failed[n]; msg != "" {
+		rows = append(rows, warning(msg))
+	}
+	return append(rows, buttons(button("Test this setup in PoB2", func() { vm.verifyUpgrades(r, n) })))
 }

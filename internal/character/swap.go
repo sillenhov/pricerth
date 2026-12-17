@@ -111,15 +111,27 @@ func CalculateSwap(ctx context.Context, input, slot, raw string) (Performance, e
 
 type Replacement struct{ Slot, Raw string }
 
-// CalculateLoadout evaluates both items in the same character state, so
-// caps and interactions come from the engine even on a two-item change.
+// CalculateLoadout equips the full set in one build before calculating caps.
 func CalculateLoadout(ctx context.Context, input string, items []Replacement) (Performance, error) {
-	if len(items) < 1 || len(items) > 2 || len(items) == 2 && items[0].Slot == items[1].Slot {
-		return Performance{}, fmt.Errorf("Choose one or two different equipment slots.")
+	if len(items) < 1 || len(items) > MaxReplacements {
+		return Performance{}, fmt.Errorf("Choose one to %d different equipment slots.", MaxReplacements)
 	}
+	seen := map[string]bool{}
 	for _, item := range items {
+		if seen[item.Slot] {
+			return Performance{}, fmt.Errorf("Choose distinct equipment slots.")
+		}
+		seen[item.Slot] = true
 		if !ValidSlot(item.Slot) || strings.TrimSpace(item.Raw) == "" || len(item.Raw) > 128*1024 {
 			return Performance{}, fmt.Errorf("Check identified items with complete item text.")
+		}
+	}
+	// Set the main hand before checking a quiver or off-hand.
+	items = slices.Clone(items)
+	for i, item := range items {
+		if item.Slot == "Weapon 1" {
+			items[0], items[i] = items[i], items[0]
+			break
 		}
 	}
 	data, err := decodeBuild(input)

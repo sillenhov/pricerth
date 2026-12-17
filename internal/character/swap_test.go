@@ -93,6 +93,11 @@ func TestCalculatedPair(t *testing.T) {
 	if p.Partial || p.Shared["Energy shield"].After != 214 || p.Shared["Life"].Before == 0 || p.Shared["Life"].Before != p.Shared["Life"].After {
 		t.Fatal("incorrect baseline or helmet", p)
 	}
+	withSecondRing := append(gear, Replacement{Slot: "Ring 2", Raw: gear[1].Raw})
+	triple, err := CalculateLoadout(context.Background(), input, withSecondRing)
+	if c := triple.Shared["Cold resistance"]; err != nil || c.After-c.Before != 52 || triple.Shared["Energy shield"].After != 214 || triple.Partial {
+		t.Fatal("triple", err, triple)
+	}
 	for stat, want := range map[string]float64{"Cold resistance": 26, "Lightning resistance": 37} {
 		if change := p.Shared[stat]; change.After-change.Before != want {
 			t.Error(stat, change)

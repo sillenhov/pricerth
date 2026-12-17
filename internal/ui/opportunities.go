@@ -30,6 +30,8 @@ type opportunities struct {
 	crafting           bool
 	budget, minimum    string
 	gear               bool
+	gearOrder          int
+	passingOnly        bool
 	report             *scanReport
 }
 type scanReport struct {
@@ -40,6 +42,11 @@ type scanReport struct {
 	entries               []candidate
 	picks                 []marketPick
 	upgrades              []character.Upgrade
+	setups                []character.Upgrade // stable indices across sorting, verification and per-slot alternatives
+	evaluated             int
+	limited               bool
+	bySlot                []int
+	failed                map[int]string
 	profile               character.Profile
 	weak, excess, skipped int
 }
@@ -102,9 +109,20 @@ func (s *scanReport) scan(ctx context.Context, summarize summarizeItem, budget, 
 		}
 	}
 	slices.SortStableFunc(s.picks, func(a, b marketPick) int { return cmp.Compare(b.margin, a.margin) })
-	var err error
-	s.upgrades, err = s.profile.Upgrades(ctx, options, budget)
-	return err
+	plan, err := s.profile.PlanUpgrades(ctx, options, budget)
+	if err != nil {
+		return err
+	}
+	s.upgrades, s.setups, s.evaluated, s.limited = plan.Choices, plan.Choices, plan.Evaluated, plan.Limited
+	for _, solo := range plan.BySlot {
+		i := slices.IndexFunc(s.upgrades, func(u character.Upgrade) bool { return slices.Equal(solo.Swaps, u.Swaps) })
+		if i < 0 {
+			i = len(s.setups)
+			s.setups = append(s.setups, solo)
+		}
+		s.bySlot = append(s.bySlot, i)
+	}
+	return nil
 }
 func (vm *viewModel) scanOffers() {
 	d := &vm.desk.deals
@@ -116,7 +134,7 @@ func (vm *viewModel) scanOffers() {
 		return
 	}
 	entries := vm.candidates()
-	if len(entries) == 0 {
+	if len(entries) == 0 && !d.gear {
 		vm.desk.problem = "Add an item or run the search first."
 		vm.redraw()
 		return
@@ -129,7 +147,7 @@ func (vm *viewModel) scanOffers() {
 		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		defer cancel()
 		err := report.scan(ctx, summarize, budget, minimum)
-		return func() { d.report = report; d.crafting = false }, err
+		return func() { d.report = report; d.crafting = false; d.passingOnly = false }, err
 	})
 }
 func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
@@ -157,7 +175,7 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 		return left, append(right, vm.flipRows()...)
 	}
 	if d.gear {
-		right = append(right, hint("Compare one or two replacements. Each target has equal weight up to its goal. Keep every goal already met. Trade defences are shown at the comparison quality."))
+		right = append(right, hint("Try up to four items together within one budget. Each gear goal is worth 100 points. Replacements must preserve goals already met."))
 		h := vm.characterView()
 		if len(h.profile.Items) > 0 {
 			right = append(right, heading("Keep equipped"), hint("Select slots to exclude from gear upgrades, then analyze offers."))
@@ -202,8 +220,9 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 		if len(report.profile.Goals) == 0 {
 			return left, append(right, buttons(button("Set equipment targets", func() { vm.changePage("Character") })))
 		}
+		right = append(right, vm.compareGear(report)...)
 		if len(report.upgrades) == 0 {
-			return left, append(right, hint("No supported swap improves your goals within budget."))
+			return left, append(right, hint("Keep your gear. No improvement found in the combinations checked."))
 		}
 		before := report.profile.Totals()
 		h := vm.characterView()
@@ -221,8 +240,9 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 				right = append(right, hint("Build limits apply to the PoB2 check. The initial shortlist uses equipment targets."))
 			}
 		}
-		for n, u := range report.upgrades[:min(len(report.upgrades), 8)] {
-			right = append(right, vm.upgradeRows(report, n, u, before, canVerify)...)
+		right, indices := vm.rankUpgrades(right, report, canVerify)
+		for position, n := range indices {
+			right = append(right, vm.upgradeRows(report, n, position, report.setups[n], before, canVerify)...)
 		}
 		return left, right
 	}

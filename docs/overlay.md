@@ -338,14 +338,18 @@ The shortlist excludes partial calculations, unpriced offers and listings
 that cannot be reconstructed. Reconstructed offers use actual quality and
 modifier lines. For special modifiers, use an advanced item copy.
 
-To check an upgrade involving two slots, set equipment targets in
-**Character**, open **Opportunities → Gear upgrades**, select the slots
-you want to keep and choose **Analyze these offers**. Select **Test this
-setup in PoB2** below a suggested pair. Both items are equipped on a copy
-of the same imported build before PoB2 recalculates it. A change to a
-third slot or an unreadable modifier stops the comparison. Check the
-combined result against your limits. Review requirements and skill
-settings before buying. Forgetting the build clears the results.
+For up to four replacements, set equipment targets in **Character**.
+Open **Opportunities → Gear upgrades**, protect the slots you want to
+keep and choose **Analyze these offers**. Choose **Test this setup in
+PoB2** under one set or test the next batch of up to four sets.
+Each set is equipped on a fresh copy of the imported build before
+PoB2 recalculates it. An unintended change to any other slot or an
+unreadable modifier stops that comparison.
+
+**Passing checks only** shows tested sets that meet the build limits
+and known Strength, Dexterity and Intelligence requirements. The order
+shown protects gear targets only. Check level, skill settings and item
+requirements in game before buying. Forgetting the build clears the results.
 
 **Compare exports** works without the engine. Export after changing
 just the selected slot in PoB2. Use the same class, level, passives, skills
