@@ -285,3 +285,21 @@ Waystones and gems use the cheapest matching asks. For a unique, the trade
 estimate normally takes priority at three usable listings. With fewer, market
 sources take priority if available. An extra socket changes that order as described
 above. Currency and other stackables prefer market prices to bulk-exchange asks.
+
+## Evidence and crafting potential
+
+**F3 → Evidence** groups comparable asks and distinct known sellers. A close
+match uses the estimator's distance threshold. The hybrid armour count
+requires both evasion and Energy Shield to reach 90% of yours. A price
+check supported by one close match can move sharply when it disappears.
+The sensitivity check removes the main listing and other offers from its
+known seller, then runs the same comparison model on the remaining pool.
+These figures describe asking prices. Listing age and disappearance alone
+cannot establish that an item sold.
+
+**Potential** prices the outcomes of a single selected craft against this
+check. Keep locks apply. The 10th and 90th percentiles and the mean use the
+priced outcomes only, weighted by the engine's probabilities. Missing price
+mass stays visible. Gain and loss chances then show lower bounds and there
+is no overall profit figure. Choice-based outcomes require a selection rule
+and are left unpriced. No extra trade search runs for these projections.

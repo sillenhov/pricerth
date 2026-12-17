@@ -49,6 +49,7 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
+	valuer              ValuerFunc
 	desk                workspace
 	redraw, openTargets func()
 	post                func(func())

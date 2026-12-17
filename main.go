@@ -360,6 +360,7 @@ func runCheck(flags checkFlags) {
 		return res
 	}
 	uiOpts.Crafts = craftsFor(item, crafts)
+	uiOpts.Valuer = crafts.revaluer
 	uiOpts.Targets = targetsFor(item, crafts)
 	uiOpts.TargetBudget = crafts.budget
 

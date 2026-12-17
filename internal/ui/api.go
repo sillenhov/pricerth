@@ -6,12 +6,15 @@ import (
 	"os"
 	"time"
 
+	"pricerth/internal/craft"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 )
 
 // Options configures the overlay.
+type ValuerFunc func(context.Context, *price.Result) (craft.Valuer, error)
 type Options struct {
+	Valuer     ValuerFunc
 	ProjectDir string
 	Workspace  string // optional initial workspace page for offline previews
 	// Reprice checks the same item and league with item-specific search preferences.

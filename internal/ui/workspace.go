@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	market                                       marketView
 	flex                                         flexibleState
 	open, wasPinned                              bool
 	page                                         string
@@ -31,6 +32,7 @@ type workspace struct {
 }
 
 func (vm *viewModel) setupWorkspace(o Options) {
+	vm.valuer = o.Valuer
 	d := &vm.desk
 	d.prefs = deskPrefs{Width: 1120, Height: 780}
 	d.budget = decimal(o.TargetBudget)
@@ -64,6 +66,10 @@ func (vm *viewModel) deskPages() []string {
 	var pages []string
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Plan", "Goals", "Compare")
+	}
+	pages = append(pages, "Evidence")
+	if vm.targets && vm.canCraft() {
+		pages = append(pages, "Potential")
 	}
 	return append(pages, "Display")
 }
@@ -104,7 +110,11 @@ func (vm *viewModel) deskNav() []formRow {
 		tabs = append(tabs, formButton{p, func() { vm.changePage(p) }, p == vm.desk.page})
 	}
 	var rows []formRow
-	for group := range slices.Chunk(tabs, 5) {
+	per := len(tabs)
+	if per > 5 {
+		per = (per + 1) / 2
+	}
+	for group := range slices.Chunk(tabs, per) {
 		rows = append(rows, buttons(group...))
 	}
 	return rows
@@ -140,6 +150,10 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Evidence":
+		left, right = vm.evidenceRows()
+	case "Potential":
+		left, right = vm.potentialRows()
 	case "Goals":
 		left, right = vm.goalsRows()
 	case "Compare":
