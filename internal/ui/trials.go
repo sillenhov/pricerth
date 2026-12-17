@@ -11,6 +11,8 @@ import (
 
 // Trial inputs stay separate from the selected route and tracked session.
 type trialView struct {
+	investment                                []craft.Investment
+	resale, order                             string
 	budget, base, replacement, recovery, seed string
 	copies                                    int
 	last                                      trialInputs
@@ -43,6 +45,9 @@ func (vm *viewModel) startTrials(r craft.TargetRoute) {
 	}
 	e := d.econ
 	v := &trialView{budget: decimal(e.Budget), base: decimal(e.Initial), recovery: decimal(e.Salvage), seed: "1", copies: 1}
+	if e.FinishedKnown {
+		v.resale = decimal(e.Finished)
+	}
 	if e.ReplacementKnown {
 		v.replacement = decimal(e.Replacement)
 		v.copies = 10
@@ -59,12 +64,19 @@ func (vm *viewModel) readTrials(v *trialView) (trialInputs, error) {
 		raw   string
 	}
 	inputs := []amount{{&e.Initial, v.base}, {&e.Budget, v.budget}}
+	if strings.TrimSpace(v.resale) != "" {
+		e.FinishedKnown = true
+		inputs = append(inputs, amount{&e.Finished, v.resale})
+	}
 	if v.copies > 1 {
 		if strings.TrimSpace(v.replacement) == "" {
 			return trialInputs{}, fmt.Errorf("Enter a price for a fresh copy or choose one item.")
 		}
 		e.ReplacementKnown = true
-		inputs = append(inputs, amount{&e.Replacement, v.replacement}, amount{&e.Salvage, v.recovery})
+		inputs = append(inputs, amount{&e.Replacement, v.replacement})
+	}
+	if v.copies > 1 || e.FinishedKnown {
+		inputs = append(inputs, amount{&e.Salvage, v.recovery})
 	}
 	for _, input := range inputs {
 		if input.raw == "" {
@@ -99,9 +111,14 @@ func (vm *viewModel) runRouteTrials() {
 	}
 	result, route := t.result, *d.tree.route
 	v.result = nil
+	v.investment = nil
 	vm.runJob("Simulating 10,000 runs…", func(ctx context.Context) (func(), error) {
 		stats, err := result.SimulateRoute(ctx, route, key.costs, key.copies, key.seed)
-		return func() { v.result = &stats; v.last = key }, err
+		var plans []craft.Investment
+		if err == nil && key.costs.FinishedKnown {
+			plans, _ = result.Investments(ctx, key.costs, key.copies, key.seed)
+		}
+		return func() { v.result = &stats; v.last = key; v.investment = plans }, err
 	})
 }
 
@@ -122,9 +139,10 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 	}
 	left = append(left, heading("Copies per run"), buttons(limits...))
 	if v.copies > 1 {
-		left = append(left, field("Replacement item cost", &v.replacement, "Price for the same starting rolls"),
-			field("Recovery on a replaced item", &v.recovery, "0 if unknown"))
+		left = append(left, field("Replacement item cost", &v.replacement, "Price for the same starting rolls"))
 	}
+	left = append(left, field("Resale per ordinary miss", &v.recovery, "0 if unknown"))
+	left = append(left, field("Expected resale · div", &v.resale, "Optional, for profit comparison"))
 	left = append(left, primary("Run 10,000 trials", vm.runRouteTrials))
 	if v.copies > 1 {
 		left = append(left, hint("An ordinary miss can start a fresh copy with identical starting rolls. Reserve the longest branch first. Only reached steps cost currency. Recovery credits never fund a new copy."))
@@ -154,6 +172,9 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 		if project := vm.sessions.current; project != nil && project.Budget > 0 {
 			right = append(right, hint("The remaining project balance caps this simulation."))
 		}
+	}
+	if s.Business.Known {
+		right = append(right, vm.businessRows(v, *s)...)
 	}
 	right = append(right, vm.sampleRows(*s, 0)...)
 	if s.MeanCredit > 0 {

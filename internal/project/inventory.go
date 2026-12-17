@@ -13,6 +13,7 @@ import (
 // A nil Item identifies fungible material stock. A checked equipment copy
 // is identified by its complete rolls. Saving a row sets the total held.
 type Holding struct {
+	Listing      *ListingLog `json:",omitempty"`
 	League, Name string
 	Item         *parser.Item `json:",omitempty"`
 	Quantity     int
@@ -93,7 +94,7 @@ func (l Library) checkInventory() error {
 	for _, h := range l.Owned {
 		k := [2]string{h.League, h.Key()}
 		n := float64(h.Quantity)
-		if seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
+		if !h.Listing.valid() || seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
 			return errors.New("invalid or duplicate inventory entry")
 		}
 		seen[k] = true
@@ -125,6 +126,7 @@ func (l Library) SetHolding(h Holding) (Library, error) {
 	if i < 0 {
 		l.Owned = append(l.Owned, h)
 	} else {
+		h.Listing = l.Owned[i].Listing
 		l.Owned[i] = h
 	}
 	return l, l.checkInventory()
@@ -136,6 +138,13 @@ func (l Library) RemoveHolding(league, key string) (Library, error) {
 	i := l.position(league, key)
 	if i < 0 {
 		return l, errors.New("reload the inventory first")
+	}
+	if l.Owned[i].Listing != nil {
+		var err error
+		l, err = l.Withdraw(league, key, time.Now().UTC())
+		if err != nil {
+			return l, err
+		}
 	}
 	l.Owned = slices.Delete(slices.Clone(l.Owned), i, i+1)
 	return l, nil
@@ -160,9 +169,15 @@ func (l Library) SellHolding(league, key string, n int, total float64) (Library,
 			sale.Base = h.Item.MagicBaseType()
 		}
 	}
+	if log := h.Listing; log != nil {
+		sale.Listing = log
+		sale.Hours = max(0, sale.At.Sub(log.Changes[0].At).Hours())
+		sale.Asking = log.Latest() * float64(n)
+	}
 	l.Sales = append(slices.Clone(l.Sales), sale)
 	if n == h.Quantity {
-		return l.RemoveHolding(league, key)
+		l.Owned = slices.Delete(slices.Clone(l.Owned), i, i+1)
+		return l, nil
 	}
 	l.Owned = slices.Clone(l.Owned)
 	l.Owned[i].Quantity -= n

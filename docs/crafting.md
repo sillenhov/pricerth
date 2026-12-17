@@ -490,3 +490,36 @@ The shopping list subtracts exact material names in [your inventory](overlay.md#
 **Watch missing materials** watches that shortfall until you replace the
 rule. Route costs still include the value of your own materials. Confirming
 a craft does not silently consume stock.
+
+## Compare profit and actual sales
+
+In **Compare → Simulate budget**, enter the first item's cost, a sale price if the
+craft succeeds, an amount recoverable from each ordinary miss and a cash budget.
+For multiple copies enter a replacement cost. A zero first cost measures the
+extra cash spent on an owned base. Use the base's current sale value if you want
+to account for giving up that sale.
+
+Each run stops at success, loss of a matched tier, the copy limit or an unaffordable
+replacement. The model credits each ordinary miss, including the last, only after
+the run. A lost tier has no salvage. A loss is a negative net result after costs.
+The 10th percentile shows a bad outcome in the simulated distribution. Break-even
+resale is the price at which mean profit reaches zero across all runs. The capital
+limit covers the longest branch on each copy up to the budget. It can exceed actual
+spending. The route comparison covers up to 12 protected, priced policies using
+the same initial costs and seed. All results depend on the assumed sale prices.
+
+Use **Inventory & wealth → select a holding → Manage listing** to record your
+actual ask per unit. Enter elapsed hours for an existing listing. Change the
+record when you reprice it in game. The original ask stays in history. Enter
+the name of the first step as the strategy to connect sales to the comparison.
+Record sale proceeds as the total for the quantity sold. A partial sale keeps
+the remaining quantity open. Use **Mark withdrawn** to close without a sale.
+
+**Listings and sales** shows time unsold, price history and advice based on the
+last valuation and the time since your last price change. The 48-hour rate
+counts closed sales and unsold lots observed at least 48 hours. A partial sale
+is a separate sale. Recent open lots and earlier withdrawals lack a full
+observation. They remain visible separately. Comparisons rank sales speed from
+three observations with the same strategy label. Realized profit requires a known
+cost, which should include all paid attempts. Entries and guidance are local.
+Nothing lists, reprices or buys an item in game.

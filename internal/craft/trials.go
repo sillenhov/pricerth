@@ -19,6 +19,7 @@ type TrialSpend struct {
 // A run stops for exactly one of five reasons. A miss on a single item is
 // distinct from exhausting a replacement budget or reaching a copy limit.
 type TrialResult struct {
+	Business                                     BusinessResult
 	Successes, Misses, Lost, BudgetStops, Capped int
 	MeanCopies, MeanSteps, MeanCredit            float64
 	All, Finished                                TrialSpend
@@ -60,7 +61,7 @@ func runTrials(ctx context.Context, e Economics, reserve float64, copies int, se
 	if copies < 1 || copies > 100 || (copies > 1 && !e.ReplacementKnown) {
 		return TrialResult{}, errors.New("choose one item or supply a replacement price for up to 100 copies")
 	}
-	for _, amount := range []float64{e.Budget, e.Initial, e.Replacement, e.Salvage, reserve} {
+	for _, amount := range []float64{e.Budget, e.Initial, e.Replacement, e.Salvage, e.Finished, reserve} {
 		if !finite(amount) || amount < 0 {
 			return TrialResult{}, errors.New("enter valid costs and budget in divine")
 		}
@@ -79,6 +80,15 @@ func runTrials(ctx context.Context, e Economics, reserve float64, copies int, se
 	all := make([]float64, TrialCount)
 	wins := make([]float64, 0, TrialCount)
 	var purchases, actions int
+	var profits []float64
+	if e.FinishedKnown {
+		profits = make([]float64, TrialCount)
+		result.Business.Known = true
+		result.Business.Capital = e.Initial + reserve + float64(copies-1)*(e.Replacement+reserve)
+		if e.Budget > 0 {
+			result.Business.Capital = min(e.Budget, result.Business.Capital)
+		}
+	}
 	for i := range all {
 		spent := e.Initial
 		for attempt := 1; ; attempt++ {
@@ -108,8 +118,38 @@ func runTrials(ctx context.Context, e Economics, reserve float64, copies int, se
 				spent += e.Replacement
 				continue
 			}
+			if e.FinishedKnown {
+				// Each ordinary miss may be sold for salvage at the end of the run.
+				// No sale proceeds are available while deciding whether to buy a copy.
+				profit := float64(attempt-1)*e.Salvage - spent
+				if roll.won {
+					profit += e.Finished
+				} else if !roll.lost {
+					profit += e.Salvage
+				}
+				if !finite(profit) {
+					return TrialResult{}, errors.New("invalid return")
+				}
+				profits[i] = profit
+				if profit < -eps {
+					result.Business.Losses++
+				}
+			}
 			all[i] = spent
 			break
+		}
+	}
+	if e.FinishedKnown {
+		b := &result.Business
+		distribution := summarizeSpend(profits)
+		b.Mean, b.Median = distribution.Mean, distribution.Median
+		b.P10 = profits[TrialCount/10-1]
+		b.Worst = profits[0]
+		if b.Capital > 0 {
+			b.Return = b.Mean / b.Capital
+		}
+		if result.Successes > 0 {
+			b.BreakEven = max(0, e.Finished-b.Mean*TrialCount/float64(result.Successes))
 		}
 	}
 	result.All, result.Finished = summarizeSpend(all), summarizeSpend(wins)

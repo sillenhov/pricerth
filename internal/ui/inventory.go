@@ -14,6 +14,8 @@ import (
 )
 
 type inventoryView struct {
+	listings, logEdit                                                               bool
+	ask, strategy, age                                                              string
 	chart                                                                           chartView
 	clearLeague                                                                     string
 	open, confirm, selling, editing                                                 bool
@@ -62,6 +64,12 @@ func (v *inventoryView) edit(lib project.Library, h project.Holding) {
 		}
 	}
 	v.stock = h
+	v.logEdit = false
+	v.age, v.ask, v.strategy = "", "", ""
+	if a := h.Listing; a != nil {
+		v.ask = decimal(a.Latest())
+		v.strategy = a.Strategy
+	}
 	v.name, v.qty, v.unit, v.cost, v.sold, v.received = h.Name, strconv.Itoa(max(1, h.Quantity)), "", "", "1", ""
 	if h.Unit > 0 {
 		v.unit = decimal(h.Unit)
@@ -168,6 +176,9 @@ func (vm *viewModel) saveHolding() {
 func (vm *viewModel) inventoryEditor(lib project.Library) []formRow {
 	v := &vm.desk.inventory
 	cancel := button("Cancel", func() { v.editing = false; vm.desk.problem = ""; vm.redraw() })
+	if v.logEdit {
+		return vm.askEditor(lib)
+	}
 	if v.selling {
 		return []formRow{heading("Confirm sale · " + v.name), hint("Reduces stock and records one sale in Projects. Enter the full amount received for this quantity."), field("Quantity sold · own "+count(v.stock.Quantity), &v.sold, "1"), field("Total received in divine", &v.received, "Required"), buttons(cancel, button("Confirm sale", func() {
 			n, _ := strconv.Atoi(strings.TrimSpace(v.sold))
@@ -194,6 +205,7 @@ func (vm *viewModel) inventoryEditor(lib project.Library) []formRow {
 	}
 	rows = append(rows, buttons(cancel, button("Save holding", vm.saveHolding)))
 	if v.selected != "" {
+		rows = append(rows, buttons(button("Manage listing", func() { v.logEdit = true; vm.redraw() })))
 		rows = append(rows, buttons(button("Record sale…", func() { v.selling = true; vm.redraw() }), button("Remove…", func() { v.confirm = true; vm.redraw() })))
 		if it := v.stock.Item; it != nil && vm.desk.items.open != nil {
 			rows = append(rows, buttons(vm.openItemButton(project.WorkItem{ID: v.selected, League: v.league, Item: it, Page: "Items"})))
@@ -214,9 +226,13 @@ func (vm *viewModel) inventoryRows() ([]formRow, []formRow) {
 	if v.message != "" {
 		left = append(left, callout(v.message))
 	}
+	if v.listings && !v.editing {
+		return vm.listingRows(lib)
+	}
 	if v.editing {
 		left = append(left, vm.inventoryEditor(lib)...)
 	} else {
+		left = append(left, buttons(button("Listings and sales", func() { v.listings = true; vm.redraw() })))
 		left = append(left, heading("Owned items & currency"), hint("Only items you add count. Values are per unit in divine. Update quantities after spending."))
 		var leagues []string
 		add := func(s string) {
@@ -277,6 +293,9 @@ func (vm *viewModel) inventoryRows() ([]formRow, []formRow) {
 	}
 	if v.league == "" {
 		return left, []formRow{hint("Choose a league or add your first holding.")}
+	}
+	if v.editing && v.logEdit {
+		return left, askHistory(v.stock, time.Now())
 	}
 	right := vm.wealthRows(lib, v.league)
 	if !v.editing {

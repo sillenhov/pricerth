@@ -23,11 +23,12 @@ import (
 )
 
 type Library struct {
-	Owned    []Holding     `json:",omitempty"`
-	Wealth   []WealthPoint `json:",omitempty"`
-	Revision uint64
-	Presets  []Preset
-	Sales    []Sale
+	Withdrawals []Withdrawal  `json:",omitempty"`
+	Owned       []Holding     `json:",omitempty"`
+	Wealth      []WealthPoint `json:",omitempty"`
+	Revision    uint64
+	Presets     []Preset
+	Sales       []Sale
 }
 
 type Preset struct {
@@ -39,8 +40,9 @@ type Preset struct {
 }
 
 type Sale struct {
-	Features                           string  `json:",omitempty"`
-	Hours                              float64 `json:",omitempty"`
+	Listing                            *ListingLog `json:",omitempty"`
+	Features                           string      `json:",omitempty"`
+	Hours                              float64     `json:",omitempty"`
 	Name, League, Class                string
 	Base, Rarity                       string
 	Corrupted                          bool
@@ -184,6 +186,9 @@ func familyID(id string) bool {
 }
 
 func (l Library) validate() error {
+	if err := l.checkListings(); err != nil {
+		return err
+	}
 	if err := l.checkInventory(); err != nil {
 		return err
 	}
@@ -193,8 +198,8 @@ func (l Library) validate() error {
 		}
 	}
 	for _, s := range l.Sales {
-		if strings.TrimSpace(s.Name) == "" || !libraryLabel(s.Name) || !libraryLabel(s.Features) || !libraryLabel(s.Class) || !libraryLabel(s.Base) || !libraryLabel(s.Rarity) || !libraryLabel(s.League) ||
-			!money(s.Hours) || s.Hours > 8760 || !money(s.Estimated) || !money(s.Quick) || !money(s.Patient) || !money(s.Asking) || !money(s.Received) || s.Received == 0 || !money(s.Spent) {
+		if !s.Listing.valid() || strings.TrimSpace(s.Name) == "" || !libraryLabel(s.Name) || !libraryLabel(s.Features) || !libraryLabel(s.Class) || !libraryLabel(s.Base) || !libraryLabel(s.Rarity) || !libraryLabel(s.League) ||
+			!money(s.Hours) || s.Hours > 8760 && s.Listing == nil || !money(s.Estimated) || !money(s.Quick) || !money(s.Patient) || !money(s.Asking) || !money(s.Received) || s.Received == 0 || !money(s.Spent) {
 			return errors.New("invalid sale name or amount")
 		}
 	}
