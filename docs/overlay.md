@@ -31,6 +31,29 @@ position and text or detaches a copy. **F1** finds these controls and pages by
 name. The build comparison can finish while you inspect another page. Changing
 the item or comparison inputs invalidates its result.
 
+## Try the Tiara offline
+
+From Home, choose **Try the offline Tiara**, or run
+`pricerth practice`. This opens a level 82 Ancestral Tiara with fictional
+listings and currency prices. It uses the regular planner. Practice leaves
+your projects, history and spending untouched.
+
+1. In **Filters**, require 37% Lightning Resistance and choose **Preview search**.
+   The cheapest of three asks drops out because it has only 36%. Check the
+   remaining sellers before accepting the higher estimate.
+2. In **Plan**, choose **Keep** beside 96% increased Energy Shield and **Remove**
+   beside +37% Lightning Resistance. The price filter only affects comparable
+   items. You can still remove that roll in the craft.
+3. Search for `maximum life` and add the hybrid increased Energy Shield and
+   maximum Life prefix. Search for `maximum energy shield` and add the flat
+   Energy Shield prefix. Set **Min tier** to T1 on both. The hybrid takes
+   one prefix slot, so the three prefixes fit. If removing Lightning
+   Resistance alone exceeded the practice budget, check the plan again.
+   The added prefixes give the planner other ways to reach the final item.
+4. Choose an outcome under the first step to see the rest of that path.
+   Compare the cost of the steps shown with the maximum for any branch.
+   In **Compare → Roll tree**, try a miss to see where to stop.
+
 ## Testing a stricter search
 
 **Price → Filters** shows a draft and the original evidence. **Preview search**
@@ -167,8 +190,9 @@ price and controls stay visible. A panel keeps its scroll position during update
 ## Price filters
 
 **Weight** sets the influence of a stat. **Require** excludes listings
-below the displayed roll. Your changes remain a draft until **Apply &
-reprice**. The previous price stays visible while the search runs. A
+below the displayed roll. Use **Apply & reprice** in the compact popup
+or [preview the search](#testing-a-stricter-search) in the workspace.
+The previous price stays visible while the search runs. A
 custom price is marked above the estimate or in the Filters panel.
 **Reset to defaults** restores the original price even during a new search.
 
@@ -279,15 +303,16 @@ controls, unread alerts and notification settings.
 
 | Section | Pages |
 | --- | --- |
-| Price | Valuation, Evidence, Trends and Decide. Valuation opens listings and search weights in the pinned price popup when available. |
-| Craft | Plan, Progress, Goals, Compare, Potential, Sandbox and Recreate on craftable items. |
+| Price | Valuation, Listings, Filters, Evidence, Details, Trends and Decide. |
+| Craft | Plan, Crafts, Progress, Goals, Compare, Potential, Sandbox and Recreate on craftable items. |
 | Character | Equipment, build calculations, Build goals and upgrade planning. |
 | Market | Opportunities, Watch and Inventory. |
-| Library | Projects, Items, Queue, Roll log and Settings. |
+| Library | Projects, Items, Queue and Roll log. |
 
-The page names below work directly in Find. Home retains its shortcuts.
-Compact mode in Dashboard keeps your favourites. In **F1**, adjust the
-current page size, position and text size. Layouts are remembered per
+Use **F1** to find a page by name. Home retains its shortcuts.
+**Settings** is in the top row. Use **Settings → Dashboard** to show
+just your favourite pages. **Layout** adjusts the current page size,
+position and text size. Layouts are remembered per
 page on Windows and Hyprland. Other compositors may choose the position.
 The companion has its own fixed size. **Detach copy** in the resident
 applet rechecks an item in a separate pinned preview. Its controls and
@@ -614,7 +639,7 @@ notes before sharing files. Pricerth makes no uploads from this page.
 
 ## Inventory and wealth
 
-Choose **Home → Inventory & wealth** or **F3 → Items → Inventory & wealth**.
+Choose **Home → Inventory & wealth** or **F3 → Market → Inventory**.
 Checking or pinning an item alone never adds it to your holdings. A saved
 item can be added from its details. Choose **Add or update checked item**
 to review its price and quantity. Enter the total you own for that exact
