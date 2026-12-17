@@ -40,3 +40,29 @@ func TestPersonalAskRequiresComparableRecentSales(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestCalibrationWalkForward(t *testing.T) {
+	r := &price.Result{Item: &parser.Item{Class: "Body Armours"}, Mine: &price.ItemSummary{Rarity: "Rare", BaseType: "Garb"}, Suggestions: &price.ListingPrices{Quick: 7, Fair: 10, Patient: 12}, Basis: price.BasisSimilar}
+	now := time.Now()
+	var lib Library
+	for i := range 8 {
+		lib.Sales = append(lib.Sales, Sale{At: now.Add(-time.Duration(i) * time.Hour), League: "New", Class: r.Item.Class, Base: "Garb", Rarity: "Rare", Received: 12, Estimated: 10, Quick: 7, Patient: 10.5})
+	}
+	a := lib.PersonalAsk("New", r, now)
+	if a.Tested != 3 || a.Paused || a.MarketError <= a.AdjustedError || a.AdjustedError != .125 || a.Ask <= 10 {
+		t.Fatal(a)
+	}
+	// The last three sales reverse the prior bias. Training on the whole
+	// dataset or iterating newest first would miss the error.
+	for i := range 3 {
+		lib.Sales[i].Received = 10
+	}
+	b := lib.PersonalAsk("New", r, now)
+	if b.Tested != 3 || !b.Paused || b.Ask != 0 || b.MarketError != 0 || b.AdjustedError != .05 {
+		t.Fatal(b)
+	}
+	r.BoundKind = price.BoundKind("floor")
+	if lib.PersonalAsk("New", r, now).Count != 0 {
+		t.Fatal("bound used as estimate")
+	}
+}

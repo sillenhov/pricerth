@@ -33,7 +33,7 @@ func (p Premium) MatchesGoal(goals map[string]float64) bool {
 	return false
 }
 
-func (r *Result) Premiums() []Premium {
+func (r *Result) independentPeers(closeOnly bool) map[string]Listing {
 	if r == nil || r.Mine == nil || r.Item == nil || r.Mine.BaseType == "" || (r.Mine.Rarity != "Rare" && r.Mine.Rarity != "Magic") {
 		return nil
 	}
@@ -42,7 +42,10 @@ func (r *Result) Premiums() []Premium {
 	by := map[string]Listing{}
 	for _, l := range r.Compared {
 		if !inPool(l) || l.Item == nil || !validPrice(l.Divine) || l.Item.BaseType == "" || l.Item.Rarity != m.Rarity || l.Item.Corrupted != m.Corrupted ||
-			l.fresh || l.Stuck || l.Seller == "" || r.IsOwn(l) || r.OwnListing != nil && strings.EqualFold(r.OwnListing.Seller, l.Seller) || l.Cmp.Deficit+l.Cmp.Surplus > LikeDistance+unitEpsilon {
+			l.fresh || l.Stuck || l.Seller == "" || r.IsOwn(l) || r.OwnListing != nil && strings.EqualFold(r.OwnListing.Seller, l.Seller) {
+			continue
+		}
+		if closeOnly && l.Cmp.Deficit+l.Cmp.Surplus > LikeDistance+unitEpsilon || !closeOnly && !strings.EqualFold(m.BaseType, l.Item.BaseType) {
 			continue
 		}
 		switch l.Status {
@@ -54,9 +57,15 @@ func (r *Result) Premiums() []Premium {
 			by[id] = l
 		}
 	}
+	return by
+}
+
+func (r *Result) Premiums() []Premium {
+	by := r.independentPeers(true)
 	if len(by) < 6 {
 		return nil
 	}
+	m := r.Mine
 	type peer struct {
 		same  bool
 		ask   float64

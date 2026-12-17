@@ -28,3 +28,36 @@ func TestMarketWorkspace(t *testing.T) {
 		t.Fatal("stale market evidence")
 	}
 }
+
+func TestRecordSaleAndReplayErrors(t *testing.T) {
+	vm := deskFixture(t)
+	vm.res.Mine = &price.ItemSummary{Rarity: "Rare", BaseType: "Steel Cap"}
+	vm.res.Suggestions = &price.ListingPrices{Fair: 10, Quick: 9, Patient: 12}
+	vm.res.Headline = price.Amount{Value: 10, Unit: price.UnitDivine}
+	vm.res.Basis = price.BasisSimilar
+	vm.desk.page = "Projects"
+	vm.deskRows()
+	for i := range 8 {
+		vm.desk.projects.received = "12"
+		if i >= 5 {
+			vm.desk.projects.received = "10"
+		}
+		vm.recordSale()
+		if vm.desk.problem != "" {
+			t.Fatal(vm.desk.problem)
+		}
+	}
+	lib, err := vm.sessions.store.LoadLibrary()
+	if err != nil || len(lib.Sales) != 8 || lib.Sales[0].Quick != 9 || lib.Sales[0].Patient != 12 {
+		t.Fatal(lib, err)
+	}
+	left, _ := vm.evidenceRows()
+	if !rowHas(left, "Market error", "0.0%") {
+		t.Fatal(left)
+	}
+	for _, x := range left {
+		if x.label == "Personal asking price" {
+			t.Fatal("adjustment should be paused")
+		}
+	}
+}

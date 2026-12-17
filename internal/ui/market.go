@@ -12,6 +12,7 @@ import (
 )
 
 type marketView struct {
+	standouts           price.Standouts
 	premiums            []price.Premium
 	res                 *price.Result
 	evidence            price.MarketEvidence
@@ -28,7 +29,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	}
 	v := &vm.desk.market
 	if v.res != r {
-		*v = marketView{res: r, evidence: r.Evidence(), premiums: r.Premiums()}
+		*v = marketView{res: r, evidence: r.Evidence(), standouts: r.Standouts(), premiums: r.Premiums()}
 	}
 	e := v.evidence
 	left := []formRow{heading("What supports this estimate")}
@@ -61,6 +62,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	if s := r.Suggestions; s != nil {
 		left = append(left, heading("Suggested asking prices"), fact("Quick listing", vm.estimateText(s.Quick)), fact("Market estimate", vm.estimateText(s.Fair)), fact("Patient listing", vm.estimateText(s.Patient)))
 	}
+	right := standoutRows(v.standouts)
 	left = append(left, vm.premiumRows(v.premiums)...)
 	if h := r.History; h != nil && h.Count > 0 {
 		left = append(left, heading("Earlier checks · "+plural(h.Count, "estimate", "estimates")), fact(h.At.Local().Format("2 Jan 15:04"), vm.estimateText(h.Previous)), fact("Previous range", vm.estimateText(h.Min)+" – "+vm.estimateText(h.Max)))
@@ -80,7 +82,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 			left = append(left, fact(sourceLabel(s.Source), toMoney(s.Estimate, 3, r.Rates).String()))
 		}
 	}
-	right := []formRow{heading("Comparable listings"), hint("These are asking prices. A listing may be withdrawn or repriced without a sale.")}
+	right = append(right, heading("Comparable listings"), hint("These are asking prices. A listing may be withdrawn or repriced without a sale."))
 	if !r.EstimatedAt.IsZero() {
 		right = append(right, fact("Checked", r.EstimatedAt.Local().Format("2 Jan 15:04")))
 	}
@@ -144,7 +146,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 func (vm *viewModel) potentialRows() ([]formRow, []formRow) {
 	d, s := &vm.desk.market, &vm.target
 	if d.res != vm.res || d.generation != s.generation {
-		*d = marketView{res: vm.res, evidence: vm.res.Evidence(), premiums: vm.res.Premiums(), generation: s.generation}
+		*d = marketView{res: vm.res, evidence: vm.res.Evidence(), standouts: vm.res.Standouts(), premiums: vm.res.Premiums(), generation: s.generation}
 	}
 	p := vm.plannerForItem()
 	l := []formRow{heading("What could one step be worth?"), hint("Choose a craft to compare it with selling now. Keep locks apply. This preview uses the existing market pool and representative rolls.")}
@@ -295,11 +297,13 @@ func (vm *viewModel) premiumRows(premiums []price.Premium) []formRow {
 		switch {
 		case c.Ask > 0:
 			rows = append(rows, fact("Personal asking price", vm.estimateText(c.Ask)), hint(fmt.Sprintf("You received a median %.0f%% of the estimate on %d comparable sales in 30 days. Adjusted by at most 15%% within the market range.", 100*c.Ratio, c.Count)))
+		case c.Paused:
 		case c.Count >= 5:
 			rows = append(rows, hint("Your sales vary too widely for an adjustment."))
 		default:
 			rows = append(rows, hint(fmt.Sprintf("%d of 5 comparable sales in 30 days. Record completed trades in Projects → Sales.", c.Count)))
 		}
+		rows = append(rows, accuracyRows(c)...)
 	}
 	return rows
 }

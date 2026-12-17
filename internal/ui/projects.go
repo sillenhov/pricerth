@@ -362,6 +362,9 @@ func (vm *viewModel) recordSale() {
 		}
 		if n, ok := r.Rates.ToDivine(r.Headline); ok && n > 0 {
 			sale.Estimated = n
+			if p := r.Suggestions; p != nil && r.Basis == price.BasisSimilar {
+				sale.Estimated, sale.Quick, sale.Patient = p.Fair, p.Quick, p.Patient
+			}
 		}
 	}
 	lib := d.library
@@ -410,6 +413,7 @@ func (vm *viewModel) salesRows() ([]formRow, []formRow) {
 		median := (ratios[len(ratios)/2] + ratios[(len(ratios)-1)/2]) / 2
 		left = append(left, heading("Your sales with price estimates"), fact("Median received vs estimate", fmt.Sprintf("%.0f%%", median*100)), hint(plural(len(ratios), "sale", "sales")+" · see Evidence for a personal ask after five comparable sales."))
 	}
+	left = append(left, accuracyRows(d.library.PersonalAsk(vm.leagueName(), vm.res, time.Now()))...)
 	return left, right
 }
 func (vm *viewModel) projectRows() ([]formRow, []formRow) {

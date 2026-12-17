@@ -331,8 +331,18 @@ corruption state and approximate value (half to twice the current price).
 It uses the median received divided by the original estimate, with five
 neutral observations of weight, a 15% adjustment limit and the existing
 market range as hard limits. Wide variation blocks the adjustment.
-Older records without base information remain in Sales. The public
+Evidence and Sales replay up to eight recent sales in chronological order.
+Each prediction uses only earlier comparable sales. After three testable
+sales, adjustment pauses if its median absolute percentage error is at least
+the market estimate's error. Older records lack the original listing
+range, so only the 15% cap applies to their replay. Older records without
+base information remain in Sales. The public
 market estimate stays independent of this local history.
+
+**What stands out** uses one offer per seller on the same base. A stat
+must beat at least 90% of eight or more offers with that stat. A rare
+pair needs at least three offers near each stat separately and at most
+one reaching 90% of both. These counts describe the search you ran.
 
 The same page compares strong pairs of stats on a single base and the
 checked base against alternatives. Each group needs at least three
