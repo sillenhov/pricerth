@@ -19,19 +19,21 @@ import (
 // quotes keyed by the exact item names printed by the game.
 type planRequest struct {
 	craft.GoalSet
-	Objective craft.Objective
-	Costs     craft.Economics
-	Prices    map[string]float64
-	Deep      bool
-	Savings   bool
+	Objective  craft.Objective
+	Costs      craft.Economics
+	Prices     map[string]float64
+	RetrySteps int
+	Deep       bool
+	Savings    bool
 }
 
 type planReport struct {
-	Patch   string
-	Result  craft.TargetResult
-	Ranked  []craft.CraftPolicy
-	Savings []craft.Saving `json:",omitempty"`
-	Warning string         `json:",omitempty"`
+	Recovery *craft.RetryPlan `json:",omitempty"`
+	Patch    string
+	Result   craft.TargetResult
+	Ranked   []craft.CraftPolicy
+	Savings  []craft.Saving `json:",omitempty"`
+	Warning  string         `json:",omitempty"`
 }
 
 type offlineSolver interface {
@@ -90,6 +92,9 @@ func planCLI(args []string, w io.Writer) error {
 			return fmt.Errorf("expected a single request object")
 		}
 	}
+	if req.RetrySteps < 0 || req.RetrySteps > 24 {
+		return fmt.Errorf("RetrySteps must be 0 to 24")
+	}
 	c := req.Costs
 	if min(c.Budget, c.Initial, c.Replacement, c.Salvage, c.Finished) < 0 || c.ReplacementKnown && c.Salvage > c.Replacement {
 		return fmt.Errorf("costs must be nonnegative and recovery cannot exceed a known replacement price")
@@ -126,6 +131,22 @@ func planCLI(args []string, w io.Writer) error {
 	report := planReport{Patch: eng.Patch()}
 	if err := solveOffline(ctx, p, req, &report); err != nil {
 		return err
+	}
+	if req.RetrySteps > 0 && ctx.Err() == nil {
+		budget := req.Costs.Budget
+		if budget > 0 {
+			budget -= req.Costs.Initial
+			if budget <= 0 {
+				report.Warning = "No currency left after buying the first item."
+				return enc.Encode(report)
+			}
+		}
+		recovery, err := p.Explore(ctx, req.GoalSet, budget, req.RetrySteps)
+		if err != nil {
+			report.Warning = "Recovery comparison skipped. " + err.Error()
+		} else {
+			report.Recovery = &recovery
+		}
 	}
 	return enc.Encode(report)
 }

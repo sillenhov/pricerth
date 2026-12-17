@@ -320,3 +320,29 @@ base. It counts the purchase against the budget applied in Compare. The
 first choice maximizes verified completion probability and breaks ties by
 the maximum first-attempt cost. **Save as paused project** keeps a plan
 for a future check of that starting item. Buying or crafting is manual.
+
+## Search recovery routes
+
+In **F3 → Compare**, apply your costs, then choose 6, 12 or 24 actions and
+click **Search recovery routes**. This question concerns one copy. The
+budget deducts a first purchase, respects the current craft cap and never
+borrows against the value of a failed item. An omen and its currency count
+as one action. A zero budget still enforces the action limit.
+
+Read **All goals on this copy** for the chance of meeting all required
+goals, including recoveries. **Average spend** includes stops after a miss.
+**Reserve** is the most expensive branch. The displayed follow-ups are
+examples. Check the actual item again before spending. The ordinary search
+excludes unpriced actions and estimated rolls, preserves every Keep lock
+and protects matched requirements. Preferences are optional. A separate
+bench estimate can compare marking a selected ordinary removal, reforging,
+then crafting around that permanent roll. It cannot enter the ordinary plan.
+
+The planner compares a bounded set of states, including low-tier misses,
+one temporary affix, repeated removal and replacement and recovery after
+losing a newly acquired target. It expands up to 400 states, with a limit on
+stored transitions. Unexplored outcomes count as stops. When a budget is
+set, the search rounds each action up to a multiple of 1/60 of that budget.
+Displayed costs use the quotes. A failed search does not prove that the
+craft is impossible. The offline JSON option `RetrySteps` accepts 1 through
+24 and adds a separate `Recovery` report. See [the tiara example](tiara.json).

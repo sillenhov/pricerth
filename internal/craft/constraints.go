@@ -183,20 +183,45 @@ func (p *TargetPlanner) solveFlexible(ctx context.Context, g GoalSet) (TargetRes
 }
 
 func (p *TargetPlanner) required(ctx context.Context, g GoalSet) (TargetResult, error) {
+	set, remove, notes, msg := p.requirements(g)
+	if msg != "" {
+		return TargetResult{Message: msg}, nil
+	}
+	if set.rules == nil {
+		return p.solveSet(ctx, set, remove)
+	}
+	result, err := p.solveSet(ctx, set, remove)
+	if err != nil {
+		return TargetResult{}, err
+	}
+	for i := range result.Routes {
+		result.Routes[i].Notes = append(result.Routes[i].Notes, notes...)
+	}
+	if !result.Complete {
+		result.Message = strings.TrimSpace(result.Message + " Only ordinary routes are checked against these requirements.")
+	}
+	if len(result.Routes) == 0 {
+		result.Message = strings.TrimSpace(result.Message + " " + strings.Join(notes, " "))
+	}
+	return result, nil
+}
+
+func (p *TargetPlanner) requirements(g GoalSet) (targetSet, []string, []string, string) {
 	c := g.Rules
 	if len(c.Minimum)+len(c.Any)+len(c.Avoid) == 0 && c.FreePrefixes == 0 && c.FreeSuffixes == 0 {
-		return p.SolveWith(ctx, g.Add, g.Keep, g.Remove)
+		set, msg := p.selectWith(g.Add, g.Keep, g.Remove)
+		return set, g.Remove, nil, msg
 	}
 	r := &finishRules{minimum: c.Minimum, current: map[string]float64{}, any: c.Any, rarity: p.it.Rarity, freePre: c.FreePrefixes, freeSuf: c.FreeSuffixes}
 	r.pre, r.suf = p.Limits()
 	if r.freePre < 0 || r.freePre > r.pre || r.freeSuf < 0 || r.freeSuf > r.suf {
-		return TargetResult{Message: "Reserved slots exceed the limits of this base."}, nil
+		return targetSet{}, nil, nil, "Reserved slots exceed the limits of this base."
 	}
 	remove := slices.Clone(g.Remove)
 	for _, id := range c.Avoid {
 		m, ok := p.mods[id]
 		if !ok {
-			return TargetResult{Message: "An excluded modifier is unavailable on this base."}, nil
+			return targetSet{}, nil, nil, "An excluded modifier is unavailable on this base."
 		}
 		if m.Current && !slices.Contains(remove, id) {
 			remove = append(remove, id)
@@ -207,7 +232,7 @@ func (p *TargetPlanner) required(ctx context.Context, g GoalSet) (TargetResult, 
 		var msg string
 		set, msg = p.selectWith(g.Add, g.Keep, remove)
 		if msg != "" {
-			return TargetResult{Message: msg}, nil
+			return targetSet{}, nil, nil, msg
 		}
 	}
 	set.rules = r
@@ -218,7 +243,7 @@ func (p *TargetPlanner) required(ctx context.Context, g GoalSet) (TargetResult, 
 		for _, alt := range c.Any {
 			m, ok := p.mods[alt.ID]
 			if !ok || alt.Tier < 0 || alt.Tier > 0 && !slices.Contains(m.Tiers, alt.Tier) || set.masks[alt.ID] != 0 {
-				return TargetResult{Message: "Choose distinct available modifiers and tiers for the alternatives."}, nil
+				return targetSet{}, nil, nil, "Choose distinct available modifiers and tiers for the alternatives."
 			}
 			set.masks[alt.ID] = r.either
 			labels = append(labels, p.flexibleLabel(alt, c.Minimum))
@@ -234,14 +259,14 @@ func (p *TargetPlanner) required(ctx context.Context, g GoalSet) (TargetResult, 
 			continue
 		}
 		if set.masks[id] != 0 && set.masks[id] != r.banned {
-			return TargetResult{Message: "A required modifier cannot also be excluded."}, nil
+			return targetSet{}, nil, nil, "A required modifier cannot also be excluded."
 		}
 		set.masks[id] = r.banned
 	}
 	if len(c.Minimum) > 0 {
 		for id, n := range c.Minimum {
 			if !finite(n) || set.masks[id]&set.all&^set.remove == 0 {
-				return TargetResult{Message: "A minimum needs a selected modifier and a finite number."}, nil
+				return targetSet{}, nil, nil, "A minimum needs a selected modifier and a finite number."
 			}
 			if p.in.Item != nil {
 				for _, placed := range p.it.Mods {
@@ -266,27 +291,14 @@ func (p *TargetPlanner) required(ctx context.Context, g GoalSet) (TargetResult, 
 	set.want = set.all &^ set.remove &^ set.held
 	for id := range set.keep {
 		if set.masks[id]&set.held == 0 {
-			return TargetResult{Message: "A minimum cannot be met without replacing a Keep lock."}, nil
+			return targetSet{}, nil, nil, "A minimum cannot be met without replacing a Keep lock."
 		}
 	}
 	if bits.OnesCount(set.all) > 16 {
-		return TargetResult{Message: "Too many simultaneous requirements for this item."}, nil
+		return targetSet{}, nil, nil, "Too many simultaneous requirements for this item."
 	}
 	if r.freePre > 0 || r.freeSuf > 0 {
 		notes = append(notes, fmt.Sprintf("Required open slots · %d prefix, %d suffix.", r.freePre, r.freeSuf))
 	}
-	result, err := p.solveSet(ctx, set, remove)
-	if err != nil {
-		return TargetResult{}, err
-	}
-	for i := range result.Routes {
-		result.Routes[i].Notes = append(result.Routes[i].Notes, notes...)
-	}
-	if !result.Complete {
-		result.Message = strings.TrimSpace(result.Message + " Only ordinary routes are checked against these requirements.")
-	}
-	if len(result.Routes) == 0 {
-		result.Message = strings.TrimSpace(result.Message + " " + strings.Join(notes, " "))
-	}
-	return result, nil
+	return set, remove, notes, ""
 }

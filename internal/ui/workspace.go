@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	retries                                      retryView
 	projects                                     projectsView
 	deals                                        opportunities
 	hero                                         characterView
@@ -279,6 +280,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	if !vm.canSpend() {
 		return left, right
 	}
+	left = append(left, vm.retryRows()...)
 	ps := vm.target.result.Policies(d.objective, d.econ)
 	if len(ps) == 0 {
 		return left, append(right, hint("Select goals in Plan first. Complete, priced routes must fit your budget. Profit also needs a resale price and any replacement cost."))

@@ -31,6 +31,7 @@ type craftArm struct {
 	next                 *craftNode
 }
 type craftGraph struct {
+	retry *retrySearch
 	p     *TargetPlanner
 	s     targetSet
 	ad    *advisor
@@ -49,6 +50,12 @@ func (g *craftGraph) node(it routeItem) *craftNode {
 	}
 	n := new(craftNode)
 	g.nodes[key] = n
+	g.expand(it, n)
+	g.order = append(g.order, n)
+	return n
+}
+
+func (g *craftGraph) expand(it routeItem, n *craftNode) {
 	// A removal's denominator always includes every eligible modifier,
 	// including those we would rather keep. Hard locks reject the whole
 	// action before any of its successful outcomes are considered.
@@ -94,7 +101,7 @@ func (g *craftGraph) node(it routeItem) *craftNode {
 					// Even an unrequested fixed roll can be the cheapest way
 					// to get rid of the final unwanted modifier. The replacement
 					// must fit after every possible removal and keep all locks.
-					if need && pool.groups[0].goal&g.s.want == 0 {
+					if g.retry == nil && need && pool.groups[0].goal&g.s.want == 0 {
 						continue
 					}
 					if it.crafted >= g.p.it.MaxCrafted || it.excludes(pool.groups[0].mod) {
@@ -136,7 +143,7 @@ func (g *craftGraph) node(it routeItem) *craftNode {
 	// A Normal base may need a temporary roll before it can take a
 	// specific essence. Likewise some targets only become available on
 	// a Rare. A temporary roll cannot cause a cycle as rarity increases.
-	if len(n.moves) == 0 && need && g.p.it.Rarity == "normal" {
+	if g.retry == nil && len(n.moves) == 0 && need && g.p.it.Rarity == "normal" {
 		for i := range g.pools {
 			pool := &g.pools[i]
 			if it.rarity == "normal" && pool.step.Currency == "transmute" {
@@ -147,8 +154,6 @@ func (g *craftGraph) node(it routeItem) *craftNode {
 			}
 		}
 	}
-	g.order = append(g.order, n)
-	return n
 }
 
 func (g *craftGraph) record(n *craftNode, m *craftMove, step htc.Step) {
@@ -176,6 +181,12 @@ func (g *craftGraph) follow(m *craftMove, it routeItem, prob float64, removed st
 }
 
 func (g *craftGraph) add(n *craftNode, it routeItem, pool *routePool, side, rarity string, allowSetup bool) {
+	if g.retry != nil {
+		step := pool.step
+		removal{side: side}.omen(&step, "Exaltation")
+		g.retry.generate(it, pool, step, side, rarity, nil, false)
+		return
+	}
 	var setup *targetSet
 	if allowSetup {
 		setup = &g.s
@@ -284,6 +295,10 @@ func (g *craftGraph) removals(it routeItem) []removal {
 }
 
 func (g *craftGraph) replace(n *craftNode, it routeItem, pool *routePool, rem removal, step htc.Step) {
+	if g.retry != nil {
+		g.retry.generate(it, pool, step, "", it.rarity, rem.indices, false)
+		return
+	}
 	m := &craftMove{need: g.s.want &^ it.mask, remove: g.s.remove &^ it.mask, instruction: targetStepName(step)}
 	if pool != nil {
 		m.assumed = pool.assumed
