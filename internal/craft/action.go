@@ -33,7 +33,7 @@ func (p *TargetPlanner) Actions(ctx context.Context, keep []string) ([]CraftActi
 	}
 	defer func() { <-p.lock }()
 	set, msg := p.selectWith(nil, keep, nil)
-	if msg != "" {
+	if len(keep) > 0 && msg != "" {
 		return nil, errors.New(msg)
 	}
 	ad := advisor{ctx: ctx, in: p.in, costs: p.quotes}

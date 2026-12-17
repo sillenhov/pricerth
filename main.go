@@ -46,6 +46,12 @@ func run(args []string, stdout, stderr io.Writer, check func(checkFlags)) int {
 		return 1
 	}
 	switch args[0] {
+	case "plan":
+		if err := planCLI(args[1:], stdout); err != nil {
+			fmt.Fprintln(stderr, "pricerth plan:", err)
+			return 1
+		}
+		return 0
 	case "check":
 		if slices.Contains(args[1:], "-h") || slices.Contains(args[1:], "--help") {
 			printUsage(stdout)
@@ -75,6 +81,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `pricerth - Path of Exile 2 price checker for %s
 
 Usage:
+  pricerth plan ITEM.txt [REQUEST.json]
   pricerth check [--debug [--crafts] | --json | --dry-run] [--ui-debug] [--no-history] [--file PATH]
                  [--exclude-item ID[,ID...]]
 

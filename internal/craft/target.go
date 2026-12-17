@@ -59,6 +59,7 @@ type TargetResult struct {
 	MarkTarget string
 	Marks      []TargetMark
 	Strategies []Strategy // permanent or uncertain options outside ordinary route rankings
+	Recovery   []Strategy // bounded retries on the same item, outside ordinary route rankings
 	Routes     []TargetRoute
 	Message    string
 	Complete   bool // all goals are already met
@@ -74,6 +75,8 @@ type TargetChoice struct {
 // Cost is mean currency spend per attempt, including early stops. MaxCost
 // covers the longest branch. Neither includes obtaining or restoring a base.
 type TargetRoute struct {
+	Estimated   bool
+	MeanActions float64
 	// Depth counts actions on the longest branch, even when the display
 	// has extra numbered rows for mutually exclusive continuations.
 	Depth                 int

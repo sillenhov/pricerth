@@ -418,7 +418,7 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		note("Unmarked modifiers can change. Fractured modifiers are locked automatically.")
 		note("Scroll each list for more. Esc clears the search.")
 		heading("What the plan compares")
-		note("The cheapest priced route per success appears first. Costs and chances update as you choose.")
+		note("Plan starts with the best verified odds for one item. Compare other costs and estimated rolls separately.")
 		note("A failed roll can change the item. Recheck it before trying again.")
 		return out
 	case s.solving:
@@ -434,6 +434,26 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		heading("No route found")
 		note(s.result.Message)
 		return out
+	}
+	if s.hasEstimates() {
+		text := "Compare estimated rolls"
+		if s.compareEstimates {
+			text = "Show verified rolls only"
+		}
+		out.Append(targetButton(text, "target-grade", func() { s.compareEstimates = !s.compareEstimates; s.startOver(); o.refreshTargets(false) }))
+	}
+	for _, seq := range s.result.Recovery {
+		heading(seq.Title + " · " + seq.Evidence)
+		for _, line := range seq.Steps {
+			note(line)
+		}
+		note(seq.Detail)
+		if seq.Known {
+			out.Append(targetFact("Spending limit", vm.targetCost(seq.Cost)))
+		}
+		if seq.OddsKnown {
+			out.Append(targetFact("Chance before limit", targetOdds(seq.Chance)))
+		}
 	}
 	if len(s.result.Marks)+len(s.result.Strategies) > 0 {
 		if len(routes) > 0 {
@@ -491,11 +511,14 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	}
 	if len(routes) == 0 {
 		heading("No safe route found")
-		note("Every route could lose a tier you already have. Choose Allow tier loss to see those routes. Keep locks always apply.")
+		note(s.noSafeMessage())
 		return out
 	}
 	r := routes[0]
-	title := "Suggested route · lowest cost per success"
+	title := "Highest chance on one item"
+	if r.Estimated {
+		heading("Estimated rolls · comparison only")
+	}
 	chance := "All goals in one try"
 	if !r.Known {
 		title = "Highest chance · cost unknown"
@@ -538,6 +561,19 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		}
 	}
 	out.Append(facts)
+	if rows := vm.riskFacts(r); len(rows) > 0 && !s.result.Partial {
+		word := "Show 50% and 90% budgets"
+		if s.showRisk {
+			word = "Hide retry budgets"
+		}
+		out.Append(targetButton(word, "target-grade", func() { s.showRisk = !s.showRisk; o.refreshTargets(false) }))
+		if s.showRisk {
+			for _, row := range rows {
+				out.Append(targetFact(row[0], row[1]))
+			}
+			note(riskNote)
+		}
+	}
 	if guide := targetGuide(r); guide != "" {
 		note(guide)
 	}

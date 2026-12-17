@@ -11,6 +11,7 @@ import (
 // No follow-up on an outcome means stop. The currency already spent on
 // that outcome still contributes to the cost of the attempt.
 type craftPolicy struct {
+	actions                     float64
 	move                        *craftMove
 	branches                    []chosenArm
 	known, assumed              bool
@@ -29,9 +30,9 @@ type chosenArm struct {
 // The first pass maximizes chance to get an upper bound, and doubles
 // as the fallback when no complete route can be priced.
 type craftObjective struct {
-	value        float64
-	budget       float64
-	priced, safe bool
+	value                  float64
+	budget                 float64
+	priced, safe, verified bool
 }
 
 func (o craftObjective) utility(p *craftPolicy) float64 {
@@ -74,7 +75,7 @@ func (o craftObjective) pass(ctx context.Context, nodes []*craftNode) (*craftPol
 		winner = nil
 		var candidates []*craftPolicy
 		for _, m := range n.moves {
-			if o.priced && !m.known || o.safe && m.loss > 0 || o.budget > 0 && m.cost > o.budget+eps {
+			if o.verified && m.assumed || o.priced && !m.known || o.safe && m.loss > 0 || o.budget > 0 && m.cost > o.budget+eps {
 				continue
 			}
 			var thresholds []float64
@@ -95,7 +96,7 @@ func (o craftObjective) pass(ctx context.Context, nodes []*craftNode) (*craftPol
 				thresholds = []float64{math.Inf(1)}
 			}
 			for _, limit := range thresholds {
-				p := craftPolicy{move: m, depth: 1, chance: m.hit, cost: m.cost, maxCost: m.cost, loss: m.loss, known: m.known, assumed: m.assumed}
+				p := craftPolicy{actions: 1, move: m, depth: 1, chance: m.hit, cost: m.cost, maxCost: m.cost, loss: m.loss, known: m.known, assumed: m.assumed}
 				for i := range m.arms {
 					a := &m.arms[i]
 					options := best[a.next]
@@ -109,6 +110,7 @@ func (o craftObjective) pass(ctx context.Context, nodes []*craftNode) (*craftPol
 					next := options[j]
 					p.branches = append(p.branches, chosenArm{a, next})
 					p.chance += a.p * next.chance
+					p.actions += a.p * next.actions
 					p.cost += a.p * next.cost
 					p.loss += a.p * next.loss
 					p.maxCost = max(p.maxCost, m.cost+next.maxCost)

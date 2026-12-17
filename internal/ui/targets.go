@@ -24,20 +24,21 @@ type TargetBackend interface {
 }
 
 type targetState struct {
-	keep, remove     []string
-	allowLoss        bool
-	preferOdds       bool
-	path             []int // positions of the chosen outcomes, one per decision
-	choiceStart      int
-	backend          TargetBackend
-	mods             []craft.TargetMod
-	goals            []craft.Goal
-	query            string
-	editing          string
-	result           craft.TargetResult
-	loading, solving bool
-	problem          string
-	generation       int
+	keep, remove               []string
+	allowLoss                  bool
+	preferOdds                 bool
+	compareEstimates, showRisk bool
+	path                       []int // positions of the chosen outcomes, one per decision
+	choiceStart                int
+	backend                    TargetBackend
+	mods                       []craft.TargetMod
+	goals                      []craft.Goal
+	query                      string
+	editing                    string
+	result                     craft.TargetResult
+	loading, solving           bool
+	problem                    string
+	generation                 int
 }
 
 func (s *targetState) mod(id string) craft.TargetMod {
@@ -455,6 +456,8 @@ func (s *targetState) finish(id int, result craft.TargetResult, err error) bool 
 		return true
 	}
 	s.result = result
+	s.preferOdds = true
+	s.compareEstimates = false
 	return true
 }
 
@@ -539,6 +542,9 @@ var priorities = [2]string{"Lowest cost per success", "Highest chance"}
 
 func (s *targetState) availableRoutes() []craft.TargetRoute {
 	all := s.result.Routes
+	if !s.compareEstimates {
+		all = slices.DeleteFunc(slices.Clone(all), func(r craft.TargetRoute) bool { return r.Estimated })
+	}
 	if !s.allowLoss && s.protectable() {
 		all = slices.DeleteFunc(slices.Clone(all), func(r craft.TargetRoute) bool { return r.Loss > 0 })
 	}
@@ -684,3 +690,26 @@ func (s *targetState) startOver() {
 	s.path = nil
 	s.choiceStart = 0
 }
+
+func (s *targetState) hasEstimates() bool {
+	return slices.ContainsFunc(s.result.Routes, func(r craft.TargetRoute) bool { return r.Estimated })
+}
+func (s *targetState) noSafeMessage() string {
+	if s.hasEstimates() && !s.compareEstimates {
+		return "No verified route for these goals. Compare estimated rolls to see uncertain options."
+	}
+	return "Every route could lose an existing tier. Choose Allow tier loss to see those routes. Keep locks always apply."
+}
+func (vm *viewModel) riskFacts(r craft.TargetRoute) [][2]string {
+	risk := r.Risk(craft.Economics{})
+	if !risk.Known || r.Chance >= 1 || r.Chance <= 0 {
+		return nil
+	}
+	title := "Currency for "
+	if risk.Conservative {
+		title = "Reserve for "
+	}
+	return [][2]string{{title + "50% chance", vm.targetCost(risk.Median)}, {title + "90% chance", vm.targetCost(risk.P90)}}
+}
+
+const riskNote = "Assumes identical fresh bases. Base costs excluded. A reserve allows the most expensive branch every time."

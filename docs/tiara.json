@@ -1,0 +1,18 @@
+{
+  "Keep": ["prefix|#% increased Energy Shield"],
+  "Remove": ["suffix|+#% to Lightning Resistance"],
+  "Add": [
+    {"ID": "prefix|+# to maximum Energy Shield", "Tier": 1},
+    {"ID": "prefix|#% increased Energy Shield\n+# to maximum Life", "Tier": 1}
+  ],
+  "Costs": {"Budget": 10, "Replacement": 1, "ReplacementKnown": true},
+  "Objective": "Safe",
+  "Prices": {
+    "Regal Orb": 0.02,
+    "Exalted Orb": 0.01,
+    "Greater Exalted Orb": 0.08,
+    "Orb of Annulment": 0.5,
+    "Omen of Sinistral Exaltation": 0.1,
+    "Omen of Dextral Annulment": 0.2
+  }
+}

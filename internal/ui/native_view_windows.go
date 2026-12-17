@@ -801,6 +801,22 @@ func (c *canvas) routes() {
 		c.line(s.result.Message, faceText, colAsh)
 		return
 	}
+	if s.hasEstimates() {
+		c.switcher([2]string{"Verified rolls", "Include estimates"}, &s.compareEstimates)
+	}
+	for _, seq := range s.result.Recovery {
+		c.line(seq.Title+" · "+seq.Evidence, faceBold, colBrass)
+		for _, line := range seq.Steps {
+			c.line(line, faceText, colBone)
+		}
+		c.line(seq.Detail, faceSmall, colAsh)
+		if seq.Known {
+			c.pair("Spending limit", vm.targetCost(seq.Cost), faceBold, colBone)
+		}
+		if seq.OddsKnown {
+			c.pair("Chance before limit", targetOdds(seq.Chance), faceBold, colBone)
+		}
+	}
 	routes := s.routes()
 	if len(s.result.Marks) > 0 || len(s.result.Strategies) > 0 {
 		if len(routes) > 0 {
@@ -822,7 +838,7 @@ func (c *canvas) routes() {
 	}
 	if len(routes) == 0 {
 		if len(s.result.Routes) > 0 {
-			c.line("Every route could lose an existing tier. Choose Allow tier loss to see those routes. Keep locks always apply.", faceText, colRust)
+			c.line(s.noSafeMessage(), faceText, colRust)
 		} else {
 			c.line("No route found", faceBold, colBrass)
 			c.line(s.result.Message, faceText, colAsh)
@@ -920,6 +936,9 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 	if i == 0 && s.preferOdds && bestOdds(s.availableRoutes()) != 0 {
 		title = "Highest chance on one item"
 	}
+	if r.Estimated {
+		title = "Estimated rolls · comparison only"
+	}
 	if partial {
 		title = "Progress option " + count(i+1)
 	}
@@ -942,6 +961,15 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 		}
 	} else {
 		c.line("Cost unknown", faceText, colAsh)
+	}
+	if rows := vm.riskFacts(r); i == 0 && len(rows) > 0 && !partial {
+		c.switcher([2]string{"Steps", "Retry budgets"}, &s.showRisk)
+		if s.showRisk {
+			for _, row := range rows {
+				c.pair(row[0], row[1], faceText, colBone)
+			}
+			c.line(riskNote, faceSmall, colAsh)
+		}
 	}
 	if i > 0 && interactiveRoute(r) {
 		first, _, _ := strings.Cut(r.Steps[0], "\n")

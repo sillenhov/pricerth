@@ -193,3 +193,41 @@ modifiers and a Life goal. The example uses illustrative currency prices.
 ```sh
 go run ./cmd/uidemo -scenario targets -goals 'es;light res;maximum life'
 ```
+
+## Budget and recovery
+
+Plan starts with the highest verified chance among priced routes for one item.
+Use **Compare estimated rolls** to include inferred weights. Exact Keep
+locks still apply. The 50% and 90% currency figures assume independent
+attempts with identical fresh bases. A reserve covers the longest branch
+every time. You can spend less when an attempt stops early.
+
+**Same-item retries** require proof that every miss leaves a slot that
+the same removal rule can target again. The comparison covers Chaos and
+annulment followed by an addition, including the free first opening when
+a slot is already vacant. Read the maximum cost before starting. The
+default example uses ten rolls without a configured cap. With a budget,
+a mixed comparison rounds each paid trial up to a fraction of that
+budget. The single-grade alternatives use the original quotes.
+
+## Offline planner and JSON output
+
+Run these commands from the repository root. The fixture uses sample prices.
+
+```sh
+./pricerth plan internal/craft/testdata/items/magic_tiara.txt
+./pricerth plan internal/craft/testdata/items/magic_tiara.txt docs/tiara.json
+```
+
+The first lists modifier IDs and tiers. The second returns the raw
+alternatives and ranked complete policies. Use the same IDs in Keep,
+Remove and Add. Objective accepts Safe, Cheapest, Fastest, Budget, Profit
+and Maximum potential. The last compares completion chance for the chosen
+target. Fastest uses expected action count including failed attempts.
+Deep extends the search timeout from 20 seconds to three minutes.
+
+All amounts are divine. Set Costs.Initial for the first purchase and
+Costs.Replacement with ReplacementKnown for further bases. Salvage credits
+each failed item in expectation, never in the spending limit. Profit
+requires a Finished value with FinishedKnown and known costs. Unknown
+replacement prices leave currency-only estimates and one-copy budget odds.

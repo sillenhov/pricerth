@@ -175,7 +175,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 		return i
 	}
 	emit(root)
-	r := TargetRoute{Depth: root.depth, Chance: root.chance, Known: root.known}
+	r := TargetRoute{MeanActions: root.actions, Depth: root.depth, Chance: root.chance, Known: root.known}
 	if root.known {
 		r.Cost = root.cost
 		r.MaxCost = root.maxCost

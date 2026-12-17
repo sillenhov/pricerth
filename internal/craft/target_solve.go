@@ -314,6 +314,17 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 				break
 			}
 		}
+		// An inexpensive route with inferred weights must not displace
+		// the best verified plan before the player sees either option.
+		if !out.Partial && slices.ContainsFunc(out.Routes, func(r TargetRoute) bool { return r.Estimated }) {
+			safe, err := (craftObjective{budget: p.in.BudgetDivine, safe: true, verified: true, priced: true}).pass(ctx, g.order)
+			if err != nil {
+				return TargetResult{}, err
+			}
+			if safe != nil && !slices.ContainsFunc(out.Routes, func(r TargetRoute) bool { return samePolicy(r, safe) }) {
+				add(g.instructions(safe))
+			}
+		}
 	}
 	if !out.Partial && len(removeIDs) == 1 && bits.OnesCount(set.want) <= 1 {
 		out.Marks = p.targetMarks(&ad, set, removeIDs[0], placed)
@@ -322,6 +333,7 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 		}
 	}
 	out.Strategies = p.markStrategies(&ad, set)
+	out.Recovery = p.recovery(&ad, set)
 	if err := ctx.Err(); err != nil {
 		return TargetResult{}, err
 	}
@@ -331,8 +343,16 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 	// less likely plans come first. Repeat for the protected view.
 	var kept []TargetRoute
 	protected := 0
-	high, highSafe := -1, -1
+	high, highSafe, verified, cheapestVerified := -1, -1, -1, -1
 	for i, r := range out.Routes {
+		if r.Safe() {
+			if cheapestVerified < 0 {
+				cheapestVerified = i
+			}
+			if verified < 0 || r.Chance > out.Routes[verified].Chance {
+				verified = i
+			}
+		}
 		if high < 0 || r.Known == out.Routes[high].Known && r.Chance > out.Routes[high].Chance {
 			high = i
 		}
@@ -341,7 +361,7 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 		}
 	}
 	for i, r := range out.Routes {
-		if i < 8 || r.Loss == 0 && protected < 8 || i == high || i == highSafe {
+		if i < 8 || r.Loss == 0 && protected < 8 || i == high || i == highSafe || i == verified || i == cheapestVerified {
 			kept = append(kept, r)
 		}
 		if r.Loss == 0 {
@@ -369,7 +389,7 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 }
 
 func samePolicy(r TargetRoute, p *craftPolicy) bool {
-	if r.Known != p.known || r.Loss != p.loss || len(r.Steps) == 0 {
+	if r.Estimated != p.assumed || r.Known != p.known || r.Loss != p.loss || len(r.Steps) == 0 {
 		return false
 	}
 	depth := r.Depth
@@ -401,6 +421,7 @@ func compareTargetRoutes(a, b TargetRoute) int {
 }
 
 func (r *TargetRoute) risks(loss float64, assumed bool) {
+	r.Estimated = assumed
 	r.Loss = min(1, loss)
 	if loss > 0 {
 		r.Notes = append(r.Notes, share(min(1, loss))+" chance of losing a selected modifier you already have.")
@@ -534,6 +555,7 @@ func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a
 			r.Steps[1] = "Continue only if " + strings.Join(conditions, " and ") + ".\n" + pair.instruction
 			r.Notes = append(r.Notes, share(pair.continueP)+" chance of reaching step 2.")
 		}
+		r.MeanActions = 1 + pair.continueP
 		r.risks(loss+pair.loss, a.assumed || pair.assumed)
 		routes = append(routes, r)
 	}
