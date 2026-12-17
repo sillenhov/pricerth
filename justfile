@@ -53,3 +53,7 @@ demo:
 # Plan two T1 Energy Shield additions and a removal on a locked Magic tiara offline.
 plan:
     go run ./cmd/uidemo -scenario targets -goals "es;-light res;energy shield life@1;maximum energy shield@1"
+
+# Explore the expanded planner with a sample helmet and offline prices.
+workspace:
+    go run ./cmd/uidemo -scenario targets -workspace Plan -goals "es;-light res;energy shield life@1;maximum energy shield@1"

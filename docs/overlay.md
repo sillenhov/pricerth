@@ -1,6 +1,7 @@
 # Reading the price overlay
 
-Hover an item in the English game client and press **Super+F**. Read the word beside
+Hover an item in the English game client and press **Super+F** on Hyprland
+or **Ctrl+Shift+F** with the Windows listener running. Read the word beside
 the large number first. Use the other listings and the confidence line to decide how
 much weight to give the estimate.
 
@@ -89,6 +90,7 @@ prices come from asks. There is no guarantee of a sale time.
 | **I** | Open Details for cautions, price drivers, searches, sources, rates, league, notes and active keys. An error's cause appears here. |
 | **F** | [Adjust the price search](pricing.md#adjust-the-search-for-one-item) on Magic and Rare gear. |
 | **F2** | Toggle Pin, including while typing a modifier. Pin keeps the popup open when you move away, right-click, open Trade or reach a timeout. |
+| **F3** | Open the [desktop workspace](#desktop-workspace) or return to the compact popup. |
 | **O** | Open the corresponding trade search. An unpinned popup closes. |
 | **E**, **C**, **D** | Convert the estimate, listings and crafting amounts. The excluded ask stays in its original currency. |
 | **Esc**, **Q**, **×** | Close the overlay. A right-click also closes it when unpinned. |
@@ -250,3 +252,50 @@ and [compressed export format](https://github.com/PathOfBuildingCommunity/PathOf
 It reads only the active equipment and weapon set. Unsupported lines,
 variants, jewels and charms do not contribute. The local input and expanded
 XML are each limited to 8 MiB.
+
+## Projects
+
+Open **F3 → Projects**. Your projects and sales are grouped by league.
+Use **Reload** if another window saved changes.
+
+### Sessions
+
+Start with **Plan → Track this craft** or save a starting item in
+**Recreate**. Select the project's name to see confirmed steps, spending
+and the saved next action. Recheck the original item before resuming.
+**Pause** stops automatic matching and **Finish** marks the project done.
+Both keep its history. Deleting a paused or finished project requires a
+second click. See [how to confirm a step](crafting.md#continue-on-the-same-item).
+
+### Presets
+
+1. Choose goals in **Plan** or **Goals**. Optionally edit **Filters** in
+   the compact popup and enter costs in **Compare**. Apply the costs by
+   selecting a ranking.
+2. Select **Projects → Presets**, enter a name and click **Save preset**.
+   The preset includes the draft search settings, even before a search.
+3. Check another item and review the preset's requirements. Pause any
+   tracked craft before replacing its goals. **Apply to this item** binds
+   Keep to the rolls on the new item. If the class, modifiers, tiers or
+   required search stats are unavailable, the current plan stays intact.
+   Review **Filters** and click **Apply & reprice** to run a new search.
+
+**Export file** creates a local text file containing a `PR1-` code.
+Paste the code or its local filename into **Import preset**. Importing
+adds it to the library for review. It does not apply the preset or run a
+trade search.
+
+### Sales and exports
+
+Use **Sales** on the checked item to record the amount actually received
+in divine. Asking price and total cost are optional. Include the purchase
+price and materials in the cost. Blank means unknown. A zero cost means
+you obtained the item for free. When an estimate was available, the
+summary compares actual sales to estimates using the median ratio. Sales
+stay separate from future pricing.
+
+**Export league history** saves a JSON report in `projects/exports` under
+the configuration directory. It contains project names, steps, changes,
+costs and sales. It omits item snapshots, raw clipboard data and listing
+IDs. Preset exports use the same directory. Check your own names and
+notes before sharing files. Pricerth makes no uploads from this page.

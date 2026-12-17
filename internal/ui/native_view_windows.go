@@ -184,7 +184,7 @@ const (
 	alignCenter = 1
 	alignRight  = 2
 	singleLine  = 0x8024 // end ellipsis, single line, vertical centre
-	wordBreak   = 0x10
+	wordBreak   = 0x2010 // DT_WORDBREAK | DT_EDITCONTROL wraps long paths and names.
 	calculate   = 0x400
 	noPrefix    = 0x800
 )

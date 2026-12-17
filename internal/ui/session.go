@@ -2,11 +2,12 @@ package ui
 
 import (
 	"fmt"
-	"pricerth/internal/craft"
-	"pricerth/internal/project"
 	"slices"
 	"strconv"
 	"strings"
+
+	"pricerth/internal/craft"
+	"pricerth/internal/project"
 )
 
 type sessionState struct {
@@ -164,15 +165,25 @@ func (vm *viewModel) savePlan() {
 	}
 	s.Budget = budget
 	s.Next, s.NextKnown, s.NextCost = "", false, 0
+	notice := "Saved. Check the item again after crafting."
 	if rs := vm.target.routes(); len(rs) > 0 && len(rs[0].Steps) > 0 {
 		r := rs[0]
-		s.Next, _, _ = strings.Cut(r.Steps[0], "\n")
-		if len(r.StepCosts) > 0 && r.Known && (budget == 0 || r.StepCosts[0] <= budget) {
-			s.NextCost, s.NextKnown = r.StepCosts[0], true
+		paid, known := s.Spent()
+		reserve := r.MaxCost
+		if len(r.StepCosts) > 0 {
+			reserve = max(reserve, r.StepCosts[0])
+		}
+		if budget > 0 && (!known || !r.Known || paid >= budget || paid+reserve > budget+1e-10) {
+			notice = "Saved goals. Review the new budget before saving a next step."
+		} else {
+			s.Next, _, _ = strings.Cut(r.Steps[0], "\n")
+			if len(r.StepCosts) > 0 && r.Known {
+				s.NextCost, s.NextKnown = r.StepCosts[0], true
+			}
 		}
 	}
 	if vm.storeSession(s) {
-		d.notice = "Saved. Check the item again after crafting."
+		d.notice = notice
 		vm.solve()
 	}
 }

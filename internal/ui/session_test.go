@@ -1,11 +1,33 @@
 package ui
 
 import (
+	"testing"
+
 	"pricerth/internal/craft"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
-	"testing"
+	"pricerth/internal/project"
 )
+
+func TestSavedNextStepUsesRemainingBudget(t *testing.T) {
+	vm := deskFixture(t)
+	vm.sessions.budget = "4"
+	vm.savePlan()
+	s := vm.sessions.current
+	s.History = []project.Entry{{Known: true, Cost: 2}}
+	vm.target.result.Routes = []craft.TargetRoute{{
+		Steps: []string{"First", "Second"}, StepCosts: []float64{1, 2}, Known: true, MaxCost: 3,
+	}}
+	vm.savePlan()
+	if s = vm.sessions.current; s.Next != "" || s.NextKnown {
+		t.Fatal("prefilled a route whose longest branch cannot fit")
+	}
+	vm.sessions.budget = "5"
+	vm.savePlan()
+	if s = vm.sessions.current; s.Next != "First" || !s.NextKnown || s.NextCost != 1 {
+		t.Fatal("did not save affordable next step")
+	}
+}
 
 func TestSessionRecheck(t *testing.T) {
 	dir := t.TempDir()

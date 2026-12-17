@@ -120,10 +120,18 @@ func (s Store) Save(session *CraftSession) error {
 }
 
 func (s Store) Delete(id string) error {
+	return s.DeleteRevision(id, 0)
+}
+
+// DeleteRevision rejects a stale confirmation when the project changed.
+func (s Store) DeleteRevision(id string, expected uint64) error {
 	return s.access(true, func(state *diskState) error {
 		i := slices.IndexFunc(state.Sessions, func(x CraftSession) bool { return x.ID == id })
 		if i < 0 {
 			return os.ErrNotExist
+		}
+		if expected != 0 && state.Sessions[i].Revision != expected {
+			return ErrStale
 		}
 		state.Sessions = slices.Delete(state.Sessions, i, i+1)
 		return nil

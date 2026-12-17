@@ -11,6 +11,10 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
 			for _, b := range r.buttons {
 				w := targetButton(b.label, "target-grade", b.action)
+				title := wrapped(b.label, "target-button-label")
+				title.SetXAlign(.5)
+				w.SetChild(title)
+				w.SetFocusable(true)
 				w.SetHExpand(true)
 				if b.active {
 					w.AddCSSClass("active")

@@ -62,6 +62,24 @@ pricerth help                  # flags, config path and cache path
 
 Everything the overlay can show, state by state, is in [docs/overlay.md](docs/overlay.md).
 
+## Desktop workspace
+
+After checking an item, press **F3** to expand the popup. **F3** returns
+to the price while keeping your choices. Use **Display** for larger type,
+window size and opacity. Available tabs depend on the item.
+
+| What you want to decide | Where to start |
+|---|---|
+| Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. |
+| What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
+| Is the risk worth it? | **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
+| Can I make this from a cheaper base? | **[Recreate](docs/crafting.md#recreate-an-item)** compares buying the item with crafting it from other starting items. |
+| Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks offers for price gaps and affordable swaps. |
+| Where did I leave off? | **[Projects](docs/overlay.md#projects)** keeps confirmed craft steps, reusable presets and sales on this device. |
+
+Try a sample helmet offline with `just workspace`. To inspect the calculation
+without opening a window, use the [offline planner](docs/crafting.md#offline-planner-and-json-output).
+
 ## How the price is found
 
 - **Sources.** Rare and magic gear use trade listings. For uniques, trade generally

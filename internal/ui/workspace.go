@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	projects                                     projectsView
 	deals                                        opportunities
 	hero                                         characterView
 	library                                      candidateLibrary
@@ -78,7 +79,7 @@ func (vm *viewModel) deskPages() []string {
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Opportunities", "Display")
+	return append(pages, "Character", "Opportunities", "Projects", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -157,6 +158,8 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Projects":
+		left, right = vm.projectRows()
 	case "Opportunities":
 		left, right = vm.opportunityRows()
 	case "Character":

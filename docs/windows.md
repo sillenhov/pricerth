@@ -21,6 +21,7 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **P** | Open the [modifier planner](crafting.md). Type to search, for example `es` or `fire res`. |
 | **F** | Open [Filters](pricing.md#adjust-the-search-for-one-item). Set weights, require particular rolls, then click **Apply & reprice**. Reset restores the first check. |
 | **F2** | Pin or unpin this popup. Pin prevents movement, timeout, right-click and opening Trade from closing it. The next item check still replaces it. |
+| **F3** | Open the [desktop workspace](overlay.md#desktop-workspace) or return to the popup. Use Display for large text and Projects for saved crafts. |
 | **O** | Open the item's trade search in the default browser. |
 | **Esc**, **Q**, **×** | Close the overlay. Right-click also closes it when unpinned. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
 
