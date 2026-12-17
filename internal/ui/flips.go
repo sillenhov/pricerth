@@ -248,7 +248,7 @@ func (vm *viewModel) scanFlips() {
 	}
 	entries, p, summarize := vm.candidates(), vm.plannerForItem(), vm.summarize
 	report := &flipScan{source: vm.candidateSource(), budget: budget, minimum: minimum}
-	d.flips, d.crafting = nil, true
+	d.flips, d.crafting, d.pob = nil, true, false
 	vm.runJob("Comparing the cost of buying and crafting…", func(ctx context.Context) (func(), error) {
 		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		defer cancel()

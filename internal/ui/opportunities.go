@@ -20,6 +20,8 @@ type marketPick struct {
 	margin float64
 }
 type opportunities struct {
+	pob             bool
+	metric          string
 	flips           *flipScan
 	crafting        bool
 	budget, minimum string
@@ -117,6 +119,7 @@ func (vm *viewModel) scanOffers() {
 		vm.redraw()
 		return
 	}
+	d.pob = false
 	report := &scanReport{source: vm.candidateSource(), entries: entries, profile: vm.characterView().profile.Clone()}
 	summarize := vm.summarize
 	vm.runJob("Checking prices and gear combinations…", func(ctx context.Context) (func(), error) {
@@ -135,7 +138,18 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 	candidates := vm.candidates()
 	left := []formRow{heading("Check offers on demand"), hint("Use the existing pool, run one search or add your own items. No background searches or buying."), fact("Available offers", count(len(candidates))), field("Total budget in divine", &d.budget, "0 means no limit"), field("Minimum gap or craft margin in divine", &d.minimum, "0 for any positive gap"), buttons(button("Analyze these offers", vm.scanOffers), button("Find profitable crafts", vm.scanFlips))}
 	left = append(left, vm.candidateRows()...)
-	right := []formRow{buttons(formButton{"Price gaps", func() { d.gear, d.crafting = false, false; vm.redraw() }, !d.gear && !d.crafting}, formButton{"Gear upgrades", func() { d.gear, d.crafting = true, false; vm.redraw() }, d.gear && !d.crafting}, formButton{"Crafts", func() { d.crafting = true; vm.redraw() }, d.crafting})}
+	tab := func(gear, crafting, pob bool) func() {
+		return func() {
+			vm.cancelJob()
+			vm.desk.problem = ""
+			d.gear, d.crafting, d.pob = gear, crafting, pob
+			vm.redraw()
+		}
+	}
+	right := []formRow{buttons(formButton{"Price gaps", tab(false, false, false), !d.gear && !d.crafting && !d.pob}, formButton{"Gear upgrades", tab(true, false, false), d.gear && !d.crafting && !d.pob}, formButton{"Crafts", tab(false, true, false), d.crafting}, formButton{"PoB2", tab(false, false, true), d.pob})}
+	if d.pob {
+		return left, append(right, vm.shoppingRows()...)
+	}
 	if d.crafting {
 		return left, append(right, vm.flipRows()...)
 	}

@@ -14,6 +14,7 @@ import (
 )
 
 type candidate struct {
+	raw   string // session-only item text for the local PoB2 engine
 	name  string
 	item  *parser.Item
 	cost  float64
@@ -58,25 +59,36 @@ func localInput(text string, limit int64) (string, error) {
 	return string(b), err
 }
 func importedItem(text string) (*parser.Item, error) {
+	it, _, err := candidateCopy(text)
+	return it, err
+}
+func candidateCopy(text string) (*parser.Item, string, error) {
 	body, err := localInput(text, 1<<20)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	it, err := parser.Parse(strings.ReplaceAll(strings.TrimPrefix(body, "\ufeff"), `\n`, "\n"))
 	if err != nil || it == nil || it.Class == "" || it.BaseType == "" {
-		return nil, fmt.Errorf("Could not read the item. Paste the advanced item text or choose its text file.")
+		return nil, "", fmt.Errorf("Could not read the item. Paste the advanced item text or choose its text file.")
+	}
+	var lines []string
+	for _, line := range strings.Split(strings.ReplaceAll(it.Raw, "\r\n", "\n"), "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "Note:") {
+			continue
+		}
+		lines = append(lines, line)
 	}
 	it.Note, it.Raw = nil, ""
-	return it, nil
+	return it, strings.Join(lines, "\n"), nil
 }
 func (vm *viewModel) addCandidate() {
 	d := &vm.desk.library
-	it, err := importedItem(d.input)
+	it, raw, err := candidateCopy(d.input)
 	if err == nil {
 		var cost float64
 		cost, err = readAmount(d.ask)
 		if err == nil {
-			d.manual = append(d.manual, candidate{name: it.DisplayName(), item: it, cost: cost})
+			d.manual = append(d.manual, candidate{raw: raw, name: it.DisplayName(), item: it, cost: cost})
 			d.input, d.ask, d.notice = "", "", "Added "+it.DisplayName()
 			vm.desk.problem = ""
 			vm.invalidateCandidates()
@@ -93,6 +105,7 @@ func (vm *viewModel) invalidateCandidates() {
 	vm.desk.deals.report = nil
 	vm.desk.deals.flips = nil
 	vm.desk.decision.result = nil
+	vm.desk.hero.shopping = nil
 }
 func (vm *viewModel) candidateSource() *price.Result {
 	d := &vm.desk.library
@@ -112,7 +125,7 @@ func (vm *viewModel) candidates() []candidate {
 		if l.Divine <= 0 || !finite(l.Divine) || res.IsOwn(l) || l.Status == price.ListingDuplicate || l.Status == price.ListingBait || l.Status == price.ListingUnpriced || l.Item == nil {
 			continue
 		}
-		if own := vm.res.OwnListing; own != nil && own.ID != "" && own.ID == l.ID {
+		if own := vm.res.OwnListing; own != nil && (own.ID != "" && own.ID == l.ID || own.Seller != "" && strings.EqualFold(own.Seller, l.Seller)) {
 			continue
 		}
 		if l.ID != "" {

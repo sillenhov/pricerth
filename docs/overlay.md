@@ -307,6 +307,22 @@ PoB2 source `src` directory with the runtime modules and lua-utf8 available,
 and put `luajit` on PATH. The engine executes local code as your user.
 Only run trusted software and builds. No build is sent to a service.
 
+### Shop with your build
+
+Import a build, then use **Rank offers by gain per divine** or
+**F3 → Opportunities → PoB2**. Add priced items on the left or use the
+existing search results. **Calculate swaps in PoB2** tests up to six
+affordable items, cheapest first. Each calculation starts from the same
+imported character. Changing the metric reorders those results without
+running PoB2 again. The ranking divides the absolute improvement by the
+price in divine. Check the losses shown below each candidate.
+
+The shortlist excludes partial calculations, unpriced offers and listings
+that cannot be reconstructed. Reconstructed offers use actual quality and
+modifier lines. For special modifiers, use an advanced item copy. The
+calculation checks one slot at a time. Review requirements and skill
+settings before buying. Forgetting the build clears the results.
+
 **Compare exports** works without the engine. Export after changing
 just the selected slot in PoB2. Use the same class, level, passives, skills
 and configuration. Pricerth checks other supported equipment names and

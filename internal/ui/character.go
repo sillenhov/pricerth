@@ -12,6 +12,7 @@ import (
 )
 
 type characterView struct {
+	shopping                                        *shopReport
 	imported, secondBuild, comparedSlot, comparison string
 	result                                          *character.Performance
 	profile                                         character.Profile
@@ -71,6 +72,7 @@ func (vm *viewModel) importBuild() {
 		return func() {
 			p.Goals = maps.Clone(d.profile.Goals)
 			d.profile = p
+			d.shopping = nil
 			d.imported, d.secondBuild, d.result = raw, "", nil
 			d.input = ""
 			d.notice = "Imported " + plural(len(p.Items), "item", "items") + ". Existing goals retained. Save to keep this profile."
@@ -149,7 +151,7 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 			vm.redraw()
 		}), button("Reload saved", func() { vm.cancelJob(); *d = characterView{}; vm.redraw() })))
 	}
-	l = append(l, field("Path of Building 2 XML file or export code", &d.input, "Local file or pasted code"), buttons(button("Import build", vm.importBuild)))
+	l = append(l, field("Path of Building 2 XML file or export code", &d.input, "Local file or pasted code"), primary("Import build", vm.importBuild))
 	if d.imported != "" {
 		l = append(l, heading("Character impact"), hint("Uses the build as imported, before any manual equipment edits here."))
 		if slot := d.slot(vm.item); slot != "" {
@@ -158,9 +160,20 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 			} else {
 				l = append(l, hint("Use two exports, or set up local PoB2 and check an identified item for automatic swaps."))
 			}
+			if character.EngineAvailable() {
+				l = append(l, buttons(button("Rank offers by gain per divine", func() {
+					vm.desk.deals.pob, vm.desk.deals.gear, vm.desk.deals.crafting = true, false, false
+					vm.changePage("Opportunities")
+				})))
+			}
 			l = append(l, field("After swap · PoB2 export or file", &d.secondBuild, "Only change "+slot), buttons(button("Compare exports", func() { vm.performance(true) })))
 		}
-		l = append(l, buttons(button("Forget build data", func() { vm.cancelJob(); d.imported, d.secondBuild, d.result = "", "", nil; vm.redraw() })))
+		l = append(l, buttons(button("Forget build data", func() {
+			vm.cancelJob()
+			d.shopping = nil
+			d.imported, d.secondBuild, d.result = "", "", nil
+			vm.redraw()
+		})))
 	}
 	l = append(l, heading("Manual equipment"))
 	l = append(l, hint("Slot for ring comparisons and imports"), buttons(formButton{"Ring 1", func() { d.second = false; vm.redraw() }, !d.second}, formButton{"Ring 2", func() { d.second = true; vm.redraw() }, d.second}))
