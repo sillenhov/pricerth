@@ -198,9 +198,6 @@ func (vm *viewModel) shoppingRows() []formRow {
 	if len(s.results) == 0 {
 		return append(rows, hint("Try a complete advanced copy with a positive asking price."))
 	}
-	if d.metric == "" {
-		d.metric = "Effective hit pool"
-	}
 	choices := []string{"Effective hit pool", "Energy shield", "Life", "Full DPS", "Combined DPS", "Skill DPS"}
 	for _, x := range s.results {
 		for _, c := range x.perf.Changes {
@@ -209,6 +206,14 @@ func (vm *viewModel) shoppingRows() []formRow {
 			}
 		}
 	}
+	choices = slices.DeleteFunc(choices, func(m string) bool { return len(s.rank(m)) == 0 })
+	if len(choices) == 0 {
+		return append(rows, hint("None of the calculated swaps improved a supported metric. Check your active skills and build settings."))
+	}
+	if !slices.Contains(choices, d.metric) {
+		d.metric = choices[0]
+	}
+	rows = append(rows, hint("Choose an improved stat to rank by."))
 	for group := range slices.Chunk(choices, 3) {
 		var opts []formButton
 		for _, m := range group {
@@ -217,9 +222,6 @@ func (vm *viewModel) shoppingRows() []formRow {
 		rows = append(rows, buttons(opts...))
 	}
 	ranks := s.rank(d.metric)
-	if len(ranks) == 0 {
-		return append(rows, hint("No measured gain in this stat. Choose another metric or check the active skill and configuration."))
-	}
 	rows = append(rows, heading("Ranked by "+strings.ToLower(d.metric)+" gained per divine"))
 	for n, k := range ranks {
 		x := &s.results[k.index]

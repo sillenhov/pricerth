@@ -11,6 +11,8 @@ import (
 func TestRiskThresholdAndUnknownOdds(t *testing.T) {
 	vm := deskFixture(t)
 	vm.desk.page = "Decide"
+	vm.Unit = price.UnitExalted
+	vm.Rates = price.Rates{ExaltedPerDivine: 200}
 	vm.targets = false // a corrupted item may have no planner
 	wait := jobQueue(vm)
 	called := 0
@@ -31,7 +33,7 @@ func TestRiskThresholdAndUnknownOdds(t *testing.T) {
 	left, _ = vm.deskRows()
 	pressForm(t, left, "Calculate break-even odds")
 	_, right := vm.deskRows()
-	if !rowHas(right, "Success needed to break even", "50.0%") || !rowHas(right, "Material cost unknown. No break-even estimate.", "") || called != 1 {
+	if !rowHas(right, "Now", "10 div") || !rowHas(right, "Materials", "2 div") || !rowHas(right, "Success needed to break even", "50.0%") || !rowHas(right, "Material cost unknown. No break-even estimate.", "") || called != 1 {
 		t.Fatal(right)
 	}
 	v.miss = "4"

@@ -109,7 +109,7 @@ func (vm *viewModel) threshold(s *finishScenario, cost float64, known bool) []fo
 	if !known {
 		return []formRow{hint("Material cost unknown. No break-even estimate.")}
 	}
-	r := []formRow{fact("Materials", vm.targetCost(cost))}
+	r := []formRow{fact("Materials", sessionAmount(cost))}
 	if s == nil {
 		return r
 	}
@@ -124,7 +124,7 @@ func (vm *viewModel) finishRows() ([]formRow, []formRow) {
 	v, r := &vm.desk.risk, vm.res
 	left := []formRow{heading("Is the risk worth taking?"), hint("Use your own sale values in divine. The break-even chance tells you how often a good result would need to happen to cover the item and materials.")}
 	if r.Suggestions != nil && r.BoundKind == price.BoundNone {
-		left = append(left, fact("Default current value", vm.targetCost(r.Suggestions.Fair)))
+		left = append(left, fact("Default current value", sessionAmount(r.Suggestions.Fair)))
 	}
 	left = append(left, field("Value before crafting", &v.current, "Current market estimate if available"), field("Value on success", &v.success, "Expected sale value of the improved item"), field("Average value after a miss", &v.miss, "0 for complete loss"), primary("Calculate break-even odds", vm.applyScenario))
 	if vm.craft.run == craftRunning {
@@ -141,7 +141,7 @@ func (vm *viewModel) finishRows() ([]formRow, []formRow) {
 	right := []formRow{heading("Last applied assumptions")}
 	s := v.scenario
 	if s != nil && s.check == r {
-		right = append(right, fact("Now", vm.targetCost(s.current)), fact("Success", vm.targetCost(s.success)), fact("Miss", vm.targetCost(s.miss)), hint("Use the same success and miss values only for comparable outcomes. Actual odds can be unknown."))
+		right = append(right, fact("Now", sessionAmount(s.current)), fact("Success", sessionAmount(s.success)), fact("Miss", sessionAmount(s.miss)), hint("Use the same success and miss values only for comparable outcomes. Actual odds can be unknown."))
 	} else {
 		s = nil
 		right = append(right, hint("Enter sale values and calculate to see each threshold."))
@@ -176,7 +176,7 @@ func (vm *viewModel) finishRows() ([]formRow, []formRow) {
 			right = append(right, hint(f.Materials))
 		}
 		if f.Samples > 0 {
-			right = append(right, fact(fmt.Sprintf("Middle 80%% · %d samples", f.Samples), vm.targetCost(f.Low)+" – "+vm.targetCost(f.High)))
+			right = append(right, fact(fmt.Sprintf("Middle 80%% · %d samples", f.Samples), sessionAmount(f.Low)+" – "+sessionAmount(f.High)))
 		}
 		right = append(right, vm.threshold(s, f.Cost, f.Known)...)
 	}

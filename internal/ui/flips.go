@@ -220,11 +220,11 @@ func (s *flipScan) evaluate(ctx context.Context, p *craft.TargetPlanner, c candi
 	return all, ctx.Err()
 }
 
-func (vm *viewModel) costSteps(f flip, n int) []formRow {
+func costSteps(f flip, n int, amount func(float64) string) []formRow {
 	var rows []formRow
 	add := func(name string, cost float64) {
 		title, detail, _ := strings.Cut(name, "\n")
-		rows = append(rows, fact(count(n)+" · "+title, vm.targetCost(cost)))
+		rows = append(rows, fact(count(n)+" · "+title, amount(cost)))
 		if detail != "" {
 			rows = append(rows, hint(detail))
 		}
@@ -278,7 +278,7 @@ func (vm *viewModel) flipRows() []formRow {
 	}
 	for _, x := range s.picks {
 		r = append(r, heading(x.item.name), fact("Estimated margin", vm.targetCost(x.margin)), fact("1 · Buy", vm.targetCost(x.item.cost)))
-		r = append(r, vm.costSteps(x, 2)...)
+		r = append(r, costSteps(x, 2, vm.targetCost)...)
 		r = append(r, fact("Total at risk", vm.targetCost(x.item.cost+x.cost)), fact("Weighted low asks", vm.targetCost(x.value)), fact("Rolls beating cost and resale as-is", targetChance(min(1, x.chance))), fact("Price coverage", targetChance(min(1, x.coverage))), fact("Minimum close sellers", count(x.near)))
 		if x.unchanged > 0 {
 			r = append(r, fact("Low estimate before crafting", vm.targetCost(x.unchanged)))

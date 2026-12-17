@@ -26,7 +26,7 @@ func TestDecisionKeepsSaleAndReplacementSeparate(t *testing.T) {
 		t.Fatal("bound used as sale value or no starting items")
 	}
 	_, r := vm.deskRows()
-	if !rowHas(r, "Matched tiara", vm.targetCost(1.5)) {
+	if !rowHas(r, "Matched tiara", sessionAmount(1.5)) {
 		t.Fatal(r)
 	}
 	pressForm(t, r, "View rebuild steps")

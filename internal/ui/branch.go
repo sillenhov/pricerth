@@ -48,7 +48,7 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 	if r.Loss > 0 {
 		left = append(left, warning("Chance of losing a matched tier · "+targetOdds(r.Loss)))
 	}
-	left = append(left, heading("Route on one item"), fact("All goals from the start", targetOdds(r.Chance)))
+	left = append(left, heading("Route on one item"), fact("Meet all goals", targetOdds(r.Chance)), fact("End without all goals", targetChance(max(0, 1-r.Chance))))
 	known := r.Known && len(r.StepCosts) == len(r.Steps)
 	if known {
 		left = append(left, fact("Average spend", vm.targetCost(r.Cost)), fact("Most you could spend", vm.targetCost(r.MaxCost)))
@@ -106,7 +106,12 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 			}
 			dest := b.Next - 1
 			next, _, _ := strings.Cut(rollAction(r.Steps[dest]), "\n")
-			right = append(right, fact(label, targetOdds(b.Probability)), buttons(button("Next · "+next, func() { v.path = append(v.path, i); vm.redraw() })))
+			right = append(right, fact(label, targetOdds(min(1, b.Probability))))
+			preview := "Chance to finish after this roll · " + targetOdds(r.Forecast[dest].Success)
+			if known {
+				preview += "   ·   Next cost " + vm.targetCost(r.StepCosts[dest])
+			}
+			right = append(right, hint(preview), buttons(button("Next · "+next, func() { v.path = append(v.path, i); vm.redraw() })))
 		}
 	}
 	if miss > 1e-9 {

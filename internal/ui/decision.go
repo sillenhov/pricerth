@@ -158,15 +158,16 @@ func (vm *viewModel) saleRows() ([]formRow, []formRow) {
 		if in.manual {
 			label = "Sell now · your assumption"
 		}
-		l = append(l, fact(label, vm.targetCost(in.sale)))
+		l = append(l, fact(label, sessionAmount(in.sale)))
 		if !in.manual && vm.sessions.store.Dir != "" && vm.loadLibrary() == nil {
 			if c := d.projects.library.PersonalAsk(vm.leagueName(), r, time.Now()); c.Ask > 0 {
-				l = append(l, fact("Your suggested listing", vm.targetCost(c.Ask)), hint("Comparisons still use the independent market estimate."))
+				l = append(l, fact("Your suggested listing", sessionAmount(c.Ask)), hint("Comparisons still use the independent market estimate."))
 			}
 		}
 	} else if err == nil {
 		l = append(l, warning("No reliable sale baseline. Enter a value to test a scenario, or compare replacements only."))
 	}
+	afterSale := len(l)
 	l = append(l, buttons(button("See price evidence", func() { vm.changePage("Evidence") })))
 	if !vm.targets || !vm.canCraft() {
 		return l, vm.evidenceRowsForDecision()
@@ -179,7 +180,7 @@ func (vm *viewModel) saleRows() ([]formRow, []formRow) {
 		l = append(l, warning(err.Error()))
 	}
 	if vm.sessions.current != nil && in.budget > 0 {
-		l = append(l, fact("Limit after project costs", vm.targetCost(in.budget)))
+		l = append(l, fact("Limit after project costs", sessionAmount(in.budget)))
 	}
 	if vm.target.selectedCount() > 0 {
 		l = append(l, hint("This comparison is for resale. Additions preserve the current rolls but can fill slots needed for your goals."), buttons(button("Continue my plan", func() { vm.changePage("Plan") })))
@@ -197,9 +198,9 @@ func (vm *viewModel) saleRows() ([]formRow, []formRow) {
 	case in.sale <= 0:
 		result = append(result, hint("No resale estimate used."))
 	case f != nil:
-		result = append(result, callout("Improving could beat selling now"), fact("Chance to come out ahead", targetOdds(f.chance)), fact("Estimated extra after costs", vm.targetCost(f.margin-in.sale)))
-		result = append(result, vm.costSteps(*f, 1)...)
-		result = append(result, fact("Materials at risk", vm.targetCost(f.cost)), fact("Weighted low asks", vm.targetCost(f.value)), fact("Rolls with price support", targetChance(min(1, f.coverage))), fact("Minimum close sellers", count(f.near)))
+		result = append(result, callout("Improving could beat selling now"), fact("Chance to come out ahead", targetOdds(min(1, f.chance))), fact("Estimated extra after costs", sessionAmount(f.margin-in.sale)))
+		result = append(result, costSteps(*f, 1, sessionAmount)...)
+		result = append(result, fact("Materials at risk", sessionAmount(f.cost)), fact("Weighted low asks", sessionAmount(f.value)), fact("Rolls with price support", targetChance(min(1, f.coverage))), fact("Minimum close sellers", count(f.near)))
 		if f.first != "" {
 			result = append(result, hint("Check the item after step 1. Its actual roll can change the next estimate."))
 		}
@@ -215,7 +216,7 @@ func (vm *viewModel) saleRows() ([]formRow, []formRow) {
 		}
 	}
 	// Keep the decision visible without scrolling past the inputs.
-	l = slices.Insert(l, 1, result...)
+	l = slices.Insert(l, afterSale, result...)
 	return l, vm.replacementRows(s)
 }
 
@@ -235,7 +236,7 @@ func (vm *viewModel) evidenceRowsForDecision() []formRow {
 		rows = append(rows, warning(r.BoundReason))
 	}
 	if x := r.Suggestions; x != nil {
-		rows = append(rows, fact("Quick listing", vm.targetCost(x.Quick)), fact("Patient listing", vm.targetCost(x.Patient)))
+		rows = append(rows, fact("Quick listing", sessionAmount(x.Quick)), fact("Patient listing", sessionAmount(x.Patient)))
 	}
 	if m := r.Mine; m != nil && m.SlotsKnown && !m.Corrupted {
 		rows = append(rows, fact("Open prefixes", count(m.OpenPrefixes)), fact("Open suffixes", count(m.OpenSuffixes)))
@@ -266,14 +267,14 @@ func (vm *viewModel) replacementRows(s *decisionReport) []formRow {
 	}
 	if buy >= 0 {
 		x := s.starts[buy]
-		rows = append(rows, heading("Buy ready to use"), fact(x.input.name, vm.targetCost(x.input.cost)))
+		rows = append(rows, heading("Buy ready to use"), fact(x.input.name, sessionAmount(x.input.cost)))
 	} else {
 		rows = append(rows, hint("No confirmed ready match among the checked offers."))
 	}
 	if build >= 0 {
 		x := s.starts[build]
 		r := x.proposal.Best.Route
-		rows = append(rows, heading("Best chance to rebuild"), fact(x.input.name, vm.targetCost(x.input.cost)), fact("Complete on this copy", targetOdds(r.Chance)), fact("Average including purchase", vm.targetCost(r.Cost+x.input.cost)), fact("Reserve including purchase", vm.targetCost(r.MaxCost+x.input.cost)))
+		rows = append(rows, heading("Best chance to rebuild"), fact(x.input.name, sessionAmount(x.input.cost)), fact("Complete on this copy", targetOdds(r.Chance)), fact("Average including purchase", sessionAmount(r.Cost+x.input.cost)), fact("Reserve including purchase", sessionAmount(r.MaxCost+x.input.cost)))
 		if buy >= 0 && s.starts[buy].input.cost <= r.Cost+x.input.cost {
 			rows = append(rows, callout("Buying the match costs no more than one average try."))
 		}
