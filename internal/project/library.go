@@ -23,6 +23,7 @@ import (
 )
 
 type Library struct {
+	Roadmaps    []Roadmap     `json:",omitempty"`
 	Withdrawals []Withdrawal  `json:",omitempty"`
 	Owned       []Holding     `json:",omitempty"`
 	Wealth      []WealthPoint `json:",omitempty"`
@@ -186,6 +187,16 @@ func familyID(id string) bool {
 }
 
 func (l Library) validate() error {
+	seen := map[string]bool{}
+	for _, r := range l.Roadmaps {
+		if seen[r.League] {
+			return errors.New("duplicate roadmap league")
+		}
+		seen[r.League] = true
+		if err := r.validate(); err != nil {
+			return err
+		}
+	}
 	if err := l.checkListings(); err != nil {
 		return err
 	}

@@ -13,6 +13,7 @@ import (
 )
 
 type simulationFrame struct {
+	impact           *scenarioReport
 	state            craft.CraftState
 	planner          *craft.TargetPlanner
 	parent, depth    int
@@ -214,6 +215,9 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	r = append(r, buttons(controls...), hint(frame.action))
 	if frame.note != "" {
 		r = append(r, hint(frame.note))
+	}
+	if frame.depth > 0 && len(frame.state.Pending) == 0 {
+		r = append(r, vm.scenarioRows(frame)...)
 	}
 	if s.tree {
 		for i, f := range s.frames {

@@ -207,7 +207,7 @@ func (vm *viewModel) upgradeRows(r *scanReport, n, position int, u character.Upg
 	if len(u.Swaps) > 1 {
 		title = count(len(u.Swaps)) + " items together"
 	}
-	rows := []formRow{heading(fmt.Sprintf("%d. %s · +%.3g points", position+1, title, 100*u.Gain)), fact("Total purchase cost", vm.targetCost(u.Cost))}
+	rows := []formRow{heading(fmt.Sprintf("%d. %s · +%.3g points", position+1, title, 100*u.Gain)), fact("Combined cost", vm.targetCost(u.Cost))}
 	if u.Cost > 0 {
 		rows = append(rows, fact("Points per divine", fmt.Sprintf("%.3g", 100*u.Gain/u.Cost)))
 	}
@@ -240,6 +240,10 @@ func (vm *viewModel) upgradeRows(r *scanReport, n, position int, u character.Upg
 			rows = append(rows, fact(key, fmt.Sprintf("%g → %g / %g", before[key], u.Totals[key], goal)))
 		}
 	}
+	if slices.ContainsFunc(order, func(x character.Swap) bool { return r.entries[x.Key].crafted }) {
+		rows = append(rows, warning("Includes a simulated outcome. The branch cost excludes retries and the owned base."))
+	}
+	rows = append(rows, buttons(button("Save upgrade roadmap", func() { vm.proposeRoad(r, order, len(order) > 1 && len(r.profile.EquipOrder(u, gear)) == 0) })))
 	if !canVerify {
 		return rows
 	}

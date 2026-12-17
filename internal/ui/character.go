@@ -12,6 +12,7 @@ import (
 )
 
 type characterView struct {
+	alternate                                       string
 	held                                            map[string]bool
 	limits                                          buildLimits
 	shopping                                        *shopReport
@@ -80,6 +81,7 @@ func (vm *viewModel) importBuild() {
 			d.held = nil
 			d.shopping = nil
 			d.imported, d.secondBuild, d.result = raw, "", nil
+			d.alternate = ""
 			d.input = ""
 			d.notice = "Imported " + plural(len(p.Items), "item", "items") + ". Existing goals retained. Save to keep this profile."
 		}, nil
@@ -143,7 +145,7 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 	if p.Label != "" {
 		title = p.Label
 	}
-	l := []formRow{heading(title), hint("Changes stay in this window until you save. Import replaces equipped items and retains your targets.")}
+	l := []formRow{heading(title), buttons(button("Upgrade roadmap", vm.openRoad)), hint("Changes stay in this window until you save. Import replaces equipped items and retains your targets.")}
 	if d.notice != "" {
 		l = append(l, hint(d.notice))
 	}
@@ -175,12 +177,18 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 			}
 			l = append(l, field("After swap · PoB2 export or file", &d.secondBuild, "Only change "+slot), buttons(button("Compare exports", func() { vm.performance(true) })))
 		}
+		if d.alternate == "" {
+			l = append(l, buttons(button("Use second export as craft scenario", vm.alternateScenario)))
+		} else {
+			l = append(l, hint("A second PoB2 scenario is loaded for Sandbox."), buttons(button("Clear second scenario", func() { d.alternate = ""; vm.redraw() })))
+		}
 		l = append(l, buttons(button("Forget build data", func() {
 			vm.cancelJob()
 			d.shopping = nil
 			d.limits = buildLimits{}
 			vm.desk.deals.report = nil
 			d.imported, d.secondBuild, d.result = "", "", nil
+			d.alternate = ""
 			vm.redraw()
 		})))
 	}

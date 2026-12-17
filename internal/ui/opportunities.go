@@ -22,6 +22,8 @@ type marketPick struct {
 	margin float64
 }
 type opportunities struct {
+	road               roadView
+	scenario           *candidate
 	yieldOrder, robust bool
 	absolute           bool
 	pob                bool
@@ -83,7 +85,7 @@ func (s *scanReport) scan(ctx context.Context, summarize summarizeItem, budget, 
 		if len(option.Slots) > 0 {
 			options = append(options, option)
 		}
-		if c.cost == 0 {
+		if c.crafted || c.cost == 0 {
 			s.skipped++
 			continue
 		}
@@ -133,7 +135,7 @@ func (vm *viewModel) scanOffers() {
 		vm.redraw()
 		return
 	}
-	entries := vm.candidates()
+	entries := vm.upgradeCandidates()
 	if len(entries) == 0 && !d.gear {
 		vm.desk.problem = "Add an item or run the search first."
 		vm.redraw()
@@ -152,12 +154,19 @@ func (vm *viewModel) scanOffers() {
 }
 func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 	d := &vm.desk.deals
+	if d.road.open {
+		return vm.roadRows()
+	}
 	if d.budget == "" && d.minimum == "" {
 		d.minimum = "0"
 		d.budget = decimal(vm.desk.econ.Budget)
 	}
 	candidates := vm.candidates()
 	left := []formRow{heading("Check offers on demand"), hint("Use the existing pool, run one search or add your own items. No background searches or buying."), fact("Available offers", count(len(candidates))), field("Total budget in divine", &d.budget, "0 means no limit"), field("Minimum gap or craft margin in divine", &d.minimum, "0 for any positive gap"), buttons(button("Analyze these offers", vm.scanOffers), button("Find profitable crafts", vm.scanFlips))}
+	left = append(left, buttons(button("Upgrade roadmap", vm.openRoad)))
+	if c := d.scenario; c != nil {
+		left = append(left, heading("Hypothetical craft"), fact(c.name, vm.targetCost(c.cost)), hint("Gear and PoB2 only. The branch cost assumes this roll succeeds on the owned item."), buttons(button("Remove simulated craft", func() { vm.cancelJob(); d.scenario = nil; d.report = nil; vm.desk.hero.shopping = nil; vm.redraw() })))
+	}
 	left = append(left, vm.candidateRows()...)
 	tab := func(gear, crafting, pob bool) func() {
 		return func() {

@@ -540,3 +540,34 @@ without a draft first. Use **Remove…** to delete an entry. Raw copied
 text, sale notes and listing IDs are excluded. Set `remember_items` to false or
 use `--no-history` to disable automatic saving. Projects and watches are
 separate. Unsaved text fields and hypothetical rolls close with the window.
+
+## Craft scenarios and upgrade roadmaps
+
+After importing a local PoB2 build in Character, use **Sandbox → Test this craft in
+PoB2** on a resolved branch. Supply a second export in Character and choose **Use
+second export as craft scenario** to see how that same item performs in another
+build. Both imports live in the current window. Compare the changes in available
+combat stats, resources and attributes. Set minimums with **Protect build stats**.
+The comparison uses the imported gear before any manual profile edits. Unknown
+modifiers and missing stat totals can prevent complete checks.
+
+**Compare with purchases** adds one simulated result to Gear upgrades and PoB2.
+It replaces any earlier candidate from the sandbox. The cost is the spend on
+this branch of an owned base. A miss can cost more. Unresolved marks and missing
+material prices prevent adding a priced candidate. These simulations do not enter
+market price comparisons. Select **Analyze these offers** to recalculate the best
+combinations using your budget, equipment goals and protected slots.
+
+Use **Save upgrade roadmap** to review and confirm a plan for the league.
+The roadmap keeps item labels, gear contributions, equip order and costs.
+Completing a step counts the cost as spent. Update Character with the actual
+item first. Remaining gains and lost goals are recalculated on the current
+profile. Repeat the offer analysis after changing equipment to rank alternatives.
+
+Open **Upgrade roadmap** in Character or Opportunities. On a purchase step with
+recognized stats, **Watch at this price** adds a gear alert for the displayed
+base and minimums. Check imports or initiate a price check to look for matches.
+Reload the roadmap for the latest observation. A recent matching price can be
+applied manually. Price changes leave the watch target and gear assumptions intact.
+Check the new item's actual modifiers before buying. Watches are managed separately
+in Watch and stay active when a plan is removed or replaced.

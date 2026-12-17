@@ -63,7 +63,7 @@ func swapText(c candidate) string {
 	if it == nil || it.Unidentified || len(it.Dropped) > 0 {
 		return ""
 	}
-	if c.offer == nil {
+	if c.offer == nil && !c.crafted {
 		return c.raw
 	}
 	if it.BaseType == "" || it.Class == "" || it.ItemLevel <= 0 || it.RuneSockets < 0 || it.RuneSockets > 8 || it.Corrupted || it.Sanctified || it.Mirrored || it.CatalystQuality > 0 || strings.ContainsAny(it.Name+it.BaseType+it.Class, "\n\r") {
@@ -96,6 +96,11 @@ func swapText(c candidate) string {
 		switch m.Type {
 		case parser.ModImplicit:
 			text += " (implicit)"
+		case parser.ModRune:
+			if !c.crafted {
+				return ""
+			}
+			text += " (rune)"
 		case parser.ModExplicit, parser.ModFractured, parser.ModCrafted, parser.ModDesecrated:
 		default:
 			return ""
@@ -151,7 +156,7 @@ func (vm *viewModel) checkBuildOffers() {
 		vm.redraw()
 		return
 	}
-	entries := vm.candidates()
+	entries := vm.upgradeCandidates()
 	s := &shopReport{source: vm.candidateSource(), slot: slot, budget: budget}
 	h.shopping = nil
 	vm.runJob("Calculating one swap per offer in PoB2…", func(ctx context.Context) (func(), error) {

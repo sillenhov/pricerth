@@ -16,11 +16,12 @@ import (
 )
 
 type candidate struct {
-	raw   string // session-only item text for the local PoB2 engine
-	name  string
-	item  *parser.Item
-	cost  float64
-	offer *price.Listing
+	crafted bool
+	raw     string // session-only item text for the local PoB2 engine
+	name    string
+	item    *parser.Item
+	cost    float64
+	offer   *price.Listing
 }
 type candidateLibrary struct {
 	input, ask, notice string
