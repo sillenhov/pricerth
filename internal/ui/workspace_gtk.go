@@ -20,6 +20,9 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 		root.AddCSSClass("dim")
 	}
 	width, h := p.Width, p.Height
+	if vm.companionOpen() {
+		width, h = 500, 636
+	}
 	if o.place.haveArea {
 		width = min(width, max(overlayWideWidth, o.place.area.W-2*screenMargin))
 		h = min(h, o.place.area.H-2*screenMargin)
@@ -39,6 +42,9 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	grid.AddCSSClass("target-panel")
 	grid.SetHomogeneous(true)
 	for i, rs := range [][]formRow{a, b} {
+		if i == 1 && vm.companionOpen() {
+			break
+		}
 		box := gtk.NewBox(gtk.OrientationVertical, 9)
 		box.AddCSSClass("workspace-pane")
 		if i == 0 {

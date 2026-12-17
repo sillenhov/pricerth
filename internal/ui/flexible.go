@@ -268,23 +268,30 @@ func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 			right = append(right, buttons(button("Previous", func() { d.page = max(0, d.page-1); vm.redraw() }), button("Next", func() { d.page++; vm.redraw() })))
 		}
 	}
-	right = append(right, heading("Find savings"), hint("Compare lowering one required tier at a time. Locks and numeric minimums stay in place. Uses the costs applied in Compare."))
+	right = append(right, heading("Find savings"), hint("Check one tier first, then up to two tier changes if needed to cut average cost by 25% or unlock a route. Locks and numeric minimums stay in place. Uses the costs applied in Compare."))
 	if p := vm.plannerForItem(); p != nil && vm.canSpend() && !s.solving && len(s.goals) > 0 {
 		right = append(right, buttons(button("Compare lower tiers", func() {
 			g, e, id := s.goalsCopy(), vm.desk.econ, s.generation
 			vm.runJob("Checking lower tiers…", func(ctx context.Context) (func(), error) {
 				ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 				defer cancel()
-				choices, err := p.Savings(ctx, g, e)
+				choices, err := p.Compromises(ctx, g, e)
 				return func() { d.savings, d.checked, d.generation = choices, true, id }, err
 			})
 		})))
 		if d.checked && d.generation == s.generation {
 			if len(d.savings) == 0 {
-				right = append(right, hint("No cheaper verified completion from a one-tier change."))
+				right = append(right, hint("No cheaper one-tier change or major two-tier saving found."))
 			}
 			for _, c := range d.savings {
-				right = append(right, heading(s.mod(c.ID).Label()), fact(fmt.Sprintf("T%d → T%d · average", c.Before, c.After), vm.targetCost(c.Average)), fact("Chance on this item", targetOdds(c.Route.Chance)))
+				right = append(right, heading("Alternative requirements"))
+				for _, x := range c.Changes {
+					right = append(right, fact(s.mod(x.ID).Label(), tierName(x.Tier)))
+				}
+				right = append(right, fact("Average cost", vm.targetCost(c.Average)), fact("Chance on this item", targetOdds(c.Route.Chance)))
+				if c.Route.Chance > 0 && c.Route.Chance < 1 {
+					right = append(right, hint(fmt.Sprintf("About %.1f attempts per success on identical starting items. This copy can still miss.", 1/c.Route.Chance)))
+				}
 				if c.BaselineKnown {
 					right = append(right, fact("Average saved", vm.targetCost(c.Reduction)))
 				}
@@ -294,6 +301,9 @@ func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 				right = append(right, buttons(button("Use this tier", func() { vm.loadGoals(c.Goals); vm.changePage("Plan"); vm.solve() })))
 			}
 		}
+	}
+	if len(s.goals) > 0 {
+		right = append(right, buttons(button("Compare starting items", func() { vm.desk.reverse = reverseView{usePlan: true}; vm.changePage("Recreate") })))
 	}
 	return left, right
 }

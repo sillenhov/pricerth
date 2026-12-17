@@ -21,6 +21,7 @@ type copilotBackend struct {
 	advice   nextAction
 }
 type nextAction struct {
+	example                *craft.OutcomeExample
 	limited                bool
 	route                  *craft.TargetRoute
 	name, why, detail      string
@@ -42,6 +43,9 @@ func (b *copilotBackend) SolveWith(ctx context.Context, _ []craft.Goal, _, _ []s
 		return result, ctx.Err()
 	}
 	b.advice = pickAction(result, plan.Ordinary, b.budget)
+	if b.advice.name == "" && err == nil {
+		b.advice.example = b.PreviewActions(ctx, b.goals)
+	}
 	b.advice.limited = plan.Limited || plan.Rounded || result.Partial
 	if err != nil && b.advice.name == "" {
 		b.advice.why = err.Error()
@@ -154,7 +158,8 @@ func (vm *viewModel) guideRows() []formRow {
 	a := d.guide
 	var rows []formRow
 	if a.name == "" {
-		rows = append(rows, warning("Stop here · no safe next step"), hint(a.why))
+		rows = append(rows, warning("Stop here · no priced protected step"), hint(a.why))
+		rows = append(rows, exampleRows(a.example)...)
 	} else {
 		rows = append(rows, vm.craftDecision(*d.current, *a)...)
 		if a.limited {

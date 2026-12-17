@@ -42,6 +42,9 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 	left := []formRow{heading("Craft progress")}
 	back := buttons(button("Review in Plan", func() { vm.changePage("Plan") }))
 	if s != nil {
+		if !vm.desk.items.preview && !vm.sessions.stale {
+			left = append(left, buttons(button("Pin craft companion", func() { vm.followCraft(s.ID) })))
+		}
 		left = append(left, spendingRows(*s)...)
 		if len(s.History) > 0 && !vm.sessions.review && !vm.sessions.stale && !vm.desk.items.preview && !vm.desk.noHistory {
 			left = append(left, buttons(formButton{"Explain value change", func() { vm.desk.bench.valueOpen = !vm.desk.bench.valueOpen; vm.redraw() }, vm.desk.bench.valueOpen}))

@@ -52,6 +52,8 @@ func (w *nativeWindow) redraw() {
 func (w *nativeWindow) paintSize() (int, int) {
 	width, height := 564, 824
 	switch {
+	case w.vm.companionOpen():
+		width, height = 530, 660
 	case w.vm.desk.open:
 		width, height = w.vm.desk.prefs.Width, w.vm.desk.prefs.Height
 	case w.vm.Panel == panelTargets:
@@ -118,6 +120,10 @@ func (c *canvas) workspace(bottom int) {
 		return
 	}
 	left, right := vm.deskRows()
+	if vm.companionOpen() {
+		c.scrollArea(0, rect{c.x, c.y, c.width, max(1, bottom-c.y)}, func(col *canvas) { col.form(left) })
+		return
+	}
 	width := (c.width - 28) / 2
 	h := max(1, bottom-c.y)
 	c.fill(rect{c.x + width + 12, c.y, 1, h}, colSeam)

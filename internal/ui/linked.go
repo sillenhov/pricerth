@@ -45,6 +45,10 @@ func (vm *viewModel) syncWindows(list []project.CraftSession) {
 			continue
 		}
 		d.stale = true
+		if other.companionOpen() && !d.editing && !d.review && other.retireCompanion != nil && vm.companionOpen() && vm.sessions.current != nil && vm.sessions.current.ID == s.ID && vm.sessions.current.Revision > s.Revision {
+			other.retireCompanion()
+			continue
+		}
 		d.guide = nil
 		other.cancelJob()
 		other.target.begin()

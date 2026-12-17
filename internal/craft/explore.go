@@ -21,6 +21,7 @@ type RecoveryPoint struct {
 	Chance, Average, Reserve float64
 }
 type RetryPlan struct {
+	Resumed          int
 	Progress         []RecoveryPoint
 	Alternatives     []Strategy
 	Steps, States    int
@@ -46,6 +47,7 @@ type RetryFollow struct {
 }
 
 type retrySearch struct {
+	journal                  *SearchJournal
 	g                        *craftGraph
 	states                   []retryNode
 	index                    map[string]int
@@ -81,6 +83,7 @@ func (p *TargetPlanner) Explore(ctx context.Context, goals GoalSet, budget float
 }
 
 type retryMode struct {
+	journal                         *SearchJournal
 	trace, fractional, ignorePrices bool
 }
 
@@ -125,7 +128,7 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 	defer func() { <-p.lock }()
 	ad := &advisor{ctx: ctx, in: Inputs{CurrencyCost: p.in.CurrencyCost}, costs: p.quotes}
 	g := &craftGraph{p: p, s: s, ad: ad}
-	search := &retrySearch{g: g, index: make(map[string]int), steps: steps, budget: budget, trace: mode.trace, ignorePrices: mode.ignorePrices}
+	search := &retrySearch{g: g, index: make(map[string]int), steps: steps, budget: budget, trace: mode.trace, journal: mode.journal, ignorePrices: mode.ignorePrices}
 	g.retry = search
 	if budget > 0 {
 		search.cells = 60
@@ -406,10 +409,21 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 	next := make([]retryValue, len(prev))
 	var ordinary, bench retryValue
 	var replay retryTrace
-	for turn := 1; turn <= r.steps; turn++ {
+	var graph [32]byte
+	if r.journal != nil {
+		graph = r.fingerprint()
+		replay = r.unpack(r.journal.Saved, graph, prev, next, out)
+		out.Resumed = len(replay)
+	}
+	for turn := len(replay) + 1; turn <= r.steps; turn++ {
 		clear(next)
 		for i, node := range r.states {
 			if err := ctx.Err(); err != nil {
+				if r.journal != nil && r.journal.Save != nil && len(replay) > out.Resumed {
+					if saveErr := r.journal.Save(r.pack(replay, graph)); saveErr != nil {
+						return saveErr
+					}
+				}
 				return err
 			}
 			if !node.done || turn == r.steps && i != 0 {
@@ -424,17 +438,10 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 					if turn == r.steps && b != r.cells {
 						continue
 					}
-					v := retryValue{move: m, chance: m.hit, mean: m.cost, max: m.cost}
-					for _, e := range m.edges {
-						child := prev[e.id*stride+b-m.units]
-						v.chance += e.p * child.chance
-						v.mean += e.p * child.mean
-						v.max = max(v.max, m.cost+child.max)
-					}
+					v := r.scoreMove(m, b, prev)
 					if v.chance <= 0 || r.budget > 0 && v.max > r.budget+eps {
 						continue
 					}
-					v.chance = min(v.chance, 1)
 					best := &next[i*stride+b]
 					if m.bench {
 						best = &bench
@@ -446,12 +453,13 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 				}
 			}
 		}
-		if v := next[r.cells]; v.move != nil && (turn == 1 || turn == 3 || turn == 6 || turn == 12 || turn == 24 || turn == r.steps) {
-			out.Progress = append(out.Progress, RecoveryPoint{turn, v.move.name, v.chance, v.mean, v.max})
-		}
+		out.recordDepth(turn, next[r.cells])
 		if turn < r.steps {
 			if r.trace {
 				replay.remember(r, next)
+				if r.journal != nil && r.journal.OnLayer != nil {
+					r.journal.OnLayer(turn)
+				}
 			}
 			prev, next = next, prev
 		}

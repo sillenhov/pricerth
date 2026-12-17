@@ -250,6 +250,7 @@ func (set *WindowSet) open(vm *viewModel, ctx context.Context, cancel context.Ca
 	w.handle = h
 	set.windows = append(set.windows, w)
 	set.links.join(vm, w.show)
+	vm.retireCompanion = w.close
 	w.openFonts()
 	w.setOpacity(false)
 	if ok, _, err := user.NewProc("SetTimer").Call(h, 1, 32, 0); ok == 0 {

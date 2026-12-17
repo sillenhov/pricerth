@@ -66,9 +66,19 @@ func (vm *viewModel) restoreSession() {
 	if vm.desk.items.preview {
 		return
 	}
-	for _, s := range vm.sessions.list {
+	list := vm.sessions.list
+	if id := vm.desk.prefs.Companion; id != "" {
+		if i := slices.IndexFunc(list, func(s project.CraftSession) bool { return s.ID == id }); i > 0 {
+			list = slices.Clone(list)
+			list[0], list[i] = list[i], list[0]
+		}
+	}
+	for _, s := range list {
 		if s.Status == project.Active && s.Compatible(vm.item, vm.leagueName()) {
 			vm.attachSession(s)
+			if vm.desk.prefs.Companion != "" && s.ID == vm.desk.prefs.Companion {
+				vm.desk.open, vm.pinned, vm.desk.page = true, true, "Companion"
+			}
 			return
 		}
 	}
@@ -311,6 +321,9 @@ func (vm *viewModel) sessionRows() []formRow {
 			return append(rows, primary("Show updated plan", latest))
 		}
 		return append(rows, hint("Check the item again to see the latest saved step."))
+	}
+	if !vm.companionOpen() && !vm.desk.items.preview {
+		rows = append(rows, buttons(button("Pin craft companion", func() { vm.followCraft(s.ID) })))
 	}
 	rows = append(rows, vm.guideRows()...)
 	status := func(state string) func() {

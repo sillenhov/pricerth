@@ -402,6 +402,13 @@ and protects matched requirements. Preferences are optional. A separate
 bench estimate can compare marking a selected ordinary removal, reforging,
 then crafting around that permanent roll. It cannot enter the ordinary plan.
 
+When local history is enabled, cancelling during the final route evaluation
+saves the completed layers of decisions in one local working file. Use
+**Search recovery routes** again with the same item, goals, budget and depth.
+The solver rebuilds the moves, verifies their prices and replays saved choices.
+Changes invalidate reuse. Cancelling during initial setup has no completed
+layers to save. This is separate from continuing to a deeper horizon.
+
 The search includes low-tier misses, removal and replacement loops and
 recovery after losing a newly acquired target. The regular search explores
 up to 400 states with one temporary affix. Above 24 actions it can hold
@@ -455,8 +462,14 @@ recalculates the next action. Use **Record miss** for an unchanged item.
 Use **Different item** if another copy was matched. A check by itself
 never records a transaction.
 
+Choose **Pin craft companion** in Plan or Progress. The narrow window shows
+the current step, confirmed costs, remaining budget and protected rolls. Open
+**Previous steps** to see how you got here. New checks compatible with the
+followed project open in this view. Verify the item before confirming any
+step. **Stop following** clears the automatic companion preference.
+
 The copilot compares complete priced ordinary routes against a fresh
-recovery search of up to 48 actions. Choose 6, 12, 24 or 48 under
+recovery search of up to 96 actions. Choose 6, 12, 24, 48 or 96 under
 **Progress** and **Update copilot** to set the limit for this project. It selects the better completion chance on
 this item under the remaining budget. The maximum reserve is for the
 selected route, including the next step. The preview shows up to two
@@ -526,3 +539,7 @@ observation. They remain visible separately. Comparisons rank sales speed from
 three observations with the same strategy label. Realized profit requires a known
 cost, which should include all paid attempts. Entries and guidance are local.
 Nothing lists, reprices or buys an item in game.
+
+In **Goals → Compare lower tiers**, the planner checks each single tier
+relaxation before testing two changes for a saving of at least 25% or a new
+feasible route. **Compare starting items** takes the same targets into Recreate.

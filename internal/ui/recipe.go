@@ -83,7 +83,7 @@ func (vm *viewModel) copilotControls(s project.CraftSession) []formRow {
 		}
 	}
 	var choices []formButton
-	for _, n := range []int{6, 12, 24, 48} {
+	for _, n := range []int{6, 12, 24, 48, 96} {
 		choices = append(choices, formButton{count(n), func() { v.steps = n; vm.redraw() }, v.steps == n})
 	}
 	return []formRow{heading("Recovery limit · actions"), buttons(choices...), hint("Longer searches can take more time. Keep locks, protected tiers and the remaining budget still apply."),

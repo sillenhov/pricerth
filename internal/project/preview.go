@@ -28,7 +28,7 @@ func (s CraftSession) Horizon() int {
 }
 
 func (s CraftSession) validateAdvice() error {
-	if !slices.Contains([]int{6, 12, 24, 48}, s.Horizon()) || !money(s.SellAt) {
+	if !slices.Contains([]int{6, 12, 24, 48, 96}, s.Horizon()) || !money(s.SellAt) {
 		return errors.New("invalid craft limits")
 	}
 	p := s.Recipe

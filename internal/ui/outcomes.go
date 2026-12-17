@@ -161,14 +161,7 @@ func (vm *viewModel) outcomeRows() ([]formRow, []formRow) {
 			})))
 		}
 		if example := x.Example; example != nil {
-			r = append(r, warning("Example only · costs and budget unchecked"), hint("1. "+example.First))
-			if example.If != "" && example.Then != "" {
-				condition := "If you roll " + example.If
-				if lost, ok := strings.CutPrefix(example.If, "Lose "); ok {
-					condition = "If you lose " + lost
-				}
-				r = append(r, hint(condition+" → "+example.Then))
-			}
+			r = append(r, exampleRows(example)...)
 			if x.Conditional {
 				r = append(r, hint("Assumes uniform integer rolls. Separate from the safe plan."))
 			}

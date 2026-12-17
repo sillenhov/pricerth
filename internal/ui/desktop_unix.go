@@ -233,6 +233,7 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 		o.hypr.title = o.title
 	}
 	d.links.join(o.vm, func() { o.window.Present() })
+	o.vm.retireCompanion = o.close
 	o.release = func() {
 		o.vm.leave()
 		cancel()

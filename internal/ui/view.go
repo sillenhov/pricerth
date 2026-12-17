@@ -147,6 +147,9 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	}
 	if o.vm.desk.open {
 		room = o.vm.desk.prefs.Width - 250
+		if o.vm.companionOpen() {
+			room = 245
+		}
 	}
 	stack := nw+fw+12 > room
 	box := gtk.NewBox(gtk.OrientationHorizontal, 12)

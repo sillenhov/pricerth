@@ -79,12 +79,19 @@ func (vm *viewModel) retryRows() []formRow {
 			v.steps = n
 		}
 		v.result, v.partial, v.checkpoint = nil, nil, ""
+		store := vm.sessions.store
+		persist := !d.noHistory && !d.hideHistory && store.Dir != ""
+		key := project.RecoveryKey(vm.leagueName(), vm.item, g, e)
 		vm.runJob("Comparing retries and temporary rolls…", func(ctx context.Context) (func(), error) {
 			outer := ctx
 			ctx, cancel := context.WithTimeout(ctx, 150*time.Second)
 			defer cancel()
 
-			if !resume {
+			var journal *craft.SearchJournal
+			if persist {
+				journal = store.SearchJournal(key, steps)
+			}
+			if !resume && (journal == nil || len(journal.Saved.Layers) == 0) {
 				for _, n := range []int{12, 24, 48} {
 					if n >= steps {
 						break
@@ -105,7 +112,7 @@ func (vm *viewModel) retryRows() []formRow {
 					})
 				}
 			}
-			plan, err := p.ExploreTrials(ctx, g, budget, steps)
+			plan, err := p.ContinueTrials(ctx, g, budget, steps, journal)
 			var partial *craft.RetryOption
 			if err == nil && len(g.Rules.Minimum) > 0 {
 				if est, e := p.EstimateRolls(ctx, g, budget, min(24, steps)); e == nil {
@@ -116,6 +123,9 @@ func (vm *viewModel) retryRows() []formRow {
 		})
 	}
 	rows = append(rows, buttons(button("Search recovery routes", func() { search(false) }), button("Resume checkpoint", func() { search(true) })))
+	if !d.noHistory && !d.hideHistory && vm.sessions.store.Dir != "" {
+		rows = append(rows, hint("Cancel during route evaluation to keep completed decisions. Search again at the same depth to resume. A new interruption replaces the previous save."))
+	}
 	if v.result == nil || v.generation != t.generation {
 		return rows
 	}
@@ -123,6 +133,9 @@ func (vm *viewModel) retryRows() []formRow {
 		return append(rows, warning("Costs changed. Search again to update the result."))
 	}
 	result := v.result
+	if result.Resumed > 0 {
+		rows = append(rows, hint("Resumed "+count(result.Resumed)+" completed layers after checking prices and actions."))
+	}
 	if result.Steps < 96 && d.job == "" {
 		rows = append(rows, buttons(button("Save checkpoint", func() {
 			key := project.RecoveryKey(vm.leagueName(), vm.item, t.goalsCopy(), v.cost)

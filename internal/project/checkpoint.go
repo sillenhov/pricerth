@@ -47,3 +47,27 @@ func (s Store) NextHorizon(key [32]byte) (int, error) {
 	}
 	return 0, errors.New("no further search horizon")
 }
+
+// This replaceable working file has no item text, names, quotes or trade IDs.
+type resumeFile struct {
+	Key    [32]byte
+	Steps  int
+	Work   craft.SearchWork
+	Digest [32]byte
+}
+
+func (s Store) SearchJournal(key [32]byte, steps int) *craft.SearchJournal {
+	if s.Dir == "" {
+		return nil
+	}
+	path := filepath.Join(s.Dir, "search-work.json")
+	j := &craft.SearchJournal{}
+	if data, err := readLimited(path, 13<<20); err == nil {
+		var d resumeFile
+		if strictJSON(data, &d) && d.Key == key && d.Steps == steps && d.Digest == checksum(d.Work) {
+			j.Saved = d.Work
+		}
+	}
+	j.Save = func(w craft.SearchWork) error { return saveLocal(path, resumeFile{key, steps, w, checksum(w)}) }
+	return j
+}

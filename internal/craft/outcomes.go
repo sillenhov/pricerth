@@ -465,6 +465,15 @@ func (p *TargetPlanner) Outcomes(ctx context.Context, req OutcomeRequest) (Outco
 	return out, nil
 }
 
+// PreviewActions is a separate, unpriced ordinary example, without
+// partial tiers, bench rolls or estimated mechanics.
+func (p *TargetPlanner) PreviewActions(ctx context.Context, g GoalSet) *OutcomeExample {
+	plan := OutcomePlan{Goals: g}
+	if p.outcomeExample(ctx, &plan) != nil {
+		return nil
+	}
+	return plan.Example
+}
 func (p *TargetPlanner) outcomeExample(ctx context.Context, plan *OutcomePlan) error {
 	result, err := p.explore(ctx, plan.Goals, 0, 8, retryMode{ignorePrices: true, fractional: plan.Conditional})
 	if err != nil {

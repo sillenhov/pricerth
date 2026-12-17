@@ -14,6 +14,7 @@ import (
 )
 
 type deskPrefs struct {
+	Companion     string
 	Queue, Quick  bool
 	Tags          [4]string
 	Dashboard     dashboardPrefs
@@ -156,6 +157,9 @@ func (vm *viewModel) changePage(name string) {
 	vm.redraw()
 }
 func (vm *viewModel) deskNav() []formRow {
+	if vm.companionOpen() {
+		return []formRow{buttons(button("Full workspace", func() { vm.changePage("Progress") }), button("Stop following", func() { vm.desk.prefs.Companion = ""; vm.desk.page = "Progress"; vm.saveDisplay() }))}
+	}
 	tabs := vm.workspaceTabs()
 	var rows []formRow
 	if vm.desk.items.preview {
@@ -220,6 +224,8 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Companion":
+		left = vm.companionRows()
 	case "Trends":
 		left, right = vm.trendRows()
 	case "Queue":
