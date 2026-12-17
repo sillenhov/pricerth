@@ -648,6 +648,10 @@ func (w *nativeWindow) solveGoals() {
 		case <-time.After(110 * time.Millisecond):
 		}
 		result, err := solveTargets(ctx, b, goals, keep, remove)
-		w.post(func() { s.finish(id, result, err) })
+		w.post(func() {
+			if ctx.Err() == nil {
+				w.vm.finishPlan(id, b, result, err)
+			}
+		})
 	}()
 }

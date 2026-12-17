@@ -84,7 +84,7 @@ func (o *overlay) solveGoals() {
 		go func() {
 			result, err := solveTargets(ctx, planner, goals, keep, remove)
 			glib.IdleAdd(func() {
-				if o.closed.Load() || ctx.Err() != nil || !s.finish(id, result, err) {
+				if o.closed.Load() || ctx.Err() != nil || !o.vm.finishPlan(id, planner, result, err) {
 					return
 				}
 				o.refreshTargets(false)

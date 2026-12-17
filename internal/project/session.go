@@ -22,6 +22,7 @@ const (
 type Store struct{ Dir string }
 
 type CraftSession struct {
+	Manual                         bool `json:",omitempty"`
 	ID, Name, League, Status, Next string
 	Start, Current                 *parser.Item
 	Goals                          craft.GoalSet

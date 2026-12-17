@@ -133,6 +133,11 @@ func (vm *viewModel) planSummary() string {
 	switch {
 	case !vm.canSpend():
 		return "Paused · review this item and your remaining budget"
+	case vm.guideActive():
+		if vm.sessions.guide.name == "" {
+			return "Copilot · pause spending"
+		}
+		return "Copilot · next action saved for this item"
 	case s.loading:
 		return "Loading available modifiers…"
 	case s.solving:
@@ -322,6 +327,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 			s.compareEstimates = r.Estimated
 			s.allowLoss = r.Loss > 0
 			s.chosenRoute = &r
+			vm.sessions.browse = vm.sessions.current != nil
 			vm.changePage("Plan")
 		})))
 	}

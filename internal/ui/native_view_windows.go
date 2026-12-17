@@ -803,7 +803,7 @@ func (c *canvas) tiers(m craft.TargetMod, selected int, added bool) {
 func (c *canvas) routes() {
 	w, vm := c.w, c.w.vm
 	c.form(vm.sessionRows())
-	if !vm.canSpend() {
+	if !vm.canSpend() || vm.guideActive() || vm.sessions.editing && vm.sessions.current != nil {
 		return
 	}
 	s := &vm.target

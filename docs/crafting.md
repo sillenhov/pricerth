@@ -346,3 +346,26 @@ set, the search rounds each action up to a multiple of 1/60 of that budget.
 Displayed costs use the quotes. A failed search does not prove that the
 craft is impossible. The offline JSON option `RetrySteps` accepts 1 through
 24 and adds a separate `Recovery` report. See [the tiara example](tiara.json).
+
+## Follow a tracked craft
+
+**Plan → Track this craft → Save and start** enables the copilot for this
+project. After each craft, check the same item, verify the highlighted
+changes and enter the actual cost. **Confirm step** records the spend and
+recalculates the next action. Use **Record miss** for an unchanged item.
+Use **Different item** if another copy was matched. A check by itself
+never records a transaction.
+
+The copilot compares complete priced ordinary routes against a fresh
+12-action recovery search. It selects the better completion chance on
+this item under the remaining budget. The maximum reserve is for the
+selected route, including the next step. Only the proposed first step is
+saved automatically. Lost locks, missing costs on a limited budget and
+outdated project data stop the recommendation. A removed stat stays
+excluded on future checks. Reported interactions and permanent bench
+starts remain separate.
+
+Choose **Other routes** to inspect the full planner or follow a branch.
+**Save next step** in that view selects manual tracking. Choose **Resume
+copilot** to turn automatic recommendations back on. **History** retains
+confirmed actions, changes and costs across checks.

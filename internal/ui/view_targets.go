@@ -399,7 +399,7 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	note := func(t string) { out.Append(wrapped(t, "target-caption")) }
 	heading := func(t string) { out.Append(wrapped(t, "target-head")) }
 	o.form(out, vm.sessionRows())
-	if !vm.canSpend() {
+	if !vm.canSpend() || vm.guideActive() || vm.sessions.editing && vm.sessions.current != nil {
 		return out
 	}
 	routes := s.routes()

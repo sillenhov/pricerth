@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -11,6 +12,9 @@ import (
 )
 
 type sessionState struct {
+	guide                                 *nextAction
+	browse, stale                         bool
+	attached                              craft.GoalSet
 	store                                 project.Store
 	list                                  []project.CraftSession
 	current                               *project.CraftSession
@@ -67,6 +71,7 @@ func (vm *viewModel) restoreSession() {
 func (vm *viewModel) attachSession(s project.CraftSession) {
 	d := &vm.sessions
 	d.current = &s
+	d.guide, d.browse, d.stale = nil, false, false
 	d.review = len(s.Changes(vm.item)) > 0
 	d.editing = false
 	d.problem = ""
@@ -77,6 +82,13 @@ func (vm *viewModel) attachSession(s project.CraftSession) {
 	}
 	d.budget = decimal(s.Budget)
 	vm.loadGoals(s.Goals)
+	// Once a removal succeeds, prevent a later roll from putting it back.
+	for _, id := range s.Goals.Remove {
+		if m := vm.target.mod(id); m.ID != "" && !m.Current && !slices.Contains(vm.target.rules.Avoid, id) {
+			vm.target.rules.Avoid = append(vm.target.rules.Avoid, id)
+		}
+	}
+	d.attached = vm.target.goalsCopy()
 }
 func (vm *viewModel) loadGoals(g craft.GoalSet) {
 	t := &vm.target
@@ -104,7 +116,7 @@ func (vm *viewModel) canSpend() bool {
 	if d.current == nil {
 		return true
 	}
-	if d.review {
+	if d.review || d.stale {
 		return false
 	}
 	for _, id := range d.current.Goals.Keep {
@@ -119,6 +131,10 @@ func (vm *viewModel) canSpend() bool {
 }
 func (vm *viewModel) sessionPlanner() TargetBackend {
 	if p := vm.plannerForItem(); p != nil {
+		if s := vm.sessions.current; s != nil && !s.Manual && reflect.DeepEqual(vm.target.goalsCopy(), vm.sessions.attached) {
+			spent, _ := s.Spent()
+			return &copilotBackend{TargetPlanner: p, goals: vm.target.goalsCopy(), revision: s.Revision, project: s.ID, budget: max(0, s.Budget-spent)}
+		}
 		if ruleCount(vm.target.rules) > 0 {
 			return rulesBackend{p, vm.target.goalsCopy()}
 		}
@@ -153,6 +169,9 @@ func (vm *viewModel) savePlan() {
 	if d.current != nil {
 		s = *d.current
 	}
+	if d.browse {
+		s.Manual = true
+	}
 	s.Goals = vm.target.goalsCopy()
 	if d.current != nil {
 		for _, id := range s.Goals.Keep {
@@ -182,6 +201,14 @@ func (vm *viewModel) savePlan() {
 			}
 		}
 	}
+	if !s.Manual {
+		if _, ok := vm.target.backend.(*craft.TargetPlanner); ok {
+			// A just-edited budget or goal can invalidate the displayed route.
+			// Let the copilot price the exact saved setup before proposing a step.
+			s.Next, s.NextKnown, s.NextCost = "", false, 0
+			notice = "Project saved. Confirm each roll on the next check."
+		}
+	}
 	if vm.storeSession(s) {
 		d.notice = notice
 		vm.solve()
@@ -208,8 +235,9 @@ func (vm *viewModel) confirmStep() {
 		vm.refresh()
 		return
 	}
+	action := d.action
 	if vm.storeSession(s) {
-		d.notice = "Step recorded. Review your remaining budget."
+		d.notice = "Confirmed · " + action
 		vm.solve()
 	}
 }
@@ -249,6 +277,10 @@ func (vm *viewModel) sessionRows() []formRow {
 		}
 		return rows
 	}
+	if d.stale {
+		return append(rows, warning("This project changed in another window. Recheck the item to reload it."))
+	}
+	rows = append(rows, vm.guideRows()...)
 	status := func(state string) func() {
 		return func() {
 			copy := *s
@@ -301,7 +333,13 @@ func (vm *viewModel) sessionRows() []formRow {
 		rows = append(rows, warning("Planning stopped. Check the remaining budget and any lost Keep locks."))
 	}
 	history := button("History", func() { d.history = !d.history; vm.refresh() })
-	if vm.canSpend() && !vm.target.result.Complete {
+	if vm.guideActive() {
+		if d.guide.name != "" {
+			rows = append(rows, buttons(button("Record miss", func() { d.editing = true; vm.refresh() }), history))
+		} else {
+			rows = append(rows, buttons(history))
+		}
+	} else if vm.canSpend() && !vm.target.result.Complete {
 		rows = append(rows, buttons(button("Save next step", vm.savePlan), button("Record miss", func() { d.editing = true; vm.refresh() }), history))
 	} else {
 		rows = append(rows, buttons(history))
@@ -332,7 +370,7 @@ func (vm *viewModel) sessionRows() []formRow {
 				break
 			}
 		}
-		rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Update budget", vm.savePlan)))
+		rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Update budget", func() { d.browse = false; vm.savePlan() })))
 	}
 	return append(rows, buttons(button("Pause", status(project.Paused)), button("Finish", status(project.Finished))))
 }
