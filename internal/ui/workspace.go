@@ -17,6 +17,8 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	library                                      candidateLibrary
+	reverse                                      reverseView
 	sim                                          sandboxView
 	market                                       marketView
 	flex                                         flexibleState
@@ -33,6 +35,7 @@ type workspace struct {
 }
 
 func (vm *viewModel) setupWorkspace(o Options) {
+	vm.lookup = o.Reprice
 	vm.valuer = o.Valuer
 	d := &vm.desk
 	d.prefs = deskPrefs{Width: 1120, Height: 780}
@@ -70,7 +73,7 @@ func (vm *viewModel) deskPages() []string {
 	}
 	pages = append(pages, "Evidence")
 	if vm.targets && vm.canCraft() {
-		pages = append(pages, "Potential", "Sandbox")
+		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
 	return append(pages, "Display")
 }
@@ -151,6 +154,8 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Recreate":
+		left, right = vm.reverseRows()
 	case "Sandbox":
 		left, right = vm.sandboxRows()
 	case "Evidence":

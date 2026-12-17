@@ -49,6 +49,7 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
+	lookup              func(context.Context, []price.FilterChoice) *price.Result
 	valuer              ValuerFunc
 	desk                workspace
 	redraw, openTargets func()

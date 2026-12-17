@@ -204,15 +204,20 @@ type Price struct {
 
 // ItemDetails is the subset of the fetched item that pricing uses.
 type ItemDetails struct {
-	Name       string         `json:"name"`
-	TypeLine   string         `json:"typeLine"`
-	BaseType   string         `json:"baseType"`
-	Rarity     string         `json:"rarity"`
-	ItemLevel  int            `json:"ilvl"`
-	Corrupted  bool           `json:"corrupted,omitempty"`
-	StackSize  int            `json:"stackSize,omitempty"`
-	Properties []ItemProperty `json:"properties,omitempty"`
-	Extended   ItemExtended   `json:"extended"`
+	Mirrored     bool           `json:"mirrored,omitempty"`
+	Duplicated   bool           `json:"duplicated,omitempty"`
+	Sanctified   bool           `json:"sanctified,omitempty"`
+	Unmodifiable bool           `json:"unmodifiable,omitempty"`
+	Unidentified bool           `json:"unidentified,omitempty"`
+	Name         string         `json:"name"`
+	TypeLine     string         `json:"typeLine"`
+	BaseType     string         `json:"baseType"`
+	Rarity       string         `json:"rarity"`
+	ItemLevel    int            `json:"ilvl"`
+	Corrupted    bool           `json:"corrupted,omitempty"`
+	StackSize    int            `json:"stackSize,omitempty"`
+	Properties   []ItemProperty `json:"properties,omitempty"`
+	Extended     ItemExtended   `json:"extended"`
 	// Sockets is one entry per socket ({"group":0,"type":"rune"}); only their number is used.
 	Sockets []json.RawMessage `json:"sockets,omitempty"`
 	// Mods holds every "*Mods" array of the item by its key

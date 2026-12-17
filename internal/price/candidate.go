@@ -1,0 +1,83 @@
+package price
+
+import (
+	"pricerth/internal/parser"
+	"pricerth/internal/trade"
+	"strconv"
+	"strings"
+)
+
+// CraftCopy is absent for cached summaries, merged rolls and uncertain
+// identities. The engine independently validates every starting affix.
+func (s *ItemSummary) CraftCopy() *parser.Item {
+	if s == nil {
+		return nil
+	}
+	return s.craftCopy
+}
+func listingCraftCopy(d trade.ItemDetails, s *ItemSummary, class string) *parser.Item {
+	if class == "" || d.ItemLevel <= 0 || s.BaseType == "" || d.Corrupted || d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable || d.Unidentified {
+		return nil
+	}
+	it := &parser.Item{Class: class, Rarity: parser.Rarity(d.Rarity), Name: s.Name, BaseType: s.BaseType, Quality: s.Quality, ItemLevel: d.ItemLevel, Advanced: true, RuneSockets: s.Sockets}
+	switch it.Rarity {
+	case parser.RarityNormal, parser.RarityRare, parser.RarityMagic:
+	default:
+		return nil
+	}
+	for key, list := range d.Mods {
+		if len(list) > 0 && !strings.Contains(" implicitMods explicitMods fracturedMods desecratedMods craftedMods runeMods enchantMods skillMods ", " "+key+" ") {
+			return nil
+		}
+	}
+	headers := map[trade.ModAffix]int{}
+	prefix, suffix := "", ""
+	for _, domain := range []string{"implicit", "explicit", "fractured", "desecrated", "crafted", "rune", "enchant", "skill"} {
+		for _, em := range d.Mods[domain+"Mods"] {
+			text := stripMarkup(em.Description)
+			if text == "" {
+				return nil
+			}
+			m := parser.Mod{Type: parser.ModType(domain), Text: text, Values: numbersIn(text), ItemClass: class}
+			if explicitGroup(domain) {
+				if len(em.Affixes) != 1 {
+					return nil
+				}
+				a := em.Affixes[0]
+				if len(a.Tier) < 2 || a.Name == "" {
+					return nil
+				}
+				tier, err := strconv.Atoi(a.Tier[1:])
+				if err != nil || tier < 1 {
+					return nil
+				}
+				m.Name, m.Tier = a.Name, tier
+				switch a.Tier[0] {
+				case 'P':
+					m.Affix = parser.AffixPrefix
+					prefix = a.Name + " "
+				case 'S':
+					m.Affix = parser.AffixSuffix
+					suffix = " " + a.Name
+				default:
+					return nil
+				}
+				if headers[a] == 0 {
+					headers[a] = len(headers) + 1
+				}
+				m.Header = headers[a]
+				if m.Type == parser.ModFractured {
+					it.FracturedItem = true
+				}
+			}
+			it.Mods = append(it.Mods, m)
+		}
+	}
+	if (it.Rarity == parser.RarityNormal) != (len(headers) == 0) {
+		return nil
+	}
+	if it.Rarity == parser.RarityMagic {
+		it.BaseType = prefix + it.BaseType + suffix
+	}
+	return it
+}

@@ -293,3 +293,26 @@ Marking an ordinary eligible modifier reserves the slot. Apply additional
 marks or simulate all replacements together. The simulated reforge uses
 estimated weights. Bloodmarks, upgrading marks and reported special-mod
 interactions are outside this model.
+
+## Recreate an item
+
+**F3 → Recreate** uses either the checked modifiers or your Plan goals.
+It requests each affix at that tier or better. Numeric minimums in Goals
+still apply. Exact random rolls, fracture status, special sources, sockets,
+quality and rune effects can differ. Keep becomes a tier requirement for
+another starting item. Remove becomes an exclusion. Original locks remain
+unchanged. Rolls on the new base that already satisfy requirements are
+locked during its search.
+
+Enter a clean base price, add advanced copies and prices, or use eligible
+offers from the check. **Search with current filters** runs the existing
+price search on demand and observes its cache and rate limits. Cached
+summaries or merged trade lines without an unambiguous affix mapping
+require an advanced item copy. Use a local text file for multiline input
+if your desktop paste drops line breaks.
+
+The comparison processes eight offers at a time plus the optional clean
+base. It counts the purchase against the budget applied in Compare. The
+first choice maximizes verified completion probability and breaks ties by
+the maximum first-attempt cost. **Save as paused project** keeps a plan
+for a future check of that starting item. Buying or crafting is manual.

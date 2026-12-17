@@ -290,6 +290,7 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 		}
 		s.OpenPrefixes, s.OpenSuffixes, s.SlotsKnown = max(maxP-usedP, 0), max(maxS-usedS, 0), true
 	}
+	s.craftCopy = listingCraftCopy(d, s, class)
 	markLines(s, class)
 	return s
 }
