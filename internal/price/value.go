@@ -198,11 +198,11 @@ func profileOf(s *ItemSummary, class string) profile {
 		}
 		units := defenceWeight(s, class)
 		for _, name := range defs {
-			p["def:"+name] = keyValue{Amount: propOf(s, name), Units: units / float64(len(defs)), Label: name}
+			p["def:"+name] = keyValue{Amount: propOf(s, name), Units: units * s.weight(name) / float64(len(defs)), Label: name}
 		}
 	}
 	if weapon {
-		kv := keyValue{Amount: propOf(s, PropTotalDPS), Units: DPSUnits, Label: PropTotalDPS, Fixed: true}
+		kv := keyValue{Amount: propOf(s, PropTotalDPS), Units: DPSUnits * s.weight(PropTotalDPS), Label: PropTotalDPS, Fixed: true}
 		if s.Rarity == string(parser.RarityUnique) {
 			kv.Units, kv.Fixed = UniqueDPSUnits, false
 		}
@@ -220,6 +220,14 @@ func profileOf(s *ItemSummary, class string) profile {
 		}
 		units := m.Role.Weight() * tierFactor(m.Tier)
 		parts := stats.PseudoContributions(m.Text, armour)
+		if len(s.weights) > 0 {
+			if w := s.weight(filterModID(m)); w != 1 {
+				// Compare an individually weighted fire resistance with fire
+				// resistance, even when the ordinary model pools all elements.
+				parts = nil
+				units *= w
+			}
+		}
 		flag := false
 		if len(parts) == 0 {
 			key := statKey(m.StatID)

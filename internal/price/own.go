@@ -14,12 +14,12 @@ import (
 // items, so keep the selected id on this check and never mutate the cache.
 // Only the trade search calls this, under the Revaluer lock during advice.
 func (r *runner) excludeListings(ls []listing) []listing {
-	if len(r.opts.ExcludeItems) == 0 && r.own == nil && (r.item == nil || r.item.Note == nil && !r.canInferListing()) {
+	if len(r.required) == 0 && len(r.opts.ExcludeItems) == 0 && r.own == nil && (r.item == nil || r.item.Note == nil && !r.canInferListing()) {
 		return ls
 	}
 	out := make([]listing, 0, len(ls))
 	for _, l := range ls {
-		if l.ID != "" && slices.Contains(r.opts.ExcludeItems, l.ID) {
+		if !r.accepts(l.Item) || l.ID != "" && slices.Contains(r.opts.ExcludeItems, l.ID) {
 			continue
 		}
 		if r.own == nil && r.matchesCheckedItem(l) {

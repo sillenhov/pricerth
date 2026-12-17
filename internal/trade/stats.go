@@ -40,6 +40,7 @@ const (
 // statOptions are what differs between the exact search, the totals search
 // and a unique's key-mod search.
 type statOptions struct {
+	tuning   SearchTuning
 	factor   float64         // share of each rolled value a listing must have
 	rules    *modvalue.Rules // key / trash mod rules; nil = modvalue.Default()
 	keysOnly bool            // search key mods only (uniques are found by name)
@@ -132,6 +133,8 @@ func DeadCrit(props map[string]float64) bool {
 }
 
 type statCandidate struct {
+	required bool    // user lock: keep the full roll, even on loose searches
+	boost    float64 // relative change to search priority
 	id       string
 	value    float64
 	key      bool     // key mod: always required, strict factor
@@ -195,6 +198,9 @@ func tierRank(t int) int {
 // fallback ladder (spec 7.3): role (valuable, normal, minor), then tier (best
 // first, unknown last), then item order. Fractured mods get no boost.
 func (a *statCandidate) before(b *statCandidate) bool {
+	if a.boost != b.boost {
+		return a.boost > b.boost
+	}
 	if ra, rb := a.role(), b.role(); ra != rb {
 		return ra < rb
 	}
@@ -325,6 +331,22 @@ func withoutTrash(item *parser.Item, rules *modvalue.Rules) *parser.Item {
 	return &cp
 }
 
+// FilterStatID groups a searched stat with its crafted, desecrated
+// and fractured forms. Implicits and runes cannot satisfy an affix lock.
+func FilterStatID(domain, id string) string {
+	d := parser.ModType(domain)
+	if !searchedModTypes[d] || id == "" {
+		return ""
+	}
+	if otherSourceTypes[d] {
+		d = parser.ModExplicit
+	}
+	if _, suffix, ok := strings.Cut(id, "."); ok {
+		id = suffix
+	}
+	return string(d) + "." + id
+}
+
 // otherSourceTypes are the mod types whose stat is searched by its explicit
 // twin when the stat list has one: the buyer wants the stat, not its source.
 var otherSourceTypes = map[parser.ModType]bool{parser.ModFractured: true, parser.ModDesecrated: true, parser.ModCrafted: true}
@@ -402,25 +424,34 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 		if DeadCrit(item.Properties) && IsLocalCritText(m.Text) {
 			role = modvalue.Trash // multiplies a Critical Hit Chance of 0 (A6)
 		}
-		if role == modvalue.Trash {
+		var match stats.Match
+		var ok bool
+		var pref StatPreference
+		if len(opt.tuning.Stats) != 0 && matcher != nil {
+			match, ok = matcher.Match(m)
+			if ok {
+				pref = opt.tuning.Stats[FilterStatID(string(m.Type), match.ID)]
+			}
+		}
+		if role == modvalue.Trash && !pref.Required {
 			sum.Skipped = append(sum.Skipped, m.Text)
 			sum.Trash = append(sum.Trash, m.Text)
 			continue
 		}
-		isKey := role == modvalue.Key
+		isKey := role == modvalue.Key || pref.Required
 		if opt.keysOnly && !isKey {
 			continue
 		}
 		valuable, minor := role == modvalue.Valuable, role == modvalue.Minor
 		eff := effectiveTier(m.Tier, valuable)
-		var match stats.Match
-		ok := false
 		feeds := stats.PseudoParts(item.Class, m)
-		if len(feeds) > 0 && opt.perStat && matcher != nil {
+		if !ok && matcher != nil && (len(feeds) == 0 || opt.perStat) {
 			match, ok = matcher.Match(m)
-			ok = ok && match.ID != "" && match.Value > 0
 		}
-		if len(feeds) > 0 && !ok {
+		// Keep an edited resistance (or attribute) distinct from its
+		// pseudo total so a different element cannot stand in for it.
+		individual := pref.Required || pref.Weight > 0
+		if len(feeds) > 0 && !individual && !(opt.perStat && ok && match.ID != "" && match.Value > 0) {
 			// A pseudo total replaces its parts, whatever their source (stat
 			// for stat: only the parts that cannot be searched by themselves).
 			for _, id := range feeds {
@@ -441,9 +472,6 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 			}
 			continue
 		}
-		if len(feeds) == 0 && matcher != nil {
-			match, ok = matcher.Match(m)
-		}
 		if !ok || match.ID == "" {
 			unmatched = append(unmatched, m)
 			if isKey {
@@ -451,15 +479,15 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 			}
 			continue
 		}
-		if totals.defence && isLocalDefence(match) {
+		if !pref.Required && totals.defence && isLocalDefence(match) {
 			sum.Defence = append(sum.Defence, m.Text)
 			continue
 		}
-		if totals.damage && isLocalDamage(match) {
+		if !pref.Required && totals.damage && isLocalDamage(match) {
 			sum.Damage = append(sum.Damage, m.Text)
 			continue
 		}
-		if eff >= WeakTier && !isKey {
+		if eff >= WeakTier && !isKey && pref.Weight <= 1 {
 			sum.Skipped = append(sum.Skipped, m.Text)
 			continue
 		}
@@ -470,12 +498,18 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 				}
 			}
 		}
+		units, boost := modUnits(role, m.Tier), 0.0
+		if pref.Weight > 0 {
+			units *= pref.Weight
+			boost = pref.Weight - 1
+		}
 		key := candidateKey(match)
 		if c := byID[key]; c != nil {
 			// The same stat from two mods (e.g. a hybrid and a flat prefix):
 			// trade sums them, so do we.
 			c.value += match.Value
-			c.units += modUnits(role, m.Tier)
+			c.units += units
+			c.required = c.required || pref.Required
 			c.key = c.key || isKey
 			c.valuable = c.valuable || valuable
 			c.minor = c.minor && minor
@@ -484,8 +518,8 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 			c.texts = append(c.texts, m.Text)
 			continue
 		}
-		c := &statCandidate{id: match.ID, value: match.Value, option: valueOption(match), key: isKey,
-			valuable: valuable, minor: minor, texts: []string{m.Text}, text: match.Text, order: i, units: modUnits(role, m.Tier),
+		c := &statCandidate{required: pref.Required, boost: boost, id: match.ID, value: match.Value, option: valueOption(match), key: isKey,
+			valuable: valuable, minor: minor, texts: []string{m.Text}, text: match.Text, order: i, units: units,
 			fractured: m.Type == parser.ModFractured}
 		c.betterTier(m.Tier, eff)
 		byID[key] = c
@@ -566,6 +600,10 @@ func (c *statCandidate) filter(factor float64) StatFilter {
 	switch {
 	case c.option != 0:
 		f.Value = &StatValue{Option: c.option}
+	case c.required && c.value > 0:
+		f.Value = &StatValue{Min: F(c.value)}
+	case c.required && c.value < 0:
+		f.Value = &StatValue{Max: F(c.value)}
 	case c.value > 0:
 		f.Value = &StatValue{Min: F(statBound(c.value, factor))}
 	case c.value < 0:

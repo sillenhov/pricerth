@@ -155,8 +155,13 @@ func NewRevaluer(ctx context.Context, res *Result, opts Options, deps Deps) (*Re
 			r.matcher = idx
 		}
 	}
-	r.plan = trade.BuildQueryWith(item, r.matcher, r.game, r.rules)
 	r.mine = mineSummaryWith(item, r.matcher, r.rules)
+	r.opts.Filters = res.filterChoices
+	tuning, problem := r.tune(res.Filters)
+	if problem != "" {
+		return nil, errors.New(problem)
+	}
+	r.plan = trade.BuildQueryAdjusted(item, r.matcher, r.game, r.rules, tuning)
 	r.own = res.OwnListing
 	r.connect(deps)
 	v := &Revaluer{r: r, item: item, class: item.Class, mine: r.mine, pm: profileOf(r.mine, item.Class), pool: slices.Clone(res.Compared),
@@ -182,7 +187,7 @@ func (v *Revaluer) profileOf(l Listing) profile {
 	if l.Item == nil {
 		return nil
 	}
-	return profileOf(l.Item, v.class)
+	return listingProfile(v.mine, l.Item, v.class)
 }
 
 // lookupOf is the game lookup of deps: GameLookup, else Game.
@@ -306,7 +311,7 @@ func (v *Revaluer) unitsOver(it *parser.Item) float64 {
 // for other items).
 func (v *Revaluer) unitsOf(h *ItemSummary) (du, dps float64) {
 	h.OpenSlotValue = 0
-	ph := profileOf(h, v.class)
+	ph := listingProfile(v.mine, h, v.class)
 	c := compareWith(v.class, v.mine, h, v.pm, ph)
 	du = c.Surplus - c.Deficit
 	if defenceWeight(v.mine, v.class) > DefenceUnits {

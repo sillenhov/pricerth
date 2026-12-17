@@ -90,6 +90,37 @@ func BuildQuery(item *parser.Item, matcher stats.Matcher, game GameData) *Plan {
 // BuildQueryWith is BuildQuery with explicit key / trash mod rules (nil =
 // modvalue.Default()).
 func BuildQueryWith(item *parser.Item, matcher stats.Matcher, game GameData, rules *modvalue.Rules) *Plan {
+	return BuildQueryAdjusted(item, matcher, game, rules, SearchTuning{})
+}
+
+// SearchTuning is scoped to one gear check. Stat preferences are keyed
+// by FilterStatID and equipment minima by property name. The caller
+// validates them against the checked item.
+type SearchTuning struct {
+	KeepBase     bool
+	Stats        map[string]StatPreference
+	EquipmentMin map[string]float64
+}
+
+type StatPreference struct {
+	Required bool
+	Weight   float64
+}
+
+func (t SearchTuning) applyMinima(q *Query) {
+	for _, d := range defenceProperties {
+		if v := t.EquipmentMin[d.property]; v > 0 {
+			q.SetFilter(GroupEquipment, d.filter, RangeFilter(F(v), nil))
+		}
+	}
+	if v := t.EquipmentMin["Total DPS"]; v > 0 {
+		q.SetFilter(GroupEquipment, "dps", RangeFilter(F(v), nil))
+	}
+}
+
+// BuildQueryAdjusted applies the same per-item requirements to the exact
+// and broader gear searches, including the last loose fallback.
+func BuildQueryAdjusted(item *parser.Item, matcher stats.Matcher, game GameData, rules *modvalue.Rules, tuning SearchTuning) *Plan {
 	if item == nil {
 		return nil
 	}
@@ -138,6 +169,7 @@ func BuildQueryWith(item *parser.Item, matcher stats.Matcher, game GameData, rul
 	default:
 		exact, totals := exactStats, strictStats
 		exact.rules, totals.rules = rules, rules
+		exact.tuning, totals.tuning = tuning, tuning
 		_, p.Unmatched, p.Mods = gearQuery(q, item, matcher, game, exact)
 		for _, t := range p.Mods.KeyUnmatched {
 			p.Warnings = append(p.Warnings, fmt.Sprintf("could not require %q in the search", t))
@@ -146,6 +178,10 @@ func BuildQueryWith(item *parser.Item, matcher stats.Matcher, game GameData, rul
 			t := newSearchRequest()
 			sel, _, _ := gearQuery(&t.Query, item, matcher, game, totals)
 			p.Ladder = newLadder(t, item, sel)
+			p.Ladder.tuning = tuning
+			if tuning.KeepBase {
+				p.Ladder.base.Type = q.Type
+			}
 		}
 	}
 	return p
@@ -317,6 +353,7 @@ func gearQuery(q *Query, item *parser.Item, matcher stats.Matcher, game GameData
 			}
 			totals.damage = dpsFilters(q, item, WeaponDPSFactor, opt.factor)
 		}
+		opt.tuning.applyMinima(q)
 		sel, unmatched, sum = selectStats(item, matcher, opt, totals)
 		q.Stats = statGroupsOf(sel.keys, sel.and, opt.factor)
 	}

@@ -4,6 +4,39 @@ The rules behind the number, in full. The short version is in the
 [README](../README.md#how-the-price-is-found); the reasons and the measurements behind each
 rule are in the design notes under `docs/superpowers/specs/`.
 
+## Adjust the search for one item
+
+Press **F** or click **Filters** after checking identified Magic or Rare gear.
+The available rows depend on the item's properties and the modifiers the trade
+stat index recognizes. Changes stay in this popup. **Apply & reprice** runs the
+check again. **Reset to defaults** cancels a pending check and restores the
+initial result from memory. Custom searches leave the usual price history alone.
+
+- **Weight** changes how much a difference in a stat moves the comparison.
+  Use **−** and **+** to choose 0.5× to 3×. At 1× the stat has its usual
+  importance. At 2× the same shortfall contributes twice the deficit. The
+  final price still depends on the listings. Higher weights also give the
+  search more reason to keep a modifier as it widens.
+- **Require** sets a minimum equal to the roll shown. It works independently
+  of the weight. You can require a stat at 1× or give it 2× without locking
+  it. A required +37% Lightning Resistance needs at least 37% from that
+  specific affix stat. Cold Resistance, an implicit or a rune cannot replace
+  it. Matching explicit, fractured, crafted and desecrated contributions
+  are added together. For a damage range the trade stat compares its
+  average. A flag must be present. A reduction must be at least as large.
+- **Lock only** appears on rows without a separate weight. To prioritize
+  a local defence or damage modifier, adjust the defence or total DPS it
+  contributes to. You can still require the local modifier itself. The base
+  row keeps the exact base through broader searches when the base is known.
+
+For example, on Bramble Cloak, weight **Energy Shield** at 2× and require
+**Evasion Rating · 1439** to compare only with chests reaching that evasion
+threshold. Require both to insist on both ratings. The quality convention
+below still applies. If these conditions leave no usable listings, edit or
+reset them. The search keeps every lock even on its broadest attempt and
+checks the fetched items before counting them. Reopening Crafts uses the
+updated comparisons. Plan keeps its own goals and tier selections.
+
 ## What the search asks for
 
 Item searches look only at **instant-buyout** listings: the

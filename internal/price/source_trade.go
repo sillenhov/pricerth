@@ -134,8 +134,9 @@ func (r *runner) fromPool(ctx context.Context, o *outcome, pool []Listing) bool 
 		if l.Item == nil {
 			continue
 		}
-		c := compareIn(class, r.mine, l.Item)
-		l.Cmp, l.Standing, l.Gap = &c, standingOf(c), gapOf(mine, profileOf(l.Item, class), c)
+		theirs := listingProfile(r.mine, l.Item, class)
+		c := compareWith(class, r.mine, l.Item, mine, theirs)
+		l.Cmp, l.Standing, l.Gap = &c, standingOf(c), gapOf(mine, theirs, c)
 		compared = true
 	}
 	if !compared {

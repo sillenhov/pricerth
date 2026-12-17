@@ -279,6 +279,7 @@ type ItemSummary struct {
 	// OpenSlotValue is the configured worth of an open slot (the user's item
 	// only; 0 = modvalue.DefaultOpenSlotValue); Compare uses it.
 	OpenSlotValue float64
+	weights       map[string]float64 // value multipliers for the checked item only
 }
 
 // Derived weapon properties (computed the same way for both items).
@@ -441,13 +442,16 @@ const (
 
 // Result is the final, combined answer.
 type Result struct {
-	History     *PriceHistory  // previous estimates for this item and league
-	Suggestions *ListingPrices // suggested asking prices when supported
-	Item        *parser.Item
-	Headline    Amount     // the single number to show big
-	Low, High   Amount     // range for the headline
-	Confidence  Confidence //
-	Listings    int        // listings backing the headline after outlier removal (0 if the source has no count)
+	filterChoices []FilterChoice // retained so the craft advisor compares the same market
+	Filters       []FilterRow    `json:"-"` // controls for a new check of this item
+	FilterError   string         `json:"-"` // requested options could not be applied
+	History       *PriceHistory  // previous estimates for this item and league
+	Suggestions   *ListingPrices // suggested asking prices when supported
+	Item          *parser.Item
+	Headline      Amount     // the single number to show big
+	Low, High     Amount     // range for the headline
+	Confidence    Confidence //
+	Listings      int        // listings backing the headline after outlier removal (0 if the source has no count)
 	// HeadlineSource is the Source* constant the headline came from ("" when
 	// nothing priced the item). The overlay shows "via <source>" instead of a
 	// listing count when Listings is 0.
@@ -512,6 +516,7 @@ type Driver struct {
 
 // Options configures Run.
 type Options struct {
+	Filters       []FilterChoice // stat preferences for this check only
 	RecordHistory bool
 	League        string        // trade league id
 	PreferUnit    Unit          // "" = auto (exalted below 1 divine, divine above)

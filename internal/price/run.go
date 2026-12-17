@@ -54,17 +54,18 @@ type outcome struct {
 }
 
 type runner struct {
-	item   *parser.Item
-	opts   Options
-	prefer Unit
-	league string
-	game   GameLookup
-	plan   *trade.Plan
-	client *trade.Client
-	ninja  *sources.Ninja
-	scout  *sources.Scout
-	cache  *resultCache
-	rates  *rateResolver
+	required []FilterRow
+	item     *parser.Item
+	opts     Options
+	prefer   Unit
+	league   string
+	game     GameLookup
+	plan     *trade.Plan
+	client   *trade.Client
+	ninja    *sources.Ninja
+	scout    *sources.Scout
+	cache    *resultCache
+	rates    *rateResolver
 	// matcher maps mods to trade stats for the item summaries; may be nil.
 	matcher stats.Matcher
 	rules   *modvalue.Rules // key / trash mod rules; nil = defaults
@@ -127,7 +128,7 @@ func needsStats(item *parser.Item) bool {
 }
 
 func run(ctx context.Context, item *parser.Item, opts Options, deps Deps, updates chan<- Update) *Result {
-	res := &Result{Item: item}
+	res := &Result{Item: item, filterChoices: slices.Clone(opts.Filters)}
 	// Until here Warnings collects the diagnostics; the cautions come first.
 	defer func() {
 		res.Diagnostics = res.Warnings
@@ -184,16 +185,28 @@ func run(ctx context.Context, item *parser.Item, opts Options, deps Deps, update
 		}
 	}
 	r.matcher, r.rules = matcher, deps.Mods
-	r.plan = trade.BuildQueryWith(item, matcher, lookup, deps.Mods)
-	r.extraSocket = r.plan.Kind == trade.KindSearch && trade.ExtraSockets(item.Class, item.RuneSockets) > 0
-	res.Warnings = append(res.Warnings, r.plan.Warnings...)
 	// Only an item searched by its stats is compared with the listings stat by stat (estimator
 	// spec section 8); any other (a waystone, a gem) is priced from the asks (section 5), its
 	// listings plain.
-	if r.plan.Kind != trade.KindExchange && needsStats(item) {
+	if needsStats(item) {
 		res.Mine = mineSummaryWith(item, matcher, deps.Mods)
 		r.mine = res.Mine
+		res.Filters = filtersFor(item, r.mine)
 	}
+	tuning, problem := r.tune(res.Filters)
+	if problem != "" {
+		res.FilterError = problem
+		res.Warnings = append(res.Warnings, problem)
+		return res
+	}
+	r.plan = trade.BuildQueryAdjusted(item, matcher, lookup, deps.Mods, tuning)
+	if len(opts.Filters) > 0 && len(r.plan.Mods.Required) > trade.MaxStatFilters {
+		res.FilterError = "Too many required stats. Release a requirement and try again."
+		res.Warnings = append(res.Warnings, res.FilterError)
+		return res
+	}
+	r.extraSocket = r.plan.Kind == trade.KindSearch && trade.ExtraSockets(item.Class, item.RuneSockets) > 0
+	res.Warnings = append(res.Warnings, r.plan.Warnings...)
 	// Without stat data every mod is unmatched; the warning about the failed
 	// load (above, or the caller's when it passes an empty index) says so once.
 	if !noStatData(matcher) {
@@ -212,7 +225,7 @@ func run(ctx context.Context, item *parser.Item, opts Options, deps Deps, update
 	outs := r.runSources(ctx, updates)
 	r.combine(res, outs)
 	res.Suggestions = listingPrices(res)
-	if opts.RecordHistory && len(opts.ExcludeItems) == 0 && ctx.Err() == nil {
+	if opts.RecordHistory && len(opts.Filters) == 0 && len(opts.ExcludeItems) == 0 && ctx.Err() == nil {
 		if err := recordHistory(res, deps.CacheDir, r.now()); err != nil {
 			res.Warnings = append(res.Warnings, "Local price history is unavailable.")
 		}

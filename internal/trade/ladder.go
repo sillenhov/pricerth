@@ -85,11 +85,12 @@ type FallbackSearch struct {
 // filters always ask for StatMinFactor. fractured_item is per search: only while it keeps a key
 // or stat a fractured modifier feeds (spec section 2). A nil *Ladder describes no search.
 type Ladder struct {
-	item  *parser.Item
-	base  Query            // the totals query without base type, item level and stats
-	keys  []*statCandidate // K
-	stats []*statCandidate // the other stats, priority order
-	local localTotals      // the equipment totals of the searches
+	tuning SearchTuning
+	item   *parser.Item
+	base   Query            // the totals query without base type, item level and stats
+	keys   []*statCandidate // K
+	stats  []*statCandidate // the other stats, priority order
+	local  localTotals      // the equipment totals of the searches
 	// fracturable: a fractured magic or rare item (fractured_item per search)
 	fracturable bool
 }
@@ -215,6 +216,7 @@ func (l *Ladder) search(kind FallbackKind, kept []*statCandidate, factor, dpsFac
 	if l.local.damage {
 		dpsFilters(&req.Query, l.item, dpsFactor, factor)
 	}
+	l.tuning.applyMinima(&req.Query)
 	if !hasValueFilters(&req.Query) {
 		return nil
 	}

@@ -27,7 +27,17 @@ func compareIn(class string, mine, theirs *ItemSummary) Comparison {
 	if mine == nil || theirs == nil {
 		return Comparison{}
 	}
-	return compareWith(class, mine, theirs, profileOf(mine, class), profileOf(theirs, class))
+	return compareWith(class, mine, theirs, profileOf(mine, class), listingProfile(mine, theirs, class))
+}
+
+// Apply the same grouping to each side without changing a cached listing.
+func listingProfile(mine, theirs *ItemSummary, class string) profile {
+	if len(mine.weights) == 0 {
+		return profileOf(theirs, class)
+	}
+	other := *theirs
+	other.weights = mine.weights
+	return profileOf(&other, class)
 }
 
 // compareWith is compareIn with the value profiles of both items (profileOf
