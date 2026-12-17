@@ -10,11 +10,13 @@ import (
 	"pricerth/config"
 	"pricerth/internal/price"
 	"pricerth/internal/project"
+	"pricerth/internal/watch"
 )
 
 type trendView struct {
 	selected, tab, filter, query, problem string
 	days, limit, retention                int
+	searchEnabled                         bool
 	loaded, off                           bool
 	current                               *price.Result
 	items                                 []project.WorkItem
@@ -41,6 +43,7 @@ func (vm *viewModel) readTrends() {
 		return
 	}
 	t.off = !config.Enabled(cfg.History)
+	t.searchEnabled = config.Enabled(cfg.SearchHistory)
 	if t.off || vm.desk.noHistory {
 		return
 	}
@@ -153,7 +156,7 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 	}
 	right = append(right, buttons(periods...))
 	var modes []formButton
-	for _, tab := range []string{"Estimate", "Search asks", "My sales"} {
+	for _, tab := range []string{"Estimate", "Search asks", "Same base", "My sales"} {
 		modes = append(modes, formButton{tab, func() { t.tab = tab; refresh() }, t.tab == tab})
 	}
 	right = append(right, buttons(modes...))
@@ -162,6 +165,8 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 	case "Search asks":
 		points = t.data.Asks
 		right = append(right, hint("Median asking price for the same trade query. One ask per seller, at least two sellers. Reusing the same cached response adds no point."))
+	case "Same base":
+		return left, append(right, peerRows(t.data)...)
 	case "My sales":
 		points = t.sales
 		right = append(right, hint("Confirmed sales for this league, base, rarity and corruption state. The rolls can differ. These records are managed in Projects."))
@@ -169,10 +174,32 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 		right = append(right, hint("Your estimate for this item and league, sampled at most once an hour. Bounds and uncertain checks with cautions are excluded."))
 	}
 	right = append(right, trendSummary(points)...)
+	if t.tab == "Estimate" {
+		right = append(right, movementRows(t.data)...)
+	}
+	if t.tab == "Search asks" && t.searchEnabled && t.data.Query != "" {
+		base := t.data.SearchReference()
+		if base.Count >= 3 {
+			right = append(right, heading("Watch this search"), fact("Median · "+plural(base.Count, "hourly sample", "hourly samples"), sessionAmount(base.Median)), hint("Add an alert when the median falls below the selected price. Refreshes on matching checks only."))
+			var drop []formButton
+			for _, pct := range []int{10, 20, 30} {
+				target := base.Median * float64(100-pct) / 100
+				drop = append(drop, button(count(pct)+"% · "+sessionAmount(target), func() {
+					vm.addWatch(project.WatchRule{League: t.current.League, Quantity: 1, Name: "Median · " + t.current.Item.DisplayName(), SearchKey: t.data.Query, DropFrom: base.Median, Target: target}, watch.Quote{})
+				}))
+			}
+			right = append(right, buttons(drop...))
+		} else {
+			right = append(right, hint("A drop alert needs three quotes at least an hour apart."))
+		}
+	}
 	if len(points) > 0 {
 		right = append(right, heading("Newest first · local time"))
 		for _, p := range points[:min(t.limit, len(points))] {
 			label := p.At.Format("2 Jan 2006 · 15:04")
+			if p.Confidence != "" {
+				label += " · " + string(p.Confidence) + " confidence"
+			}
 			if p.Sellers > 0 {
 				label += " · " + plural(p.Sellers, "seller", "sellers")
 			}
@@ -193,12 +220,7 @@ func trendSummary(points []price.TrendPoint) []formRow {
 	if len(points) == 1 {
 		return []formRow{fact("Only sample", sessionAmount(last.Divine)), hint("One sample cannot establish a trend.")}
 	}
-	prices := make([]float64, len(points))
-	for i, p := range points {
-		prices[i] = p.Divine
-	}
-	slices.Sort(prices)
-	med := (prices[len(prices)/2] + prices[(len(prices)-1)/2]) / 2
+	d := price.Describe(points)
 	summary := "Unchanged"
 	if last.Divine != first.Divine {
 		dir := "Up"
@@ -212,9 +234,62 @@ func trendSummary(points []price.TrendPoint) []formRow {
 		}
 		summary = dir + " " + amount + "%"
 	}
-	return []formRow{
+	rows := []formRow{
 		callout(summary + " · " + sessionAmount(first.Divine) + " → " + sessionAmount(last.Divine)),
 		fact("Observation span · "+plural(len(points), "sample", "samples"), ageShort(last.At.Sub(first.At))),
-		fact("Median", sessionAmount(med)), fact("Lowest → highest", sessionAmount(prices[0])+" → "+sessionAmount(prices[len(prices)-1])),
+		fact("Median", sessionAmount(d.Median)), fact("Middle 50%", sessionAmount(d.Low)+" – "+sessionAmount(d.High)),
 	}
+	if len(points) >= 3 {
+		rows = append(rows, fact("Typical move per check", fmt.Sprintf("%.1f%%", d.TypicalMove)))
+	}
+	return rows
+}
+
+func peerRows(t price.Trends) []formRow {
+	if t.Filtered {
+		return []formRow{hint("Reset filters to compare standard estimates on this base.")}
+	}
+	d := price.Describe(t.Peers)
+	rows := []formRow{heading("Other items you checked"), hint("Same league, base, rarity, sockets, level band and crafting state. Each other item contributes one medium or high confidence estimate. Rolls can differ.")}
+	if d.Count < 3 {
+		return append(rows, hint("Need three other items for a comparison. Found "+count(d.Count)+"."))
+	}
+	rows = append(rows, fact("Other items", count(d.Count)), fact("Median", sessionAmount(d.Median)), fact("Middle 50%", sessionAmount(d.Low)+" – "+sessionAmount(d.High)))
+	if len(t.Estimates) > 0 {
+		v := t.Estimates[0].Divine
+		rows = append(rows, fact("This item", sessionAmount(v)), fact("Difference from median", fmt.Sprintf("%+.1f%%", 100*(v/d.Median-1))), hint("This is a comparison of your checks. It does not change the estimate."))
+	}
+	return rows
+}
+
+func movementRows(t price.Trends) []formRow {
+	if len(t.Estimates) < 2 {
+		return nil
+	}
+	before, now := t.Estimates[len(t.Estimates)-1], t.Estimates[0]
+	rows := []formRow{heading("What changed?")}
+	if before.Confidence != "" && now.Confidence != "" {
+		rows = append(rows, fact("Confidence", string(before.Confidence)+" → "+string(now.Confidence)))
+		if before.Support > 0 || now.Support > 0 {
+			rows = append(rows, fact("Close sellers", count(before.Support)+" → "+count(now.Support)))
+		}
+		if now.Confidence == price.ConfidenceLow {
+			rows = append(rows, warning("Few similar offers. One seller can move this price."))
+		}
+	}
+	if a, b, ok := t.PairedAsks(); ok {
+		rows = append(rows, fact("Matching asks", sessionAmount(a.Divine)+" → "+sessionAmount(b.Divine)), fact("Independent sellers", count(a.Sellers)+" → "+count(b.Sellers)))
+		item, market := now.Divine/before.Divine-1, b.Divine/a.Divine-1
+		switch {
+		case math.Abs(item-market) < .05:
+			rows = append(rows, hint("The estimate moved within five percentage points of the same search’s median."))
+		case item*market < 0:
+			rows = append(rows, hint("The estimate and asking prices moved in opposite directions. Check the mix of comparable rolls in Evidence."))
+		default:
+			rows = append(rows, hint("The estimate moved differently from the matching asks. Changes in rolls, weights or seller mix may affect the comparison."))
+		}
+	} else {
+		rows = append(rows, hint("No matching search at both endpoints. The reason for this change is uncertain."))
+	}
+	return rows
 }

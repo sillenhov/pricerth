@@ -62,6 +62,15 @@ func (rule OfferRule) LowestEligible(r *Result, eligible func(*ItemSummary) bool
 		return 0
 	}
 	var best float64
+	rule.each(r, eligible, func(l Listing) {
+		if best == 0 || l.Divine < best {
+			best = l.Divine
+		}
+	})
+	return best
+}
+
+func (rule OfferRule) each(r *Result, eligible func(*ItemSummary) bool, accept func(Listing)) {
 	for _, l := range r.MarketListings() {
 		if r.IsOwn(l) || l.fresh || !validPrice(l.Divine) || l.Status == ListingBait || l.Status == ListingDuplicate || l.Status == ListingUnpriced || l.Status == ListingNotCompared {
 			continue
@@ -69,9 +78,43 @@ func (rule OfferRule) LowestEligible(r *Result, eligible func(*ItemSummary) bool
 		if own := r.OwnListing; own != nil && own.Seller != "" && strings.EqualFold(l.Seller, own.Seller) {
 			continue
 		}
-		if (best == 0 || l.Divine < best) && rule.Matches(r.Item.Class, l.Item) && (eligible == nil || eligible(l.Item)) {
-			best = l.Divine
+		if rule.Matches(r.Item.Class, l.Item) && (eligible == nil || eligible(l.Item)) {
+			accept(l)
 		}
 	}
-	return best
+}
+
+// Deal compares the least expensive qualifying offer to the other
+// independent sellers. Wide spreads and ties at the bottom are weak
+// evidence of a uniquely cheap listing.
+func (rule OfferRule) Deal(r *Result, eligible func(*ItemSummary) bool) (lowest, reference float64) {
+	if r == nil || r.Item == nil || r.FilterError != "" {
+		return
+	}
+	bySeller := map[string]float64{}
+	rule.each(r, eligible, func(l Listing) {
+		s := strings.ToLower(strings.TrimSpace(l.Seller))
+		if s == "" || l.Status == ListingIncomparable || l.Cmp != nil && l.Cmp.Incomparable {
+			return
+		}
+		if x := bySeller[s]; x == 0 || l.Divine < x {
+			bySeller[s] = l.Divine
+		}
+	})
+	if len(bySeller) < 4 {
+		return
+	}
+	var asks []float64
+	for _, a := range bySeller {
+		asks = append(asks, a)
+	}
+	slices.Sort(asks)
+	others := asks[1:]
+	if quantile(others, .75) > 2*quantile(others, .25) {
+		return
+	}
+	if asks[0] == asks[1] {
+		return asks[0], asks[0]
+	}
+	return asks[0], median(others)
 }

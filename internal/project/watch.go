@@ -2,6 +2,7 @@ package project
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -27,6 +28,9 @@ const maxWatches = 48
 type Projection struct{ Chance, Initial, Replacement float64 }
 
 type WatchRule struct {
+	SearchKey                          string  `json:",omitempty"`
+	BelowOthers                        int     `json:",omitempty"`
+	DropFrom                           float64 `json:",omitempty"`
 	ProjectID                          string
 	Basket                             []craft.RouteMaterial
 	Compare                            *Projection
@@ -39,9 +43,10 @@ type WatchRule struct {
 }
 
 type WatchPoint struct {
-	At     time.Time
-	Price  float64
-	Source string
+	Reference float64 `json:",omitempty"`
+	At        time.Time
+	Price     float64
+	Source    string
 }
 
 type Watch struct {
@@ -74,6 +79,19 @@ func (r WatchRule) validate() error {
 	if r.Upgrade && r.Offer == nil || r.Compare != nil && len(r.Basket) == 0 || len(r.ProjectID) > 64 {
 		return errors.New("invalid watch type")
 	}
+	if r.BelowOthers != 0 && (r.Offer == nil || r.BelowOthers < 1 || r.BelowOthers >= 100) {
+		return errors.New("choose a discount between 1 and 99 percent for gear")
+	}
+	if r.DropFrom != 0 && (!money(r.DropFrom) || r.Above || r.DropFrom <= r.Target) {
+		return errors.New("choose a target below the reference price")
+	}
+	if r.SearchKey != "" {
+		b, err := hex.DecodeString(r.SearchKey)
+		if err != nil || len(b) != 16 || r.DropFrom <= 0 || r.Offer != nil || len(r.Basket) != 0 || r.Quantity != 1 || r.Category != "" || r.ExchangeID != "" {
+			return errors.New("invalid search alert")
+		}
+		return nil
+	}
 	if len(r.Basket) > 0 {
 		if r.Offer != nil || r.Above || r.Category != "" || r.ExchangeID != "" || r.Quantity != 1 || len(r.Basket) > 64 {
 			return errors.New("invalid material list")
@@ -103,6 +121,25 @@ func (r WatchRule) validate() error {
 	return nil
 }
 
+func (r WatchRule) UsesExchange() bool { return r.Offer == nil && r.SearchKey == "" }
+
+func (r WatchRule) matchesPoint(p WatchPoint) bool {
+	return r.Hit(p.Price) && (r.BelowOthers == 0 || p.Reference > 0 && p.Price <= p.Reference*float64(100-r.BelowOthers)/100)
+}
+
+// WithDrop returns a new independent rule. The existing watch and its
+// crossing state stay intact when a user adds another budget threshold.
+func (w Watch) WithDrop(percent int) (WatchRule, error) {
+	if percent < 1 || percent > 99 || len(w.Recent) == 0 || w.Problem != "" {
+		return WatchRule{}, errors.New("a current quote and a 1–99% drop are required")
+	}
+	r := w.WatchRule
+	r.Above = false
+	r.DropFrom = w.Recent[0].Price
+	r.Target = r.DropFrom * float64(100-percent) / 100
+	return r, r.validate()
+}
+
 func (r WatchRule) Hit(value float64) bool {
 	return value > 0 && (r.Above && value >= r.Target || !r.Above && value <= r.Target)
 }
@@ -117,7 +154,10 @@ func (w *Watch) observe(p WatchPoint, at time.Time, problem string) bool {
 	if problem != "" || p.At.IsZero() || !money(p.Price) || p.Price == 0 || len(w.Recent) > 0 && !p.At.After(w.Recent[0].At) {
 		return true
 	}
-	if w.Hit(p.Price) && (len(w.Recent) == 0 || !w.Hit(w.Recent[0].Price)) {
+	if w.BelowOthers > 0 && (p.Reference <= 0 || !money(p.Reference)) {
+		return true
+	}
+	if w.matchesPoint(p) && (len(w.Recent) == 0 || !w.matchesPoint(w.Recent[0])) {
 		w.Alert, w.Unread, w.Pending = p, true, true
 	}
 	w.Recent = append([]WatchPoint{p}, w.Recent[:min(len(w.Recent), 11)]...)
@@ -289,7 +329,13 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 	var updates []WatchUpdate
 	var profile *character.Profile
 	for _, w := range l.Rules {
-		if w.Paused || w.League != league || w.Offer == nil {
+		if w.Paused || w.League != league || w.UsesExchange() {
+			continue
+		}
+		if w.SearchKey != "" {
+			if t, ok := result.SearchObservation(w.SearchKey); ok && result.League == league && !t.At.After(now) && now.Sub(t.At) < price.ResultTTL {
+				updates = append(updates, WatchUpdate{ID: w.ID, At: now, Point: WatchPoint{Price: t.Divine, Source: "Search median", At: t.At.UTC()}})
+			}
 			continue
 		}
 		var eligible func(*price.ItemSummary) bool
@@ -314,11 +360,19 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 			}
 		}
 		p := WatchPoint{At: now, Source: "Trade check"}
-		if result != nil && result.League == league {
-			p.Price = w.Offer.LowestEligible(result, eligible)
+		if result != nil && result.League == league && (result.EstimatedAt.IsZero() || !result.EstimatedAt.After(now) && now.Sub(result.EstimatedAt) < price.ResultTTL) {
+			if !result.EstimatedAt.IsZero() {
+				p.At = result.EstimatedAt.UTC()
+			}
+			if w.BelowOthers > 0 {
+				p.Price, p.Reference = w.Offer.Deal(result, eligible)
+				p.Source = "Compared sellers"
+			} else {
+				p.Price = w.Offer.LowestEligible(result, eligible)
+			}
 		}
-		if w.Offer.Matches(class, manual) && (eligible == nil || eligible(manual)) && ask > 0 && (p.Price == 0 || ask < p.Price) {
-			p.Price, p.Source = ask, "Import"
+		if w.BelowOthers == 0 && w.Offer.Matches(class, manual) && (eligible == nil || eligible(manual)) && ask > 0 && (p.Price == 0 || ask < p.Price) {
+			p.Price, p.Source, p.At = ask, "Import", now
 		}
 		if p.Price > 0 {
 			updates = append(updates, WatchUpdate{ID: w.ID, At: now, Point: p})

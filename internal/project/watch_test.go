@@ -25,7 +25,7 @@ func TestWatchTransitions(t *testing.T) {
 	start := time.Now().UTC()
 	update := func(i int, quote float64, msg string) Watch {
 		at := start.Add(time.Duration(i) * time.Minute)
-		l, err := s.UpdateWatches([]WatchUpdate{{w.ID, at, WatchPoint{at, quote, "test"}, msg}})
+		l, err := s.UpdateWatches([]WatchUpdate{{w.ID, at, WatchPoint{At: at, Price: quote, Source: "test"}, msg}})
 		if err != nil {
 			t.Fatal(err)
 		}

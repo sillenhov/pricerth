@@ -244,6 +244,18 @@ Reading these numbers never sends a trade request.
   same history. Different rolls, sockets, filters or weights can start a
   separate series. Bounds, cautions and incomplete prices are excluded.
   Details shows older estimates converted at current exchange rates.
+- **What changed?** shows confidence and close sellers at the beginning
+  and end. When both checks used the same primary search, it also compares
+  the two observed ask medians and seller counts. Opposite movements or a
+  change in seller coverage are reasons to inspect Evidence. They cannot
+  establish why a seller changed their price. Typical movement is the median
+  absolute percentage change between consecutive observations. Intervals
+  can differ. Old estimates keep their original values with unknown support.
+- **Same base** compares the latest standard checks of other items. It needs
+  three medium or high confidence estimates. The group uses the same league,
+  class, printed base, rarity, ten-level band, sockets, gem and area levels,
+  map tier and corruption, fracture, mirror and sanctification states.
+  Unique names must match. This gives context without changing your price.
 - **Search asks** shows the median for the same primary trade query and
   search settings. A sample requires at least two known sellers. Each
   contributes their cheapest eligible listing, excluding your identified
@@ -265,7 +277,7 @@ sales, watches and rate limits. Remove a saved item from **Items**.
 The local database is `history-v2.db` under `~/.cache/pricerth` on Linux
 or `%LOCALAPPDATA%\pricerth` on Windows. The previous `history-v1.json`
 is removed after a successful import. The database holds fingerprints,
-times, prices and seller counts. It excludes item text, account names and
+times, prices, confidence and seller counts. It excludes item text, account names and
 listing IDs. By default the newest 16,384 observations across all items
 and searches are kept for up to 30 days.
 
@@ -354,6 +366,20 @@ item. Watches are optional and specific to a league.
   bait and duplicates are excluded. Gear watches never run background
   trade searches. Use **Opportunities → Search with current filters** to
   request another search.
+- **Also require a discount** sets a second condition on gear alerts.
+  Choose 10%, 20% or 30% below the median of at least three other matching
+  sellers. One cheapest offer per known seller counts. Ties at the bottom,
+  incomparable offers, imports alone and a middle range wider than twofold
+  cannot establish a deal. Use **Check current search** to refresh on demand.
+  Apply the rolls you care about first. A lower price can reflect weaker gear.
+- **Trends → Search asks** can alert on a lower median for that exact
+  search, including custom filters. Three observations at least an hour
+  apart establish a fixed reference for the selected period. Reusing the
+  same response cannot trigger a second alert. Run a matching check with
+  history and search recording enabled to update this watch.
+- **New drop alert** under an existing watch creates a separate threshold
+  10%, 20% or 30% below its last observed value. It preserves any upgrade,
+  discount, basket or craft requirements. The original watch stays active.
 - **Upgrades only** uses your saved equipment goals. A candidate needs an
   equipped slot, a positive gain and continued coverage of every goal you
   already meet. This checks visible gear contributions. Verify build

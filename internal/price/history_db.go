@@ -123,8 +123,7 @@ func historyDB(dir string, write bool, fn func(*bolt.Bucket) error) error {
 }
 
 // Chronological keys support range scans and oldest-first eviction.
-// Store only a 128-bit fingerprint, UTC time, per-unit price and seller
-// count. A nonzero count denotes the median of an independent search.
+// Store fingerprints, UTC time, per-unit price and numeric evidence. A nonzero count denotes the median of an independent search.
 func putPoint(b *bolt.Bucket, v observation) error {
 	id, err := hex.DecodeString(v.Key)
 	if err != nil || len(id) != 16 || !validPrice(v.Divine) || v.Time <= 0 {
@@ -134,7 +133,23 @@ func putPoint(b *bolt.Bucket, v observation) error {
 	k = append(k, id...)
 	value := binary.BigEndian.AppendUint64(nil, math.Float64bits(v.Divine))
 	value = binary.BigEndian.AppendUint32(value, uint32(v.Sellers))
-	if v.Search != "" {
+	if v.Confidence != "" {
+		// The longer estimate record appends an optional search key, peer
+		// group, confidence and close seller count. Zero keys mean unknown.
+		for _, key := range []string{v.Search, v.Peer} {
+			if key == "" {
+				value = append(value, make([]byte, 16)...)
+				continue
+			}
+			buf, e := hex.DecodeString(key)
+			if e != nil || len(buf) != 16 {
+				return fmt.Errorf("invalid history fingerprint")
+			}
+			value = append(value, buf...)
+		}
+		c := map[Confidence]byte{ConfidenceLow: 1, ConfidenceMedium: 2, ConfidenceHigh: 3}[v.Confidence]
+		value = binary.BigEndian.AppendUint16(append(value, c), uint16(min(65535, max(0, v.Support))))
+	} else if v.Search != "" {
 		query, err := hex.DecodeString(v.Search)
 		if err != nil || len(query) != 16 {
 			return fmt.Errorf("invalid history search key")
@@ -144,13 +159,27 @@ func putPoint(b *bolt.Bucket, v observation) error {
 	return b.Put(k, value)
 }
 
+func zeroFingerprint(data []byte) bool {
+	return [16]byte(data) == [16]byte{}
+}
+
 func unpackPoint(k, v []byte) (observation, error) {
-	if len(k) != 24 || (len(v) != 12 && len(v) != 28) {
+	if len(k) != 24 || (len(v) != 12 && len(v) != 28 && len(v) != 47) {
 		return observation{}, fmt.Errorf("invalid price history data")
 	}
 	o := observation{Time: int64(binary.BigEndian.Uint64(k)), Key: hex.EncodeToString(k[8:]), Divine: math.Float64frombits(binary.BigEndian.Uint64(v)), Sellers: int(binary.BigEndian.Uint32(v[8:]))}
-	if len(v) == 28 {
-		o.Search = hex.EncodeToString(v[12:])
+	if len(v) >= 28 && !zeroFingerprint(v[12:28]) {
+		o.Search = hex.EncodeToString(v[12:28])
+	}
+	if len(v) == 47 {
+		if !zeroFingerprint(v[28:44]) {
+			o.Peer = hex.EncodeToString(v[28:44])
+		}
+		if v[44] > 3 {
+			return observation{}, fmt.Errorf("invalid confidence")
+		}
+		o.Confidence = [4]Confidence{"", ConfidenceLow, ConfidenceMedium, ConfidenceHigh}[v[44]]
+		o.Support = int(binary.BigEndian.Uint16(v[45:]))
 	}
 	if o.Time <= 0 || !validPrice(o.Divine) {
 		return observation{}, fmt.Errorf("invalid price history data")

@@ -29,11 +29,14 @@ type PriceHistory struct {
 }
 
 type observation struct {
-	Search  string  `json:"-"`
-	Sellers int     `json:"-"`
-	Key     string  `json:"key"`
-	Time    int64   `json:"time"`
-	Divine  float64 `json:"divine"`
+	Peer       string     `json:"-"`
+	Confidence Confidence `json:"-"`
+	Support    int        `json:"-"`
+	Search     string     `json:"-"`
+	Sellers    int        `json:"-"`
+	Key        string     `json:"key"`
+	Time       int64      `json:"time"`
+	Divine     float64    `json:"divine"`
 }
 
 func historyKey(res *Result) string {
@@ -43,6 +46,20 @@ func historyKey(res *Result) string {
 }
 
 func validPrice(x float64) bool { return x > 0 && !math.IsInf(x, 0) }
+
+// Group only standard checks on comparable bases. This fingerprint never
+// replaces the exact item key or influences the price model.
+func peerKey(r *Result) string {
+	it := r.Item
+	if it.Class == "" || it.BaseType == "" || it.Unidentified || len(r.filterChoices) > 0 || it.IsCurrency() {
+		return ""
+	}
+	name := ""
+	if it.IsUnique() {
+		name = it.Name
+	}
+	return cacheKey("base-history", r.League, []any{it.Class, it.BaseType, it.Rarity, name, it.ItemLevel / 10, it.GemLevel, it.AreaLevel, it.WaystoneTier, it.RuneSockets, it.GemSockets, it.Corrupted, it.TwiceCorrupted, it.Sanctified, it.FracturedItem, it.Mirrored})
+}
 
 type marketSnapshot struct {
 	search   string
@@ -105,6 +122,9 @@ func recordSnapshots(res *Result, dir string, now time.Time, days int, s marketS
 		res.searchHistory = res.seriesKey(s.search)
 	}
 	ask := s.sample(res, now)
+	if ask.Sellers > 0 {
+		res.observedAsk = TrendPoint{At: time.Unix(ask.Time, 0), Divine: ask.Divine, Sellers: ask.Sellers}
+	}
 	d, ok := res.Rates.ToDivine(res.Headline)
 	valid := ok && validPrice(d) && res.BoundKind == BoundNone && len(res.Cautions) == 0 && res.Confidence != ConfidenceNone && (res.Basis == BasisSimilar || res.Basis == BasisAsks || res.Basis == BasisMarket)
 	if !valid && ask.Sellers == 0 {
@@ -143,7 +163,7 @@ func recordSnapshots(res *Result, dir string, now time.Time, days int, s marketS
 			res.History = &h
 		}
 		if add {
-			if err := putPoint(b, observation{Key: key, Time: now.Unix(), Divine: d, Search: res.searchHistory}); err != nil {
+			if err := putPoint(b, observation{Key: key, Time: now.Unix(), Divine: d, Search: res.searchHistory, Peer: peerKey(res), Confidence: res.Confidence, Support: res.Evidence().CloseSellers}); err != nil {
 				return err
 			}
 		}
@@ -160,14 +180,18 @@ func recordSnapshots(res *Result, dir string, now time.Time, days int, s marketS
 // TrendPoint is an observation at the original check or fetch time.
 // Seller counts belong to the observed sample, not the whole market.
 type TrendPoint struct {
-	At      time.Time
-	Divine  float64
-	Sellers int
+	Confidence Confidence
+	Support    int
+	query      string
+	At         time.Time
+	Divine     float64
+	Sellers    int
 }
 
 type Trends struct {
-	Estimates, Asks []TrendPoint // latest first
-	Filtered        bool
+	Estimates, Asks, Peers []TrendPoint // latest first
+	Filtered               bool
+	Query                  string
 }
 
 func (res *Result) Trends(dir string, now time.Time, days int) (Trends, error) {
@@ -178,6 +202,8 @@ func (res *Result) Trends(dir string, now time.Time, days int) (Trends, error) {
 	trend.Filtered = len(res.filterChoices) > 0
 	item := res.seriesKey(historyKey(res))
 	query := res.searchHistory
+	group := peerKey(res)
+	seen := map[string]bool{}
 	since := now.Add(-time.Duration(historyDays(days)) * 24 * time.Hour).Unix()
 	err := historyDB(dir, false, func(b *bolt.Bucket) error {
 		// A saved copy can recover its last linked query without rerunning it.
@@ -190,16 +216,24 @@ func (res *Result) Trends(dir string, now time.Time, days int) (Trends, error) {
 				asks = append(asks, o)
 				return
 			}
+			point := TrendPoint{At: time.Unix(o.Time, 0), Divine: o.Divine, Confidence: o.Confidence, Support: o.Support, query: o.Search}
+			if o.Key != item && group != "" && o.Peer == group && !seen[o.Key] {
+				seen[o.Key] = true
+				if o.Confidence == ConfidenceHigh || o.Confidence == ConfidenceMedium {
+					trend.Peers = append(trend.Peers, point)
+				}
+			}
 			if o.Key == item {
-				trend.Estimates = append(trend.Estimates, TrendPoint{At: time.Unix(o.Time, 0), Divine: o.Divine})
+				trend.Estimates = append(trend.Estimates, point)
 				if query == "" {
 					query = o.Search
 				}
 			}
 		})
+		trend.Query = query
 		for _, o := range asks {
 			if o.Key == query {
-				trend.Asks = append(trend.Asks, TrendPoint{time.Unix(o.Time, 0), o.Divine, o.Sellers})
+				trend.Asks = append(trend.Asks, TrendPoint{At: time.Unix(o.Time, 0), Divine: o.Divine, Sellers: o.Sellers})
 			}
 		}
 		return err

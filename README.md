@@ -112,8 +112,8 @@ workspace pages depend on the item.
 | What you want to decide | Where to start |
 |---|---|
 | Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. |
-| Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, search asks and confirmed sales in separate views. |
-| Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks a quantity of a material or finds gear that meets your requirements in checks and imports. |
+| Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, prices on the same base, search asks and confirmed sales. Inspect confidence, seller counts and typical price movement. |
+| Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks material costs and gear. Add price-drop alerts, require a discount to other sellers or track the median of a saved search. |
 | What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
 | Sell, improve, buy or rebuild? | **[Decide](docs/overlay.md#sell-improve-or-replace)** compares the current sale value, one or two additions, ready offers and verified rebuilds within budget. |
 | What if a roll misses? | **Compare → Roll tree** shows the chance and running cost of each path. **[Simulate budget](docs/crafting.md#simulate-a-budget)** runs 10,000 trials. **Recover from misses** explores retries on the same item. |

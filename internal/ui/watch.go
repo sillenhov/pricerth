@@ -16,6 +16,7 @@ import (
 )
 
 type watchView struct {
+	belowOthers                                    int
 	ready, gear, above, upgrade                    bool
 	league, kind, query, quantity, target, ceiling string
 	selected, removing                             uint64
@@ -63,7 +64,8 @@ func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 		v := &vm.desk.watches
 		v.selected = l.Sequence
 		now := time.Now().UTC()
-		if r.Offer != nil {
+		if !r.UsesExchange() {
+			vm.desk.page = "Watch"
 			l, err = s.WatchOffers(r.League, vm.candidateSource(), "", nil, 0)
 			v.ceiling = ""
 		} else if len(r.Basket) > 0 {
@@ -116,6 +118,28 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 		} else {
 			v.upgrade = false
 		}
+		var discounts []formButton
+		for _, n := range []int{0, 10, 20, 30} {
+			label := count(n) + "%"
+			if n == 0 {
+				label = "Off"
+			}
+			discounts = append(discounts, formButton{label, func() { v.belowOthers = n; vm.redraw() }, v.belowOthers == n})
+		}
+		left = append(left, heading("Also require a discount"), buttons(discounts...))
+		if v.belowOthers > 0 {
+			left = append(left, hint("Compare with the median of at least three other matching sellers. Only a clear low offer within your budget can trigger this. Imports alone cannot qualify."))
+			if !v.upgrade {
+				if low, reference := gear.Deal(vm.candidateSource(), nil); reference > 0 {
+					left = append(left, fact("Other sellers’ median", sessionAmount(reference)), fact("Lowest ask vs median", fmt.Sprintf("%.1f%% below", 100*(1-low/reference))))
+				} else {
+					left = append(left, hint("Waiting for enough independent offers with a consistent price range."))
+				}
+			}
+		}
+		if vm.lookup != nil {
+			left = append(left, buttons(button("Check current search", vm.findCandidates)))
+		}
 		left = append(left, field("Alert at or below (divine)", &v.ceiling, "Maximum asking price"),
 			primary("Watch matching gear", func() {
 				amount, e := readAmount(v.ceiling)
@@ -124,8 +148,8 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 					vm.redraw()
 					return
 				}
-				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, Upgrade: v.upgrade, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
-			}), hint("Uses the lowest matching offer in each check or import. Weight changes affect ranking only. No background trade searches."))
+				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, BelowOthers: v.belowOthers, Upgrade: v.upgrade, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
+			}), hint("Gear is checked on demand. Applied minimums determine eligibility. Weights only affect ranking."))
 	} else {
 		left = append(left, vm.materialRows()...)
 	}
@@ -219,7 +243,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.Unread {
 			unread++
 		}
-		exchange = exchange || !w.Paused && w.Offer == nil
+		exchange = exchange || !w.Paused && w.UsesExchange()
 	}
 	title := "My watches"
 	if unread > 0 {
@@ -261,6 +285,12 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.Quantity > 1 {
 			label = fmt.Sprintf("%d × %s", w.Quantity, w.Name)
 		}
+		if w.BelowOthers > 0 {
+			label += " · " + count(w.BelowOthers) + "% off"
+		}
+		if w.DropFrom > 0 {
+			label += " · ↓ " + sessionAmount(w.Target)
+		}
 		if w.Paused {
 			label = "Paused · " + label
 		}
@@ -279,14 +309,29 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 			when = "At or above"
 		}
 		rows = append(rows, fact(when, sessionAmount(w.Target)))
+		if w.DropFrom > 0 {
+			rows = append(rows, fact("Saved reference", sessionAmount(w.DropFrom)))
+		}
+		if w.BelowOthers > 0 {
+			rows = append(rows, fact("Below other sellers", count(w.BelowOthers)+"% or more"))
+			if w.Alert.Reference > 0 && w.Unread {
+				rows = append(rows, fact("Other sellers at alert", sessionAmount(w.Alert.Reference)))
+			}
+		}
 		if w.ProjectID != "" {
 			rows = append(rows, buttons(button("Open linked project", func() { vm.openWatchProject(w) })))
 		}
 		if w.Upgrade {
 			rows = append(rows, callout("Upgrades only · saved equipment goals"))
 		}
-		if w.Offer != nil {
-			rows = append(rows, hint(w.League+" · "+gearDescription(*w.Offer)+" · On check or import"))
+		if w.SearchKey != "" {
+			rows = append(rows, hint(w.League+" · Median of the same search. Run the same check and filters to refresh it. Requires search history."))
+		} else if w.Offer != nil {
+			scope := " · On check or import"
+			if w.BelowOthers > 0 {
+				scope = " · On check only"
+			}
+			rows = append(rows, hint(w.League+" · "+gearDescription(*w.Offer)+scope))
 			for _, m := range w.Offer.Required {
 				rows = append(rows, hint("Required · "+m.Label))
 			}
@@ -319,6 +364,17 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if len(w.Recent) == 0 {
 			rows = append(rows, hint("Waiting for a matching price."))
 			continue
+		}
+		if !w.Paused && w.Problem == "" {
+			var drops []formButton
+			for _, pct := range []int{10, 20, 30} {
+				if rule, err := w.WithDrop(pct); err == nil {
+					drops = append(drops, button(count(pct)+"% · "+sessionAmount(rule.Target), func() { vm.addWatch(rule, watch.Quote{}) }))
+				}
+			}
+			if len(drops) > 0 {
+				rows = append(rows, heading("New drop alert from "+sessionAmount(w.Recent[0].Price)), buttons(drops...))
+			}
 		}
 		rows = append(rows, priceChart(w.Recent)...)
 	}

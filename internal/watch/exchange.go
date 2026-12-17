@@ -106,7 +106,7 @@ func refresh(ctx context.Context, s project.Store, manual bool, load func() (*so
 	}
 	var due []project.Watch
 	for _, w := range l.Rules {
-		if !w.Paused && w.Offer == nil && (manual || now.Sub(w.Checked) >= Interval) {
+		if !w.Paused && w.UsesExchange() && (manual || now.Sub(w.Checked) >= Interval) {
 			due = append(due, w)
 		}
 	}
@@ -226,6 +226,13 @@ func alerts(s project.Store, notify func(Notice)) {
 	}
 	first := batch[0]
 	msg := fmt.Sprintf("%d × %s · %.5g div · %s", first.Quantity, first.Name, first.Alert.Price, first.League)
+	if first.BelowOthers > 0 && first.Alert.Reference > 0 {
+		msg += fmt.Sprintf(" · %.0f%% below other sellers", 100*(1-first.Alert.Price/first.Alert.Reference))
+	} else if first.DropFrom > 0 {
+		msg += fmt.Sprintf(" · down %.0f%%", 100*(1-first.Alert.Price/first.DropFrom))
+	} else if first.Upgrade {
+		msg += " · upgrade"
+	}
 	if len(batch) > 1 {
 		msg += fmt.Sprintf(" and %d more", len(batch)-1)
 	}

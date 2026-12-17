@@ -443,6 +443,7 @@ const (
 
 // Result is the final, combined answer.
 type Result struct {
+	observedAsk   TrendPoint
 	searchHistory string
 	filterChoices []FilterChoice // retained so the craft advisor compares the same market
 	Filters       []FilterRow    `json:"-"` // controls for a new check of this item
