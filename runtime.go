@@ -11,6 +11,7 @@ import (
 	"pricerth/internal/gamedata"
 	"pricerth/internal/htc"
 	"pricerth/internal/price"
+	"pricerth/internal/project"
 	"pricerth/internal/stats"
 	"pricerth/internal/ui"
 )
@@ -95,6 +96,13 @@ func (r *checkRuntime) remember(k [32]byte, res *price.Result) {
 		delete(r.recent, oldest)
 	}
 	r.recent[k] = ui.RecentQuote{Amount: res.Headline, At: time.Now()}
+}
+
+// Only workbench entries can use this path. The saved league means start
+// can return the check immediately, without a clipboard or league lookup.
+func (r *checkRuntime) reopen(ctx context.Context, w project.WorkItem) (c ui.Check) {
+	r.start(ctx, checkFlags{stored: &w}, "", func(check ui.Check) { c = check })
+	return
 }
 
 func (r *checkRuntime) check(ctx context.Context, text string, show func(ui.Check)) {

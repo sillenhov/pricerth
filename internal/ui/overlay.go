@@ -540,6 +540,9 @@ func (o *overlay) close() {
 	if o.closed.Swap(true) {
 		return
 	}
+	if o.vm != nil {
+		o.vm.saveDraft()
+	}
 	if o.cancel != nil {
 		o.cancel()
 	}

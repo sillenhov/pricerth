@@ -163,7 +163,7 @@ func (s CraftSession) validate() error {
 	if s.Start == nil || s.Current == nil || !(CraftSession{Current: s.Start, League: s.League}).Compatible(s.Current, s.League) {
 		return errors.New("craft session requires a matching starting and current item")
 	}
-	if !money(s.Budget) || !money(s.NextCost) {
+	if !money(s.InitialEstimate) || !money(s.Budget) || !money(s.NextCost) {
 		return errors.New("invalid craft budget or next cost")
 	}
 	for _, entry := range s.History {

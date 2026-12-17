@@ -20,6 +20,7 @@ import (
 	"pricerth/internal/modvalue"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
+	"pricerth/internal/project"
 	"pricerth/internal/stats"
 	"pricerth/internal/trade"
 	"pricerth/internal/ui"
@@ -108,6 +109,7 @@ See %s for setup.
 }
 
 type checkFlags struct {
+	stored       *project.WorkItem
 	noHistory    bool
 	debug        bool
 	crafts       bool     // with debug: print the craft advice (craft spec §10)
@@ -241,7 +243,19 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 		DemoTooltip:      flags.tooltip,
 	}
 
-	item, err := parser.Parse(text)
+	var item *parser.Item
+	uiOpts.Remember = !flags.noHistory && config.Enabled(cfg.History)
+	if w := flags.stored; w != nil {
+		item, err = w.Item, nil
+		uiOpts.Stored = true
+		uiOpts.Workspace = w.Page
+		if uiOpts.Workspace == "" {
+			uiOpts.Workspace = "Plan"
+		}
+		text = w.ID
+	} else {
+		item, err = parser.Parse(text)
+	}
 	if err != nil || item == nil {
 		show(ui.Check{Options: uiOpts, Err: fmt.Errorf("could not read item data: hover an item in game, then press the hotkey")})
 		return
@@ -298,6 +312,9 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 	// the background for the next check); only a first check without one waits for it. It is
 	// needed before the overlay opens because the footer shows it.
 	league := cfg.League
+	if flags.stored != nil {
+		league = flags.stored.League
+	}
 	if league == "" && !price.IsQuestItem(item) { // a quest item is not searched: no league needed
 
 		l, err := game.DefaultLeague(ctx)

@@ -104,54 +104,101 @@ func refresh(ctx context.Context, s project.Store, manual bool, load func() (*so
 	if err != nil {
 		return err
 	}
-	groups := map[category][]project.Watch{}
+	var due []project.Watch
 	for _, w := range l.Rules {
-		if w.Paused || w.Offer != nil || !manual && now.Sub(w.Checked) < Interval {
-			continue
+		if !w.Paused && w.Offer == nil && (manual || now.Sub(w.Checked) >= Interval) {
+			due = append(due, w)
 		}
-		k := category{w.League, w.Category}
-		groups[k] = append(groups[k], w)
 	}
-	if len(groups) == 0 {
+	if len(due) == 0 {
 		return nil
 	}
 	n, setupErr := load()
-	for k, rules := range groups {
-		if ctx.Err() != nil {
-			return ctx.Err()
+	type overview struct {
+		items []Quote
+		err   error
+	}
+	cache := map[category]overview{}
+	var firstErr error
+	lookup := func(k category) ([]Quote, error) {
+		if v, ok := cache[k]; ok {
+			return v.items, v.err
 		}
 		var items []Quote
-		err = setupErr
-		if err == nil {
-			items, err = quotes(ctx, n, k)
+		e := setupErr
+		if e == nil {
+			items, e = quotes(ctx, n, k)
 		}
+		if e != nil && firstErr == nil {
+			firstErr = e
+		}
+		cache[k] = overview{items, e}
+		return items, e
+	}
+	var updates []project.WatchUpdate
+	for _, w := range due {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		var updates []project.WatchUpdate
-		for _, r := range rules {
-			u := project.WatchUpdate{ID: r.ID, At: now}
-			if err != nil {
-				u.Problem = err.Error()
-			} else {
-				idx := slices.IndexFunc(items, func(q Quote) bool { return q.ID == r.ExchangeID && q.Name == r.Name })
-				if idx < 0 {
-					u.Problem = "No current quote for this item"
-				} else {
-					q := items[idx]
-					u.Point = project.WatchPoint{Source: "poe.ninja", Price: q.Unit * float64(r.Quantity), At: q.At}
+		p, problem := observation(w, lookup)
+		updates = append(updates, project.WatchUpdate{ID: w.ID, At: now, Point: p, Problem: problem})
+	}
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if _, err := s.UpdateWatches(updates); err != nil {
+		return err
+	}
+	return firstErr
+}
+
+// A partial basket is never cheaper. Reject the entire observation if one
+// currency is missing, ambiguous or stale, even across multiple categories.
+func observation(w project.Watch, lookup func(category) ([]Quote, error)) (project.WatchPoint, string) {
+	p := project.WatchPoint{Source: "poe.ninja"}
+	add := func(kind, name, id string, qty float64) string {
+		items, err := lookup(category{w.League, kind})
+		if err != nil {
+			return err.Error()
+		}
+		var found Quote
+		for _, q := range items {
+			if q.Name == name && (id == "" || q.ID == id) {
+				if found.ID != "" {
+					return "Multiple prices for " + name
 				}
+				found = q
 			}
-			updates = append(updates, u)
 		}
-		if _, e := s.UpdateWatches(updates); e != nil {
-			return e
+		if found.ID == "" || found.At.IsZero() || !(found.Unit > 0) {
+			return "No current quote for " + name
 		}
-		if err != nil && setupErr == nil {
-			return err
+		if found.At.After(p.At) {
+			p.At = found.At
+		}
+		p.Price += qty * found.Unit
+		return ""
+	}
+	if len(w.Basket) == 0 {
+		if e := add(w.Category, w.Name, w.ExchangeID, float64(w.Quantity)); e != "" {
+			return project.WatchPoint{}, e
+		}
+	} else {
+		for _, m := range w.Basket {
+			qty := float64(m.Quantity)
+			if w.Compare != nil {
+				qty = m.Mean
+			}
+			if e := add(sources.MaterialCategory(m.Name), m.Name, "", qty); e != "" {
+				return project.WatchPoint{}, e
+			}
+		}
+		if c := w.Compare; c != nil {
+			p.Source = "Avg. craft"
+			p.Price = c.Initial + (p.Price+(1-c.Chance)*c.Replacement)/c.Chance
 		}
 	}
-	return setupErr
+	return p, ""
 }
 
 var wake = make(chan struct{}, 1)
@@ -163,7 +210,12 @@ func Changed() {
 	}
 }
 
-func alerts(s project.Store, notify func(string)) {
+type Notice struct {
+	ID      uint64
+	Message string
+}
+
+func alerts(s project.Store, notify func(Notice)) {
 	l, err := s.Watches()
 	if err != nil || !slices.ContainsFunc(l.Rules, func(w project.Watch) bool { return w.Pending }) {
 		return
@@ -177,12 +229,16 @@ func alerts(s project.Store, notify func(string)) {
 	if len(batch) > 1 {
 		msg += fmt.Sprintf(" and %d more", len(batch)-1)
 	}
-	notify(msg + " · Open Watch")
+	action := "Open Watch"
+	if first.ProjectID != "" {
+		action = "Open project"
+	}
+	notify(Notice{first.ID, msg + " · " + action})
 }
 
 // Run is owned by the resident app. Checking for due rules does no network
 // work until an active exchange watch exists.
-func Run(ctx context.Context, notify func(string)) {
+func Run(ctx context.Context, notify func(Notice)) {
 	s := project.Store{Dir: filepath.Join(filepath.Dir(config.Path()), "projects")}
 	timer := time.NewTicker(time.Minute)
 	defer timer.Stop()

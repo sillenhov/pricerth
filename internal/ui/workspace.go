@@ -18,6 +18,8 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	items                                        workbench
+	bench                                        progressView
 	watches                                      watchView
 	risk                                         finishView
 	decision                                     decisionView
@@ -79,17 +81,17 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Watch", "Display"}
+		return []string{"Projects", "Items", "Watch", "Display"}
 	}
 	var pages []string
 	if vm.targets && vm.canCraft() {
-		pages = append(pages, "Plan", "Goals", "Compare")
+		pages = append(pages, "Plan", "Progress", "Goals", "Compare")
 	}
 	pages = append(pages, "Decide", "Evidence")
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Opportunities", "Projects", "Watch", "Display")
+	return append(pages, "Character", "Opportunities", "Items", "Projects", "Watch", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -128,6 +130,12 @@ func (vm *viewModel) deskNav() []formRow {
 		tabs = append(tabs, formButton{p, func() { vm.changePage(p) }, p == vm.desk.page})
 	}
 	var rows []formRow
+	if vm.desk.items.preview {
+		rows = append(rows, warning("Saved copy · check the actual item before crafting or recording a step."))
+	}
+	if v := vm.desk.items.problem; v != "" {
+		rows = append(rows, warning(v))
+	}
 	per := len(tabs)
 	if per > 5 {
 		per = (per + 1) / 2
@@ -173,6 +181,10 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Items":
+		left, right = vm.itemsRows()
+	case "Progress":
+		left, right = vm.progressRows()
 	case "Watch":
 		left, right = vm.watchRows()
 	case "Projects":

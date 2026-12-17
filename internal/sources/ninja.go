@@ -506,6 +506,9 @@ func NinjaExchangeType(category, id string) string {
 	return ""
 }
 
+// MaterialCategory selects a single overview for a planned currency.
+func MaterialCategory(name string) string { return ninjaExchangeTypesFor(name, "")[0] }
+
 func ninjaExchangeTypesFor(name, class string) []string {
 	n := fold(name)
 	c := fold(class)

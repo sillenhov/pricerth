@@ -20,6 +20,7 @@ type copilotBackend struct {
 	advice   nextAction
 }
 type nextAction struct {
+	route                  *craft.TargetRoute
 	name, why, detail      string
 	follow                 []craft.RetryFollow
 	price, reserve, chance float64
@@ -50,7 +51,7 @@ func pickAction(res craft.TargetResult, retry *craft.RetryOption, budget float64
 			continue
 		}
 		name, detail, _ := strings.Cut(route.Steps[0], "\n")
-		a = nextAction{name: name, price: route.StepCosts[0], reserve: route.MaxCost, chance: route.Chance, why: "Best chance found without risking your locks or matched tiers."}
+		a = nextAction{route: &route, name: name, price: route.StepCosts[0], reserve: route.MaxCost, chance: route.Chance, why: "Best chance found without risking your locks or matched tiers."}
 		if strings.HasPrefix(detail, "Adds ") {
 			a.detail = detail
 		}
@@ -86,7 +87,7 @@ func (vm *viewModel) finishPlan(id int, planner TargetBackend, result craft.Targ
 	}
 	b, ok := planner.(*copilotBackend)
 	s := d.current
-	if !ok || s == nil || s.ID != b.project || s.Revision != b.revision || d.review || d.editing || err != nil || !vm.canSpend() || !reflect.DeepEqual(t.goalsCopy(), b.goals) {
+	if vm.desk.items.preview || !ok || s == nil || s.ID != b.project || s.Revision != b.revision || d.review || d.editing || err != nil || !vm.canSpend() || !reflect.DeepEqual(t.goalsCopy(), b.goals) {
 		return true
 	}
 	a := b.advice
@@ -98,7 +99,10 @@ func (vm *viewModel) finishPlan(id int, planner TargetBackend, result craft.Targ
 	// before the player confirms what actually happened on the next check.
 	next := *s
 	next.Next, next.NextCost, next.NextKnown = a.name, a.price, a.name != ""
-	if next.Next != s.Next || next.NextCost != s.NextCost || next.NextKnown != s.NextKnown {
+	if next.InitialEstimate == 0 && len(next.History) == 0 && a.route != nil {
+		next.InitialEstimate = a.route.Cost
+	}
+	if next.InitialEstimate != s.InitialEstimate || next.Next != s.Next || next.NextCost != s.NextCost || next.NextKnown != s.NextKnown {
 		if err := d.store.Save(&next); err != nil {
 			d.problem = err.Error()
 			d.guide = nil

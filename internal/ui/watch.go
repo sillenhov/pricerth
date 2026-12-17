@@ -16,7 +16,7 @@ import (
 )
 
 type watchView struct {
-	ready, gear, above                             bool
+	ready, gear, above, upgrade                    bool
 	league, kind, query, quantity, target, ceiling string
 	selected, removing                             uint64
 	choices                                        []watch.Quote
@@ -66,6 +66,8 @@ func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 		if r.Offer != nil {
 			l, err = s.WatchOffers(r.League, vm.candidateSource(), "", nil, 0)
 			v.ceiling = ""
+		} else if len(r.Basket) > 0 {
+			vm.desk.page = "Watch"
 		} else if quote.ID == r.ExchangeID && time.Since(quote.At) <= watch.Interval {
 			l, err = s.UpdateWatches([]project.WatchUpdate{{ID: v.selected, At: now, Point: project.WatchPoint{Source: "poe.ninja", At: quote.At, Price: quote.Unit * float64(r.Quantity)}}})
 			v.target = ""
@@ -106,6 +108,14 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 		if amount := gear.Lowest(vm.candidateSource()); amount > 0 {
 			left = append(left, fact("Lowest matching ask", sessionAmount(amount)))
 		}
+		if profile, err := s.LoadProfile(vm.leagueName()); err == nil && len(profile.Goals) > 0 && len(profile.Items) > 0 {
+			left = append(left, buttons(formButton{"All matches", func() { v.upgrade = false; vm.redraw() }, !v.upgrade}, formButton{"Upgrades only", func() { v.upgrade = true; vm.redraw() }, v.upgrade}))
+			if v.upgrade {
+				left = append(left, hint("Requires an equipped slot and progress toward your saved equipment goals. Already met goals must hold."))
+			}
+		} else {
+			v.upgrade = false
+		}
 		left = append(left, field("Alert at or below (divine)", &v.ceiling, "Maximum asking price"),
 			primary("Watch matching gear", func() {
 				amount, e := readAmount(v.ceiling)
@@ -114,7 +124,7 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 					vm.redraw()
 					return
 				}
-				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
+				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, Upgrade: v.upgrade, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
 			}), hint("Uses the lowest matching offer in each check or import. Weight changes affect ranking only. No background trade searches."))
 	} else {
 		left = append(left, vm.materialRows()...)
@@ -269,10 +279,24 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 			when = "At or above"
 		}
 		rows = append(rows, fact(when, sessionAmount(w.Target)))
+		if w.ProjectID != "" {
+			rows = append(rows, buttons(button("Open linked project", func() { vm.openWatchProject(w) })))
+		}
+		if w.Upgrade {
+			rows = append(rows, callout("Upgrades only · saved equipment goals"))
+		}
 		if w.Offer != nil {
 			rows = append(rows, hint(w.League+" · "+gearDescription(*w.Offer)+" · On check or import"))
 			for _, m := range w.Offer.Required {
 				rows = append(rows, hint("Required · "+m.Label))
+			}
+		} else if len(w.Basket) > 0 {
+			rows = append(rows, hint(w.League+" · Hourly material prices"))
+			if c := w.Compare; c != nil {
+				rows = append(rows, fact("Success per try", targetOdds(c.Chance)), fact("First base", sessionAmount(c.Initial)), fact("Replacement", sessionAmount(c.Replacement)), hint("Alert compares mean spend per success with your fixed buy price."))
+			}
+			for _, m := range w.Basket {
+				rows = append(rows, fact(m.Name, "× "+count(m.Quantity)))
 			}
 		} else {
 			rows = append(rows, hint(w.League+" · "+w.Category+" · Hourly in the applet"))
@@ -296,13 +320,66 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 			rows = append(rows, hint("Waiting for a matching price."))
 			continue
 		}
-		rows = append(rows, heading("Recent prices"))
-		for _, p := range w.Recent[:min(len(w.Recent), 6)] {
-			rows = append(rows, fact(watchTime(p), sessionAmount(p.Price)))
-		}
+		rows = append(rows, priceChart(w.Recent)...)
 	}
 	return rows
 }
 func watchTime(p project.WatchPoint) string {
 	return p.At.Local().Format("2 Jan 15:04") + " · " + p.Source
+}
+
+func priceChart(points []project.WatchPoint) []formRow {
+	if len(points) == 0 {
+		return nil
+	}
+	rows := []formRow{heading("Recent prices")}
+	hi, lo := points[0].Price, points[0].Price
+	for _, p := range points {
+		hi = max(hi, p.Price)
+		lo = min(lo, p.Price)
+	}
+	if len(points) > 1 && lo > 0 {
+		delta := (points[0].Price/points[len(points)-1].Price - 1) * 100
+		rows = append(rows, fact("Change since oldest sample", fmt.Sprintf("%+.2f%%", delta)), hint("Newest first · bars start at zero and end at "+sessionAmount(hi)))
+	}
+	for _, p := range points {
+		label := watchTime(p)
+		if len(points) > 1 && hi > 0 {
+			label = p.At.Local().Format("2 Jan 15:04") + "   " + strings.Repeat("━", min(12, max(1, int(12*p.Price/hi+.5))))
+		}
+		rows = append(rows, fact(label, sessionAmount(p.Price)))
+	}
+	return rows
+}
+
+func (vm *viewModel) openWatchProject(w project.Watch) {
+	vm.readSessions()
+	if slices.ContainsFunc(vm.sessions.list, func(s project.CraftSession) bool {
+		return s.ID == w.ProjectID && (vm.home || vm.leagueName() == s.League)
+	}) {
+		vm.desk.projects.selected = w.ProjectID
+		vm.desk.projects.page = "Sessions"
+		vm.changePage("Projects")
+		return
+	}
+	vm.desk.problem = "Project unavailable in this league. Check Projects from Home."
+	vm.redraw()
+}
+
+func (vm *viewModel) focusAlert(id uint64) {
+	if id == 0 {
+		return
+	}
+	vm.desk.watches.selected = id
+	vm.cancelJob()
+	vm.desk.page = "Watch"
+	if l, e := vm.sessions.store.Watches(); e == nil {
+		for _, w := range l.Rules {
+			if w.ID == id && w.ProjectID != "" && slices.ContainsFunc(vm.sessions.list, func(s project.CraftSession) bool { return s.ID == w.ProjectID }) {
+				vm.desk.projects.selected = w.ProjectID
+				vm.desk.page = "Projects"
+				break
+			}
+		}
+	}
 }

@@ -14,6 +14,20 @@ func HomeCheck() Check {
 
 func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 	left := []formRow{heading("Saved projects"), hint("Use the price shortcut over an item in Path of Exile 2. Open Plan and select Track this craft to save your goals and budget.")}
+	if list, err := vm.sessions.store.Watches(); err == nil {
+		n := 0
+		for _, w := range list.Rules {
+			if w.Unread {
+				n++
+			}
+		}
+		if n > 0 {
+			left = append([]formRow{primary("Review alerts · "+count(n), func() { vm.changePage("Watch") })}, left...)
+		}
+	}
+	if xs, err := vm.sessions.store.Items(); err == nil && len(xs) > 0 {
+		left = append([]formRow{buttons(button("Resume drafts and compare items · "+count(len(xs)), func() { vm.changePage("Items") }))}, left...)
+	}
 	if vm.windows != nil {
 		if rows := vm.windows(); len(rows) > 0 {
 			left = append([]formRow{heading("Open windows")}, append(rows, left...)...)
@@ -38,15 +52,7 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 			continue
 		}
 		right = []formRow{heading(s.Current.DisplayName()), hint(s.League + " · " + s.Status)}
-		paid, known := s.Spent()
-		spent := sessionAmount(paid)
-		if !known {
-			spent += " + unknown"
-		}
-		right = append(right, fact("Confirmed spend", spent))
-		if s.Budget > 0 && known {
-			right = append(right, fact("Remaining budget", sessionAmount(max(0, s.Budget-paid))))
-		}
+		right = append(right, spendingRows(s)...)
 		if s.Next != "" {
 			right = append(right, heading("Last planned step"), hint(s.Next))
 		}

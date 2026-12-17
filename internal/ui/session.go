@@ -62,6 +62,10 @@ func (vm *viewModel) autoPlan() bool {
 	return false
 }
 func (vm *viewModel) restoreSession() {
+	defer vm.restoreDraft()
+	if vm.desk.items.preview {
+		return
+	}
 	for _, s := range vm.sessions.list {
 		if s.Status == project.Active && s.Compatible(vm.item, vm.leagueName()) {
 			vm.attachSession(s)
@@ -160,6 +164,11 @@ func (vm *viewModel) storeSession(s project.CraftSession) bool {
 	return true
 }
 func (vm *viewModel) savePlan() {
+	if vm.desk.items.preview {
+		vm.sessions.problem = "Draft saved locally. Check the real item to start tracking."
+		vm.refresh()
+		return
+	}
 	d := &vm.sessions
 	budget, err := readAmount(d.budget)
 	if err != nil {
@@ -189,6 +198,9 @@ func (vm *viewModel) savePlan() {
 	notice := "Saved. Check the item again after crafting."
 	if rs := vm.target.routes(); len(rs) > 0 && len(rs[0].Steps) > 0 {
 		r := rs[0]
+		if d.current == nil && r.Safe() && !vm.target.result.Partial {
+			s.InitialEstimate = r.Cost
+		}
 		paid, known := s.Spent()
 		reserve := r.MaxCost
 		if len(r.StepCosts) > 0 {
@@ -217,6 +229,11 @@ func (vm *viewModel) savePlan() {
 	}
 }
 func (vm *viewModel) confirmStep() {
+	if vm.desk.items.preview {
+		vm.sessions.problem = "Check the real item before confirming a step."
+		vm.refresh()
+		return
+	}
 	d := &vm.sessions
 	if d.current == nil || !d.current.Compatible(vm.item, vm.leagueName()) {
 		return

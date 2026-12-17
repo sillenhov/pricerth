@@ -74,7 +74,8 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 		cancel()
 		return err
 	}
-	l.runCheck = newCheckRuntime().check
+	r := newCheckRuntime()
+	l.runCheck, l.windows.Reopen = r.check, r.reopen
 	if standalone {
 		l.console = ownedConsole()
 	}
@@ -88,14 +89,14 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 		l.work.Wait()
 		l.cleanup()
 	}()
-	l.alerts = make(chan string, 8)
+	l.alerts = make(chan watch.Notice, 8)
 	hwnd := l.hwnd
 	l.work.Add(1)
 	go func() {
 		defer l.work.Done()
-		watch.Run(ctx, func(msg string) {
+		watch.Run(ctx, func(msg watch.Notice) {
 			if hwnd == 0 {
-				fmt.Fprintln(os.Stderr, msg)
+				fmt.Fprintln(os.Stderr, msg.Message)
 				return
 			}
 			select {

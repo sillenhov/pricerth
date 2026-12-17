@@ -29,6 +29,7 @@ func animationsEnabled() bool {
 // render replaces the window content with a fresh widget tree built from vm.
 func (o *overlay) render() {
 	vm := o.vm
+	vm.saveDraft()
 	// The open panel keeps its scroll position; another panel starts at
 	// the top. Only this render's scrolled window stores the position.
 	if vm.Panel != o.scrollPanel {

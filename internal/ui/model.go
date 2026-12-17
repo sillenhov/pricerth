@@ -264,6 +264,9 @@ func (vm *viewModel) applyFinal(res *price.Result) {
 		vm.Rates = res.Rates
 		if first && vm.item != nil {
 			vm.recordOffers(res, "", nil, 0)
+			if vm.desk.items.preview {
+				vm.readDraft()
+			}
 		}
 	} else {
 		vm.ended = true

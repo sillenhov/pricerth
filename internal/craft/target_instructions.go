@@ -9,6 +9,7 @@ import (
 )
 
 type routeLine struct {
+	supply                      Supply
 	action                      string
 	cost, finish, success, loss float64
 	paths                       []routeLink
@@ -119,7 +120,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 		if i, ok := seen[p]; ok {
 			return i
 		}
-		l := routeLine{action: p.move.instruction, cost: p.move.cost, finish: p.move.hit, success: p.chance, loss: p.move.loss}
+		l := routeLine{supply: p.move.supply, action: p.move.instruction, cost: p.move.cost, finish: p.move.hit, success: p.chance, loss: p.move.loss}
 		type branch struct {
 			next        int
 			removed     string
@@ -212,6 +213,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 			}
 		}
 		r.Forecast = append(r.Forecast, forecast)
+		r.Supplies = append(r.Supplies, l.supply)
 		r.Steps = append(r.Steps, s)
 		r.Choices = append(r.Choices, choices)
 		if r.Known {

@@ -57,7 +57,7 @@ func TestGroupedExchangeRefreshAndStaleRefusal(t *testing.T) {
 		t.Fatal("grouping, quantity or rate", l)
 	}
 	var messages []string
-	notify := func(m string) { messages = append(messages, m) }
+	notify := func(m Notice) { messages = append(messages, m.Message) }
 	alerts(s, notify)
 	alerts(s, notify)
 	if len(messages) != 1 || !strings.Contains(messages[0], "Orb") {

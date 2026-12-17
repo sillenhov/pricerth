@@ -12,6 +12,7 @@ import (
 	"pricerth/internal/character"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
+	"pricerth/internal/project"
 )
 
 type summarizeItem func(*parser.Item) *price.ItemSummary
@@ -49,16 +50,9 @@ func gearFor(c candidate, class string) character.Option {
 	if c.offer == nil || c.offer.Item == nil {
 		return character.Option{}
 	}
-	it := c.offer.Item
-	props := map[string]float64{}
-	for _, p := range it.Props {
-		props[p.Name] = p.Value
-	}
-	var lines []string
-	for _, m := range it.Mods {
-		lines = append(lines, m.Text)
-	}
-	return character.Option{Gear: character.ReadGear(c.name, lines, props), Slots: character.Slots(class), Cost: c.cost}
+	gear := project.SummaryGear(c.offer.Item)
+	gear.Name = c.name
+	return character.Option{Gear: gear, Slots: character.Slots(class), Cost: c.cost}
 }
 func (s *scanReport) scan(ctx context.Context, summarize summarizeItem, budget, minimum float64) error {
 	s.budget, s.minimum = budget, minimum

@@ -27,6 +27,7 @@ type CraftSession struct {
 	Start, Current                 *parser.Item
 	Goals                          craft.GoalSet
 	History                        []Entry
+	InitialEstimate                float64 `json:",omitempty"`
 	Budget, NextCost               float64
 	NextKnown                      bool
 	Revision                       uint64

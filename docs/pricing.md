@@ -326,6 +326,20 @@ item. Watches are optional and specific to a league.
   bait and duplicates are excluded. Gear watches never run background
   trade searches. Use **Opportunities → Search with current filters** to
   request another search.
+- **Upgrades only** uses your saved equipment goals. A candidate needs an
+  equipped slot, a positive gain and continued coverage of every goal you
+  already meet. This checks visible gear contributions. Verify build
+  interactions in Character.
+- **Progress → Watch the shopping list** prices all the stock needed to
+  follow any one branch of a planned attempt. It includes omens. A missing
+  or ambiguous material blocks the whole quote.
+- **Craft or buy?** uses the buy price and base costs applied in Compare.
+  A watch here compares the average cost per success with the fixed buy
+  threshold. Each material's mean consumption accounts for early stops and
+  branching. Divide mean currency cost by success probability, then add
+  the first base and the expected cost of replacement bases. No resale
+  credit is assumed. The calculation requires a complete, verified route.
+  Save another rule if you change the plan, prices or goals.
 
 The applet checks active materials about once an hour through the
 [poe.ninja economy API](https://poe.ninja/docs/api). Items in the same
@@ -342,7 +356,10 @@ unread indicator. **Mute notifications** keeps the alerts in Watch.
 Quit the applet to stop background updates.
 
 The local `projects/watchlist.json` holds up to 48 rules, their latest
-alerts and up to 12 observations each. The panel shows the latest six.
+alerts and up to 12 observations each. The chart shows each amount and time,
+newest first. Its bars share a zero baseline and the longest bar is the
+highest price in view. Click an alert to open the linked project or watch
+when your desktop supports notification actions.
 Rules omit raw item text, account names and trade listing IDs. They
 remain separate from automatic price history. Use **Remove** to delete
 a rule and its observations.

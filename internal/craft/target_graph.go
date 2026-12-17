@@ -17,6 +17,7 @@ type craftNode struct {
 type craftMove struct {
 	need, remove   uint
 	setup          map[string][]string
+	supply         Supply
 	instruction    string
 	cost           float64
 	known, assumed bool
@@ -197,7 +198,7 @@ func (g *craftGraph) add(n *craftNode, it routeItem, pool *routePool, side, rari
 	}
 	step := pool.step
 	removal{side: side}.omen(&step, "Exaltation")
-	m := &craftMove{need: g.s.want &^ it.mask, instruction: targetStepName(step), assumed: pool.assumed}
+	m := &craftMove{supply: supply(step), need: g.s.want &^ it.mask, instruction: targetStepName(step), assumed: pool.assumed}
 	if pool.fixed {
 		m.instruction = pool.instruction
 	}
@@ -299,7 +300,7 @@ func (g *craftGraph) replace(n *craftNode, it routeItem, pool *routePool, rem re
 		g.retry.generate(it, pool, step, "", it.rarity, rem.indices, false)
 		return
 	}
-	m := &craftMove{need: g.s.want &^ it.mask, remove: g.s.remove &^ it.mask, instruction: targetStepName(step)}
+	m := &craftMove{supply: supply(step), need: g.s.want &^ it.mask, remove: g.s.remove &^ it.mask, instruction: targetStepName(step)}
 	if pool != nil {
 		m.assumed = pool.assumed
 		if pool.fixed {

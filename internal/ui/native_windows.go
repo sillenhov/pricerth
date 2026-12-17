@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"pricerth/internal/project"
 	"runtime"
 	"slices"
 	"strings"
@@ -212,6 +213,17 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 }
 
 func (set *WindowSet) open(vm *viewModel, ctx context.Context, cancel context.CancelFunc, updates <-chan price.Update, final <-chan *price.Result, opts Options, game windows.HWND) (*nativeWindow, error) {
+	if set.Reopen != nil {
+		vm.desk.items.open = func(entry project.WorkItem) {
+			child, stop := context.WithCancel(context.Background())
+			c := set.Reopen(child, entry)
+			if _, err := set.open(c.model(), child, stop, c.Updates, c.Final, c.Options, 0); err != nil {
+				stop()
+				vm.desk.problem = err.Error()
+				vm.redraw()
+			}
+		}
+	}
 	x, y := cursor()
 	p := placement{fixed: strings.EqualFold(opts.Position, "fixed"), anchorX: x, anchorY: y, haveArea: true}
 	if p.fixed {
@@ -340,6 +352,7 @@ func (w *nativeWindow) close() {
 
 func (w *nativeWindow) refresh() {
 	if w.handle != 0 {
+		w.vm.saveDraft()
 		invalidate.Call(w.handle, 0, 0)
 	}
 }

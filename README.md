@@ -69,7 +69,10 @@ On Windows, start the executable or run `pricerth hotkey`. Both keep one
 pricing process alive. Press **F3** on a checked item to keep working on it
 while checking other loot. **F2** keeps a compact check. Hide windows
 from the tray and bring back the one you need from Home. Use **Track this
-craft** in Plan to save a project across restarts. Quit closes unsaved windows.
+craft** in Plan to confirm spending across rolls. Open **Items** after a
+restart to [resume a draft](docs/overlay.md#resume-a-draft) or compare
+pinned items. **Progress** shows steps, spending and [shopping list
+alerts](docs/pricing.md#price-alerts).
 Home lets you read saved steps, budgets and price alerts without opening
 the game. Use **Watch** to set an hourly material alert. Background price
 requests start only when you save a material watch.
@@ -374,7 +377,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 | `league` | auto | Trade league id, e.g. `"Conquerors of Wraeclast"`, `"HC Conquerors of Wraeclast"`, `"Standard"`. Empty = the current challenge league from the trade API's league list (cached; a list older than 6 h is refreshed in the background, so only the very first check waits for it). |
 | `unit` | auto | Force the headline unit: `"divine"`, `"exalted"` or `"chaos"`. Auto = exalted below 1 divine, divine from 1 divine up. |
 | `contact` | none | Appended to the User-Agent (`pricerth/2.0 (PoE2 price checker for Linux; contact: …)`) so API operators can reach you. Recommended. |
-| `history` | `true` | Read and record [local estimate history](docs/pricing.md#local-estimate-history). |
+| `history` | `true` | Read and record [local estimate history](docs/pricing.md#local-estimate-history) and save pinned items and drafts locally. |
 | `crafts.budget_divine` | `0` | Maximum total cost in divines for any path. Zero means unlimited. Unknown costs cannot earn a recommendation. |
 | `crafts.check_market` | `true` | Allow one separate trade search for a high-impact craft outcome. |
 | `sources.poe_ninja` | `true` | Use poe.ninja (currency, uniques, exchange rates, and the craft advisor's currency prices). |

@@ -9,6 +9,7 @@ import (
 	"pricerth/internal/craft"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
+	"pricerth/internal/project"
 )
 
 // Options configures the overlay.
@@ -28,12 +29,16 @@ type Check struct {
 	Final   <-chan *price.Result
 }
 
+type Reopen func(context.Context, project.WorkItem) Check
+
 type Options struct {
-	Recent     RecentQuote
-	Summarize  func(*parser.Item) *price.ItemSummary
-	Valuer     ValuerFunc
-	ProjectDir string
-	Workspace  string // optional initial workspace page for offline previews
+	AlertID          uint64
+	Remember, Stored bool
+	Recent           RecentQuote
+	Summarize        func(*parser.Item) *price.ItemSummary
+	Valuer           ValuerFunc
+	ProjectDir       string
+	Workspace        string // optional initial workspace page for offline previews
 	// Reprice checks the same item and league with item-specific search preferences.
 	Reprice          func(context.Context, []price.FilterChoice) *price.Result
 	CloseOnMouseMove bool   // close when the cursor moves more than CloseDistance px
@@ -127,10 +132,15 @@ func (c Check) model() *viewModel {
 	}
 	vm := newViewModel(c.Item, opts.League)
 	vm.recent = opts.Recent
+	vm.desk.items.enabled, vm.desk.items.preview = opts.Remember, opts.Stored
+	if opts.Stored {
+		vm.pinned = true
+	}
 	vm.setupSessions(opts)
 	if c.Home {
 		vm.home, vm.pinned, vm.Done = true, true, true
 		vm.desk.open, vm.desk.page = true, "Projects"
+		vm.focusAlert(opts.AlertID)
 		return vm
 	}
 	vm.cmp = opts.DemoCompare

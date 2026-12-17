@@ -12,6 +12,7 @@ import (
 	"golang.org/x/sys/windows"
 
 	"pricerth/internal/ui"
+	"pricerth/internal/watch"
 )
 
 const (
@@ -53,7 +54,8 @@ type listener struct {
 	ctx                                       context.Context
 	work                                      sync.WaitGroup
 	pending                                   chan string
-	alerts                                    chan string
+	alerts                                    chan watch.Notice
+	alertID                                   uint64
 	hwnd, icon, taskbar                       uintptr
 	present, modern, visible                  bool
 	controls                                  settingsControls
@@ -217,6 +219,7 @@ func (l *listener) note(msg string, balloon bool) {
 		l.setStatus(msg)
 	}
 	if balloon && l.present {
+		l.alertID = 0
 		d := l.notification()
 		d.Flags = 16
 		d.InfoFlags = 1
@@ -310,6 +313,11 @@ func listenerProc(h, msg, wp, lp uintptr) uintptr {
 			return 0
 		case msg == trayEvent:
 			switch lp & 0xffff {
+			case 0x405: // NIN_BALLOONUSERCLICK
+				if l.alertID != 0 {
+					_ = l.windows.ShowAlert(l.ctx, l.alertID)
+					l.alertID = 0
+				}
 			case 0x7b, 0x205: // WM_CONTEXTMENU, WM_RBUTTONUP
 				if !l.modern || lp&0xffff == 0x7b {
 					l.menu()
@@ -329,7 +337,8 @@ func listenerProc(h, msg, wp, lp uintptr) uintptr {
 		case msg == watchEvent:
 			select {
 			case text := <-l.alerts:
-				l.note(text, true)
+				l.note(text.Message, true)
+				l.alertID = text.ID
 			default:
 			}
 			return 0

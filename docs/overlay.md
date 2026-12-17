@@ -433,3 +433,31 @@ the configuration directory. It contains project names, steps, changes,
 costs and sales. It omits item snapshots, raw clipboard data and listing
 IDs. Preset exports use the same directory. Check your own names and
 notes before sharing files. Pricerth makes no uploads from this page.
+
+## Resume a draft
+
+Open **Items** in the tray's project window or in an expanded workspace.
+Use **Search** for a modifier, item, base or league. Select one item and
+press **Compare** beside another for side-by-side rolls and property
+differences. **Favorite** protects an entry from automatic eviction.
+
+**Reopen and reprice** checks the saved copy in its original league on
+request. The workspace restores its page, goals, filter draft and applied
+costs. Use **Apply** in Filters to run a customized search. Copied listing
+notes are discarded, so check the original in-game item before making a
+listing decision. Recheck the real item to confirm a craft or spend.
+A tracked project takes precedence when you check its item. Review the
+changes and confirm each result or choose a separate copy.
+
+**Progress** keeps the next action, possible outcomes, original average
+per attempt, budget and actual spend together. For an adaptive recovery,
+recheck after a roll to see the new next step. For a fixed route, use
+the shopping list and [watch the total](pricing.md#price-alerts).
+
+With history enabled, pinning, expanding or editing a plan keeps a parsed
+snapshot in `projects/workbench.json`. An ordinary quick check adds no
+workbench entry. The 40-item limit evicts the oldest unstarred entry
+without a draft first. Use **Remove…** to delete an entry. Raw copied
+text, sale notes and listing IDs are excluded. Set `history` to false or
+use `--no-history` to disable automatic saving. Projects and watches are
+separate. Unsaved text fields and hypothetical rolls close with the window.

@@ -19,6 +19,7 @@ func (g *projectWindows) join(vm *viewModel, raise func()) {
 }
 
 func (vm *viewModel) leave() {
+	vm.saveDraft()
 	delete(vm.links, vm)
 	vm.links = nil
 }

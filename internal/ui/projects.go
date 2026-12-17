@@ -82,6 +82,15 @@ func goalsSize(g craft.GoalSet) int {
 	return len(g.Add) + len(g.Keep) + len(g.Remove) + ruleCount(g.Rules)
 }
 func (vm *viewModel) applyPreset(p project.Preset) error {
+	if err := vm.stagePreset(p); err != nil {
+		return err
+	}
+	if goalsSize(p.Goals) > 0 {
+		vm.solve()
+	}
+	return nil
+}
+func (vm *viewModel) stagePreset(p project.Preset) error {
 	if p.Class != vm.item.Class {
 		return fmt.Errorf("Use this preset on %s.", p.Class)
 	}
@@ -143,7 +152,6 @@ func (vm *viewModel) applyPreset(p project.Preset) error {
 		t.reset()
 		t.compareEstimates, t.preferOdds = false, true
 		vm.loadGoals(goals)
-		vm.solve()
 	}
 	return nil
 }

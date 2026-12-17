@@ -97,6 +97,7 @@ type TargetRoute struct {
 	Depth                 int
 	Choices               [][]TargetChoice
 	Forecast              []StepForecast
+	Supplies              []Supply // one currency and optional omen per step
 	Steps                 []string
 	StepCosts             []float64 // each step, including its omen, when all inputs have prices
 	Cost, MaxCost, Chance float64

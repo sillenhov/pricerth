@@ -53,6 +53,7 @@ func (o *overlay) startTargets() {
 }
 
 func (o *overlay) solveGoals() {
+	o.vm.saveDraft()
 	s := &o.vm.target
 	if o.targetCancel != nil {
 		o.targetCancel()

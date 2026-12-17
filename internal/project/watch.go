@@ -1,11 +1,14 @@
 package project
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"pricerth/internal/character"
+	"pricerth/internal/craft"
 	"reflect"
 	"slices"
 	"strings"
@@ -19,9 +22,15 @@ import (
 const watchFile = "watchlist.json"
 const maxWatches = 48
 
-// A rule watches either an exact exchange ID or matching local offers.
-// The only observations saved are amounts, timestamps and a source label.
+// A craft watch freezes the inputs at the time the player opts in. A
+// changed plan cannot silently switch categories or spending assumptions.
+type Projection struct{ Chance, Initial, Replacement float64 }
+
 type WatchRule struct {
+	ProjectID                          string
+	Basket                             []craft.RouteMaterial
+	Compare                            *Projection
+	Upgrade                            bool
 	League, Name, Category, ExchangeID string
 	Offer                              *price.OfferRule `json:",omitempty"`
 	Quantity                           int
@@ -62,7 +71,24 @@ func (r WatchRule) validate() error {
 			return errors.New("check the league and item name")
 		}
 	}
-	if m := r.Offer; m != nil {
+	if r.Upgrade && r.Offer == nil || r.Compare != nil && len(r.Basket) == 0 || len(r.ProjectID) > 64 {
+		return errors.New("invalid watch type")
+	}
+	if len(r.Basket) > 0 {
+		if r.Offer != nil || r.Above || r.Category != "" || r.ExchangeID != "" || r.Quantity != 1 || len(r.Basket) > 64 {
+			return errors.New("invalid material list")
+		}
+		if c := r.Compare; c != nil && (!(c.Chance > 0 && c.Chance <= 1) || !money(c.Initial) || !money(c.Replacement)) {
+			return errors.New("invalid craft cost assumptions")
+		}
+		seen := map[string]bool{}
+		for _, m := range r.Basket {
+			if m.Name == "" || !libraryLabel(m.Name) || seen[m.Name] || m.Quantity < 1 || m.Quantity > 1000000 || !(m.Mean > 0 && m.Mean <= float64(m.Quantity)+1e-6) {
+				return errors.New("invalid planned material")
+			}
+			seen[m.Name] = true
+		}
+	} else if m := r.Offer; m != nil {
 		if r.ExchangeID != "" || r.Category != "" || m.Base != r.Name || !libraryLabel(m.Class) || !libraryLabel(m.Rarity) || m.Class == "" || m.Rarity == "" || r.Above || r.Quantity != 1 || len(m.Required) > 64 {
 			return errors.New("invalid gear watch")
 		}
@@ -261,15 +287,37 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 	}
 	now := time.Now().UTC()
 	var updates []WatchUpdate
+	var profile *character.Profile
 	for _, w := range l.Rules {
 		if w.Paused || w.League != league || w.Offer == nil {
 			continue
 		}
+		var eligible func(*price.ItemSummary) bool
+		if w.Upgrade {
+			if profile == nil {
+				saved, err := s.LoadProfile(league)
+				if err != nil {
+					return l, err
+				}
+				profile = &saved
+			}
+			eligible = func(item *price.ItemSummary) bool {
+				var slots []string
+				for _, slot := range character.Slots(w.Offer.Class) {
+					if _, ok := profile.Items[slot]; ok {
+						slots = append(slots, slot)
+					}
+				}
+				options := []character.Option{{Slots: slots, Gear: SummaryGear(item)}}
+				gains, _ := profile.Upgrades(context.Background(), options, 0)
+				return len(gains) > 0
+			}
+		}
 		p := WatchPoint{At: now, Source: "Trade check"}
 		if result != nil && result.League == league {
-			p.Price = w.Offer.Lowest(result)
+			p.Price = w.Offer.LowestEligible(result, eligible)
 		}
-		if w.Offer.Matches(class, manual) && ask > 0 && (p.Price == 0 || ask < p.Price) {
+		if w.Offer.Matches(class, manual) && (eligible == nil || eligible(manual)) && ask > 0 && (p.Price == 0 || ask < p.Price) {
 			p.Price, p.Source = ask, "Import"
 		}
 		if p.Price > 0 {
@@ -280,6 +328,19 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 		return l, nil
 	}
 	return s.UpdateWatches(updates)
+}
+
+// SummaryGear uses only visible equipment contributions for manual goals.
+func SummaryGear(item *price.ItemSummary) character.Gear {
+	props := map[string]float64{}
+	for _, p := range item.Props {
+		props[p.Name] = p.Value
+	}
+	var lines []string
+	for _, m := range item.Mods {
+		lines = append(lines, m.Text)
+	}
+	return character.ReadGear(item.BaseType, lines, props)
 }
 
 // Drain one batch per desktop notification. The unread alert stays visible

@@ -182,19 +182,69 @@ func (a *applet) run(bus *dbus.Conn, first bool) int {
 	stopped := make(chan struct{})
 	go func() {
 		defer close(stopped)
-		watch.Run(ctx, func(message string) {
+		const service = "org.freedesktop.Notifications"
+		const path = "/org/freedesktop/Notifications"
+		match := []dbus.MatchOption{dbus.WithMatchSender(service), dbus.WithMatchObjectPath(path), dbus.WithMatchInterface(service), dbus.WithMatchMember("ActionInvoked")}
+		signals := make(chan *dbus.Signal, 8)
+		var mu sync.Mutex
+		targets := map[uint32]uint64{}
+		if err := bus.AddMatchSignal(match...); err == nil {
+			defer bus.RemoveMatchSignal(match...)
+			bus.Signal(signals)
+			defer bus.RemoveSignal(signals)
+			go func() {
+				for {
+					select {
+					case <-ctx.Done():
+						return
+					case signal, ok := <-signals:
+						if !ok {
+							return
+						}
+						if signal == nil || signal.Name != service+".ActionInvoked" || len(signal.Body) != 2 || signal.Body[1] != "default" {
+							continue
+						}
+						id, ok := signal.Body[0].(uint32)
+						if !ok {
+							continue
+						}
+						mu.Lock()
+						target := targets[id]
+						delete(targets, id)
+						mu.Unlock()
+						if target != 0 {
+							select {
+							case a.events <- ui.DesktopCommand{Action: "home", AlertID: target}:
+							case <-ctx.Done():
+								return
+							}
+						}
+					}
+				}
+			}()
+		}
+		watch.Run(ctx, func(n watch.Notice) {
 			deadline, done := context.WithTimeout(ctx, 2*time.Second)
 			defer done()
-			const service = "org.freedesktop.Notifications"
-			obj := bus.Object(service, "/org/freedesktop/Notifications")
-			if err := obj.CallWithContext(deadline, service+".Notify", 0, "Pricerth", uint32(0), "", "Pricerth · Price alert", html.EscapeString(message), []string{}, map[string]dbus.Variant{}, int32(-1)).Err; err != nil && ctx.Err() == nil {
-				fmt.Fprintln(os.Stderr, "Pricerth notification unavailable. Check Watch for alerts.")
+			obj := bus.Object(service, path)
+			var id uint32
+			if err := obj.CallWithContext(deadline, service+".Notify", 0, "Pricerth", uint32(0), "", "Pricerth · Price alert", html.EscapeString(n.Message), []string{"default", "Open"}, map[string]dbus.Variant{}, int32(-1)).Store(&id); err != nil {
+				if ctx.Err() == nil {
+					fmt.Fprintln(os.Stderr, "Pricerth notification unavailable. Check Watch for alerts.")
+				}
+				return
 			}
+			mu.Lock()
+			if len(targets) >= 64 {
+				clear(targets)
+			}
+			targets[id] = n.ID
+			mu.Unlock()
 		})
 	}()
 	defer func() { cancel(); <-stopped }()
 	r := newCheckRuntime()
-	return ui.RunDesktop(a.events, r.check, func() (string, error) {
+	return ui.RunDesktop(a.events, r.reopen, r.check, func() (string, error) {
 		ui.EndPrevious()
 		if err := ui.WaitForGame(); err != nil {
 			return "", err

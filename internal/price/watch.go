@@ -55,6 +55,9 @@ func (rule OfferRule) Matches(class string, s *ItemSummary) bool {
 // Alert on the cheapest eligible ask in the returned pool, independently of
 // the checked item's estimated resale value.
 func (rule OfferRule) Lowest(r *Result) float64 {
+	return rule.LowestEligible(r, nil)
+}
+func (rule OfferRule) LowestEligible(r *Result, eligible func(*ItemSummary) bool) float64 {
 	if r == nil || r.Item == nil || r.FilterError != "" {
 		return 0
 	}
@@ -66,7 +69,7 @@ func (rule OfferRule) Lowest(r *Result) float64 {
 		if own := r.OwnListing; own != nil && own.Seller != "" && strings.EqualFold(l.Seller, own.Seller) {
 			continue
 		}
-		if (best == 0 || l.Divine < best) && rule.Matches(r.Item.Class, l.Item) {
+		if (best == 0 || l.Divine < best) && rule.Matches(r.Item.Class, l.Item) && (eligible == nil || eligible(l.Item)) {
 			best = l.Divine
 		}
 	}

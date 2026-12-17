@@ -14,6 +14,7 @@ import (
 // WindowSet belongs to the calling Win32 message loop. Register one class
 // per process and route callbacks by HWND, including hidden workspaces.
 type WindowSet struct {
+	Reopen  Reopen
 	links   projectWindows
 	class   windowClass
 	windows []*nativeWindow
@@ -148,10 +149,12 @@ func (set *WindowSet) HideAll() {
 
 // ShowHome is independent of item checks. It is always accessible from
 // the same tray action, so it needs no second entry in Workspaces.
-func (set *WindowSet) ShowHome(parent context.Context) error {
+func (set *WindowSet) ShowHome(parent context.Context) error { return set.ShowAlert(parent, 0) }
+func (set *WindowSet) ShowAlert(parent context.Context, id uint64) error {
 	for _, w := range set.windows {
 		if w.vm.home {
 			w.vm.readSessions()
+			w.vm.focusAlert(id)
 			w.show()
 			return nil
 		}
@@ -159,6 +162,7 @@ func (set *WindowSet) ShowHome(parent context.Context) error {
 	c := HomeCheck()
 	ctx, cancel := context.WithCancel(parent)
 	vm := c.model()
+	vm.focusAlert(id)
 	vm.windows = set.homeWindows
 	_, err := set.open(vm, ctx, cancel, nil, nil, c.Options, 0)
 	if err != nil {

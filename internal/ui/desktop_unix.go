@@ -5,6 +5,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"pricerth/internal/project"
 	"slices"
 	"strings"
 	"sync"
@@ -18,10 +19,12 @@ import (
 // DesktopCommand is submitted by a local shortcut, the tray or a CLI client.
 // Only an explicit check asks for clipboard input.
 type DesktopCommand struct {
+	AlertID      uint64
 	Action, Text string
 }
 
 type desktop struct {
+	reopen  Reopen
 	links   projectWindows
 	app     *gtk.Application
 	windows []*overlay
@@ -35,9 +38,9 @@ type desktop struct {
 }
 
 // RunDesktop holds the GTK loop even when the last window has closed.
-func RunDesktop(commands <-chan DesktopCommand, check func(context.Context, string, func(Check)), capture func() (string, error)) int {
+func RunDesktop(commands <-chan DesktopCommand, reopen Reopen, check func(context.Context, string, func(Check)), capture func() (string, error)) int {
 	registerFonts(false)
-	d := &desktop{app: gtk.NewApplication(appID, gio.ApplicationNonUnique), check: check, capture: capture}
+	d := &desktop{reopen: reopen, app: gtk.NewApplication(appID, gio.ApplicationNonUnique), check: check, capture: capture}
 	done := make(chan struct{})
 	defer close(done)
 	d.app.ConnectActivate(func() {
@@ -94,12 +97,15 @@ func (d *desktop) command(c DesktopCommand) {
 		for _, o := range d.windows {
 			if o.vm.home {
 				o.vm.readSessions()
+				o.vm.focusAlert(c.AlertID)
 				o.render()
 				o.window.Present()
 				return
 			}
 		}
-		d.present(0, HomeCheck(), func() {})
+		home := HomeCheck()
+		home.Options.AlertID = c.AlertID
+		d.present(0, home, func() {})
 	case "hide":
 		if d.pending != nil {
 			d.pending()
@@ -192,6 +198,12 @@ func (d *desktop) request(c DesktopCommand) {
 func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 	o := newOverlay(c.model(), c.Options)
 	o.app = d.app
+	if d.reopen != nil {
+		o.vm.desk.items.open = func(w project.WorkItem) {
+			ctx, stop := context.WithCancel(context.Background())
+			d.present(uint64(time.Now().UnixNano()), d.reopen(ctx, w), stop)
+		}
+	}
 	if c.Home {
 		o.vm.windows = func() []formRow {
 			var rows []formRow
