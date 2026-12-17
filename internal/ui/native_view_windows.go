@@ -839,7 +839,9 @@ func (c *canvas) routes() {
 		return
 	}
 	if s.problem != "" {
-		c.line(s.problem, faceText, colRust)
+		if !vm.planHeaderVisible() {
+			c.line(s.problem, faceText, colRust)
+		}
 		return
 	}
 	if s.selectedCount() == 0 {
@@ -905,11 +907,12 @@ func (c *canvas) routes() {
 		}
 	}
 	if len(routes) == 0 {
-		if len(s.result.Routes) > 0 {
-			c.line(s.noSafeMessage(), faceText, colRust)
-		} else {
-			c.line("No route found", faceBold, colBrass)
-			c.line(s.result.Message, faceText, colAsh)
+		if !vm.planHeaderVisible() {
+			if len(s.result.Routes) > 0 {
+				c.line(s.noSafeMessage(), faceText, colRust)
+			} else {
+				c.line(vm.blockedReason(), faceText, colAsh)
+			}
 		}
 		return
 	}

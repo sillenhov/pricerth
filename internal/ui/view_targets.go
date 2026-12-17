@@ -429,8 +429,10 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		note("You can start typing while the list loads.")
 		return out
 	case s.problem != "":
-		heading("No route available")
-		note(s.problem)
+		if !vm.planHeaderVisible() {
+			heading("No route available")
+			note(s.problem)
+		}
 		return out
 	case s.selectedCount() == 0:
 		heading("Choose what should change")
@@ -454,8 +456,9 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		out.Append(targetFact("No craft needed", vm.targetCost(0)))
 		return out
 	case len(s.result.Routes) == 0 && len(s.result.Marks) == 0 && len(s.result.Strategies) == 0:
-		heading("No route found")
-		note(s.result.Message)
+		if !vm.planHeaderVisible() {
+			note(vm.blockedReason())
+		}
 		return out
 	}
 	if s.hasEstimates() {
@@ -533,8 +536,9 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		}
 	}
 	if len(routes) == 0 {
-		heading("No safe route found")
-		note(s.noSafeMessage())
+		if !vm.planHeaderVisible() {
+			note(s.noSafeMessage())
+		}
 		return out
 	}
 	r := routes[0]

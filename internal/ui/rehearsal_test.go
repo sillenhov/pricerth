@@ -67,3 +67,25 @@ func TestRehearsalNoSpendAdvice(t *testing.T) {
 		t.Fatal(vm.blockedReason())
 	}
 }
+
+func TestPlanBlockerAppearsOnce(t *testing.T) {
+	vm := deskFixture(t)
+	vm.toggleWorkspace()
+	s := &vm.target
+	s.keep = []string{"es"}
+	s.remove = []string{"lightning"}
+	const message = "The available routes exceed your craft budget."
+	s.result = craft.TargetResult{Message: message}
+	if vm.planSummary() != message || vm.blockedReason() != message {
+		t.Fatal(vm.planSummary(), vm.blockedReason())
+	}
+	for _, r := range vm.sessionRows() {
+		if r.label == message || strings.Contains(r.label, "No protected route") {
+			t.Fatal("misleading second verdict", r.label)
+		}
+	}
+	vm.toggleWorkspace()
+	if vm.planHeaderVisible() || vm.blockedReason() != message {
+		t.Fatal("compact lost reason")
+	}
+}

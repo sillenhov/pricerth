@@ -95,7 +95,7 @@ func (vm *viewModel) itemContext() string {
 		if vm.desk.items.preview {
 			source = "Saved copy"
 		}
-		if vm.desk.page == "Sandbox" {
+		if vm.desk.page == "Sandbox" && !vm.practice {
 			source = "Simulation"
 		}
 		if vm.res != nil && !vm.res.EstimatedAt.IsZero() {

@@ -274,12 +274,18 @@ func (vm *viewModel) planSummary() string {
 		return "Loading available modifiers…"
 	case s.solving:
 		return "Comparing routes…"
+	case s.problem != "":
+		return "Paused · " + s.problem
 	case s.result.Complete:
 		return "All goals met · no more currency needed"
+	case len(s.routes()) == 0 && len(s.result.Routes) > 0:
+		return s.noSafeMessage()
 	case len(s.routes()) == 0 && s.result.Message != "":
 		return s.result.Message
 	case len(s.routes()) == 0 && (len(s.result.Marks) > 0 || len(s.result.Strategies) > 0):
-		return "Only uncertain or permanent options found. Review them in Decide."
+		return "Only uncertain or permanent options found. Review the league options below."
+	case len(s.routes()) == 0 && s.selectedCount() > 0:
+		return vm.blockedReason()
 	case len(s.routes()) == 0:
 		return "Pick a modifier on the right to see your next craft."
 	}

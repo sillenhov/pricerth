@@ -54,14 +54,22 @@ func (vm *viewModel) rehearsalLink() []formRow {
 	}
 	return vm.blockedRows()
 }
+
+// In the expanded planner the fixed heading owns the stop reason. Keep
+// recovery actions in the scrollable body and show the reason inline on
+// other screens and in the compact planner.
+func (vm *viewModel) planHeaderVisible() bool {
+	return vm.desk.open && vm.renderPage() == "Plan"
+}
+
 func (vm *viewModel) blockedRows() []formRow {
 	t := &vm.target
-	rows := []formRow{warning(vm.blockedReason())}
-	if t.result.Message != "" {
-		rows = append(rows, hint(t.result.Message))
+	var rows []formRow
+	if !vm.planHeaderVisible() || len(t.routes()) > 0 {
+		rows = append(rows, warning(vm.blockedReason()))
 	}
 	if len(t.keep) > 0 {
-		rows = append(rows, hint("Keep stays in force. Only change a lock if you accept losing that exact roll."))
+		rows = append(rows, hint("Keep protects your exact rolls. You can compare other options without unlocking them."))
 	}
 	if vm.plannerForItem() != nil {
 		bs := []formButton{button("Explore recovery", func() { vm.openRecovery(); vm.changePage("Compare") })}
@@ -112,6 +120,8 @@ func (vm *viewModel) blockedReason() string {
 		return "Only estimated odds are available."
 	case len(t.result.Marks)+len(t.result.Strategies) > 0:
 		return "Only permanent or unverified options found. Review them separately."
+	case len(t.result.Routes) == 0 && t.result.Message != "":
+		return t.result.Message
 	case len(t.keep) > 0:
 		return "No protected route found under the current locks and search limits."
 	default:
