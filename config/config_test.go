@@ -38,7 +38,7 @@ func TestLoadMissingFileIsDefault(t *testing.T) {
 
 func TestLoadValid(t *testing.T) {
 	writeConfig(t, `{"league":" Conquerors of Wraeclast ","unit":"Exalted","contact":"me@example.com",
-		"sources":{"poe_ninja":false},"ui":{"position":"fixed","fixed_x":10,"fixed_y":20,"close_distance":80}}`)
+		"sources":{"poe_ninja":false},"ui":{"position":"fixed","fixed_x":10,"fixed_y":20,"close_distance":80,"windows_hotkey":"Ctrl+Shift+P"}}`)
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func TestLoadValid(t *testing.T) {
 	if Enabled(cfg.Sources.PoeNinja) || !Enabled(cfg.Sources.Poe2Scout) {
 		t.Errorf("sources = %+v", cfg.Sources)
 	}
-	if cfg.UI.Position != "fixed" || cfg.UI.FixedX != 10 || cfg.UI.CloseDistance != 80 {
+	if cfg.UI.Position != "fixed" || cfg.UI.FixedX != 10 || cfg.UI.CloseDistance != 80 || cfg.UI.WindowsHotkey != "Ctrl+Shift+P" {
 		t.Errorf("ui = %+v", cfg.UI)
 	}
 	platform := "Linux"

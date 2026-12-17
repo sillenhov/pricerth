@@ -116,23 +116,35 @@ type keyInput struct {
 	_           uint64
 }
 
-// Hover requests the advanced copy. A sequence change is required, so a
-// second check of the same item works without falling back to stale text.
-func Hover() (string, error) {
+// WaitShortcut lets the foreground window receive its key-up events
+// before closing a previous overlay and returning focus to the game.
+func WaitShortcut(trigger uintptr) error {
 	deadline := time.Now().Add(1500 * time.Millisecond)
-	for KeyDown(0x10) || KeyDown(0x11) || KeyDown(0x12) || KeyDown('F') {
+	for KeyDown(0x10) || KeyDown(0x11) || KeyDown(0x12) || KeyDown(trigger) {
 		if time.Now().After(deadline) {
-			return "", &CopyError{errors.New("release the shortcut keys")}
+			return &CopyError{errors.New("release the shortcut keys")}
 		}
 		time.Sleep(15 * time.Millisecond)
 	}
+	return nil
+}
+
+// Hover requests the advanced copy. A sequence change is required, so a
+// second check of the same item works without falling back to stale text.
+func Hover(trigger uintptr) (string, error) {
 	// After a previous overlay closes, activation can arrive asynchronously.
-	deadline = time.Now().Add(400 * time.Millisecond)
+	deadline := time.Now().Add(400 * time.Millisecond)
 	for !GameWindow(windows.GetForegroundWindow()) {
 		if time.Now().After(deadline) {
 			return "", &CopyError{errors.New("bring Path of Exile 2 to the foreground")}
 		}
 		time.Sleep(15 * time.Millisecond)
+	}
+	if err := WaitShortcut(trigger); err != nil {
+		return "", err
+	}
+	if !GameWindow(windows.GetForegroundWindow()) {
+		return "", &CopyError{errors.New("bring Path of Exile 2 to the foreground")}
 	}
 	keys := []keyInput{{Type: 1, Key: 0x11}, {Type: 1, Key: 0x12}, {Type: 1, Key: 'C'}, {Type: 1, Key: 'C', Flags: 2}, {Type: 1, Key: 0x12, Flags: 2}, {Type: 1, Key: 0x11, Flags: 2}}
 	before, _, _ := sequenceNumber.Call()

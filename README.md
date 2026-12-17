@@ -21,7 +21,7 @@ pricerth help                  # flags, config path and cache path
 ## How it works
 
 1. **Hover and press.** On Linux, Super+F runs `pricerth check` and sends Ctrl+C
-   through `ydotool`. On Windows, the [Ctrl+Shift+F listener](docs/windows.md)
+   through `ydotool`. On Windows, the [configurable Ctrl+Shift+F listener](docs/windows.md#change-the-shortcut)
    requests Ctrl+Alt+C. The game client must be set to English. Both plain
    and advanced copies can be priced. Planning existing affixes needs
    modifier headers.
@@ -311,6 +311,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
   "history": true,
   "crafts": { "budget_divine": 0, "check_market": true },
   "ui": {
+    "windows_hotkey": "Ctrl+Shift+F",
     "close_on_mouse_move": true,
     "close_distance": 50,
     "position": "cursor",
