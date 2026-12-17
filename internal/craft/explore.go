@@ -26,6 +26,7 @@ type RetryOption struct {
 	Action                                          string
 	Cost, Chance, Average, Reserve, Immediate, Stop float64
 	Follow                                          []RetryFollow
+	Trials                                          *TrialResult // optional, crafting spend on this copy
 }
 type RetryFollow struct {
 	Example, Action string
@@ -39,6 +40,7 @@ type retrySearch struct {
 	now, steps, cells, edges int
 	budget                   float64
 	limited, rounded         bool
+	trace                    bool
 }
 type retryNode struct {
 	it              routeItem
@@ -63,6 +65,10 @@ type retryEdge struct {
 // an earlier item. Each pass consumes one action. No cyclic probability
 // is counted without also charging for the action that produced it.
 func (p *TargetPlanner) Explore(ctx context.Context, goals GoalSet, budget float64, steps int) (RetryPlan, error) {
+	return p.explore(ctx, goals, budget, steps, false)
+}
+
+func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float64, steps int, trace bool) (RetryPlan, error) {
 	var out RetryPlan
 	if !finite(budget) || budget < 0 || steps < 1 || steps > 24 {
 		return out, errors.New("use a nonnegative budget and 1 to 24 actions")
@@ -96,7 +102,7 @@ func (p *TargetPlanner) Explore(ctx context.Context, goals GoalSet, budget float
 	defer func() { <-p.lock }()
 	ad := &advisor{ctx: ctx, in: Inputs{CurrencyCost: p.in.CurrencyCost}, costs: p.quotes}
 	g := &craftGraph{p: p, s: s, ad: ad}
-	search := &retrySearch{g: g, index: make(map[string]int), steps: steps, budget: budget}
+	search := &retrySearch{g: g, index: make(map[string]int), steps: steps, budget: budget, trace: trace}
 	g.retry = search
 	if budget > 0 {
 		search.cells = 60
@@ -370,6 +376,7 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 	prev := make([]retryValue, len(r.states)*stride)
 	next := make([]retryValue, len(prev))
 	var ordinary, bench retryValue
+	var replay retryTrace
 	for turn := 1; turn <= r.steps; turn++ {
 		clear(next)
 		for i, node := range r.states {
@@ -411,6 +418,9 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 			}
 		}
 		if turn < r.steps {
+			if r.trace {
+				replay.remember(r, next)
+			}
 			prev, next = next, prev
 		}
 	}
@@ -440,5 +450,11 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 		return a
 	}
 	out.Ordinary, out.Bench = option(ordinary), option(bench)
+	if r.trace {
+		if err := replay.sample(ctx, r, ordinary.move, out.Ordinary); err != nil {
+			return err
+		}
+		return replay.sample(ctx, r, bench.move, out.Bench)
+	}
 	return nil
 }

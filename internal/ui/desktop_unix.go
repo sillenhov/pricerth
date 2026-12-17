@@ -22,6 +22,7 @@ type DesktopCommand struct {
 }
 
 type desktop struct {
+	links   projectWindows
 	app     *gtk.Application
 	windows []*overlay
 	check   func(context.Context, string, func(Check))
@@ -215,7 +216,9 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 	if o.hypr != nil {
 		o.hypr.title = o.title
 	}
+	d.links.join(o.vm, func() { o.window.Present() })
 	o.release = func() {
+		o.vm.leave()
 		cancel()
 		d.windows = slices.DeleteFunc(d.windows, func(w *overlay) bool { return w == o })
 	}

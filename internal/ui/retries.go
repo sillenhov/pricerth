@@ -44,7 +44,7 @@ func (vm *viewModel) retryRows() []formRow {
 				*x = n
 			}
 		}
-		return e, nil
+		return vm.limitTrialBudget(e)
 	}
 	rows = append(rows, buttons(choices...), buttons(button("Search recovery routes", func() {
 		e, err := costs()
@@ -67,7 +67,7 @@ func (vm *viewModel) retryRows() []formRow {
 		vm.runJob("Comparing retries and temporary rolls…", func(ctx context.Context) (func(), error) {
 			ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 			defer cancel()
-			plan, err := p.Explore(ctx, g, budget, steps)
+			plan, err := p.ExploreTrials(ctx, g, budget, steps)
 			return func() { v.result = &plan; v.cost = e; v.generation = id }, err
 		})
 	})))
@@ -105,6 +105,10 @@ func (vm *viewModel) retryRows() []formRow {
 		rows = append(rows, fact("All goals on this copy", targetOdds(opt.Chance)), fact("Average spend", vm.targetCost(opt.Average)), fact("Reserve at most", vm.targetCost(opt.Reserve)), fact("Finish on first action", targetOdds(opt.Immediate)))
 		if opt.Stop > 1e-8 {
 			rows = append(rows, fact("First roll ends attempt without success", targetOdds(opt.Stop)))
+		}
+		if opt.Trials != nil {
+			rows = append(rows, heading("10,000 runs on one copy"), hint("Follows the chosen recovery after each roll. Spending includes the first item and runs that stop early."))
+			rows = append(rows, vm.sampleRows(*opt.Trials, v.cost.Initial)...)
 		}
 		if len(opt.Follow) > 0 {
 			rows = append(rows, heading("Possible follow-ups"), hint("Each row shows one example. Check the actual item again before spending."))

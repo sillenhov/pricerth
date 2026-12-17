@@ -9,9 +9,9 @@ import (
 )
 
 type routeLine struct {
-	action                string
-	cost, finish, success float64
-	paths                 []routeLink
+	action                      string
+	cost, finish, success, loss float64
+	paths                       []routeLink
 }
 type routeLink struct {
 	on          string
@@ -119,7 +119,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 		if i, ok := seen[p]; ok {
 			return i
 		}
-		l := routeLine{action: p.move.instruction, cost: p.move.cost, finish: p.move.hit, success: p.chance}
+		l := routeLine{action: p.move.instruction, cost: p.move.cost, finish: p.move.hit, success: p.chance, loss: p.move.loss}
 		type branch struct {
 			next        int
 			removed     string
@@ -176,7 +176,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 			}
 		}
 		i := slices.IndexFunc(lines, func(a routeLine) bool {
-			return l.action == a.action && l.cost == a.cost && l.finish == a.finish && l.success == a.success && slices.Equal(l.paths, a.paths)
+			return l.action == a.action && l.cost == a.cost && l.finish == a.finish && l.success == a.success && l.loss == a.loss && slices.Equal(l.paths, a.paths)
 		})
 		if i < 0 {
 			i = len(lines)
@@ -194,7 +194,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 	for i := len(lines) - 1; i >= 0; i-- {
 		l := lines[i]
 		s := l.action
-		forecast := StepForecast{Finish: l.finish, Success: l.success}
+		forecast := StepForecast{Finish: l.finish, Success: l.success, Loss: l.loss}
 		var choices []TargetChoice
 		for _, path := range l.paths {
 			idx := len(lines) - path.line

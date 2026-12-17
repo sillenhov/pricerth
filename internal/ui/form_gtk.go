@@ -31,7 +31,14 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			e.AddCSSClass("target-search")
 			e.SetPlaceholderText(r.hint)
 			e.SetText(r.value)
-			e.ConnectChanged(func() { r.edit(e.Text()) })
+			if o.vm.desk.page == "Compare" && o.vm.desk.tree.trials != nil {
+				changed := wrapped("Inputs changed. Run again to update the results.", "target-warning")
+				changed.SetVisible(false)
+				e.ConnectChanged(func() { r.edit(e.Text()); changed.SetVisible(e.Text() != r.value) })
+				box.Append(changed)
+			} else {
+				e.ConnectChanged(func() { r.edit(e.Text()) })
+			}
 			box.Append(e)
 		case r.kind == "callout":
 			box.Append(wrapped(r.label, "desk-callout"))

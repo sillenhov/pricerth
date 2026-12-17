@@ -29,6 +29,24 @@ type diskState struct {
 	Sessions []CraftSession `json:"sessions"`
 }
 
+// A normal or magic item can change name on upgrade. Keep one automatic
+// match per base, class, level and league, including across rarity changes.
+type projectScope struct {
+	league, class, base string
+	level               int
+}
+
+func (s CraftSession) scope() projectScope {
+	it := s.Current
+	if it == nil {
+		it = s.Start
+	}
+	if it == nil {
+		return projectScope{}
+	}
+	return projectScope{normalized(s.League), normalized(it.Class), base(it), it.ItemLevel}
+}
+
 func (s Store) List() ([]CraftSession, error) {
 	var sessions []CraftSession
 	err := s.access(false, func(state *diskState) error {
@@ -102,7 +120,7 @@ func (s Store) Save(session *CraftSession) error {
 		if next.Status == Active {
 			for i := range state.Sessions {
 				other := &state.Sessions[i]
-				if other.Status == Active {
+				if other.Status == Active && other.scope() == next.scope() {
 					other.Status, other.UpdatedAt = Paused, now
 					other.Revision++
 				}
@@ -186,13 +204,15 @@ func (s Store) access(write bool, fn func(*diskState) error) error {
 			return errors.New("unsupported or incomplete craft session file")
 		}
 		seen := map[string]bool{}
-		active := false
+		active := map[projectScope]bool{}
 		for _, x := range state.Sessions {
-			if x.ID == "" || seen[x.ID] || x.Revision == 0 || active && x.Status == Active {
+			if x.ID == "" || seen[x.ID] || x.Revision == 0 || active[x.scope()] && x.Status == Active {
 				return errors.New("invalid craft session list")
 			}
 			seen[x.ID] = true
-			active = active || x.Status == Active
+			if x.Status == Active {
+				active[x.scope()] = true
+			}
 			if err := x.validate(); err != nil {
 				return err
 			}

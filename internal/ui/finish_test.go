@@ -61,3 +61,19 @@ func TestMarkOddsStaySeparate(t *testing.T) {
 		t.Fatal("permanent options leaked into plan")
 	}
 }
+
+func TestFinishingAssumptionsNeverEnterPlan(t *testing.T) {
+	vm := deskFixture(t)
+	v := &vm.desk.risk
+	v.current, v.success, v.miss, v.odds = "10", "24", "0", "25"
+	vm.applyScenario()
+	rows := vm.threshold(v.scenario, 2, true)
+	if !rowHas(rows, "Loss on a miss", "12 div") || !rowHas(rows, "Average gain at your assumed odds", "-6 div") {
+		t.Fatal(rows)
+	}
+	v.odds = "101"
+	vm.applyScenario()
+	if v.scenario != nil || vm.desk.problem == "" {
+		t.Fatal("invalid assumption accepted")
+	}
+}

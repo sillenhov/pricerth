@@ -48,6 +48,7 @@ func (vm *viewModel) readSessions() {
 		return
 	}
 	d.list = list
+	vm.syncWindows(list)
 }
 func (vm *viewModel) autoPlan() bool {
 	if !vm.targets || !vm.canCraft() {
@@ -149,12 +150,13 @@ func (vm *viewModel) storeSession(s project.CraftSession) bool {
 		vm.refresh()
 		return false
 	}
-	vm.readSessions()
 	d.problem = ""
 	d.current = nil
 	if s.Status == project.Active {
 		vm.attachSession(s)
 	}
+	// Other windows can offer to focus this revision during their redraw.
+	vm.readSessions()
 	return true
 }
 func (vm *viewModel) savePlan() {
@@ -281,7 +283,11 @@ func (vm *viewModel) sessionRows() []formRow {
 		return rows
 	}
 	if d.stale {
-		return append(rows, warning("This project changed in another window. Recheck the item to reload it."))
+		rows = append(rows, warning("This project changed in another window. Stop here and use the newer plan."))
+		if latest := vm.currentProjectWindow(); latest != nil {
+			return append(rows, primary("Show updated plan", latest))
+		}
+		return append(rows, hint("Check the item again to see the latest saved step."))
 	}
 	rows = append(rows, vm.guideRows()...)
 	status := func(state string) func() {
@@ -310,14 +316,14 @@ func (vm *viewModel) sessionRows() []formRow {
 	}
 	if d.review || d.editing {
 		if d.review {
-			rows = append(rows, heading("Same item after crafting?"))
+			rows = append(rows, heading("Update after craft"), hint("Confirm this is the same item before recording any cost."))
 			for _, line := range s.Changes(vm.item) {
 				rows = append(rows, hint(line))
 			}
 		} else {
 			rows = append(rows, heading("Record a roll with no visible change"))
 		}
-		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost in divine", &d.cost, "Blank if unknown"), buttons(button("Confirm step", vm.confirmStep), button("Different item", status(project.Paused))))
+		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost in divine", &d.cost, "Blank if unknown"), buttons(button("Confirm step", vm.confirmStep), button("Different item", vm.differentCopy)))
 		if !d.review {
 			rows = append(rows, buttons(button("Cancel", func() { d.editing = false; vm.refresh() })))
 		}

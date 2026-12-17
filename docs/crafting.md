@@ -239,11 +239,17 @@ replacement prices leave currency-only estimates and one-copy budget odds.
 ## Continue on the same item
 
 Choose **Plan → Track this craft** and enter a budget in divine. Zero removes
-the limit. Saving starts a local project and pauses any other active one.
+the limit. Different projects can stay active together. Saving pauses a
+previous project only if the league, item class, base and item level all
+match. Pause all but one before opening your project file with a version
+that supports only one active project.
 After each in-game step, check the item again. Compare the changes, correct
 the suggested action and actual cost, then choose **Confirm step**. Two
 copies can look identical. Choose **Different item** if this is another
-copy, or **Record miss** for an unchanged roll on the original.
+copy, or **Record miss** for an unchanged roll on the original. Rejecting
+a match leaves the saved project alone. When you confirm a step, other
+windows with older instructions stop offering them. Choose **Show updated
+plan** to return to the window with the new instructions.
 
 A new check alone never records spending. A missing cost pauses a limited
 budget until you fill it in under **History**. A changed Keep roll also
@@ -320,6 +326,27 @@ base. It counts the purchase against the budget applied in Compare. The
 first choice maximizes verified completion probability and breaks ties by
 the maximum first-attempt cost. **Save as paused project** keeps a plan
 for a future check of that starting item. Buying or crafting is manual.
+
+## Simulate a budget
+
+Choose **F3 → Compare → Simulate budget** on a priced route. Start with
+**One item** to see how far your currency goes on the item in hand.
+Each of 10,000 runs follows the actual branches of the plan. Look at
+**Met all goals**, **90% spent at most** and **Why runs failed** together.
+Low spending can mean the craft stopped early. A rare result can have
+zero hits even when the modeled chance is greater than zero.
+
+To try up to 10 or 100 copies, enter the price of an identical replacement.
+An ordinary miss can start another copy. Losing a protected matched tier
+ends the run. Each attempt reserves enough to cover the longest branch,
+charges only for actions reached and never spends projected recovery
+credits. The remaining project budget still applies. Reuse a seed to
+repeat the experiment. No simulation changes the item or the project.
+
+For repeated attempts on the same item, **Recover from misses** shows
+the results of following a recovery plan, including its own 10,000 runs.
+The sampling interval describes the variation from random rolls. It
+cannot account for inaccurate prices or estimated weights.
 
 ## Search recovery routes
 

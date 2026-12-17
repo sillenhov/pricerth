@@ -18,14 +18,20 @@ const (
 	historyLimit    = 4096
 )
 
+type HistoryPoint struct {
+	At     time.Time
+	Divine float64
+}
+
 // PriceHistory summarizes prior checks, excluding the current observation.
 // Amounts are per item in divines regardless of the displayed currency.
 type PriceHistory struct {
-	Count    int       `json:"previousChecks"`
-	At       time.Time `json:"previousAt"`
-	Previous float64   `json:"previousDivine"`
-	Min      float64   `json:"minDivine"`
-	Max      float64   `json:"maxDivine"`
+	Recent   []HistoryPoint `json:"-"`
+	Count    int            `json:"previousChecks"`
+	At       time.Time      `json:"previousAt"`
+	Previous float64        `json:"previousDivine"`
+	Min      float64        `json:"minDivine"`
+	Max      float64        `json:"maxDivine"`
 }
 
 type observation struct {
@@ -98,12 +104,15 @@ func recordHistory(res *Result, dir string, now time.Time) error {
 			h.Min = o.Divine
 		}
 		h.Count++
+		h.Recent = append(h.Recent, HistoryPoint{time.Unix(o.Time, 0).UTC(), o.Divine})
 		h.Min, h.Max = min(h.Min, o.Divine), max(h.Max, o.Divine)
 		if h.Count == 1 || h.At.Unix() < o.Time {
 			h.At, h.Previous = time.Unix(o.Time, 0).UTC(), o.Divine
 		}
 	}
 	if h.Count > 0 {
+		slices.SortFunc(h.Recent, func(a, b HistoryPoint) int { return b.At.Compare(a.At) })
+		h.Recent = h.Recent[:min(len(h.Recent), 6)]
 		res.History = &h
 	}
 	if add {

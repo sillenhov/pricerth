@@ -19,14 +19,15 @@ type FinishPrice struct {
 	Low, High                float64
 }
 type finishView struct {
-	load                   CraftsFunc
-	active                 bool
-	current, success, miss string
-	scenario               *finishScenario
+	load                         CraftsFunc
+	active                       bool
+	current, success, miss, odds string
+	scenario                     *finishScenario
 }
 type finishScenario struct {
 	check                  *price.Result
 	current, success, miss float64
+	odds                   *float64
 }
 
 func (vm *viewModel) decisionRows() ([]formRow, []formRow) {
@@ -96,6 +97,15 @@ func (vm *viewModel) applyScenario() {
 		vm.desk.problem = "Enter a positive current price. Success must be worth more than a miss. A miss cannot exceed the current price."
 		return
 	}
+	if v.odds != "" {
+		p, err := readAmount(v.odds)
+		if err != nil || p > 100 {
+			vm.desk.problem = "Enter an assumed chance from 0 to 100 percent, or leave it blank."
+			return
+		}
+		p /= 100
+		s.odds = &p
+	}
 	v.scenario = &s
 }
 
@@ -113,6 +123,13 @@ func (vm *viewModel) threshold(s *finishScenario, cost float64, known bool) []fo
 	if s == nil {
 		return r
 	}
+	r = append(r, fact("Loss on a miss", sessionAmount(s.current+cost-s.miss)))
+	if s.odds != nil {
+		net := (*s.odds)*(s.success-s.miss) - (s.current + cost - s.miss)
+		if finite(net) {
+			r = append(r, fact("Average gain at your assumed odds", fmt.Sprintf("%+.4g div", net)))
+		}
+	}
 	p := s.required(cost)
 	if !finite(p) || p > 1 {
 		return append(r, warning("Even success would lose money at these values."))
@@ -126,7 +143,7 @@ func (vm *viewModel) finishRows() ([]formRow, []formRow) {
 	if r.Suggestions != nil && r.BoundKind == price.BoundNone {
 		left = append(left, fact("Default current value", sessionAmount(r.Suggestions.Fair)))
 	}
-	left = append(left, field("Value before crafting", &v.current, "Current market estimate if available"), field("Value on success", &v.success, "Expected sale value of the improved item"), field("Average value after a miss", &v.miss, "0 for complete loss"), primary("Calculate break-even odds", vm.applyScenario))
+	left = append(left, field("Value before crafting", &v.current, "Current market estimate if available"), field("Value on success", &v.success, "Expected sale value of the improved item"), field("Average value after a miss", &v.miss, "0 for complete loss"), field("Your assumed chance of success (%)", &v.odds, "Optional · leave blank if unknown"), hint("Use the chance of the final result, including survival. This assumption affects only this preview."), primary("Calculate break-even odds", vm.applyScenario))
 	if vm.craft.run == craftRunning {
 		left = append(left, hint("Waiting for Crafts…"))
 	} else if vm.craft.run != craftDone || vm.craft.advice.Retry {
@@ -141,6 +158,9 @@ func (vm *viewModel) finishRows() ([]formRow, []formRow) {
 	right := []formRow{heading("Last applied assumptions")}
 	s := v.scenario
 	if s != nil && s.check == r {
+		if s.odds != nil {
+			right = append(right, warning("Your assumption · "+targetOdds(*s.odds)+" success. Apply it only to the outcome you priced."))
+		}
 		right = append(right, fact("Now", sessionAmount(s.current)), fact("Success", sessionAmount(s.success)), fact("Miss", sessionAmount(s.miss)), hint("Use the same success and miss values only for comparable outcomes. Actual odds can be unknown."))
 	} else {
 		s = nil

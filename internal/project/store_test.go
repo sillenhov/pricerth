@@ -180,3 +180,28 @@ func TestStoreConcurrentProcesses(t *testing.T) {
 		}
 	}
 }
+
+func TestIndependentActiveCrafts(t *testing.T) {
+	store := Store{Dir: t.TempDir()}
+	x, y, z := sample(), sample(), sample()
+	y.Start.ItemLevel++
+	y.Current.ItemLevel = y.Start.ItemLevel
+	z.League = "Another league"
+	for _, s := range []*CraftSession{&x, &y, &z} {
+		if err := store.Save(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := store.Save(&x); err != nil {
+		t.Fatal("unrelated project invalidated", err)
+	}
+	all, err := store.List()
+	if err != nil || len(all) != 3 {
+		t.Fatal(all, err)
+	}
+	for _, s := range all {
+		if s.Status != Active {
+			t.Fatal("paused unrelated project", s.ID)
+		}
+	}
+}

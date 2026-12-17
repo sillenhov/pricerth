@@ -152,7 +152,7 @@ func (vm *viewModel) planSummary() string {
 	case s.result.Complete:
 		return "All goals met · no more currency needed"
 	case len(s.routes()) == 0:
-		return "Choose what to keep, remove or add on the right."
+		return "Pick a modifier on the right to see your next craft."
 	}
 	r := s.routes()[0]
 	name := "Success per try"
@@ -267,13 +267,17 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	}
 	tree := d.tree.route != nil
 	inspect := func() {
+		if tree && d.tree.generation == vm.target.generation {
+			vm.inspectRoute(*d.tree.route)
+			return
+		}
 		if routes := vm.target.routes(); len(routes) > 0 {
 			vm.inspectRoute(routes[0])
 		} else {
 			vm.inspectRoute(craft.TargetRoute{})
 		}
 	}
-	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible && !tree}, formButton{"Roll tree", inspect, tree}, formButton{"Recover from misses", mode(true), v.visible})}
+	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible && !tree}, formButton{"Roll tree", inspect, tree && d.tree.trials == nil}, formButton{"Recover from misses", mode(true), v.visible})}
 	if tree {
 		return vm.branchRows(left)
 	}
@@ -330,7 +334,14 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	if !vm.canSpend() {
 		return left, right
 	}
-	ps := vm.target.result.Policies(d.objective, d.econ)
+	effective, err := vm.limitTrialBudget(d.econ)
+	if err != nil {
+		return left, append(right, warning(err.Error()))
+	}
+	if effective.Budget != d.econ.Budget {
+		right = append(right, fact("Remaining project limit", vm.targetCost(effective.Budget)))
+	}
+	ps := vm.target.result.Policies(d.objective, effective)
 	if len(ps) == 0 {
 		return left, append(right, hint("Select goals in Plan first. Complete, priced routes must fit your budget. Profit also needs a resale price and any replacement cost."))
 	}
@@ -349,6 +360,9 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		}
 		if r.Loss > 0 {
 			right = append(right, warning("Matched tier at risk · "+targetChance(r.Loss)))
+			if d.econ.ReplacementKnown {
+				right = append(right, hint("Comparison assumes a replacement after any miss. Simulation stops at the first lost tier."))
+			}
 		}
 		right = append(right, fact("Success on this item", targetOdds(r.Chance)), fact("Reserve for one attempt", vm.targetCost(r.MaxCost+d.econ.Initial)))
 		if risk.BudgetSet {
@@ -378,6 +392,9 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 			vm.sessions.browse = vm.sessions.current != nil
 			vm.changePage("Plan")
 		}), button("Explore this route", func() { vm.inspectRoute(r) })))
+		if len(r.Forecast) == len(r.Steps) && len(r.StepCosts) == len(r.Steps) && !vm.target.solving {
+			right = append(right, buttons(button("Simulate budget", func() { vm.startTrials(r) })))
+		}
 	}
 	return left, right
 }

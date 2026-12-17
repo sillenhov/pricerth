@@ -49,6 +49,7 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
+	links               projectWindows
 	home                bool
 	windows             func() []formRow
 	recent              RecentQuote

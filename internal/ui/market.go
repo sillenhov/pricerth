@@ -65,7 +65,17 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	right := standoutRows(v.standouts)
 	left = append(left, vm.premiumRows(v.premiums)...)
 	if h := r.History; h != nil && h.Count > 0 {
-		left = append(left, heading("Earlier checks · "+plural(h.Count, "estimate", "estimates")), fact(h.At.Local().Format("2 Jan 15:04"), vm.estimateText(h.Previous)), fact("Previous range", vm.estimateText(h.Min)+" – "+vm.estimateText(h.Max)))
+		left = append(left, heading("Earlier checks · "+plural(h.Count, "estimate", "estimates")), fact("Previous range", vm.estimateText(h.Min)+" – "+vm.estimateText(h.Max)))
+		if now, ok := r.Rates.ToDivine(r.Headline); ok && h.Previous > 0 {
+			left = append(left, fact("Change since last check", fmt.Sprintf("%+.1f%%", 100*(now/h.Previous-1))))
+		}
+		if len(h.Recent) == 0 {
+			left = append(left, fact(h.At.Local().Format("2 Jan 15:04"), vm.estimateText(h.Previous)))
+		}
+		for _, p := range h.Recent {
+			left = append(left, fact(p.At.Local().Format("2 Jan 15:04"), vm.estimateText(p.Divine)))
+		}
+		left = append(left, hint("Your checks of this item. These estimates reflect asking prices."))
 	}
 	if len(r.Drivers) > 0 {
 		left = append(left, heading("Stats affecting value"))

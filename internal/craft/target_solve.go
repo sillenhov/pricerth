@@ -285,7 +285,7 @@ func (p *TargetPlanner) solveSet(ctx context.Context, set targetSet, removeIDs [
 		ad.price(&first)
 		if hit > 0 {
 			r := TargetRoute{Steps: []string{a.instruction()}, StepCosts: []float64{first.cost}, Cost: first.cost, MaxCost: first.cost, Known: first.costKnown, Chance: min(1, hit)}
-			r.Forecast = []StepForecast{{Finish: r.Chance, Success: r.Chance}}
+			r.Forecast = []StepForecast{{Finish: r.Chance, Success: r.Chance, Loss: min(1, loss)}}
 			r.risks(loss, a.assumed)
 			add(r)
 		}
@@ -586,8 +586,8 @@ func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a
 		}
 		follow := min(1, pair.hit/pair.continueP)
 		r.Forecast = []StepForecast{
-			{Finish: direct, Success: r.Chance, Branches: []RollBranch{{condition, pair.continueP, 2}}},
-			{Finish: follow, Success: follow},
+			{Finish: direct, Success: r.Chance, Loss: min(1, loss), Branches: []RollBranch{{condition, pair.continueP, 2}}},
+			{Finish: follow, Success: follow, Loss: min(1, pair.loss/pair.continueP)},
 		}
 		r.MeanActions = 1 + pair.continueP
 		r.risks(loss+pair.loss, a.assumed || pair.assumed)

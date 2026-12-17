@@ -206,3 +206,19 @@ func TestListingPricesFromCheck(t *testing.T) {
 		t.Fatalf("prices %+v %v %v %v %v %v %d %v", p, r.Headline, r.Low, r.High, r.Basis, r.Confidence, r.Like, r.Cautions)
 	}
 }
+
+func TestRecentHistoryIsBoundedAndNewestFirst(t *testing.T) {
+	dir, r := t.TempDir(), historicalResult()
+	start := time.Unix(1800000000, 0)
+	for n := range 10 {
+		r.Headline.Value = float64(10 + n)
+		r.History = nil
+		if err := recordHistory(r, dir, start.Add(time.Duration(n)*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := r.History
+	if h == nil || h.Count != 9 || len(h.Recent) != 6 || h.Recent[0].Divine != h.Previous || !h.Recent[5].At.Equal(start.Add(3*time.Hour)) {
+		t.Fatalf("%+v", h)
+	}
+}

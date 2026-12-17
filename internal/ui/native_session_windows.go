@@ -14,6 +14,7 @@ import (
 // WindowSet belongs to the calling Win32 message loop. Register one class
 // per process and route callbacks by HWND, including hidden workspaces.
 type WindowSet struct {
+	links   projectWindows
 	class   windowClass
 	windows []*nativeWindow
 	tray    bool
@@ -67,6 +68,7 @@ func (set *WindowSet) Close() {
 }
 
 func (w *nativeWindow) destroyed() {
+	w.vm.leave()
 	w.cancel()
 	w.handle = 0
 	w.closeFonts()

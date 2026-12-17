@@ -77,6 +77,7 @@ type TargetChoice struct {
 // Unassigned probability ends the attempt without meeting all goals.
 type StepForecast struct {
 	Finish, Success float64
+	Loss            float64 // terminal loss of an initially matched tier on this roll
 	Branches        []RollBranch
 }
 

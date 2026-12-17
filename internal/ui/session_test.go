@@ -100,3 +100,52 @@ func TestSessionRecheck(t *testing.T) {
 		t.Fatal("accepted other base")
 	}
 }
+
+func TestSiblingProjectChangePausesPreviousCheck(t *testing.T) {
+	original := deskFixture(t)
+	original.target.keep = []string{"es"}
+	original.savePlan()
+	if original.sessions.current == nil {
+		t.Fatal(original.sessions.problem)
+	}
+	other := deskFixture(t)
+	other.setupSessions(Options{ProjectDir: original.sessions.store.Dir})
+	other.attachSession(*original.sessions.current)
+	var g projectWindows
+	shown := false
+	g.join(original, func() {})
+	g.join(other, func() { shown = true })
+	original.target.result.Routes = []craft.TargetRoute{trialUIRoute()}
+	other.sessions.budget = "12"
+	other.savePlan()
+	if !original.sessions.stale || original.canSpend() || len(original.target.routes()) != 0 {
+		t.Fatal("obsolete advice can spend")
+	}
+	if !other.canSpend() {
+		t.Fatal("current check invalidated")
+	}
+	pressForm(t, original.sessionRows(), "Show updated plan")
+	if !shown {
+		t.Fatal("latest plan not shown")
+	}
+	other.leave()
+	if original.currentProjectWindow() != nil {
+		t.Fatal("closed window retained")
+	}
+}
+
+func TestDifferentItemLeavesTrackedProjectActive(t *testing.T) {
+	vm := deskFixture(t)
+	vm.target.keep = []string{"es"}
+	vm.savePlan()
+	item := vm.sessions.current
+	if item == nil {
+		t.Fatal(vm.sessions.problem)
+	}
+	vm.sessions.review = true
+	pressForm(t, vm.sessionRows(), "Different item")
+	list, err := vm.sessions.store.List()
+	if err != nil || len(list) != 1 || list[0].Revision != item.Revision || list[0].Status != project.Active || vm.sessions.current != nil || vm.target.selectedCount() != 0 {
+		t.Fatal("project changed on rejection", err)
+	}
+}

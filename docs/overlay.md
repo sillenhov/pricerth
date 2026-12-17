@@ -268,7 +268,9 @@ value of a miss, including the possibility of total loss. The required
 success probability equals (current value + materials − miss value) divided
 by (success value − miss value). Change the values for each different
 outcome you want to test. No resale price or unknown odds are filled in for
-you. The estimated probabilities for selected marks and retries refer to
+you. Enter an optional chance for the whole outcome, including survival,
+to see the expected net gain or loss per attempt. Compare it with the loss
+on a single miss before risking your item. The estimated probabilities for selected marks and retries refer to
 Plan goals. Treat reported interactions separately. This page never
 changes locks, recommends permanent actions or records spending.
 

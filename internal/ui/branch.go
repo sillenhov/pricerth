@@ -12,11 +12,13 @@ type branchView struct {
 	route      *craft.TargetRoute
 	generation int
 	path       []int
+	trials     *trialView
 }
 
 func (vm *viewModel) inspectRoute(r craft.TargetRoute) {
 	vm.desk.tree = branchView{route: &r, generation: vm.target.generation}
 	vm.desk.retries.visible = false
+	vm.desk.problem = ""
 	vm.cancelJob()
 	vm.changePage("Compare")
 }
@@ -48,10 +50,14 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 	if r.Loss > 0 {
 		left = append(left, warning("Chance of losing a matched tier · "+targetOdds(r.Loss)))
 	}
+	if v.trials != nil {
+		return vm.trialRows(left)
+	}
 	left = append(left, heading("Route on one item"), fact("Meet all goals", targetOdds(r.Chance)), fact("End without all goals", targetChance(max(0, 1-r.Chance))))
 	known := r.Known && len(r.StepCosts) == len(r.Steps)
 	if known {
 		left = append(left, fact("Average spend", vm.targetCost(r.Cost)), fact("Most you could spend", vm.targetCost(r.MaxCost)))
+		left = append(left, buttons(button("Simulate from step 1", func() { vm.startTrials(*r) })))
 	} else {
 		left = append(left, warning("Some material prices are unavailable."))
 	}
@@ -87,12 +93,15 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 	left = append(left, buttons(back, button("Explore recovery", vm.openRecovery)), hint("Preview only. This does not change your plan or record spending. Costs exclude the base."))
 	f := r.Forecast[at]
 	right := []formRow{heading(fmt.Sprintf("Step %d · possible outcomes", len(v.path)+1)), callout(rollAction(r.Steps[at])), fact("Finish now or in later steps", targetOdds(f.Success))}
-	miss := 1 - f.Finish
+	miss := 1 - f.Finish - f.Loss
 	for _, b := range f.Branches {
 		miss -= b.Probability
 	}
 	if f.Finish > 0 {
 		right = append(right, fact("Finish on this roll", targetOdds(f.Finish)))
+	}
+	if f.Loss > 0 {
+		right = append(right, fact("Stop after losing a matched tier", targetOdds(min(1, f.Loss))))
 	}
 	if miss > 1e-9 {
 		right = append(right, fact("Stop after a miss", targetOdds(miss)))
@@ -114,7 +123,7 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 			right = append(right, hint(preview), buttons(button("Next · "+next, func() { v.path = append(v.path, i); vm.redraw() })))
 		}
 	}
-	if miss > 1e-9 {
+	if miss > 1e-9 || f.Loss > 0 {
 		right = append(right, hint("On any other roll, stop. Check the changed item before trying a recovery."))
 	}
 	return left, right
