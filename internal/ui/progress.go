@@ -46,6 +46,10 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 			left = append(left, buttons(button("Pin craft companion", func() { vm.followCraft(s.ID) })))
 		}
 		left = append(left, spendingRows(*s)...)
+		if !vm.desk.noHistory && len(s.History) > 0 {
+			left = append(left, buttons(button("Log last roll", func() { vm.openRollLog(&s.History[len(s.History)-1]) })))
+		}
+
 		if len(s.History) > 0 && !vm.sessions.review && !vm.sessions.stale && !vm.desk.items.preview && !vm.desk.noHistory {
 			left = append(left, buttons(formButton{"Explain value change", func() { vm.desk.bench.valueOpen = !vm.desk.bench.valueOpen; vm.redraw() }, vm.desk.bench.valueOpen}))
 			if vm.desk.bench.valueOpen {
@@ -103,6 +107,9 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 				cost = sessionAmount(step.Cost)
 			}
 			left = append(left, fact(count(i+1)+". "+step.Action, cost), hint(step.Change))
+			if !vm.desk.noHistory {
+				left = append(left, buttons(button("Log outcome · "+count(i+1), func() { vm.openRollLog(&step) })))
+			}
 		}
 	}
 	var r *craft.TargetRoute

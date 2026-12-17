@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"pricerth/internal/craft"
 	"pricerth/internal/price"
 	"pricerth/internal/project"
 	"slices"
@@ -12,8 +13,12 @@ func (a nextAction) preview() *project.Recipe {
 	if a.name == "" {
 		return nil
 	}
-	p := &project.Recipe{Chance: a.chance, Reserve: a.reserve, Limited: a.limited}
+	p := &project.Recipe{Patch: craft.RulesPatch, Chance: a.chance, Reserve: a.reserve, Limited: a.limited}
 	if r := a.route; r != nil && len(r.Steps) == len(r.StepCosts) && len(r.Steps) <= 256 {
+		if len(r.Forecast) > 0 {
+			finish := r.Forecast[0].Finish
+			p.Finish = &finish
+		}
 		for i, name := range r.Steps {
 			step := project.RecipeStep{Action: name, Cost: r.StepCosts[i]}
 			if i < len(r.Choices) {

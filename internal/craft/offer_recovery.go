@@ -138,6 +138,7 @@ func (p *TargetPlanner) offerStrategies(ctx context.Context, g GoalSet, budget f
 		if limit <= used || factsOf(q.it).desecrated != 0 {
 			return
 		}
+		var cycles []offerCycle
 		for _, a := range actions {
 			total := cost + a.Cost
 			if !a.Known || !finite(total) || total <= 0 || budget > 0 && total > budget+eps {
@@ -161,6 +162,9 @@ func (p *TargetPlanner) offerStrategies(ctx context.Context, g GoalSet, budget f
 				continue
 			}
 			addLoop := func(reset string, resetCost, miss, resetChance float64) {
+				if miss > 0 && resetChance > 0 && resetCost > 0 && a.Cost > 0 && hit+miss <= 1+eps {
+					cycles = append(cycles, offerCycle{name: first, reset: reset, draw: a.Cost, hit: hit, resetCost: resetCost, miss: miss, restore: resetChance})
+				}
 				loop := offerLoop(limit-used, budget, cost, reach, a.Cost, hit, resetCost, miss, resetChance)
 				if loop.n < 2 || loop.win <= chance {
 					return
@@ -186,6 +190,11 @@ func (p *TargetPlanner) offerStrategies(ctx context.Context, g GoalSet, budget f
 					_, miss := offerBranches(s, q.it.Mods, a, j)
 					addLoop("Only if the reveal replaced the new essence on the same side, repeat step 1 on a miss.", cost, miss, reach)
 				}
+			}
+		}
+		if len(cycles) > 1 {
+			if mix, ok := switchReveals(ctx, cycles, setup, cost, reach, budget, limit-used); ok {
+				out = append(out, mix)
 			}
 		}
 	}

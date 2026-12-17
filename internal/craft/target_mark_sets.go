@@ -95,7 +95,20 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 	// Reordering marks on the same side and grade cannot change the pool.
 	// Every assignment removes the same headers, so one cache serves them all.
 	orderCache := make(map[markOrder]float64)
+	// Large mixed sets compete for one fixed work allowance. Every retained
+	// order must finish its complete conditional probability calculation.
+	allowance := 120000
+	tested := 0
 	compare := func(state CraftState) (float64, float64, bool) {
+		if n > 3 {
+			if tested >= 36 || allowance <= 0 {
+				return 0, 0, false
+			}
+			tested++
+			return pairedOrders(state, func(x CraftState) (float64, bool) {
+				return markChanceBounded(ad.ctx, x, goals, prefixes, pool, &allowance)
+			})
+		}
 		return markRange(state, orderCache, func(x CraftState) (float64, bool) {
 			return markSetChance(ad.ctx, x, goals, prefixes, pool)
 		})
@@ -153,7 +166,7 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 	}
 	// Compare priced mixtures separately and only when their distribution
 	// can be enumerated in full. An unknown price cannot win this comparison.
-	if n <= 3 && len(mats) > 1 {
+	if n <= 6 && len(mats) > 1 {
 		var best *Strategy
 		var evaluate func(int, CraftState, float64, []string)
 		evaluate = func(i int, state CraftState, cost float64, steps []string) {
@@ -171,13 +184,21 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 				if best != nil && (chance < best.Chance || chance == best.Chance && cost >= best.Cost) {
 					return
 				}
+				detail := "Best minimum chance among priced mixes. Mixed grades are unconfirmed. " + markRangeText(chance, high)
+				if n > 3 {
+					detail = fmt.Sprintf("Limited search · best of tested priced mixes only. Item order and reverse order give %.4g%% to %.4g%%. Showing the lower result. Other orders may fall outside this range. Assumes ordinary weights. Mixed grades and bench order are unconfirmed.", 100*chance, 100*high)
+				}
 				best = &Strategy{Title: "Mixed Forgemark grades · permanent", Evidence: "Estimated", Chance: chance, OddsKnown: true, Known: true, Cost: cost,
-					Detail: "Best minimum chance among priced mixes. Mixed grades are unconfirmed. " + markRangeText(chance, high),
+					Detail: detail,
 					Steps:  append(slices.Clone(steps), "Reforge together only if the bench accepts the mix. Replacements become permanent.")}
 				return
 			}
 			m := marked[i]
 			for _, mat := range mats {
+				// Compare one assignment per set of grades on each side.
+				if n > 3 && slices.ContainsFunc(state.Pending, func(old PendingMark) bool { return old.Side == m.Side && old.Floor > mat.Floor }) {
+					continue
+				}
 				u := ad.use(mat.Name)
 				if !u.Known || u.Each <= 0 || !finite(cost+u.Each) {
 					continue
@@ -192,9 +213,25 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 		evaluate(0, start, 0, nil)
 		if best != nil {
 			strategies = append(strategies, *best)
+		} else if n > 3 && tested > 0 && (allowance <= 0 || tested >= 36) {
+			strategies = append(strategies, Strategy{Title: "Mixed Forgemark grades", Evidence: "Unsupported", Detail: "No complete positive estimate within the search limit. Fewer marked slots reduce the number of possible outcomes."})
 		}
 	}
 	return strategies
+}
+
+func pairedOrders(s CraftState, chance func(CraftState) (float64, bool)) (float64, float64, bool) {
+	a, ok := chance(s)
+	if !ok {
+		return 0, 0, false
+	}
+	s.Pending = slices.Clone(s.Pending)
+	slices.Reverse(s.Pending)
+	b, ok := chance(s)
+	if !ok {
+		return 0, 0, false
+	}
+	return min(a, b), max(a, b), true
 }
 
 type markOrder [3]struct {
@@ -253,6 +290,9 @@ func markRangeText(low, high float64) string {
 // contributes its full mass to the denominator. The bench is not modeled as
 // independent rolls, and no random removal probability is charged.
 func markSetChance(ctx context.Context, state CraftState, goals targetSet, prefixes uint, pool []htc.Outcome) (float64, bool) {
+	return markChanceBounded(ctx, state, goals, prefixes, pool, nil)
+}
+func markChanceBounded(ctx context.Context, state CraftState, goals targetSet, prefixes uint, pool []htc.Outcome, allowance *int) (float64, bool) {
 	if ctx.Err() != nil || len(state.Pending) == 0 || len(pool) == 0 {
 		return 0, false
 	}
@@ -341,6 +381,12 @@ func markSetChance(ctx context.Context, state CraftState, goals targetSet, prefi
 		}
 		// Keep the interactive planner responsive on unusually wide pools.
 		// A partial enumeration must never be shown as an estimate.
+		if allowance != nil {
+			if *allowance <= 0 {
+				return 0, false
+			}
+			*allowance--
+		}
 		if len(memo) >= 30000 {
 			return 0, false
 		}

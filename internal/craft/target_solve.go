@@ -354,6 +354,11 @@ func (p *TargetPlanner) solveSet(ctx context.Context, set targetSet, removeIDs [
 	if set.rules == nil {
 		out.Strategies = p.markStrategies(&ad, set)
 		out.Recovery = p.recovery(&ad, set)
+		if len(removeIDs) == 0 && len(set.keep) > 0 {
+			if opt, ok := p.fractureComparison(&ad, set); ok {
+				out.Strategies = append(out.Strategies, opt)
+			}
+		}
 	} else if out.Partial {
 		out.Routes = nil
 		out.Partial = false

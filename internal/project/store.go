@@ -170,7 +170,7 @@ func (s CraftSession) validate() error {
 		return errors.New("invalid craft budget or next cost")
 	}
 	for _, entry := range s.History {
-		if !money(entry.Cost) {
+		if !money(entry.Cost) || entry.Finish != nil && (!money(*entry.Finish) || *entry.Finish > 1) {
 			return errors.New("invalid craft history cost")
 		}
 	}

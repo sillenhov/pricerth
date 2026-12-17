@@ -56,7 +56,7 @@ func (t Transfer) Summary() []string {
 	if b == nil {
 		return nil
 	}
-	return []string{b.At.Local().Format("2 Jan 2006 · 15:04"), fmt.Sprintf("%d projects · %d saved items · %d appraisals", len(b.Projects), len(b.Items), len(b.Queue)), fmt.Sprintf("%d holdings · %d sales · %d roadmaps", len(b.Library.Owned), len(b.Library.Sales), len(b.Library.Roadmaps)), fmt.Sprintf("%d profiles · %d watches · %d price observations", len(b.Profiles), len(b.Watches.Rules), len(b.History))}
+	return []string{b.At.Local().Format("2 Jan 2006 · 15:04"), fmt.Sprintf("%d projects · %d saved items · %d appraisals", len(b.Projects), len(b.Items), len(b.Queue)), fmt.Sprintf("%d holdings · %d sales · %d roadmaps · %d rolls", len(b.Library.Owned), len(b.Library.Sales), len(b.Library.Roadmaps), len(b.Library.Rolls)), fmt.Sprintf("%d profiles · %d watches · %d price observations", len(b.Profiles), len(b.Watches.Rules), len(b.History))}
 }
 func (s Store) lockedStores(f func() error) error {
 	if s.Dir == "" {
@@ -125,7 +125,7 @@ func (b portableData) files() (localFiles, error) {
 	values := map[string]any{filename: diskState{formatVersion, b.Projects}, "workbench.json": b.Items, watchFile: b.Watches, queueFile: b.Queue}
 	if b.Library.Revision > 0 {
 		values[libraryFile] = libraryDisk{libraryVersion, &b.Library}
-	} else if len(b.Library.Presets)+len(b.Library.Sales)+len(b.Library.Owned)+len(b.Library.Wealth)+len(b.Library.Withdrawals)+len(b.Library.Roadmaps) > 0 {
+	} else if len(b.Library.Rolls)+len(b.Library.Presets)+len(b.Library.Sales)+len(b.Library.Owned)+len(b.Library.Wealth)+len(b.Library.Withdrawals)+len(b.Library.Roadmaps) > 0 {
 		return nil, errors.New("missing library revision")
 	}
 	if b.Checkpoint != nil {

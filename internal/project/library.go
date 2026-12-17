@@ -23,6 +23,7 @@ import (
 )
 
 type Library struct {
+	Rolls       []Roll        `json:",omitempty"`
 	Roadmaps    []Roadmap     `json:",omitempty"`
 	Withdrawals []Withdrawal  `json:",omitempty"`
 	Owned       []Holding     `json:",omitempty"`
@@ -196,6 +197,9 @@ func (l Library) validate() error {
 		if err := r.validate(); err != nil {
 			return err
 		}
+	}
+	if err := l.checkRolls(); err != nil {
+		return err
 	}
 	if err := l.checkListings(); err != nil {
 		return err

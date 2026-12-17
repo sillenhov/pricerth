@@ -152,8 +152,11 @@ clears the selected slots together. Each replacement changes the remaining
 pool. For two or three targets, Plan checks every roll order for each
 grade and compares priced grade assignments within budget. The range
 covers the different orders. The headline uses the lowest chance, with
-cost breaking ties between mixtures. Four or more marks use a single
-grade and printed order only. Verify the picker before spending. Mixed
+cost breaking ties between mixtures. For four to six marks, the single-grade
+estimates use printed order. A separate limited search compares priced
+mixtures by testing the printed and reverse orders, one assignment per
+set of grades on each side. Other orders may fall outside this interval.
+The search checks up to 36 mixtures and discards incomplete probabilities. Verify the picker before spending. Mixed
 grades, bench order and weights remain uncertain. A miss can be permanent.
 These estimates stay outside the safe plan.
 
@@ -543,3 +546,37 @@ Nothing lists, reprices or buys an item in game.
 In **Goals → Compare lower tiers**, the planner checks each single tier
 relaxation before testing two changes for a saving of at least 25% or a new
 feasible route. **Compare starting items** takes the same targets into Recreate.
+
+## League comparisons and observed rolls
+
+With Keep rolls and no removals, an eligible fracture comparison shows
+the fraction of eligible affixes you want locked. That estimate assumes
+equal weights and measures setup only. Never count it as the chance of
+finishing your craft. Recheck a fracture before exploring further routes.
+
+Recovery compares repeated Abyss offers with a possible change of reveal
+after a successful reset. It charges for an eligible Light or essence
+reset on the specific recoverable miss. Stop on any other change. A second
+sequence can only start from the same restored state. Offer independence,
+reset weights and mixed Forgemark grades are assumptions. Reported
+eligibility remains outside protected planning.
+
+In **Price → Decide → Compare finishes**, enter your success and miss
+sale values to compare one full protected attempt with selling now.
+The reserve has to fit your budget. Average material spend reflects early
+stops. Double corruption is conditional on the first miss. The screen
+shows the gain on that branch, the overall destruction chance and the
+discount at which sampled sanctification stops paying for itself.
+
+Open **Library → Roll log** or **Craft → Progress → Log last roll**.
+For a confirmed step with a matching saved forecast, the optional
+percentage is the chance of completing the goals on that action.
+Record the same event consistently and include misses. A blocked picker
+is a separate result and never enters a hit rate. Personal results stay
+in the local library and its backups, separate by league, rules version,
+base, action and target. The review filter highlights blocked interactions,
+impossible predictions and large differences from expected hits after
+ten or more predicted rolls. The latter uses a 2.58 standard deviation
+screen with a half-hit correction under an independence assumption.
+Selection bias and small samples can distort this signal. The log does
+not change planner odds or verify game rules.

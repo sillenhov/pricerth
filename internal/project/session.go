@@ -38,6 +38,8 @@ type CraftSession struct {
 }
 
 type Entry struct {
+	Patch          string   `json:",omitempty"`
+	Finish         *float64 `json:",omitempty"`
 	Action, Change string
 	Cost           float64
 	Known          bool
@@ -141,7 +143,11 @@ func (s *CraftSession) Confirm(item *parser.Item, action string, cost float64, k
 		s.Start = old
 	}
 	s.Start = snapshot(s.Start)
-	s.History = append(s.History, Entry{Action: action, Change: change, Cost: cost, Known: known, Before: snapshot(old), At: time.Now().UTC()})
+	var odds *float64
+	if p := s.Recipe; p != nil && action == s.Next && p.Patch == craft.RulesPatch {
+		odds = p.Finish
+	}
+	s.History = append(s.History, Entry{Finish: odds, Patch: craft.RulesPatch, Action: action, Change: change, Cost: cost, Known: known, Before: snapshot(old), At: time.Now().UTC()})
 	s.Current = snapshot(item)
 	s.Recipe = nil
 	s.Next, s.NextCost, s.NextKnown = "", 0, false

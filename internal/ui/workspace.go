@@ -26,6 +26,7 @@ type deskPrefs struct {
 	Pages         [3]string
 }
 type workspace struct {
+	roll          rollView
 	find          commandSearch
 	futureDisplay bool
 
@@ -135,7 +136,7 @@ func itemPages(craft bool) []string {
 	if craft {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Opportunities", "Items", "Queue", "Projects", "Watch", "Trends", "Display")
+	return append(pages, "Character", "Opportunities", "Items", "Queue", "Projects", "Watch", "Trends", "Roll log", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -258,6 +259,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		return vm.commandRows()
 	}
 	switch d.page {
+	case "Roll log":
+		left, right = vm.rollRows()
 	case "Valuation":
 		left, right = vm.valuationRows()
 	case "Companion":

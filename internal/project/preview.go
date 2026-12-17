@@ -9,6 +9,8 @@ import (
 // Recipe contains advice, never a crafting transaction. A recheck replaces
 // the preview only after the user confirms the new item state.
 type Recipe struct {
+	Patch           string   `json:",omitempty"`
+	Finish          *float64 `json:",omitempty"`
 	Steps           []RecipeStep
 	Follow          []craft.RetryFollow
 	Chance, Reserve float64
@@ -34,6 +36,9 @@ func (s CraftSession) validateAdvice() error {
 	p := s.Recipe
 	if p == nil {
 		return nil
+	}
+	if p.Finish != nil && (!money(*p.Finish) || *p.Finish > 1) {
+		return errors.New("invalid first action odds")
 	}
 	if !s.NextKnown || s.Next == "" || !money(p.Reserve) || !money(p.Chance) || p.Chance > 1.000001 || len(p.Steps) > 256 || len(p.Follow) > 128 {
 		return errors.New("invalid saved recipe")

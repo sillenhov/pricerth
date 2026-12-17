@@ -17,7 +17,7 @@ var deskSections = []deskSection{
 	{"Craft", []string{"Plan", "Progress", "Goals", "Compare", "Potential", "Sandbox", "Recreate"}},
 	{"Character", []string{"Character"}},
 	{"Market", []string{"Opportunities", "Watch", "Inventory"}},
-	{"Library", []string{"Projects", "Items", "Queue", "Display"}},
+	{"Library", []string{"Projects", "Items", "Queue", "Roll log", "Display"}},
 }
 
 func (vm *viewModel) currentPanel() string {

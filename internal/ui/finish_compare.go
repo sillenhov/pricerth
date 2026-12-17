@@ -8,6 +8,7 @@ import (
 // This comparison has no action or project attached. A second corruption
 // applies only on the chosen first-miss branch, never to the good outcome.
 type finishComparison struct {
+	finished, fallback                                        string
 	open, omen                                                bool
 	current, good, miss, chance, survival, survivor, discount string
 	check                                                     *price.Result
@@ -15,6 +16,8 @@ type finishComparison struct {
 }
 
 type finishAssumptions struct {
+	continued                                         bool
+	finished, fallback                                float64
 	now, good, miss, hit, survive, survivor, discount float64
 	first, second                                     bool
 }
@@ -26,7 +29,7 @@ type finishOutcome struct {
 }
 
 func (v *finishComparison) inputs(now float64) (*finishAssumptions, error) {
-	s := &finishAssumptions{now: now, first: v.good != "" || v.miss != "" || v.chance != "", second: v.survival != "" || v.survivor != ""}
+	s := &finishAssumptions{continued: v.finished != "" || v.fallback != "", now: now, first: v.good != "" || v.miss != "" || v.chance != "", second: v.survival != "" || v.survivor != ""}
 	if s.second && !s.first {
 		return nil, fmt.Errorf("Enter the first corruption outcomes before comparing a second one.")
 	}
@@ -35,7 +38,7 @@ func (v *finishComparison) inputs(now float64) (*finishAssumptions, error) {
 		dst               *float64
 		percent, required bool
 	}{
-		{v.current, &s.now, false, false}, {v.discount, &s.discount, true, false},
+		{v.finished, &s.finished, false, s.continued}, {v.fallback, &s.fallback, false, s.continued}, {v.current, &s.now, false, false}, {v.discount, &s.discount, true, false},
 		{v.good, &s.good, false, s.first}, {v.miss, &s.miss, false, s.first}, {v.chance, &s.hit, true, s.first},
 		{v.survival, &s.survive, true, s.second}, {v.survivor, &s.survivor, false, s.second},
 	} {
@@ -164,6 +167,7 @@ func (vm *viewModel) compareFinishRows() ([]formRow, []formRow) {
 			left = append(left, heading("2 · Optional on a miss"), hint("Recheck eligibility for "+first.Second+" after the first corruption. Destruction returns nothing."), field("Survival chance (%)", &v.survival, "Your assumption"), field("Average sale if it survives", &v.survivor, "Include weak results"))
 		}
 	}
+	left = append(left, heading("Keep crafting instead"), field("Sale value if all goals hit", &v.finished, "Optional · divine"), field("Average sale on a miss", &v.fallback, "Include losses · divine"), hint("Compare a single full attempt on this item. Only priced, protected routes enter this comparison."))
 	left = append(left, primary("Compare outcomes", func() {
 		s, err := v.inputs(now)
 		v.applied = s
@@ -219,8 +223,24 @@ func (vm *viewModel) compareFinishRows() ([]formRow, []formRow) {
 			}
 			right = append(right, fact("Average gain vs selling now", fmt.Sprintf("%+.4g div", o.gain)), fact("Maximum materials", sessionAmount(o.reserve)))
 			if o.samples > 0 {
+				if s.discount < 1 && s.now+o.gain+f.Cost > 0 {
+					// Report the discount which makes the mean sale cover the current
+					// value plus material costs, independent of the selected discount.
+					threshold := 1 - (s.now+f.Cost)*(1-s.discount)/(s.now+o.gain+f.Cost)
+					if threshold < 0 {
+						right = append(right, hint("Below break-even even with no craftability discount."))
+					} else {
+						right = append(right, fact("Break-even discount", targetOdds(threshold)))
+					}
+				}
+
 				right = append(right, fact("Median sale after discount", sessionAmount(o.middle)), fact("Ahead after costs · "+count(o.samples)+" samples", targetOdds(o.ahead)))
 			} else if o.reserve > f.Cost {
+				delta := s.survive*s.survivor - s.miss - f.SecondCost
+				right = append(right, fact("Step 2 gain given a miss", fmt.Sprintf("%+.4g div", delta)))
+				if delta <= 0 {
+					right = append(right, hint("Selling the first miss is at least as valuable under your assumptions."))
+				}
 				right = append(right, fact("Average materials", sessionAmount(o.average)), fact("Chance of destruction overall", targetOdds(o.destruction)), fact("Survivor price to justify step 2", breakEvenSurvivor(s.miss+f.SecondCost, s.survive)))
 			}
 			if f.Limit > 0 && o.reserve > f.Limit+1e-9 || budget.Budget > 0 && o.reserve > budget.Budget+1e-9 {
@@ -230,6 +250,31 @@ func (vm *viewModel) compareFinishRows() ([]formRow, []formRow) {
 			shown++
 			if o.gain > gain {
 				best, gain = o.name, o.gain
+			}
+		}
+	}
+	if s != nil && s.continued {
+		right = append(right, heading("Continue crafting · one attempt"))
+		var pick *finishOutcome
+		if !vm.target.result.Partial && !vm.target.solving && vm.canSpend() && err == nil {
+			for _, r := range vm.target.result.Routes {
+				if !r.Safe() || r.Chance > 1 || len(r.Steps) == 0 || budget.Budget > 0 && r.MaxCost > budget.Budget+1e-9 {
+					continue
+				}
+				gain := s.finished*r.Chance + s.fallback*(1-r.Chance) - r.Cost - s.now
+				if !finite(gain) || pick != nil && pick.gain >= gain {
+					continue
+				}
+				pick = &finishOutcome{name: "Continue crafting", gain: gain, reserve: r.MaxCost, average: r.Cost, ahead: r.Chance}
+			}
+		}
+		if pick == nil {
+			right = append(right, hint("No full protected route within budget. Check Plan and material quotes."))
+		} else {
+			shown++
+			right = append(right, fact("All goals on this attempt", targetOdds(pick.ahead)), fact("Average materials", sessionAmount(pick.average)), fact("Reserve", sessionAmount(pick.reserve)), fact("Average gain vs selling now", fmt.Sprintf("%+.4g div", pick.gain)), fact("Break-even finished price", sessionAmount(max(0, (s.now+pick.average-(1-pick.ahead)*s.fallback)/pick.ahead))), buttons(button("Review plan", func() { vm.changePage("Plan") })))
+			if pick.gain > gain {
+				best, gain = pick.name, pick.gain
 			}
 		}
 	}
