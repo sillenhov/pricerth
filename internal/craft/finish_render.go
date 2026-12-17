@@ -128,5 +128,16 @@ func (r renderer) finishLines() []Line {
 			lines = append(lines, Line{Kind: LineDetail, Text: prep})
 		}
 	}
+	for _, g := range r.a.Strategies {
+		page := "Marks"
+		if r.a.Verdict.Reason == PendingForgemark {
+			page = ""
+		}
+		lines = append(lines, Line{Page: page, Kind: LineHeading, Text: g.Title, Right: g.Evidence})
+		for _, step := range g.Steps {
+			lines = append(lines, Line{Page: page, Kind: LineDetail, Text: step})
+		}
+		lines = append(lines, Line{Page: page, Kind: LineNote, Text: g.Detail})
+	}
 	return lines
 }

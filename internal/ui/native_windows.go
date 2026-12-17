@@ -99,7 +99,7 @@ type nativeWindow struct {
 	cancelFilters     context.CancelFunc
 	cancelCrafts      context.CancelFunc
 	ignorePlanChar    bool
-	showMarks         bool
+	showLeague        bool
 	focusStep         int
 	events            chan func()
 	updates           <-chan price.Update
@@ -593,7 +593,7 @@ func (w *nativeWindow) solveGoals() {
 		w.cancelGoals()
 	}
 	w.scroll[0].pos = 0
-	w.showMarks = false
+	w.showLeague = false
 	w.focusStep = 0
 	s := &w.vm.target
 	id, goals := s.begin()

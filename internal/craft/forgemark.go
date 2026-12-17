@@ -21,10 +21,7 @@ func (ad *advisor) forgemarks(a *Advice, ordinary []string) {
 	p := ad.p
 	// Eligibility is independent of the advisor's much narrower list of
 	// modifiers cheap enough to give up without comparing the outcome.
-	slot := slotClass(p.Class)
-	if strings.HasPrefix(gamedata.ClassCategory(p.Class), "weapon.") {
-		slot = "iron"
-	}
+	slot := markSlot(p)
 	mats, _, ok := slotGrades(slot, p.ItemLevel)
 	if !ok {
 		return
@@ -39,7 +36,7 @@ func (ad *advisor) forgemarks(a *Advice, ordinary []string) {
 			continue
 		}
 		f.Forgemark = true
-		f.Details = []string{"Apply all intended marks before using the Forgemaster’s Bench. Each mark costs one material."}
+		f.Details = []string{"Apply all intended marks before using the Reforging Bench. Each mark costs one material."}
 		if m.Floor > 0 {
 			f.Details = append(f.Details, "Minimum level of the new modifier\t"+strconv.Itoa(m.Floor))
 		}
@@ -116,4 +113,20 @@ func (ad *advisor) replacements(a *Advice, floor int, cost float64) []Replacemen
 		return 0
 	})
 	return comparisons[:min(len(comparisons), 3)]
+}
+
+func markSlot(p *parser.Item) string {
+	if strings.HasPrefix(gamedata.ClassCategory(p.Class), "weapon.") {
+		return "iron"
+	}
+	return slotClass(p.Class)
+}
+func upgradeMaterial(p *parser.Item) string {
+	switch markSlot(p) {
+	case "iron":
+		return "Crimson Copper"
+	case "gold":
+		return "Crimson Silver"
+	}
+	return "Crimson Leather"
 }

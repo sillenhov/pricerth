@@ -58,6 +58,7 @@ type TargetMark struct {
 type TargetResult struct {
 	MarkTarget string
 	Marks      []TargetMark
+	Strategies []Strategy // permanent or uncertain options outside ordinary route rankings
 	Routes     []TargetRoute
 	Message    string
 	Complete   bool // all goals are already met

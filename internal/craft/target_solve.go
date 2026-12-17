@@ -321,6 +321,7 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 			out.MarkTarget = p.mods[removeIDs[0]].CurrentText
 		}
 	}
+	out.Strategies = p.markStrategies(&ad, set)
 	if err := ctx.Err(); err != nil {
 		return TargetResult{}, err
 	}

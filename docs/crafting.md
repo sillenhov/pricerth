@@ -139,7 +139,30 @@ and chains of permanent crafts. Progress odds are shown separately when
 a longer goal has no complete route in the model. A failed search leaves
 open the possibility of another method.
 
-**Permanent options stay separate from ordinary rankings.**
+### League options
+
+Choose **Remove** on one or more ordinary modifiers, then **League options**
+in Plan. Each comparison uses one material per chosen modifier. Place all
+marks before using the Reforging Bench. The original targets are chosen,
+the replacements are random and permanent. A roll can bring back the same
+unwanted stat.
+
+For multiple marks the estimate uses one grade at a time, removes all
+targets first and draws in printed order. Each replacement changes the
+remaining modifier pool. The game does not publish the exact order or
+weights. A setup that cannot achieve every goal has no completion quote.
+
+**Crafts → Marks** shows alternatives. A reported essence or Abyss reset
+is a player observation. Check eligibility before spending. A side-specific
+omen alone cannot guarantee which modifier is removed. Pending marks are
+shown together, including their minimum modifier levels when known. A bare
+placeholder cannot establish which previous roll was sacrificed.
+
+**Verified** describes an established rule. **Estimated** uses assumptions
+about a roll. **Reported** needs further confirmation and **Unsupported**
+means the model cannot calculate that interaction. These league options
+remain outside ordinary recommendations. The catalogue targets patch 1.0.0.
+
 
 - For a single eligible removal and at most one missing addition, Plan can
   compare individual Forgemarks. The model fixes the chosen removal, limits

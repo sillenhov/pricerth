@@ -89,8 +89,9 @@ func (ad *advisor) finishing(a *Advice) error {
 		}
 		return ad.ctx.Err()
 	}
+	a.Strategies = Inspect(p, nil).Guidance()
 	if pendingForgemark(p) {
-		a.Prep = []string{"Resolve pending marks at the Forgemaster’s Bench before choosing a finishing craft."}
+		a.Prep = []string{"Resolve pending marks together at the Reforging Bench."}
 		return ad.ctx.Err()
 	}
 	if p.Rarity == parser.RarityRare && !gem {
@@ -226,13 +227,7 @@ func (ad *advisor) leagueChoices(a *Advice) {
 				f.Details = ordinary
 			}
 		} else if p.ItemLevel <= 35 && len(upgrades) > 0 {
-			material := "Crimson Leather"
-			switch {
-			case p.Class == "Quivers" || strings.HasPrefix(gamedata.ClassCategory(p.Class), "weapon."):
-				material = "Crimson Copper"
-			case p.Class == "Amulets" || p.Class == "Rings":
-				material = "Crimson Silver"
-			}
+			material := upgradeMaterial(p)
 			if f := ad.choice(a, true, "Upgrade a tier", "An Upgrading Forgemark raises one chosen modifier by a tier at the bench.", material); f != nil {
 				f.Details = append([]string{"Check the next tier on the bench. Possible targets"}, upgrades...)
 			}

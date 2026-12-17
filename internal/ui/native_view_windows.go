@@ -802,14 +802,21 @@ func (c *canvas) routes() {
 		return
 	}
 	routes := s.routes()
-	if len(s.result.Marks) > 0 {
-		if len(routes) == 0 {
-			c.line("No ordinary route found", faceBold, colBrass)
-		} else {
-			c.switcher([2]string{"Ordinary crafts", "Forgemark · permanent"}, &w.showMarks)
+	if len(s.result.Marks) > 0 || len(s.result.Strategies) > 0 {
+		if len(routes) > 0 {
+			c.switcher([2]string{"Ordinary crafts", "League options"}, &w.showLeague)
 		}
-		if len(routes) == 0 || w.showMarks {
-			c.permanentOptions()
+		if len(routes) == 0 || w.showLeague {
+			if len(routes) == 0 {
+				c.line("League options", faceBold, colBrass)
+				c.line("No ordinary route meets these constraints.", faceText, colAsh)
+			}
+			if len(s.result.Marks) > 0 {
+				c.permanentOptions()
+			}
+			for _, strategy := range s.result.Strategies {
+				c.leagueStrategy(strategy)
+			}
 			return
 		}
 	}
@@ -846,13 +853,47 @@ func (c *canvas) switcher(labels [2]string, useSecond *bool) {
 	c.y += 41
 }
 
+// League methods are separate from ranked routes. A material quote
+// does not imply known odds or a guarantee of protecting the item.
+func (vm *viewModel) strategyFacts(strategy craft.Strategy) (cost, chance string) {
+	cost = "Unknown"
+	if strategy.Known {
+		cost = vm.targetCost(strategy.Cost)
+	}
+	if strategy.OddsKnown {
+		chance = targetChance(strategy.Chance)
+		if strategy.Evidence == "Estimated" && chance != "Unknown" {
+			chance = "Approx. " + chance
+		}
+	}
+	return
+}
+
+func (c *canvas) leagueStrategy(strategy craft.Strategy) {
+	c.rule()
+	color := colBrass
+	if strategy.Evidence == "Reported" || strategy.Evidence == "Unsupported" {
+		color = colRust
+	}
+	c.line(strategy.Evidence+"  ·  "+strategy.Title, faceBold, color)
+	c.line(strategy.Detail, faceText, colAsh)
+	for i, step := range strategy.Steps {
+		c.line(count(i+1)+". "+step, faceText, colBone)
+	}
+	cost, chance := c.w.vm.strategyFacts(strategy)
+	c.pair("Material cost", cost, faceText, colBone)
+	if chance != "" {
+		c.pair("Chance of success", chance, faceText, colBone)
+	}
+}
+
 func (c *canvas) permanentOptions() {
 	vm := c.w.vm
 	s := &vm.target
 	c.rule()
 	c.line("Permanent replacement · Forgemark", faceBold, colBrass)
 	c.line("1. Use one material below to mark "+s.result.MarkTarget+".", faceText, colBone)
-	c.line("2. Reforge at the bench. Only the marked modifier changes.", faceText, colBone)
+	c.line("2. Use the Reforging Bench. Only the marked modifier changes.", faceText, colBone)
 	c.line("The replacement is fractured even if you miss your target.", faceText, colRust)
 	if len(s.goals) == 0 {
 		c.line("Removal succeeds if the unwanted modifier stays off the item.", faceText, colAsh)

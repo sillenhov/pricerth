@@ -6,6 +6,7 @@ import (
 	"time"
 	"unsafe"
 
+	"pricerth/internal/craft"
 	"pricerth/internal/price"
 )
 
@@ -154,5 +155,23 @@ func TestNativeResetIgnoresQueuedReprice(t *testing.T) {
 	finish()
 	if w.vm.res != before || w.vm.filters.pending || w.vm.filters.active() || w.vm.filters.problem != "" {
 		t.Fatal("stale completion changed the restored price")
+	}
+}
+
+func TestNativeStrategyFacts(t *testing.T) {
+	vm := nativeTestWindow(t).vm
+	for _, tc := range []struct {
+		method       craft.Strategy
+		cost, chance string
+	}{
+		{craft.Strategy{Evidence: "Estimated", Known: true, Cost: 1, OddsKnown: true, Chance: .25}, vm.targetCost(1), "Approx. 25.0%"},
+		{craft.Strategy{Evidence: "Reported", Known: true, Cost: 2, Chance: .5}, vm.targetCost(2), ""},
+		{craft.Strategy{Evidence: "Verified", OddsKnown: true, Chance: 1}, "Unknown", "100%"},
+		{craft.Strategy{Evidence: "Unsupported", Cost: 3, Chance: 1}, "Unknown", ""},
+	} {
+		cost, chance := vm.strategyFacts(tc.method)
+		if cost != tc.cost || chance != tc.chance {
+			t.Errorf("%s got %q and %q, want %q and %q", tc.method.Evidence, cost, chance, tc.cost, tc.chance)
+		}
 	}
 }

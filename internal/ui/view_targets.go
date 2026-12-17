@@ -430,15 +430,15 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		note(s.result.Message)
 		out.Append(targetFact("No craft needed", vm.targetCost(0)))
 		return out
-	case len(s.result.Routes) == 0 && len(s.result.Marks) == 0:
+	case len(s.result.Routes) == 0 && len(s.result.Marks) == 0 && len(s.result.Strategies) == 0:
 		heading("No route found")
 		note(s.result.Message)
 		return out
 	}
-	if len(s.result.Marks) > 0 {
+	if len(s.result.Marks)+len(s.result.Strategies) > 0 {
 		if len(routes) > 0 {
 			switcher := gtk.NewBox(gtk.OrientationHorizontal, 6)
-			for i, word := range []string{"Ordinary crafts", "Forgemark · permanent"} {
+			for i, word := range []string{"Ordinary crafts", "League options"} {
 				b := targetButton(word, "target-grade", func() { o.targetView.showMarks = i == 1; o.refreshTargets(false) })
 				b.SetHExpand(true)
 				if o.targetView.showMarks == (i == 1) {
@@ -452,9 +452,27 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 			if len(routes) == 0 {
 				note("No ordinary route meets these constraints.")
 			}
+			for _, g := range s.result.Strategies {
+				heading(g.Title + " · " + g.Evidence)
+				for i, step := range g.Steps {
+					note(fmt.Sprintf("%d. %s", i+1, step))
+				}
+				if g.Known {
+					out.Append(targetFact("Materials", vm.targetCost(g.Cost)))
+				} else {
+					note("Total cost unknown")
+				}
+				if g.OddsKnown {
+					out.Append(targetFact("Estimated chance", targetOdds(g.Chance)))
+				}
+				out.Append(wrapped(g.Detail, "target-warning"))
+			}
+			if len(s.result.Marks) == 0 {
+				return out
+			}
 			heading("Permanent replacement · Forgemark")
 			note("1. Use one material below to mark " + s.result.MarkTarget + ".")
-			note("2. Reforge at the bench. Only the marked modifier changes.")
+			note("2. Use the Reforging Bench. Only the marked modifier changes.")
 			out.Append(wrapped("The replacement is fractured even if you miss your target.", "target-warning"))
 			if len(s.goals) == 0 {
 				note("Removal succeeds if the unwanted modifier stays off the item.")

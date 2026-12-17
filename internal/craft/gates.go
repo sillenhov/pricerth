@@ -10,7 +10,6 @@ import (
 
 	"pricerth/internal/htc"
 	"pricerth/internal/parser"
-	"pricerth/internal/trade"
 )
 
 // itemGate is the verdict the parser item decides alone, before the engine reads it: the item's flags
@@ -40,14 +39,7 @@ func itemGate(p *parser.Item) (Verdict, bool) {
 }
 
 func pendingForgemark(p *parser.Item) bool {
-	for _, m := range p.Mods {
-		for _, l := range strings.Split(m.Text, "\n") {
-			if trade.IsPlaceholder(l) {
-				return true
-			}
-		}
-	}
-	return false
+	return len(Inspect(p, nil).Pending) > 0
 }
 
 // engineFailure is the verdict when the engine could not be built, or could not read the item or
