@@ -9,6 +9,7 @@ import (
 )
 
 type settingsView struct {
+	tools                                                   dataTools
 	tab, confirm, notice, problem                           string
 	loaded, history, searches, drafts, market, ninja, scout bool
 	days, pruneDays                                         int
@@ -97,6 +98,9 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 	if s.tab == "Display" {
 		return append(head, left...), right
 	}
+	if s.tab == "Data" && s.tools.tab != "" && !vm.desk.noHistory {
+		return vm.toolRows(head)
+	}
 	if s.tab == "Data" && vm.desk.noHistory {
 		return append(head, hint("History disabled for this check.")), []formRow{hint("Use the resident Home window to manage local data.")}
 	}
@@ -129,7 +133,8 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		})}
 		return left, right
 	}
-	left = append(head, heading("Local history"), vm.settingToggle("Record price history", &s.history), vm.settingToggle("Include trade searches", &s.searches), vm.settingToggle("Save pinned items and drafts", &s.drafts), hint("Turning off price history also stops automatic draft saves. Existing projects and saved items stay available."))
+	left = append(head, buttons(button("Backup and restore", vm.openTransfer), button("Diagnostics", func() { s.tools.tab = "Health"; s.refresh(); vm.redraw() })), buttons(button("Appraisal queue", func() { s.tools.tab = "Queue"; vm.redraw() }), button("Notifications", vm.openNotificationRules)))
+	left = append(left, heading("Local history"), vm.settingToggle("Record price history", &s.history), vm.settingToggle("Include trade searches", &s.searches), vm.settingToggle("Save pinned items and drafts", &s.drafts), hint("Turning off price history also stops automatic draft saves. Existing projects and saved items stay available."))
 	left = append(left, heading("Keep history for "+plural(s.days, "day", "days")))
 	left = append(left, vm.settingDays(&s.days)...)
 	left = append(left, hint("Older prices expire on the next recorded check. Prune now to apply a cutoff immediately."), primary("Save data settings", func() {

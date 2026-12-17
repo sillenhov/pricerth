@@ -41,8 +41,15 @@ func TestDashboardPreferencesAndNavigation(t *testing.T) {
 		t.Fatal(p)
 	}
 	other.home = true
-	if len(other.workspaceTabs()) != 5 {
+	tabs := other.workspaceTabs()
+	want := []string{"Projects", "Items", "Queue", "Watch", "Trends", "Settings"}
+	if len(tabs) != len(want) {
 		t.Fatal("lost Home tabs")
+	}
+	for i, b := range tabs {
+		if b.label != want[i] {
+			t.Fatalf("Home tab %d: %s", i, b.label)
+		}
 	}
 	other.home, other.crafts = false, false
 	for _, b := range other.workspaceTabs() {

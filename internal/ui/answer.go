@@ -93,6 +93,14 @@ const (
 )
 
 func (vm *viewModel) answer() answerView {
+	a := vm.baseAnswer()
+	if !vm.desk.open && a.Kind != answerChecking && a.Hint == "" {
+		a.Hint = vm.desk.queue.feedback
+	}
+	return a
+}
+
+func (vm *viewModel) baseAnswer() answerView {
 	if vm.quest() {
 		// Known from the item: whatever the price check says.
 		return answerView{Kind: answerMessage, Title: textUntradeable, Sentence: textQuest}
@@ -207,6 +215,11 @@ func (vm *viewModel) answer() answerView {
 		}
 	}
 	v.Cautions = foldCautions(vm.allCautions())
+	if vm.desk.prefs.Quick && !vm.desk.open {
+		v.Evidence = nil
+		v.Defences = nil
+		v.Asks = askTable{}
+	}
 	return v
 }
 

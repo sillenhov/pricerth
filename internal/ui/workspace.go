@@ -14,12 +14,15 @@ import (
 )
 
 type deskPrefs struct {
+	Queue, Quick  bool
+	Tags          [4]string
 	Dashboard     dashboardPrefs
 	Width, Height int
 	Large, Dim    bool
 	Pages         [3]string
 }
 type workspace struct {
+	queue                                        appraisalView
 	allPages                                     bool
 	inventory                                    inventoryView
 	hideHistory                                  bool
@@ -96,7 +99,7 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Items", "Watch", "Trends", "Display"}
+		return []string{"Projects", "Items", "Queue", "Watch", "Trends", "Display"}
 	}
 	return itemPages(vm.targets && vm.canCraft())
 }
@@ -109,7 +112,7 @@ func itemPages(craft bool) []string {
 	if craft {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Opportunities", "Items", "Projects", "Watch", "Trends", "Display")
+	return append(pages, "Character", "Opportunities", "Items", "Queue", "Projects", "Watch", "Trends", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -140,6 +143,9 @@ func (vm *viewModel) changePage(name string) {
 		vm.desk.problem = ""
 	}
 	vm.desk.page = name
+	if name == "Queue" {
+		vm.desk.queue.loaded = false
+	}
 	vm.desk.settings.confirm = ""
 	if name == "Trends" {
 		vm.desk.trend.loaded = false
@@ -216,6 +222,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 	switch d.page {
 	case "Trends":
 		left, right = vm.trendRows()
+	case "Queue":
+		left, right = vm.queueRows()
 	case "Items":
 		if d.inventory.open {
 			left, right = vm.inventoryRows()

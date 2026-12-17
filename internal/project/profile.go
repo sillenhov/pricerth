@@ -36,7 +36,10 @@ func (s Store) SaveProfile(league string, p character.Profile) error {
 	if err := p.Validate(); err != nil {
 		return err
 	}
-	return saveLocal(s.profileFile(league), p)
+	if err := os.MkdirAll(s.Dir, 0700); err != nil {
+		return err
+	}
+	return withDataLock(filepath.Join(s.Dir, "profiles"), func() error { return saveLocal(s.profileFile(league), p) })
 }
 func saveLocal(path string, value any) error {
 	data, err := json.Marshal(value)

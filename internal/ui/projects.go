@@ -245,6 +245,7 @@ func (vm *viewModel) projectList() ([]formRow, []formRow) {
 		vm.libraryResult(err, "Renamed project.")
 	})))
 	if s.Status != project.Active {
+		right = append(right, buttons(button("Export full project", func() { path, e := vm.sessions.store.ExportProject(s); vm.libraryResult(e, "Saved locally in "+path) })))
 		right = append(right, vm.deleteRow("project "+s.ID, func() {
 			err := vm.sessions.store.DeleteRevision(s.ID, s.Revision)
 			if err == nil {
@@ -446,7 +447,7 @@ func (vm *viewModel) projectRows() ([]formRow, []formRow) {
 	for _, name := range []string{"Sessions", "Presets", "Sales"} {
 		tabs = append(tabs, formButton{name, func() { d.page = name; d.confirm, d.name, d.notice = "", "", ""; vm.desk.problem = ""; vm.redraw() }, d.page == name})
 	}
-	left := []formRow{buttons(tabs...), buttons(button("Reload", func() { vm.readSessions(); d.loaded = false; vm.libraryResult(nil, "Reloaded.") }), button("Export league history", func() {
+	left := []formRow{buttons(tabs...), buttons(button("Import full project", vm.openTransfer)), buttons(button("Reload", func() { vm.readSessions(); d.loaded = false; vm.libraryResult(nil, "Reloaded.") }), button("Export league history", func() {
 		path, err := vm.sessions.store.ExportHistory(vm.leagueName())
 		vm.libraryResult(err, "Exported to "+path)
 	}))}

@@ -43,7 +43,7 @@ func (s UpgradeStep) Quote(league string, l Watchlist) (WatchPoint, bool) {
 	var p WatchPoint
 	for _, w := range l.Rules {
 		if w.League == league && reflect.DeepEqual(s.Offer, w.Offer) && !w.Paused && w.Problem == "" && w.BelowOthers == 0 && len(w.Recent) > 0 {
-			last := w.Recent[len(w.Recent)-1]
+			last := w.Recent[0]
 			if last.At.After(p.At) && last.Price > 0 {
 				p = last
 			}

@@ -61,6 +61,7 @@ type Watch struct {
 }
 
 type Watchlist struct {
+	Hours    AlertHours
 	Version  int
 	Sequence uint64
 	Rules    []Watch
@@ -198,7 +199,7 @@ func (s Store) watches(edit func(*Watchlist) (bool, error)) (Watchlist, error) {
 			return empty, e
 		}
 		l = Watchlist{}
-		if len(data) > maxBytes || !strictJSON(data, &l) || l.Version != 1 || len(l.Rules) > maxWatches {
+		if len(data) > maxBytes || !strictJSON(data, &l) || l.Version != 1 || !l.Hours.valid() || len(l.Rules) > maxWatches {
 			return empty, errors.New("cannot read the saved watchlist")
 		}
 		seen := map[uint64]bool{}
@@ -406,7 +407,7 @@ func (s Store) TakeAlerts() ([]Watch, error) {
 		for i := range l.Rules {
 			w := &l.Rules[i]
 			if w.Pending {
-				if !l.Quiet && w.Unread && !w.Paused {
+				if !l.Quiet && w.Unread && !w.Paused && l.Hours.allows(*w, time.Now()) && l.Hours.allows(*w, w.Alert.At.Local()) {
 					batch = append(batch, *w)
 				}
 				w.Pending, changed = false, true

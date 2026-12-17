@@ -39,7 +39,7 @@ func TestRoadmapRecalculationAndWatch(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	watches.Rules[0].Recent = []WatchPoint{{At: time.Now(), Price: 3}}
+	watches.Rules[0].Recent = []WatchPoint{{At: time.Now(), Price: 3}, {At: time.Now().Add(-time.Hour), Price: 9}}
 	if q, ok := step.Quote("A", watches); !ok || q.Price != 3 {
 		t.Fatal(q)
 	}

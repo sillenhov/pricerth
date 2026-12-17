@@ -571,3 +571,42 @@ Reload the roadmap for the latest observation. A recent matching price can be
 applied manually. Price changes leave the watch target and gear assumptions intact.
 Check the new item's actual modifiers before buying. Watches are managed separately
 in Watch and stay active when a plan is removed or replaced.
+
+## Appraisal queue and local data
+
+Go to **Settings → Data → Appraisal queue**. Turn on **Save recent checks** to
+keep the latest 100 distinct item copies across leagues. Price history and
+saved items must be enabled. An incomplete copy, a reopened draft or a
+check with history disabled does not enter the queue. Rechecking identical
+rolls refreshes the quote and retains the tag. Compact price mode hides
+secondary tables and keeps the price, confidence and cautions.
+
+With Pricerth focused, F7 marks Sell, F8 Craft, F9 Keep and F10 Discard.
+Change the assignments in queue settings or disable each key. These are
+notes only. In Queue the keys apply to the selected row. Choose up to four
+items for comparison. Property differences are relative to the first.
+Clearing the queue removes all its entries across leagues after confirmation.
+Price history and pinned drafts have separate controls.
+
+### Moving between computers
+
+1. **Settings → Data → Backup and restore → Create backup** writes a private
+   JSON file in the local projects export folder. It includes projects, presets,
+   inventory, listing history, sales, roadmaps, saved profiles, watches, appraisals,
+   drafts, the recovery checkpoint and price observations. Keep this file private.
+   Credentials, raw trade cache files, PoB2 exports and desktop preferences stay
+   on the original computer. Use the same app version to restore.
+2. On the destination choose **Preview file**, check the league data and counts,
+   and confirm the replacement. This replaces all managed project data and price
+   history. A separate recovery file is created first. A changed local store
+   invalidates the preview. Reopen other windows after a restore to refresh drafts.
+3. For just one project use **Projects → Sessions → Export full project**.
+   Preview it using **Import full project**. Import adds a paused copy with a
+   fresh ID and its original goals, confirmed steps, costs and saved advice.
+   The checksum detects changes to file contents. Only import files you trust.
+
+**Notifications** has local quiet hours that can cross midnight, plus separate
+mute controls for gear, exchange prices, saved searches and crafting supplies.
+Silenced alerts still appear in the Watch inbox. **Diagnostics** reports price
+timestamps, incomplete cache entries and the source and material inputs to
+check when a valuation or craft price is missing.

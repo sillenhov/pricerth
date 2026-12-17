@@ -25,7 +25,11 @@ func (s Store) SaveCheckpoint(c Checkpoint) error {
 	if s.Dir == "" || c.Steps < 1 || c.Steps >= 96 {
 		return errors.New("no further search horizon")
 	}
-	return saveLocal(filepath.Join(s.Dir, "recovery.json"), c)
+	if e := os.MkdirAll(s.Dir, 0700); e != nil {
+		return e
+	}
+	path := filepath.Join(s.Dir, "recovery.json")
+	return withDataLock(path, func() error { return saveLocal(path, c) })
 }
 func (s Store) NextHorizon(key [32]byte) (int, error) {
 	if s.Dir == "" {

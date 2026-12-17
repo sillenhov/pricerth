@@ -55,6 +55,7 @@ pricerth help                  # flags, config path and cache path
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
+   | **F7** – **F10** | Tag a check Sell, Craft, Keep or Discard. Enable the [appraisal queue](docs/overlay.md#appraisal-queue-and-local-data) first. |
    | **F4**, **F5**, **F6** | Jump to Items, Watch or Opportunities while the popup has focus. Change these in Settings → Display. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
@@ -122,6 +123,7 @@ workspace pages depend on the item.
 | Is the risk worth it? | **[Risk calculator](docs/overlay.md#risk-calculator)** in Decide shows the break-even chance for permanent crafts. **[Compare finishes](docs/overlay.md#compare-finishes)** models one or two corruptions and a sanctification discount. **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
 | Can I make this from a cheaper base? | **[Recreate](docs/crafting.md#recreate-an-item)** compares buying the item with crafting it from other starting items. |
 | Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks price gaps, upgrades and craft margins. **[PoB2](docs/overlay.md#shop-with-your-build)** tests sets of up to four items. Rank purchases by total gain, gain per divine or slot. [Compare simulated crafts and save an upgrade roadmap](docs/overlay.md#craft-scenarios-and-upgrade-roadmaps). |
+| How do I move my work to another computer? | **[Settings → Data](docs/overlay.md#appraisal-queue-and-local-data)** creates and previews a local backup. To transfer one craft, use **Projects → Sessions → Export full project**. |
 | What do I own? | **[Items → Inventory & wealth](docs/overlay.md#inventory-and-wealth)** tracks gear, currency, material shortages, portfolio snapshots and realized profit. **[Listings and sales](docs/crafting.md#compare-profit-and-actual-sales)** tracks price changes and 48-hour sales by strategy. |
 | Where did I leave off? | **[Projects](docs/overlay.md#projects)** keeps confirmed craft steps, reusable presets and sales on this device. |
 

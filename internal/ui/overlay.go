@@ -425,6 +425,9 @@ func (o *overlay) build() {
 			o.window.SetVisible(false)
 			return true
 		}
+		if keyval >= gdk.KEY_F7 && keyval <= gdk.KEY_F10 && state&chordMods == 0 {
+			return o.vm.appraisalKey(int(keyval - gdk.KEY_F7))
+		}
 		if keyval >= gdk.KEY_F4 && keyval <= gdk.KEY_F6 && state&chordMods == 0 {
 			return o.vm.workspaceKey(int(keyval - gdk.KEY_F4))
 		}
