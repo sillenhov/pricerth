@@ -84,16 +84,17 @@ type viewModel struct {
 	chosen price.Unit
 	Rates  price.Rates
 
-	pinned  bool
-	reprice bool
-	filters filterState
-	targets bool
-	target  targetState
-	Panel   panelKind
-	crafts  bool        // a craft advisor exists (Options.Crafts)
-	craft   craftState  // its run, for the Crafts panel
-	runs    int         // advisor runs started (numbers them)
-	cmp     compareFunc // price.Compare, or the demo's stand-in
+	pinned         bool
+	reprice        bool
+	filters        filterState
+	requestFilters func(bool)
+	targets        bool
+	target         targetState
+	Panel          panelKind
+	crafts         bool        // a craft advisor exists (Options.Crafts)
+	craft          craftState  // its run, for the Crafts panel
+	runs           int         // advisor runs started (numbers them)
+	cmp            compareFunc // price.Compare, or the demo's stand-in
 }
 
 func (vm *viewModel) holdTimer() bool {

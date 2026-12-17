@@ -84,7 +84,7 @@ func main() {
 		for n := range scenarios {
 			names = append(names, n)
 		}
-		names = append(names, "targets", "error", "error-other", "error-http", "error-generic", "error-maintenance", "error-copy", "error-clipboard",
+		names = append(names, "bramble", "targets", "error", "error-other", "error-http", "error-generic", "error-maintenance", "error-copy", "error-clipboard",
 			"error-empty")
 		sort.Strings(names)
 		fmt.Println(strings.Join(names, "\n"))
@@ -144,6 +144,9 @@ func main() {
 	}
 
 	sc, ok := scenarios[*scenario]
+	if *scenario == "bramble" {
+		sc, ok = brambleExample(&opts), true
+	}
 	if *scenario == "targets" {
 		sc, ok = targetExample(&opts, *goals, *query), true
 	}

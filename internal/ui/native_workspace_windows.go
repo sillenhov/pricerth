@@ -7,6 +7,7 @@ func (w *nativeWindow) bindModel() {
 	vm.solve, vm.refresh = w.solveGoals, w.refresh
 	vm.openTargets, vm.redraw = w.startTargets, w.redraw
 	vm.startAdvice = w.startCrafts
+	vm.requestFilters = w.applyFilters
 	vm.stopPlan = func() {
 		if w.cancelGoals != nil {
 			w.cancelGoals()
@@ -157,9 +158,6 @@ func (c *canvas) workspace(bottom int) {
 				col.details()
 			}
 		})
-		return
-	case "Filters":
-		c.filters(bottom)
 		return
 	case "Plan":
 		c.line(vm.planSummary(), faceBold, colBrass)

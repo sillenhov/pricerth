@@ -86,6 +86,9 @@ func (vm *viewModel) itemContext() string {
 	parts := []string{vm.pageTitle(vm.renderPage())}
 	if !vm.home {
 		source := "Live check"
+		if vm.cmp != nil {
+			source = "Simulation"
+		}
 		if vm.desk.items.preview {
 			source = "Saved copy"
 		}

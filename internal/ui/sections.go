@@ -88,27 +88,23 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 	for _, line := range a.Cautions {
 		left = append(left, warning(line))
 	}
-	right := []formRow{heading("How this price was set")}
+	right := vm.priceBrief(a)
 	for _, line := range a.Evidence {
 		right = append(right, hint(line))
 	}
 	right = append(right, buttons(button("Review evidence", func() { vm.goPanel("Evidence") }), button("Price history", func() { vm.goPanel("Trends") })))
-	for _, b := range vm.panelCommands() {
-		right = append(right, buttons(b))
+	if vm.filters.original != nil {
+		left = append(left, primary("Compare searches", func() { vm.goPanel("Filters") }))
 	}
-	return left, right
-}
-func (vm *viewModel) panelCommands() []formButton {
-	if vm.home {
-		return nil
-	}
-	var list []formButton
-	for _, a := range itemPanels {
-		if vm.panelAvailable(a.panel) {
-			list = append(list, button(a.title, func() { vm.goPanel(a.page) }))
+	if vm.res != nil {
+		if s := vm.res.Suggestions; s != nil {
+			left = append(left, heading("Suggested asks"), fact("Quick listing", vm.estimateText(s.Quick)), fact("Patient listing", vm.estimateText(s.Patient)), hint("These are starting prices. Only you can confirm a sale."))
+		}
+		if vm.filters.original != nil && vm.filters.original != vm.res {
+			left = append(left, vm.searchSummary("Original search", vm.filters.original)...)
 		}
 	}
-	return list
+	return left, right
 }
 
 type commandSearch struct {
@@ -183,6 +179,11 @@ func (vm *viewModel) pageCommands() []formButton {
 	var list []formButton
 	for _, name := range vm.deskPages() {
 		label := vm.pageTitle(name)
+		for _, p := range itemPanels {
+			if name == p.page {
+				label += " · " + p.title
+			}
+		}
 		for _, g := range deskSections {
 			if slices.Contains(g.pages, name) && label != g.name {
 				label = g.name + "   /   " + label

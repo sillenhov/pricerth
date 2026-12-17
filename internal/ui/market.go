@@ -405,6 +405,10 @@ func (vm *viewModel) groupRows(groups []price.RollGroup) []formRow {
 }
 
 func (vm *viewModel) reviewRequirements(rows []price.FilterRow) {
+	if vm.filters.pending {
+		return
+	}
+	vm.filters.preview = nil
 	for i, f := range vm.filters.rows {
 		if slices.ContainsFunc(rows, func(x price.FilterRow) bool { return x.ID == f.ID }) || f.ID == "base" {
 			vm.filters.draft[i].Required = true

@@ -47,9 +47,6 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	case "Details":
 		root.Append(o.detailsPanel(limit))
 		return width
-	case "Filters":
-		root.Append(o.filtersPanel(limit))
-		return width
 	case "Crafts":
 		root.Append(o.craftsPanel(limit))
 		return width

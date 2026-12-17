@@ -34,7 +34,7 @@ func (vm *viewModel) cohortRows() []formRow {
 		rows = append(rows, heading("Why the estimate changed"), fact("Original estimate", vm.targetCost(rev.Original)), fact("Revised from similar asks", vm.targetCost(rev.Low)), hint("At least five independent sellers agree more closely with one another than with the original estimate. Check these offers before listing."))
 	}
 	if len(c.Minimums) > 0 && (c.Warning != "" || c.Sellers < 5 || r.Revision != nil) && vm.reprice && vm.filters.original != nil && !vm.filters.pending {
-		rows = append(rows, buttons(button("Review a stricter search", func() { vm.reviewRequirements(c.Minimums) })), hint("Locks the base and defining rolls. Review the minimums, then Apply & reprice."))
+		rows = append(rows, buttons(button("Review a stricter search", func() { vm.reviewRequirements(c.Minimums) })), hint("Locks the base and defining rolls. Review the minimums, then preview the search."))
 	}
 	rows = append(rows, heading("Defining stats · same base"))
 	for _, f := range c.Features {

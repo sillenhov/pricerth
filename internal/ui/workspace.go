@@ -295,6 +295,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 	switch d.page {
 	case "Roll log":
 		left, right = vm.rollRows()
+	case "Filters":
+		left, right = vm.filterRows()
 	case "Valuation":
 		left, right = vm.valuationRows()
 	case "Companion":

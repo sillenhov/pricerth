@@ -990,6 +990,12 @@ func (o *overlay) bindModel() {
 	vm := o.vm
 	vm.workCtx, vm.openTargets = o.ctx, o.startTargets
 	vm.startAdvice = o.startCrafts
+	vm.requestFilters = func(reset bool) {
+		if reset {
+			vm.filters.reset()
+		}
+		o.applyFilters()
+	}
 	vm.stopPlan = func() {
 		if o.targetCancel != nil {
 			o.targetCancel()

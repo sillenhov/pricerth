@@ -12,6 +12,9 @@ import (
 // The draft survives panel switches. Only Apply changes the estimate and
 // Reset restores the first check without another trade request.
 type filterState struct {
+	trial          bool
+	preview        *price.Result
+	submitted      []price.FilterChoice
 	rows           []price.FilterRow
 	original       *price.Result
 	draft, applied []price.FilterChoice
@@ -27,6 +30,7 @@ func (s *filterState) init(res *price.Result) {
 }
 
 func (s *filterState) reset() {
+	s.preview, s.submitted, s.trial = nil, nil, false
 	s.draft = make([]price.FilterChoice, len(s.rows))
 	for i, r := range s.rows {
 		s.draft[i] = price.FilterChoice{ID: r.ID, Weight: 1}
@@ -38,6 +42,7 @@ func (s *filterState) adjust(i, delta int) {
 	if s.pending || i < 0 || i >= len(s.rows) || s.rows[i].LockOnly {
 		return
 	}
+	s.preview = nil
 	s.draft[i].Weight = max(0.5, min(3, s.draft[i].Weight+0.5*float64(delta)))
 	s.problem = ""
 }
@@ -46,6 +51,7 @@ func (s *filterState) toggle(i int) {
 	if s.pending || i < 0 || i >= len(s.rows) {
 		return
 	}
+	s.preview = nil
 	s.draft[i].Required = !s.draft[i].Required
 	s.problem = ""
 }
@@ -90,6 +96,7 @@ func (vm *viewModel) beginFilters() (id int, choices []price.FilterChoice, ok bo
 		}
 	}
 	if len(choices) == 0 {
+		s.preview, s.trial = nil, false
 		s.generation++
 		s.applied = slices.Clone(s.draft)
 		s.pending, s.problem = false, ""
@@ -101,6 +108,12 @@ func (vm *viewModel) beginFilters() (id int, choices []price.FilterChoice, ok bo
 	if !s.canApply() {
 		return 0, nil, false
 	}
+	if s.preview != nil && slices.Equal(s.submitted, s.draft) {
+		s.generation++
+		vm.acceptSearch(s.preview)
+		return
+	}
+	s.submitted = slices.Clone(s.draft)
 	s.generation++
 	s.pending, s.problem = true, ""
 	return s.generation, choices, true
@@ -111,8 +124,11 @@ func (vm *viewModel) finishFilters(id int, res *price.Result) bool {
 	if !s.pending || id != s.generation {
 		return false
 	}
-	s.pending = false
+	trial := s.trial
+	s.pending, s.trial = false, false
 	switch {
+	case !slices.Equal(s.submitted, s.draft):
+		s.problem = "Filters changed. Preview the new draft."
 	case res == nil:
 		s.problem = "Search interrupted. Try again."
 	case res.FilterError != "":
@@ -126,11 +142,21 @@ func (vm *viewModel) finishFilters(id int, res *price.Result) bool {
 				return true
 			}
 		}
-		s.applied = slices.Clone(s.draft)
-		vm.recordOffers(res, "", nil, 0)
-		vm.replacePrice(res)
+		if trial {
+			s.preview = res
+		} else {
+			vm.acceptSearch(res)
+		}
 	}
 	return true
+}
+
+func (vm *viewModel) acceptSearch(r *price.Result) {
+	s := &vm.filters
+	s.preview, s.trial = nil, false
+	s.applied = slices.Clone(s.draft)
+	vm.recordOffers(r, "", nil, 0)
+	vm.replacePrice(r)
 }
 
 // Do not show transport errors or replace the current quote on a

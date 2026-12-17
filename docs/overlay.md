@@ -31,6 +31,18 @@ position and text or detaches a copy. **F1** finds these controls and pages by
 name. The build comparison can finish while you inspect another page. Changing
 the item or comparison inputs invalidates its result.
 
+## Testing a stricter search
+
+**Price → Filters** shows a draft and the original evidence. **Preview search**
+runs one check on demand. Check the close asks, distinct sellers and exclusions.
+A higher estimate from fewer sellers can still be weak evidence. **Use this result**
+applies the cached preview. **Restore original** works offline. A failed preview
+keeps the active price. The quick popup still has a direct **Apply** action.
+
+Each **Relax** button shows how many additional known sellers from the original
+sample would meet the remaining minimums. A click changes the draft only. It
+cannot predict how many new listings a broader trade query might find.
+
 ## Reading a tablet
 
 Suppose your tablet has 10 uses left. The estimate reads **about 1.5 divine**.
