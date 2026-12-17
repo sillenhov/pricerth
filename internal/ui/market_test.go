@@ -61,3 +61,22 @@ func TestRecordSaleAndReplayErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestEvidenceFilterDraftAndSalePace(t *testing.T) {
+	vm := deskFixture(t)
+	vm.reprice = true
+	vm.res.Filters = []price.FilterRow{{ID: "base"}, {ID: "Evasion Rating"}, {ID: "Energy Shield"}, {ID: "fire"}}
+	vm.filters.init(vm.res)
+	vm.filters.draft[3].Weight = 2
+	vm.toggleWorkspace()
+	vm.reviewRequirements(vm.res.Filters[1:3])
+	if vm.desk.open || vm.Panel != panelFilters || !vm.pinned || !vm.filters.draft[2].Required || !vm.filters.draft[0].Required || vm.filters.draft[3].Weight != 2 || vm.filters.pending || vm.filters.active() {
+		t.Fatal("filter draft did not wait for Apply")
+	}
+	vm.desk.projects.hours = ".5"
+	vm.desk.projects.received = "3"
+	vm.recordSale()
+	if len(vm.desk.projects.library.Sales) != 1 || saleTime(vm.desk.projects.library.Sales[0].Hours) != "30 min" {
+		t.Fatal(vm.desk.problem)
+	}
+}

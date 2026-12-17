@@ -22,14 +22,15 @@ type marketPick struct {
 	margin float64
 }
 type opportunities struct {
-	absolute        bool
-	pob             bool
-	metric          string
-	flips           *flipScan
-	crafting        bool
-	budget, minimum string
-	gear            bool
-	report          *scanReport
+	yieldOrder, robust bool
+	absolute           bool
+	pob                bool
+	metric             string
+	flips              *flipScan
+	crafting           bool
+	budget, minimum    string
+	gear               bool
+	report             *scanReport
 }
 type scanReport struct {
 	held                  map[string]bool
@@ -229,10 +230,32 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 	if len(report.picks) == 0 {
 		return left, append(right, hint("No offers clear the requested gap with enough evidence."))
 	}
-	for _, x := range report.picks[:min(len(report.picks), 12)] {
+	picks := slices.Clone(report.picks)
+	stable := func(x marketPick) bool {
+		return x.bench.WithoutAnchor > report.entries[x.index].cost+1e-8 && x.bench.WithoutAnchor-report.entries[x.index].cost+1e-8 >= report.minimum
+	}
+	right = append(right, buttons(formButton{"Largest gap", func() { d.yieldOrder = false; vm.redraw() }, !d.yieldOrder}, formButton{"Gap per divine", func() { d.yieldOrder = true; vm.redraw() }, d.yieldOrder}), buttons(formButton{"Require gap without main seller", func() { d.robust = !d.robust; vm.redraw() }, d.robust}))
+	if d.robust {
+		picks = slices.DeleteFunc(picks, func(x marketPick) bool { return !stable(x) })
+	}
+	if d.yieldOrder {
+		slices.SortStableFunc(picks, func(a, b marketPick) int {
+			return cmp.Compare(b.margin/report.entries[b.index].cost, a.margin/report.entries[a.index].cost)
+		})
+	}
+	if len(picks) == 0 {
+		return left, append(right, hint("No gap still clears your minimum with the main seller removed and three close sellers left."))
+	}
+	for _, x := range picks[:min(len(picks), 12)] {
 		c := report.entries[x.index]
 		b := x.bench
 		right = append(right, heading(c.name), fact("Asked", vm.targetCost(c.cost)), fact("Comparable low – high", vm.targetCost(b.Low)+" – "+vm.targetCost(b.High)), fact("Gap below the low estimate", vm.targetCost(x.margin)), fact("Close sellers", count(b.Near)))
+		right = append(right, fact("Gap per divine spent", fmt.Sprintf("%.2f div", x.margin/c.cost)))
+		if stable(x) {
+			right = append(right, fact("Gap without main seller", vm.targetCost(b.WithoutAnchor-c.cost)))
+		} else {
+			right = append(right, hint("Gap unconfirmed without the main seller."))
+		}
 		if c.offer != nil {
 			if c.offer.Gap != "" {
 				right = append(right, hint(c.offer.Gap))

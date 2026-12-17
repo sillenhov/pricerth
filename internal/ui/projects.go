@@ -16,6 +16,7 @@ type projectsView struct {
 	loaded                                      bool
 	library                                     project.Library
 	page, notice, confirm, selected, name, code string
+	hours                                       string
 	ask, paid, received                         string
 }
 
@@ -348,7 +349,7 @@ func (vm *viewModel) recordSale() {
 	d := &vm.desk.projects
 	var sale project.Sale
 	sale.Name, sale.Class, sale.League, sale.At = vm.item.DisplayName(), vm.item.Class, vm.leagueName(), time.Now().UTC()
-	for key, input := range map[*float64]string{&sale.Asking: d.ask, &sale.Received: d.received, &sale.Spent: d.paid} {
+	for key, input := range map[*float64]string{&sale.Hours: d.hours, &sale.Asking: d.ask, &sale.Received: d.received, &sale.Spent: d.paid} {
 		if input == "" {
 			continue
 		}
@@ -358,6 +359,10 @@ func (vm *viewModel) recordSale() {
 			return
 		}
 		*key = n
+	}
+	if d.hours != "" && (sale.Hours <= 0 || sale.Hours > 8760) {
+		vm.libraryResult(fmt.Errorf("Enter hours from first listing until sale, up to 8,760."), "")
+		return
 	}
 	if sale.Received <= 0 {
 		vm.libraryResult(fmt.Errorf("Enter the actual sale amount in divine."), "")
@@ -379,13 +384,13 @@ func (vm *viewModel) recordSale() {
 	lib.Sales = append(slices.Clone(lib.Sales), sale)
 	vm.updateLibrary(lib, "Recorded a confirmed sale.")
 	if vm.desk.problem == "" {
-		d.ask, d.paid, d.received = "", "", ""
+		d.ask, d.paid, d.received, d.hours = "", "", "", ""
 		vm.redraw()
 	}
 }
 func (vm *viewModel) salesRows() ([]formRow, []formRow) {
 	d := &vm.desk.projects
-	left := []formRow{heading("Record a completed sale"), hint("For the checked item only. All amounts in divine. Include the purchase price and materials in total cost."), field("Original asking price", &d.ask, "Optional"), field("Amount actually received", &d.received, "Required"), field("Total cost", &d.paid, "Leave blank if unknown"), buttons(button("Record sale", vm.recordSale))}
+	left := []formRow{heading("Record a completed sale"), hint("For the checked item only. All amounts in divine. Include the purchase price and materials in total cost."), field("Original asking price", &d.ask, "Optional"), field("Amount actually received", &d.received, "Required"), field("Total cost", &d.paid, "Leave blank if unknown"), field("Hours until sale", &d.hours, "Optional · 0.5 for 30 minutes"), buttons(button("Record sale", vm.recordSale))}
 	if s := vm.sessions.current; s != nil {
 		if paid, ok := s.Spent(); ok {
 			left = append(left, buttons(button("Use confirmed craft spend", func() { d.paid = decimal(paid); vm.redraw() })))
@@ -402,6 +407,9 @@ func (vm *viewModel) salesRows() ([]formRow, []formRow) {
 		if sale.Estimated > 0 {
 			right = append(right, fact("Estimate at check", sessionAmount(sale.Estimated)))
 			ratios = append(ratios, sale.Received/sale.Estimated)
+		}
+		if sale.Hours > 0 {
+			right = append(right, fact("Time to sell", saleTime(sale.Hours)))
 		}
 		if sale.Asking > 0 {
 			right = append(right, fact("Listed for", sessionAmount(sale.Asking)))

@@ -2,6 +2,7 @@ package price
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"pricerth/internal/parser"
@@ -17,6 +18,7 @@ func CandidateSummary(it *parser.Item, deps Deps) *ItemSummary {
 }
 
 type Benchmark struct {
+	WithoutAnchor   float64
 	Low, Fair, High float64
 	Sellers, Near   int
 	Confidence      Confidence
@@ -55,9 +57,19 @@ func (r *Result) benchmark(ctx context.Context, candidate Listing, original *Ite
 		mine.OpenSlotValue = r.Mine.OpenSlotValue
 	}
 	seen := map[string]bool{}
+	pool := slices.Clone(r.MarketListings())
+	slices.SortStableFunc(pool, func(a, b Listing) int {
+		if a.Divine < b.Divine {
+			return -1
+		}
+		if a.Divine > b.Divine {
+			return 1
+		}
+		return 0
+	})
 	var ls []Listing
 	near := 0
-	for _, l := range r.MarketListings() {
+	for _, l := range pool {
 		if err := ctx.Err(); err != nil {
 			return Benchmark{}, err
 		}
@@ -105,6 +117,15 @@ func (r *Result) benchmark(ctx context.Context, candidate Listing, original *Ite
 		return b, nil
 	}
 	b.Low, b.Fair, b.High, b.Supported = e.Low, e.Value, e.High, true
+	if original == nil && near >= 4 && e.Sets >= 0 && e.Sets < len(ls) && candidate.Divine < b.Low {
+		// Remove the independent seller that drives the valuation. This
+		// also excludes the candidate and the candidate's seller.
+		remaining := slices.Delete(slices.Clone(ls), e.Sets, e.Sets+1)
+		alt := estimatePoolWith(remaining, r.Item.Class, r.EstimatedAt, defaultParams())
+		if alt.Basis == BasisSimilar && alt.Like >= 3 && validPrice(alt.Low) && alt.High >= alt.Low && alt.High <= alt.Low*WideSpreadRatio && (alt.Confidence == ConfidenceMedium || alt.Confidence == ConfidenceHigh) {
+			b.WithoutAnchor = alt.Low
+		}
+	}
 	return b, nil
 }
 

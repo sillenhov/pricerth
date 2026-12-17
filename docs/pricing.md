@@ -413,3 +413,32 @@ also has to improve on selling it unchanged after paying for materials.
 The estimated margin is the weighted sum of low asks less the purchase
 and craft costs. This excludes selling time and any subsequent crafting.
 Check the item and market again before spending.
+
+## Roll combinations and sale timing
+
+In **Evidence**, compare the asking prices for one to three exact minimum
+rolls with similar items missing one minimum. Only close, same-base items
+from identified independent sellers count. Each seller contributes their
+cheapest eligible listing. The comparison needs at least six sellers, at
+least three in each group for a supported difference, a 20% median gap
+and separated middle ranges. A scarce combination by itself cannot raise
+the estimate. A suggested listing to test stays within the patient price.
+
+**Review these required rolls** adds the base and minimums to the search
+draft. Choose **Apply & reprice** to request prices. Existing requirements
+stay selected. With few close sellers, a hybrid armour check also offers
+to require both evasion and energy shield. The five cheapest lower asks
+show how each compares or why it was excluded.
+
+**Opportunities → Price gaps** ranks gaps by amount or per divine spent.
+**Require gap without main seller** repeats the estimate without its
+price-setting seller and still requires three close independent sellers
+and a supported price range. A gap to a low asking price can disappear
+before a sale.
+
+In **Projects → Sales**, record the original ask and time from listing to
+sale in hours. Fractional hours work. **Evidence** shows the median and
+middle half after five timed sales with asks within 10% of their original
+estimates. It uses the same class, base, rarity, corruption, league, price
+band and 30-day window as personal price calibration. Completed sales
+exclude unsold stock. Disappearing listings never supply a sale time.

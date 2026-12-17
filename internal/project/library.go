@@ -37,6 +37,7 @@ type Preset struct {
 }
 
 type Sale struct {
+	Hours                              float64 `json:",omitempty"`
 	Name, League, Class                string
 	Base, Rarity                       string
 	Corrupted                          bool
@@ -187,7 +188,7 @@ func (l Library) validate() error {
 	}
 	for _, s := range l.Sales {
 		if strings.TrimSpace(s.Name) == "" || !libraryLabel(s.Name) || !libraryLabel(s.Class) || !libraryLabel(s.Base) || !libraryLabel(s.Rarity) || !libraryLabel(s.League) ||
-			!money(s.Estimated) || !money(s.Quick) || !money(s.Patient) || !money(s.Asking) || !money(s.Received) || s.Received == 0 || !money(s.Spent) {
+			!money(s.Hours) || s.Hours > 8760 || !money(s.Estimated) || !money(s.Quick) || !money(s.Patient) || !money(s.Asking) || !money(s.Received) || s.Received == 0 || !money(s.Spent) {
 			return errors.New("invalid sale name or amount")
 		}
 	}

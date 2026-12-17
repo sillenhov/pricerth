@@ -18,7 +18,7 @@ func TestIndependentOfferBenchmark(t *testing.T) {
 		res.Compared = append(res.Compared, l)
 	}
 	b, err := res.BenchmarkOffer(context.Background(), res.Compared[0])
-	if err != nil || !b.Supported || b.Near != 5 || b.Low < 19 || b.Fair < 19 {
+	if err != nil || !b.Supported || b.WithoutAnchor < 19 || b.Near != 5 || b.Low < 19 || b.Fair < 19 {
 		t.Fatal(b, err)
 	}
 	res.Compared = res.Compared[:5]

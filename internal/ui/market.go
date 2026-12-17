@@ -9,9 +9,12 @@ import (
 
 	"pricerth/internal/craft"
 	"pricerth/internal/price"
+	"pricerth/internal/project"
 )
 
 type marketView struct {
+	groups              []price.RollGroup
+	cheaper             []price.CheaperAsk
 	standouts           price.Standouts
 	premiums            []price.Premium
 	res                 *price.Result
@@ -29,7 +32,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	}
 	v := &vm.desk.market
 	if v.res != r {
-		*v = marketView{res: r, evidence: r.Evidence(), standouts: r.Standouts(), premiums: r.Premiums()}
+		*v = marketView{res: r, groups: r.RollGroups(), cheaper: r.CheaperAsks(), evidence: r.Evidence(), standouts: r.Standouts(), premiums: r.Premiums()}
 	}
 	e := v.evidence
 	left := []formRow{heading("What supports this estimate")}
@@ -62,7 +65,25 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	if s := r.Suggestions; s != nil {
 		left = append(left, heading("Suggested asking prices"), fact("Quick listing", vm.estimateText(s.Quick)), fact("Market estimate", vm.estimateText(s.Fair)), fact("Patient listing", vm.estimateText(s.Patient)))
 	}
-	right := standoutRows(v.standouts)
+	right := vm.groupRows(v.groups)
+	if e.Hybrid && e.CloseSellers < 3 && len(v.groups) == 0 && vm.reprice && vm.filters.original != nil && !vm.filters.pending {
+		var totals []price.FilterRow
+		for _, f := range vm.filters.rows {
+			if f.ID == "Energy Shield" || f.ID == "Evasion Rating" {
+				totals = append(totals, f)
+			}
+		}
+		if len(totals) == 2 {
+			right = append(right, heading("Few close alternatives"), hint("Try requiring the same base and both defence totals. A strict search may return no matches."), buttons(button("Review both defence minimums", func() { vm.reviewRequirements(totals) })))
+		}
+	}
+	right = append(right, standoutRows(v.standouts)...)
+	if len(v.cheaper) > 0 {
+		right = append(right, heading("Why are these listings cheaper?"))
+		for _, a := range v.cheaper {
+			right = append(right, fact(a.Reason, vm.targetCost(a.Price)))
+		}
+	}
 	left = append(left, vm.premiumRows(v.premiums)...)
 	if h := r.History; h != nil && h.Count > 0 {
 		left = append(left, heading("Earlier checks · "+plural(h.Count, "estimate", "estimates")), fact("Previous range", vm.estimateText(h.Min)+" – "+vm.estimateText(h.Max)))
@@ -327,6 +348,60 @@ func (vm *viewModel) premiumRows(premiums []price.Premium) []formRow {
 			rows = append(rows, hint(fmt.Sprintf("%d of 5 comparable sales in 30 days. Record completed trades in Projects → Sales.", c.Count)))
 		}
 		rows = append(rows, accuracyRows(c)...)
+		rows = append(rows, saleWindowRows(c.Timing)...)
 	}
 	return rows
+}
+
+func saleTime(hours float64) string {
+	if hours < 1 {
+		return fmt.Sprintf("%.0f min", max(1, hours*60))
+	}
+	if hours < 48 {
+		return fmt.Sprintf("%.2g h", hours)
+	}
+	return fmt.Sprintf("%.2g days", hours/24)
+}
+func saleWindowRows(w project.SaleWindow) []formRow {
+	if w.Median == 0 {
+		return []formRow{hint(fmt.Sprintf("Time to sell · %d of 5 comparable sales with elapsed hours and an ask within 10%% of the estimate.", w.Count))}
+	}
+	return []formRow{heading("Time to sell near market price"), fact("Median of "+count(w.Count)+" confirmed sales", saleTime(w.Median)), fact("Middle half", saleTime(w.Low)+" – "+saleTime(w.High)), hint("Asks within 10% of the estimate. Only completed sales are included. Unsold items could take longer.")}
+}
+
+func (vm *viewModel) groupRows(groups []price.RollGroup) []formRow {
+	var rows []formRow
+	if len(groups) > 0 {
+		rows = append(rows, heading("Which rolls change the asking price?"), hint("Close sellers on this base. Each group compares your minimum rolls with items missing one. Other stats may differ."))
+	}
+	for _, g := range groups {
+		var names []string
+		for _, f := range g.Required {
+			names = append(names, f.Label)
+		}
+		rows = append(rows, heading(strings.Join(names, " + ")), fact("Meet every minimum", fmt.Sprintf("%d of %d sellers", g.Matches, g.Sellers)))
+		if g.Supported {
+			rows = append(rows, fact("Median matching ask", vm.targetCost(g.Median)), fact("Missing one · "+count(g.Controls)+" sellers", vm.targetCost(g.Other)))
+			if p := vm.res.Suggestions; p != nil && min(p.Patient, g.Low) > p.Fair {
+				rows = append(rows, fact("Listing to test", vm.estimateText(min(p.Patient, g.Low))))
+			}
+		} else {
+			rows = append(rows, hint("Scarce in this search. Too little support to raise your price."))
+		}
+		if vm.reprice && !vm.filters.pending && vm.filters.original != nil {
+			rows = append(rows, buttons(button("Review these required rolls", func() { vm.reviewRequirements(g.Required) })))
+		}
+	}
+	return rows
+}
+
+func (vm *viewModel) reviewRequirements(rows []price.FilterRow) {
+	for i, f := range vm.filters.rows {
+		if slices.ContainsFunc(rows, func(x price.FilterRow) bool { return x.ID == f.ID }) || f.ID == "base" {
+			vm.filters.draft[i].Required = true
+		}
+	}
+	vm.Panel = panelFilters
+	vm.desk.wasPinned = true
+	vm.toggleWorkspace()
 }

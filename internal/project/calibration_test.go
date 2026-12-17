@@ -66,3 +66,18 @@ func TestCalibrationWalkForward(t *testing.T) {
 		t.Fatal("bound used as estimate")
 	}
 }
+
+func TestSaleTimingIgnoresUnknownAsksAndOtherPrices(t *testing.T) {
+	var xs []Sale
+	for _, n := range []float64{1, 2, 3, 4, 50, 0} {
+		xs = append(xs, Sale{Asking: 9, Estimated: 10, Hours: n})
+	}
+	xs = append(xs, Sale{Hours: 1000, Estimated: 10, Asking: 50}, Sale{Hours: 300, Estimated: 10})
+	w := saleWindow(xs, 1)
+	if w.Count != 5 || w.Median != 3 || w.Low != 2 || w.High != 4 {
+		t.Fatal(w)
+	}
+	if x := saleWindow(xs[1:], 1); x.Median != 0 || x.Count != 4 {
+		t.Fatal(x)
+	}
+}

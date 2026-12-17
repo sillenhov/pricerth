@@ -8,7 +8,13 @@ import (
 	"pricerth/internal/price"
 )
 
+type SaleWindow struct {
+	Count             int
+	Low, Median, High float64
+}
+
 type Calibration struct {
+	Timing                     SaleWindow
 	Count, Tested              int
 	Ratio, Ask                 float64
 	MarketError, AdjustedError float64
@@ -65,6 +71,7 @@ func (l Library) PersonalAsk(league string, r *price.Result, now time.Time) Cali
 		sales = append(sales, s)
 	}
 	c.Count = len(sales)
+	c.Timing = saleWindow(sales, 1)
 	c.Ask, c.Ratio = adjustedAsk(*p, sales)
 	if c.Count < 6 {
 		return c
@@ -91,4 +98,21 @@ func (l Library) PersonalAsk(league string, r *price.Result, now time.Time) Cali
 		}
 	}
 	return c
+}
+
+// Compare sale times near the proposed ask relative to each item's own
+// market estimate. Records without an original ask cannot establish pace.
+func saleWindow(sales []Sale, ratio float64) SaleWindow {
+	var hrs []float64
+	for _, s := range sales {
+		if s.Hours > 0 && s.Estimated > 0 && s.Asking > 0 && math.Abs(s.Asking/s.Estimated-ratio) <= .1+1e-9 {
+			hrs = append(hrs, s.Hours)
+		}
+	}
+	w := SaleWindow{Count: len(hrs)}
+	if len(hrs) >= 5 {
+		w.Median = median(hrs)
+		w.Low, w.High = hrs[(len(hrs)-1)/4], hrs[(3*len(hrs))/4]
+	}
+	return w
 }
