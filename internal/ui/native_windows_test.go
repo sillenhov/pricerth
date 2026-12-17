@@ -350,3 +350,31 @@ func TestNativeWorkspaceFormColumns(t *testing.T) {
 		t.Fatal("inactive field kept receiving keystrokes")
 	}
 }
+
+func TestNativeWorkspaceJobDelivery(t *testing.T) {
+	w := nativeTestWindow(t)
+	w.bindModel()
+	vm := w.vm
+	vm.setupWorkspace(w.opts)
+	w.handleKey(vkF3)
+	applied := 0
+	work := func(context.Context) (func(), error) {
+		return func() { applied++ }, nil
+	}
+	vm.runJob("Check", work)
+	first := nativeEvent(t, w)
+	if applied != 0 {
+		t.Fatal("worker changed view outside the overlay thread")
+	}
+	first()
+	if applied != 1 || vm.desk.job != "" {
+		t.Fatal("workspace completion not applied")
+	}
+	vm.runJob("Check", work)
+	stale := nativeEvent(t, w)
+	w.handleKey(27)
+	stale()
+	if applied != 1 {
+		t.Fatal("completion for the closed workspace was applied")
+	}
+}

@@ -79,6 +79,8 @@ func (vm *viewModel) attachSession(s project.CraftSession) {
 }
 func (vm *viewModel) loadGoals(g craft.GoalSet) {
 	t := &vm.target
+	t.rules = cloneRules(g.Rules)
+	vm.desk.flex = flexibleState{}
 	t.keep = slices.Clone(g.Keep)
 	t.goals = slices.Clone(g.Add)
 	t.remove = nil
@@ -90,7 +92,7 @@ func (vm *viewModel) loadGoals(g craft.GoalSet) {
 	t.startOver()
 }
 func (t *targetState) goalsCopy() craft.GoalSet {
-	g := craft.GoalSet{Keep: slices.Clone(t.keep), Add: slices.Clone(t.goals), Remove: slices.Clone(t.remove), LockedRolls: map[string]string{}}
+	g := craft.GoalSet{Rules: cloneRules(t.rules), Keep: slices.Clone(t.keep), Add: slices.Clone(t.goals), Remove: slices.Clone(t.remove), LockedRolls: map[string]string{}}
 	for _, id := range g.Keep {
 		g.LockedRolls[id] = t.mod(id).CurrentText
 	}
@@ -115,14 +117,13 @@ func (vm *viewModel) canSpend() bool {
 	return d.current.Budget <= 0 || known && spent < d.current.Budget
 }
 func (vm *viewModel) sessionPlanner() TargetBackend {
-	b := vm.target.backend
-	if s := vm.sessions.current; s != nil {
-		if p, ok := b.(*craft.TargetPlanner); ok {
-			paid, _ := s.Spent()
-			return p.WithBudget(max(0, s.Budget-paid))
+	if p := vm.plannerForItem(); p != nil {
+		if ruleCount(vm.target.rules) > 0 {
+			return rulesBackend{p, vm.target.goalsCopy()}
 		}
+		return p
 	}
-	return b
+	return vm.target.backend
 }
 func (vm *viewModel) storeSession(s project.CraftSession) bool {
 	d := &vm.sessions
@@ -204,9 +205,9 @@ func (vm *viewModel) confirmStep() {
 func (vm *viewModel) sessionRows() []formRow {
 	d := &vm.sessions
 	if d.store.Dir == "" || vm.target.loading {
-		return nil
+		return vm.ruleRows()
 	}
-	var rows []formRow
+	rows := vm.ruleRows()
 	if d.problem != "" {
 		rows = append(rows, warning(d.problem))
 	}
@@ -217,7 +218,7 @@ func (vm *viewModel) sessionRows() []formRow {
 	if s == nil {
 		if vm.target.selectedCount() > 0 && !vm.target.solving && !vm.target.result.Complete {
 			if !d.editing {
-				rows = append(rows, buttons(button("Start crafting", func() { d.editing = true; vm.refresh() })))
+				rows = append(rows, buttons(button("Track this craft", func() { d.editing = true; vm.refresh() })))
 			} else {
 				rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Save and start", vm.savePlan), button("Cancel", func() { d.editing = false; vm.refresh() })))
 			}

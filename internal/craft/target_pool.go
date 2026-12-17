@@ -89,13 +89,14 @@ func (s targetSet) compile(a targetAction) routePool {
 		if g.hit == 0 && g.mod.ItemLevel > r.ItemLevel {
 			g.mod.ItemLevel = r.ItemLevel
 		}
-		bit := s.match(targetID(r.Side, r.Text), r.Tier)
+		bit := s.matchRoll(r)
 		if bit == 0 {
 			continue
 		}
 		if g.hit == 0 || g.mod.ItemLevel > r.ItemLevel {
 			g.mod.ItemLevel = r.ItemLevel
 			g.mod.Tier = r.Tier
+			g.mod.Ranges = r.Ranges
 		}
 		g.hit += o.P
 		g.goal = bit
@@ -115,7 +116,7 @@ type routeItem struct {
 func (s targetSet) item(rarity string, mods []htc.Placed) routeItem {
 	it := routeItem{rarity: rarity, mods: mods}
 	for _, m := range mods {
-		it.mask |= s.match(targetID(m.Side, m.Text), m.Tier)
+		it.mask |= s.matchPlaced(m)
 		if m.Side == "prefix" {
 			it.prefix++
 		} else {
@@ -177,7 +178,7 @@ type possibleRoll struct {
 
 // draw includes the probability of missing the tier threshold. Its
 // returned total can be less than one because misses end the attempt.
-func (p *TargetPlanner) draw(it routeItem, pool *routePool, side string, want, remove uint, setup *targetSet) ([]possibleRoll, float64) {
+func (p *TargetPlanner) draw(it routeItem, pool *routePool, side string, want, remove uint, setup *targetSet, rules *finishRules) ([]possibleRoll, float64) {
 	pre, suf := p.Limits()
 	switch pool.step.Currency {
 	case "transmute", "augment":
@@ -199,7 +200,9 @@ func (p *TargetPlanner) draw(it routeItem, pool *routePool, side string, want, r
 			// useful. Keep its exact family, side, and chance.
 			hits = append(hits, possibleRoll{group: g, p: g.mass, setup: true})
 		}
-		if g.goal&remove != 0 {
+		if rules != nil && (g.goal&rules.banned != 0 || !rules.fitsRoll(it, m.Side)) {
+			banned += g.mass
+		} else if g.goal&remove != 0 {
 			banned += g.hit
 		}
 	}

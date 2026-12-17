@@ -683,7 +683,7 @@ func (c *canvas) choice(m craft.TargetMod) {
 	tools := 70
 	removeWidth := 76
 	if w.large {
-		removeWidth = 88
+		removeWidth = 102
 	}
 	switch {
 	case m.Fractured:
@@ -894,6 +894,10 @@ func (c *canvas) routes() {
 		c.switcher(priorities, &s.preferOdds)
 	}
 	for i, route := range routes {
+		if i > 0 && w.vm.desk.open && !s.result.Partial {
+			c.form([]formRow{buttons(button("Compare routes", func() { w.vm.changePage("Compare") }))})
+			break
+		}
 		c.route(i, route, s.result.Partial)
 	}
 }
@@ -996,29 +1000,36 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 	if partial {
 		odds, basis = "Chance of progress", "Mean cost per improvement"
 	}
-	c.pair(odds, targetOdds(r.Chance), faceBold, colVerdigris)
+	if !vm.desk.open || i > 0 {
+		c.pair(odds, targetOdds(r.Chance), faceBold, colVerdigris)
+	}
 	if r.Loss > 0 {
 		c.pair("Chance of losing a matched tier", targetChance(r.Loss), faceText, colRust)
 	}
-	if r.Known {
-		c.pair("Average per try", vm.targetCost(r.Cost), faceText, colBone)
-		if r.MaxCost > r.Cost {
-			c.pair("Maximum per try", vm.targetCost(r.MaxCost), faceText, colBone)
-		}
-		if r.Chance > 0 && r.Chance < 1 {
-			c.pair(basis, vm.targetCost(r.Cost/r.Chance), faceBold, colBrass)
-		}
-	} else {
-		c.line("Cost unknown", faceText, colAsh)
-	}
-	if rows := vm.riskFacts(r); i == 0 && len(rows) > 0 && !partial {
-		c.switcher([2]string{"Steps", "Retry budgets"}, &s.showRisk)
-		if s.showRisk {
-			for _, row := range rows {
-				c.pair(row[0], row[1], faceText, colBone)
+	showCosts := func() {
+		if r.Known {
+			c.pair("Average per try", vm.targetCost(r.Cost), faceText, colBone)
+			if (!vm.desk.open || i > 0) && r.MaxCost > r.Cost {
+				c.pair("Maximum per try", vm.targetCost(r.MaxCost), faceText, colBone)
 			}
-			c.line(riskNote, faceSmall, colAsh)
+			if r.Chance > 0 && r.Chance < 1 {
+				c.pair(basis, vm.targetCost(r.Cost/r.Chance), faceBold, colBrass)
+			}
+		} else {
+			c.line("Cost unknown", faceText, colAsh)
 		}
+		if rows := vm.riskFacts(r); i == 0 && len(rows) > 0 && !partial {
+			c.switcher([2]string{"Steps", "Retry budgets"}, &s.showRisk)
+			if s.showRisk {
+				for _, row := range rows {
+					c.pair(row[0], row[1], faceText, colBone)
+				}
+				c.line(riskNote, faceSmall, colAsh)
+			}
+		}
+	}
+	if !vm.desk.open || i > 0 {
+		showCosts()
 	}
 	if i > 0 && interactiveRoute(r) {
 		first, _, _ := strings.Cut(r.Steps[0], "\n")
@@ -1028,7 +1039,7 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 	c.line(targetGuide(r), faceSmall, colAsh)
 	steps := s.steps(r)
 	if r.Known && len(r.StepCosts) > 0 {
-		c.pair("What to use", "Step cost", faceText, colAsh)
+		c.pair("Next step", "Step cost", faceText, colAsh)
 	}
 	focus := 0
 	for _, step := range steps {
@@ -1061,6 +1072,9 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 			}
 			c.w.focusStep = 0
 		}
+	}
+	if vm.desk.open && i == 0 {
+		showCosts()
 	}
 	for _, note := range r.Notes {
 		c.line(note, faceSmall, colAsh)

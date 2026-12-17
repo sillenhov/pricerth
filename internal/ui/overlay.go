@@ -47,6 +47,8 @@ type overlay struct {
 	// The open panel's scroll position, kept across renders (spec §7):
 	// scrollPanel is the panel it belongs to, scrollGen the render whose
 	// scrolled window may store it.
+	deskScroll  [2]float64
+	deskPage    string
 	scrollPanel panelKind
 	scrollValue float64
 	scrollGen   int

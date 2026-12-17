@@ -140,10 +140,21 @@ type GoalSet struct {
 	LockedRolls  map[string]string
 	Keep, Remove []string
 	Add          []Goal
+	Rules        Constraints
+}
+
+// Constraints describe the finished item. Minimum applies to the first
+// numeric stat of a selected modifier. Any requires one listed modifier.
+type Constraints struct {
+	Minimum                    map[string]float64
+	Any                        []Goal
+	Avoid                      []string
+	Prefer                     []Goal
+	FreePrefixes, FreeSuffixes int
 }
 
 func (p *TargetPlanner) SolveGoals(ctx context.Context, g GoalSet) (TargetResult, error) {
-	return p.SolveWith(ctx, g.Add, g.Keep, g.Remove)
+	return p.solveFlexible(ctx, g)
 }
 
 // WithBudget shares the immutable catalogue. Each invocation gets private
@@ -152,7 +163,7 @@ func (p *TargetPlanner) WithBudget(budget float64) *TargetPlanner {
 	if budget == p.in.BudgetDivine {
 		return p
 	}
-	q := *p
+	q := TargetPlanner{in: p.in, it: p.it, choices: p.choices, pools: p.pools, mods: p.mods, requiredGroups: p.requiredGroups}
 	q.in.BudgetDivine = budget
 	q.lock = make(chan struct{}, 1)
 	q.next = make(map[transition]*targetState)

@@ -165,7 +165,7 @@ func (g *craftGraph) follow(m *craftMove, it routeItem, prob float64, removed st
 	if prob <= 0 {
 		return
 	}
-	if it.mask == g.s.all {
+	if g.s.finished(it) {
 		m.hit += prob
 		return
 	}
@@ -180,7 +180,7 @@ func (g *craftGraph) add(n *craftNode, it routeItem, pool *routePool, side, rari
 	if allowSetup {
 		setup = &g.s
 	}
-	hits, _ := g.p.draw(it, pool, side, g.s.want&^it.mask, g.s.remove, setup)
+	hits, _ := g.p.draw(it, pool, side, g.s.want&^it.mask, g.s.remove, setup, g.s.rules)
 	if len(hits) == 0 {
 		return
 	}
@@ -316,7 +316,7 @@ func (g *craftGraph) replace(n *craftNode, it routeItem, pool *routePool, rem re
 			g.follow(m, after, prob, label, 0)
 			continue
 		}
-		hits, avoid := g.p.draw(after, pool, "", g.s.want&^after.mask, g.s.remove, nil)
+		hits, avoid := g.p.draw(after, pool, "", g.s.want&^after.mask, g.s.remove, nil, g.s.rules)
 		if avoid < 0 {
 			return
 		}

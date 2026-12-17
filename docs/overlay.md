@@ -219,9 +219,9 @@ selected modifiers and route. The workspace holds the window open.
 - **Plan** keeps the odds, reserve for one try and maximum step count
   visible as you scroll. Follow the branch for the roll you actually saw.
 - **Compare** accepts amounts in divine. Select a ranking to apply your
-  values, then **View these steps** to inspect a particular route. Safe
+  values, then **View these steps** to inspect a particular route. Protect tiers
   excludes estimates and matched tier loss. Budget allows estimates.
-  The maximum potential ranking compares the chance of completing the full
+  The chance per try ranking compares the chance of completing the full
   target on a single item. A blank replacement price limits the budget
   calculation to one attempt. Repeated-attempt costs then exclude other
   copies. Percentile reserves allow for the most expensive branch.

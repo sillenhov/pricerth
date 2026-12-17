@@ -1,0 +1,19 @@
+{
+  "Keep": ["prefix|#% increased Energy Shield"],
+  "Add": [{"ID": "prefix|+# to maximum Energy Shield", "Tier": 1}],
+  "Rules": {
+    "Minimum": {"prefix|+# to maximum Energy Shield": 40},
+    "Any": [
+      {"ID": "suffix|+#% to Fire Resistance"},
+      {"ID": "suffix|+#% to Cold Resistance"}
+    ],
+    "FreePrefixes": 1
+  },
+  "Savings": true,
+  "Prices": {
+    "Regal Orb": 0.02,
+    "Exalted Orb": 0.01,
+    "Greater Exalted Orb": 0.08,
+    "Omen of Sinistral Exaltation": 0.1
+  }
+}

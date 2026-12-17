@@ -22,6 +22,7 @@ type planRequest struct {
 	Costs     craft.Economics
 	Prices    map[string]float64
 	Deep      bool
+	Savings   bool
 }
 
 func planCLI(args []string, w io.Writer) error {
@@ -85,9 +86,17 @@ func planCLI(args []string, w io.Writer) error {
 		}
 		return err
 	}
+	var savings []craft.Saving
+	if req.Savings {
+		savings, err = p.Savings(ctx, req.GoalSet, req.Costs)
+		if err != nil {
+			return err
+		}
+	}
 	return enc.Encode(struct {
-		Patch  string
-		Result craft.TargetResult
-		Ranked []craft.CraftPolicy
-	}{eng.Patch(), res, res.Policies(req.Objective, req.Costs)})
+		Patch   string
+		Result  craft.TargetResult
+		Ranked  []craft.CraftPolicy
+		Savings []craft.Saving `json:",omitempty"`
+	}{eng.Patch(), res, res.Policies(req.Objective, req.Costs), savings})
 }

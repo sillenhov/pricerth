@@ -22,6 +22,11 @@ func (g *craftGraph) rollLabel(mask uint) string {
 	var names []string
 	for mask != 0 {
 		i := bits.TrailingZeros(mask)
+		if g.s.rules != nil && 1<<i == g.s.rules.either {
+			names = append(names, g.s.rules.label)
+			mask &= mask - 1
+			continue
+		}
 		goal := g.s.goals[i]
 		m := g.p.mods[goal.ID]
 		text := strings.ReplaceAll(m.Label(), " · ", " + ")
@@ -40,6 +45,9 @@ func (g *craftGraph) rollLabel(mask uint) string {
 // remaining goal relative to the preceding roll in that case, so both
 // branches can share a single instruction.
 func (g *craftGraph) needLabel(mask, need uint) string {
+	if g.s.rules != nil && g.s.rules.either != 0 {
+		return g.rollLabel(mask)
+	}
 	if mask == need && bits.OnesCount(g.s.want) > 1 {
 		var side string
 		t := -1
@@ -148,7 +156,7 @@ func (g *craftGraph) instructions(root *craftPolicy) TargetRoute {
 		if p.move.hit > 0 && len(l.paths) > 0 {
 			// A continuation is optional when this roll can already finish.
 			// In particular an annulment can remove the unwanted affix now.
-			if p.move.need == 0 && p.move.remove != 0 {
+			if g.s.rules == nil && p.move.need == 0 && p.move.remove != 0 {
 				id := g.s.goals[bits.TrailingZeros(p.move.remove)].ID
 				l.action += "\nStop if " + g.p.mods[id].Label() + " is gone."
 			} else {

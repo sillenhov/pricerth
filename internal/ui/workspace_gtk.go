@@ -8,6 +8,10 @@ import (
 
 func (o *overlay) workspaceView(root *gtk.Box) int {
 	vm := o.vm
+	if o.deskPage != vm.desk.page {
+		o.deskPage = vm.desk.page
+		o.deskScroll = [2]float64{}
+	}
 	p := vm.desk.prefs
 	if p.Large {
 		root.AddCSSClass("large")
@@ -43,6 +47,7 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 		o.form(box, rs)
 		sw := targetScroll(limit)
 		sw.SetChild(box)
+		o.restoreScroll(sw, &o.deskScroll[i])
 		grid.Append(sw)
 	}
 	root.Append(grid)

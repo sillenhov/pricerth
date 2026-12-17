@@ -64,9 +64,12 @@ func scrolled(child gtk.Widgetter, maxPx int) *gtk.ScrolledWindow {
 // Only the latest render's window stores (an old one being torn down may
 // report 0).
 func (o *overlay) keepScroll(sw *gtk.ScrolledWindow) {
+	o.restoreScroll(sw, &o.scrollValue)
+}
+func (o *overlay) restoreScroll(sw *gtk.ScrolledWindow, position *float64) {
 	adj := sw.VAdjustment()
 	gen := o.scrollGen
-	r := newScrollRestore(o.scrollValue)
+	r := newScrollRestore(*position)
 	adj.ConnectChanged(func() {
 		if gen == o.scrollGen {
 			r.changed(func(v float64) float64 {
@@ -77,7 +80,7 @@ func (o *overlay) keepScroll(sw *gtk.ScrolledWindow) {
 	})
 	adj.ConnectValueChanged(func() {
 		if gen == o.scrollGen && r.valueChanged() {
-			o.scrollValue = adj.Value()
+			*position = adj.Value()
 		}
 	})
 }

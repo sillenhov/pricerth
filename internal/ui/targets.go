@@ -25,6 +25,7 @@ type TargetBackend interface {
 }
 
 type targetState struct {
+	rules                      craft.Constraints
 	chosenRoute                *craft.TargetRoute
 	keep, remove               []string
 	allowLoss                  bool
@@ -96,10 +97,13 @@ func (s *targetState) intent(id string) string {
 	return ""
 }
 
-func (s *targetState) selectedCount() int { return len(s.goals) + len(s.keep) + len(s.remove) }
+func (s *targetState) selectedCount() int {
+	return len(s.goals) + len(s.keep) + len(s.remove) + ruleCount(s.rules)
+}
 
 func (s *targetState) reset() {
 	s.startOver()
+	s.rules = craft.Constraints{}
 	s.goals = nil
 	s.keep = nil
 	s.remove = nil
@@ -137,6 +141,7 @@ func (s *targetState) setIntent(id, action string) bool {
 			return false
 		}
 	}
+	delete(s.rules.Minimum, id)
 	s.editing = ""
 	s.allowLoss = false
 	s.goals = slices.DeleteFunc(s.goals, func(g craft.Goal) bool { return g.ID == id })

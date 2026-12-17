@@ -573,10 +573,12 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	}
 	facts := gtk.NewBox(gtk.OrientationVertical, 5)
 	facts.AddCSSClass("target-facts")
-	facts.Append(targetFact(chance, targetOdds(r.Chance)))
+	if !vm.desk.open {
+		facts.Append(targetFact(chance, targetOdds(r.Chance)))
+	}
 	if r.Known {
 		facts.Append(targetFact("Average per try", vm.targetCost(r.Cost)))
-		if r.MaxCost > r.Cost+1e-8 {
+		if !vm.desk.open && r.MaxCost > r.Cost+1e-8 {
 			facts.Append(targetFact("Maximum per try", vm.targetCost(r.MaxCost)))
 		}
 		if r.Chance > 0 && r.Chance < 1 {
@@ -587,25 +589,30 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 			facts.Append(targetFact(label, vm.targetCost(r.Cost/r.Chance)))
 		}
 	}
-	out.Append(facts)
-	if rows := vm.riskFacts(r); len(rows) > 0 && !s.result.Partial {
-		word := "Show 50% and 90% budgets"
-		if s.showRisk {
-			word = "Hide retry budgets"
-		}
-		out.Append(targetButton(word, "target-grade", func() { s.showRisk = !s.showRisk; o.refreshTargets(false) }))
-		if s.showRisk {
-			for _, row := range rows {
-				out.Append(targetFact(row[0], row[1]))
+	showCosts := func() {
+		out.Append(facts)
+		if rows := vm.riskFacts(r); len(rows) > 0 && !s.result.Partial {
+			word := "Show 50% and 90% budgets"
+			if s.showRisk {
+				word = "Hide retry budgets"
 			}
-			note(riskNote)
+			out.Append(targetButton(word, "target-grade", func() { s.showRisk = !s.showRisk; o.refreshTargets(false) }))
+			if s.showRisk {
+				for _, row := range rows {
+					out.Append(targetFact(row[0], row[1]))
+				}
+				note(riskNote)
+			}
+		}
+		if guide := targetGuide(r); guide != "" {
+			note(guide)
 		}
 	}
-	if guide := targetGuide(r); guide != "" {
-		note(guide)
+	if !vm.desk.open {
+		showCosts()
 	}
 	if r.Known {
-		out.Append(targetFact("What to use", "Step cost"))
+		out.Append(targetFact("Next step", "Step cost"))
 	}
 	steps := s.steps(r)
 	for _, step := range steps {
@@ -643,6 +650,9 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	if interactiveRoute(r) && len(steps) > 0 {
 		o.routeChoices(out, r, steps[len(steps)-1])
 	}
+	if vm.desk.open {
+		showCosts()
+	}
 	for _, line := range r.Notes {
 		out.Append(wrapped(line, "target-warning"))
 	}
@@ -651,6 +661,10 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	}
 	if s.result.Message != "" && !s.result.Partial {
 		note(s.result.Message)
+	}
+	if len(routes) > 1 && vm.desk.open && !s.result.Partial {
+		out.Append(targetButton("Compare routes", "target-grade", func() { vm.changePage("Compare") }))
+		return out
 	}
 	if len(routes) > 1 {
 		if s.result.Partial {

@@ -16,6 +16,7 @@ import (
 // Each goal occupies one bit. This distinguishes retaining several existing
 // matches from merely rolling one of the requested affixes.
 type targetSet struct {
+	rules  *finishRules
 	goals  []Goal
 	masks  map[string]uint
 	held   uint            // positive goals already met on the original item
@@ -30,6 +31,19 @@ func (s targetSet) match(id string, tier int) uint {
 	if bit == 0 {
 		return 0
 	}
+	if r := s.rules; r != nil {
+		if bit == r.banned {
+			return bit
+		}
+		if bit == r.either {
+			for _, g := range r.any {
+				if g.ID == id && (g.Tier == 0 || tier > 0 && tier <= g.Tier) {
+					return bit
+				}
+			}
+			return 0
+		}
+	}
 	minTier := s.goals[bits.TrailingZeros(bit)].Tier
 	if minTier == 0 || tier > 0 && tier <= minTier {
 		return bit
@@ -40,7 +54,7 @@ func (s targetSet) match(id string, tier int) uint {
 func (s targetSet) placements(mods []htc.Placed) []uint {
 	found := make([]uint, len(mods))
 	for i, m := range mods {
-		found[i] = s.match(targetID(m.Side, m.Text), m.Tier)
+		found[i] = s.matchPlaced(m)
 	}
 	return found
 }
@@ -53,7 +67,7 @@ func (s targetSet) after(placed []uint, o htc.Outcome) uint {
 		}
 	}
 	if r := o.Added; r != nil {
-		mask |= s.match(targetID(r.Side, r.Text), r.Tier)
+		mask |= s.matchRoll(r)
 	}
 	// A replacement that rolls the same modifier again has not removed it.
 	return mask ^ s.remove
@@ -180,7 +194,11 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 	if msg != "" {
 		return TargetResult{Message: msg}, nil
 	}
-	if set.want == 0 && set.remove == 0 {
+	return p.solveSet(ctx, set, removeIDs)
+}
+
+func (p *TargetPlanner) solveSet(ctx context.Context, set targetSet, removeIDs []string) (TargetResult, error) {
+	if set.finished(set.item(p.it.Rarity, p.it.Mods)) {
 		return TargetResult{Message: "These modifiers already meet your goals.", Complete: true}, nil
 	}
 	select {
@@ -232,7 +250,7 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 				continue
 			}
 			gained := mask &^ set.held
-			if mask == set.all || out.Partial && gained != 0 {
+			if mask == set.all && set.fitsAfter(p.it.Mods, o, a.step) || out.Partial && gained != 0 {
 				hit += o.P
 				continue
 			}
@@ -326,14 +344,19 @@ func (p *TargetPlanner) SolveWith(ctx context.Context, goals []Goal, keepIDs, re
 			}
 		}
 	}
-	if !out.Partial && len(removeIDs) == 1 && bits.OnesCount(set.want) <= 1 {
+	if set.rules == nil && !out.Partial && len(removeIDs) == 1 && bits.OnesCount(set.want) <= 1 {
 		out.Marks = p.targetMarks(&ad, set, removeIDs[0], placed)
 		if len(out.Marks) > 0 {
 			out.MarkTarget = p.mods[removeIDs[0]].CurrentText
 		}
 	}
-	out.Strategies = p.markStrategies(&ad, set)
-	out.Recovery = p.recovery(&ad, set)
+	if set.rules == nil {
+		out.Strategies = p.markStrategies(&ad, set)
+		out.Recovery = p.recovery(&ad, set)
+	} else if out.Partial {
+		out.Routes = nil
+		out.Partial = false
+	}
 	if err := ctx.Err(); err != nil {
 		return TargetResult{}, err
 	}
@@ -480,7 +503,7 @@ func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a
 			var hit, risk float64
 			for _, o := range b.outcomes {
 				mask := set.after(placed, o)
-				if mask == set.all {
+				if mask == set.all && set.fitsAfter(state.mods, o, a.step, b.step) {
 					hit += o.P
 				}
 				if mask&set.held != set.held {
@@ -546,6 +569,9 @@ func (p *TargetPlanner) pairs(ctx context.Context, set targetSet, ad *advisor, a
 				label := p.mods[g.ID].Label()
 				if g.Tier > 0 {
 					label += fmt.Sprintf(" at T%d or better", g.Tier)
+				}
+				if set.rules != nil && k.gained == set.rules.either {
+					label = set.rules.label
 				}
 				conditions = append(conditions, "you roll "+label)
 			}

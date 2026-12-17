@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	flex                                         flexibleState
 	open, wasPinned                              bool
 	page                                         string
 	prefs                                        deskPrefs
@@ -62,7 +63,7 @@ func (vm *viewModel) saveDisplay() {
 func (vm *viewModel) deskPages() []string {
 	var pages []string
 	if vm.targets && vm.canCraft() {
-		pages = append(pages, "Plan", "Compare")
+		pages = append(pages, "Plan", "Goals", "Compare")
 	}
 	return append(pages, "Display")
 }
@@ -123,7 +124,7 @@ func (vm *viewModel) planSummary() string {
 		return "Choose what to keep, remove or add on the right."
 	}
 	r := s.routes()[0]
-	name := "Success"
+	name := "Success per try"
 	if s.result.Partial {
 		name = "Progress"
 	}
@@ -132,13 +133,15 @@ func (vm *viewModel) planSummary() string {
 	}
 	reserve := "Cost unknown"
 	if r.Known {
-		reserve = "Reserve " + vm.targetCost(r.MaxCost)
+		reserve = "Up to " + vm.targetCost(r.MaxCost) + " per try"
 	}
 	return fmt.Sprintf("%s %s   ·   %s   ·   %s at most", name, targetOdds(r.Chance), reserve, plural(r.Depth, "step", "steps"))
 }
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Goals":
+		left, right = vm.goalsRows()
 	case "Compare":
 		left, right = vm.compareRows()
 	default:
@@ -191,12 +194,21 @@ func (vm *viewModel) runJob(name string, work func(context.Context) (func(), err
 	}()
 }
 
+func rankName(o craft.Objective) string {
+	switch o {
+	case craft.Safe:
+		return "Protect tiers"
+	case craft.Potential:
+		return "Chance per try"
+	}
+	return string(o)
+}
 func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	d := &vm.desk
-	left := []formRow{heading("Compare complete routes"), hint("Safe keeps locked rolls and excludes estimates. Other rankings can include risky steps. Choose a ranking to apply your inputs."), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"), field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), field("Expected resale value", &d.finished, "Unknown")}
+	left := []formRow{heading("Costs in divine · 0 budget means unlimited"), hint("Protect tiers excludes estimates and matched tier loss. Success still depends on the roll. Other rankings may include risks."), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"), field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), field("Expected resale value", &d.finished, "Unknown")}
 	var opts []formButton
 	for _, obj := range []craft.Objective{craft.Safe, craft.Cheapest, craft.Fastest, craft.Budget, craft.Profit, craft.Potential} {
-		opts = append(opts, formButton{string(obj), func() {
+		opts = append(opts, formButton{rankName(obj), func() {
 			e := craft.Economics{ReplacementKnown: d.replacement != "", FinishedKnown: d.finished != ""}
 			for val, raw := range map[*float64]string{&e.Initial: d.base, &e.Replacement: d.replacement, &e.Budget: d.budget, &e.Salvage: d.salvage, &e.Finished: d.finished} {
 				if raw == "" {
@@ -216,13 +228,22 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 				return
 			}
 			d.objective, d.econ, d.problem = obj, e, ""
+			d.flex.checked = false
 			vm.redraw()
 		}, d.objective == obj})
+	}
+	for _, b := range opts {
+		if b.active {
+			left = append(left, buttons(button("Update comparison", b.action)))
+		}
 	}
 	for group := range slices.Chunk(opts, 3) {
 		left = append(left, buttons(group...))
 	}
-	right := []formRow{heading(string(d.objective) + " · ranked routes")}
+	right := []formRow{heading(rankName(d.objective) + " · last applied inputs"), hint("Budgets reserve the maximum for every try. Averages include early stops.")}
+	if !d.econ.ReplacementKnown {
+		right = append(right, hint("Replacement costs excluded. Budget odds cover one item."))
+	}
 	if !vm.canSpend() {
 		return left, right
 	}
@@ -235,8 +256,11 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		if len(r.Steps) == 0 {
 			continue
 		}
-		action, _, _ := strings.Cut(r.Steps[0], "\n")
+		action, detail, _ := strings.Cut(r.Steps[0], "\n")
 		right = append(right, heading(fmt.Sprintf("%d. %s", i+1, action)))
+		if strings.HasPrefix(detail, "Adds ") {
+			right = append(right, hint(detail))
+		}
 		if r.Estimated {
 			right = append(right, warning("Estimated odds"))
 		}
@@ -247,10 +271,13 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		if risk.BudgetSet {
 			right = append(right, fact("Chance within budget", targetOdds(risk.WithinBudget)))
 		}
-		if !risk.AllCostsKnown {
-			right = append(right, hint("Retry figures exclude replacement items."))
+		right = append(right, fact("Average spend to finish", vm.targetCost(risk.Average)))
+		if r.Chance < 1 {
+			right = append(right, fact("Budget for 50% chance", vm.targetCost(risk.Median)), fact("Budget for 90% chance", vm.targetCost(risk.P90)))
 		}
-		right = append(right, fact("Average to finish", vm.targetCost(risk.Average)), fact("Reserve for 50% / 90%", vm.targetCost(risk.Median)+" / "+vm.targetCost(risk.P90)), fact("Average actions", fmt.Sprintf("%.2f", risk.ExpectedActions)))
+		if d.objective == craft.Fastest {
+			right = append(right, fact("Average actions", fmt.Sprintf("%.2f", risk.ExpectedActions)))
+		}
 		if risk.ProfitKnown {
 			right = append(right, fact("Expected margin", fmt.Sprintf("%+.4g div", risk.Profit)))
 		}

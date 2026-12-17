@@ -234,7 +234,7 @@ replacement prices leave currency-only estimates and one-copy budget odds.
 
 ## Continue on the same item
 
-Choose **Plan → Start crafting** and enter a budget in divine. Zero removes
+Choose **Plan → Track this craft** and enter a budget in divine. Zero removes
 the limit. Saving starts a local project and pauses any other active one.
 After each in-game step, check the item again. Compare the changes, correct
 the suggested action and actual cost, then choose **Confirm step**. Two
@@ -247,3 +247,30 @@ stops planning. Release it explicitly to proceed. Use **Save next step**
 after changing goals, **Pause** to keep a project for later and **Finish**
 to stop automatic matching. Snapshots in the local config directory under
 `projects` omit raw clipboard text and trade notes.
+
+## Flexible goals and savings
+
+Open **F3 → Goals** after choosing modifiers in Plan. Enter a minimum
+for the first numeric value of a required roll. The solver uses whole
+tiers whose low end clears that minimum. A tier that could reach the
+minimum with a lucky roll may therefore be excluded.
+
+- **One of** requires at least one of the selected alternatives.
+- **Prefer** describes an optional upgrade. **Avoid** excludes a modifier
+  from the finished item. The open-slot controls reserve space on each side.
+- **Compare lower tiers** tries the next attainable tier for one required
+  modifier at a time. Savings compare the cheapest safe completions at
+  the costs applied in Compare. Changing tiers requires an explicit click.
+  Numeric minimums, Keep locks and other conditions stay in force.
+
+A saved project includes these conditions. Offline requests accept a
+`Rules` object with `Minimum` keyed by modifier ID, `Any` and `Prefer`
+arrays of goals, `Avoid` IDs and `FreePrefixes` / `FreeSuffixes` counts.
+
+The [flexible tiara example](flexible.json) requires flat Energy Shield,
+either Fire or Cold Resistance and room for one more prefix. Set
+`"Savings": true` to include single-tier alternatives in the JSON.
+
+```sh
+./pricerth plan internal/craft/testdata/items/magic_tiara.txt docs/flexible.json
+```
