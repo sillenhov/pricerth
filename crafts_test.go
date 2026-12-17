@@ -1212,6 +1212,9 @@ func TestCraftFinishingOnly(t *testing.T) {
 	a.Finishes[0].Cost = 1
 	a.Finishes[0].Known = true
 	out := renderAdvice(a, res)
+	if len(out.Finishes) != 1 || out.Finishes[0].Cost != 1 || out.Finishes[0].Name != "Double corruption" || out.Finishes[0].Materials != "Crystallised Corruption" {
+		t.Fatal(out.Finishes)
+	}
 	for u, want := range map[price.Unit]string{price.UnitExalted: " ex", price.UnitChaos: " chaos", price.UnitDivine: " div"} {
 		lines := out.ByUnit[u]
 		if u == price.UnitDivine {

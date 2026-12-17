@@ -59,8 +59,9 @@ type CraftLine struct {
 
 // CraftAdvice is what the craft advisor returns for the panel.
 type CraftAdvice struct {
-	Lines  []CraftLine
-	ByUnit map[price.Unit][]CraftLine // same estimates, converted with the original rates
+	Finishes []FinishPrice
+	Lines    []CraftLine
+	ByUnit   map[price.Unit][]CraftLine // same estimates, converted with the original rates
 	// Retry runs the advisor again the next time the panel opens (the run
 	// ended without advice, e.g. cancelled).
 	Retry bool
@@ -185,6 +186,7 @@ func cloneAdvice(a CraftAdvice) CraftAdvice {
 		}
 		a.ByUnit = units
 	}
+	a.Finishes = slices.Clone(a.Finishes)
 	a.Lines = cloneCraftLines(a.Lines)
 	return a
 }

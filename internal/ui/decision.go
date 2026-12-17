@@ -144,7 +144,7 @@ func (vm *viewModel) compareDecision() {
 	})
 }
 
-func (vm *viewModel) decisionRows() ([]formRow, []formRow) {
+func (vm *viewModel) saleRows() ([]formRow, []formRow) {
 	d := &vm.desk
 	v := &d.decision
 	r := vm.res

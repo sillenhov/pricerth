@@ -254,6 +254,22 @@ The purchase counts toward the limit. No sale proceeds or replacement
 copies are assumed. Use **View rebuild steps** to inspect the recipe
 and save a project in Recreate.
 
+### Risk calculator
+
+Choose **Decide → Risk calculator** for separate scenarios. **Load
+finishing costs** runs the same on-demand check as Crafts. If Crafts has
+already run, its quotes are reused. The checked item determines eligibility.
+For example, double corruption needs the already corrupted copy.
+
+Enter the expected selling price of a successful result and the average
+value of a miss, including the possibility of total loss. The required
+success probability equals (current value + materials − miss value) divided
+by (success value − miss value). Change the values for each different
+outcome you want to test. No resale price or unknown odds are filled in for
+you. The estimated probabilities for selected marks and retries refer to
+Plan goals. Treat reported interactions separately. This page never
+changes locks, recommends permanent actions or records spending.
+
 ## Character
 
 Open **F3 → Character** and equip an identified item, paste another item,

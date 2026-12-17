@@ -151,6 +151,22 @@ func (c *crafter) run(ctx context.Context, res *price.Result, report func(ui.Cra
 // display unit never runs the engine or looks up an exchange rate again.
 func renderAdvice(a *craft.Advice, res *price.Result) ui.CraftAdvice {
 	out := ui.CraftAdvice{Lines: uiLines(craft.Render(a, moneyFor(res)))}
+	if a != nil {
+		for _, f := range a.Finishes {
+			q := ui.FinishPrice{Name: f.Name, Summary: f.Summary, Cost: f.Cost, Known: f.Known}
+			for _, u := range f.Uses {
+				if q.Materials != "" {
+					q.Materials += " + "
+				}
+				q.Materials += u.Name
+			}
+			if f.Sanctify != nil && f.Sanctify.Samples > 0 {
+				q.Samples = f.Sanctify.Samples
+				q.Low, q.High = f.Sanctify.Low, f.Sanctify.High
+			}
+			out.Finishes = append(out.Finishes, q)
+		}
+	}
 	if res == nil || res.Headline.IsZero() {
 		return out
 	}

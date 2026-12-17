@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	risk                                         finishView
 	decision                                     decisionView
 	tree                                         branchView
 	retries                                      retryView
@@ -44,6 +45,7 @@ func (vm *viewModel) setupWorkspace(o Options) {
 	vm.summarize = o.Summarize
 	vm.lookup = o.Reprice
 	vm.valuer = o.Valuer
+	vm.desk.risk.load = o.Crafts
 	d := &vm.desk
 	d.prefs = deskPrefs{Width: 1120, Height: 780}
 	d.budget = decimal(o.TargetBudget)
