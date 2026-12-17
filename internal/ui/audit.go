@@ -30,6 +30,12 @@ func (vm *viewModel) cohortRows() []formRow {
 	if len(c.Features) == 0 || len(r.Compared) == 0 {
 		return rows
 	}
+	if rev := r.Revision; rev != nil {
+		rows = append(rows, heading("Why the estimate changed"), fact("Original estimate", vm.targetCost(rev.Original)), fact("Revised from similar asks", vm.targetCost(rev.Low)), hint("At least five independent sellers agree more closely with one another than with the original estimate. Check these offers before listing."))
+	}
+	if len(c.Minimums) > 0 && (c.Warning != "" || c.Sellers < 5 || r.Revision != nil) && vm.reprice && vm.filters.original != nil && !vm.filters.pending {
+		rows = append(rows, buttons(button("Review a stricter search", func() { vm.reviewRequirements(c.Minimums) })), hint("Locks the base and defining rolls. Review the minimums, then Apply & reprice."))
+	}
 	rows = append(rows, heading("Defining stats · same base"))
 	for _, f := range c.Features {
 		rows = append(rows, hint(f))
@@ -45,6 +51,12 @@ func (vm *viewModel) cohortRows() []formRow {
 	}
 	if c.Unusual > 0 {
 		rows = append(rows, warning("Isolated low ask excluded from this range · "+vm.targetCost(c.Cheapest)))
+	}
+	if xs := r.StatContrasts(); len(xs) > 0 {
+		rows = append(rows, heading("Difference at each minimum"), hint("Median ask with this roll minus asks below it. Other defining minimums held. These differences can overlap."))
+		for _, x := range xs {
+			rows = append(rows, fact(x.Label, netText(x.Difference)), hint(fmt.Sprintf("%d sellers at or above · %d below", x.With, x.Without)))
+		}
 	}
 	if c.UpgradeLow > 0 {
 		rows = append(rows, heading("Stronger alternatives"), fact("Lower quartile · "+count(c.Upgrades)+" sellers", vm.targetCost(c.UpgradeLow)), hint("At least one defining stat is over 10% higher. This is a separate comparison."))
@@ -105,6 +117,19 @@ func (vm *viewModel) auditRows() ([]formRow, []formRow) {
 	lib, e := vm.sessions.store.LoadLibrary()
 	if e != nil {
 		return left, []formRow{warning(e.Error())}
+	}
+	if r := vm.res; r != nil && r.Item != nil && r.Suggestions != nil {
+		g := r.Suggestions
+		a := lib.MarketResponse(vm.leagueName(), r.Item.Class, g.Fair, time.Now())
+		left = append(left, heading("Your market · "+r.Item.Class), hint("Same league, similar prices, last 60 days. Each prediction uses only earlier sales."), fact("Sales with estimates", count(a.Sold)), fact("Unsold after 48 hours", count(a.Open)), fact("Cuts over 10%", count(a.Reduced)))
+		if a.Tested > 0 {
+			left = append(left, fact("Historical error · market → adjusted", fmt.Sprintf("%.1f%% → %.1f%%", a.MarketError*100, a.AdjustedError*100)))
+		}
+		if a.Factor > 0 {
+			left = append(left, fact("Category asking price", vm.targetCost(max(g.Quick, min(g.Patient, g.Fair*a.Factor)))), hint("Capped at 12% within the supported range. This suggestion leaves the market estimate intact."))
+		} else {
+			left = append(left, hint(a.Reason))
+		}
 	}
 	var right []formRow
 	for _, a := range lib.Accuracy(vm.leagueName(), v.page) {

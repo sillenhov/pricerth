@@ -11,6 +11,8 @@ import (
 // Cohort is a second estimate using independent, similar-strength offers
 // that also preserve the item's defining combination. All prices are asks.
 type Cohort struct {
+	Minimums                                []FilterRow
+	tight                                   bool
 	Signature, Warning                      string
 	Features                                []string
 	Sellers, Missing, Unusual, AtLeast      int
@@ -83,6 +85,7 @@ func (r *Result) Cohort() Cohort {
 	}
 	m := r.Mine
 	traits := features(m, r.Item.Class)
+	c.Minimums = r.definingFilters(traits)
 	var names []string
 	for _, t := range traits {
 		c.Features = append(c.Features, fmt.Sprintf("%s · %.5g", t.label, t.amount))
@@ -94,6 +97,7 @@ func (r *Result) Cohort() Cohort {
 	slices.Sort(names)
 	c.Signature = strings.Join(names, " + ")
 	var asks, upgrades []float64
+	exact := 0
 	for _, l := range r.independentPeers(false) {
 		p := listingProfile(m, l.Item, r.Item.Class)
 		match, higher, atLeast := true, false, true
@@ -141,6 +145,9 @@ func (r *Result) Cohort() Cohort {
 		if higher || l.Cmp.Deficit+l.Cmp.Surplus > LikeDistance+unitEpsilon {
 			continue
 		}
+		if atLeast && l.Cmp.Deficit <= .15 {
+			exact++
+		}
 		asks = append(asks, l.Divine)
 	}
 	slices.Sort(upgrades)
@@ -154,6 +161,8 @@ func (r *Result) Cohort() Cohort {
 		asks = asks[1:]
 	}
 	c.Sellers = len(asks)
+	// Removing any one seller must leave a narrow group of near matches.
+	c.tight = len(asks) >= 5 && len(c.Minimums) >= 2 && exact >= 3 && c.Unusual == 0 && asks[len(asks)-1] <= 1.5*asks[0]
 	if len(asks) >= 3 {
 		c.Low, c.Median, c.High = quantile(asks, .25), median(asks), quantile(asks, .75)
 		h, ok := r.Rates.ToDivine(r.Headline)
@@ -169,15 +178,98 @@ func (r *Result) Cohort() Cohort {
 	return c
 }
 
-// Keep the calibrated baseline intact. A conflicting independent cohort
-// withholds automatic asking prices and the recorded market signal.
+// Even a revised price carries a warning and cannot supply automatic listing advice.
 func (r *Result) checkCohort() {
 	if r.Basis != BasisSimilar || r.BoundKind != BoundNone || r.HeadlineSource != SourceTrade {
 		return
 	}
 	if c := r.Cohort(); c.Warning != "" {
+		if c.tight && r.Revision == nil && len(r.Cautions) == 0 && r.FilterError == "" {
+			if old, ok := r.Rates.ToDivine(r.Headline); ok && old > 0 && (old < .7*c.Low || old > 1.4*c.High) {
+				// Don't raise past the price of an eligible, equally good alternative.
+				target := c.Low
+				blocked := false
+				if old < target {
+					for _, l := range r.Compared {
+						if inPool(l) && !r.IsOwn(l) && l.Cmp != nil && l.Cmp.Deficit <= unitEpsilon && validPrice(l.Divine) && l.Divine < .9*target && l.Status != ListingDuplicate && l.Status != ListingBait {
+							blocked = true
+						}
+					}
+				}
+				if !blocked {
+					r.Revision = &MarketRevision{Original: old, Low: c.Low, High: c.High, Sellers: c.Sellers}
+					r.Headline = Amount{target, UnitDivine}
+					r.Low, r.High = Amount{c.Low, UnitDivine}, Amount{c.High, UnitDivine}
+					r.Listings = c.Sellers
+					c.Warning = fmt.Sprintf("Revised from %.3g div using %d independent sellers. Matching asks %.3g–%.3g div.", old, c.Sellers, c.Low, c.High)
+				}
+			}
+		}
 		r.Cautions = append(r.Cautions, c.Warning)
 		r.Confidence = ConfidenceLow
 		r.ConfidenceReason = "Conflicting asks for the defining stats"
 	}
+}
+
+type MarketRevision struct {
+	Original, Low, High float64
+	Sellers             int
+}
+
+func (r *Result) definingFilters(ts []trait) []FilterRow {
+	var out []FilterRow
+	for _, f := range r.Filters {
+		if f.LockOnly || f.value <= 0 {
+			continue
+		}
+		if slices.ContainsFunc(ts, func(t trait) bool {
+			if t.key == "def:"+f.ID || t.key == dpsKey && f.ID == PropTotalDPS {
+				return true
+			}
+			return slices.ContainsFunc(r.Mine.Mods, func(m ItemMod) bool {
+				return filterModID(m) == f.ID && m.StatID != "" && statKey(m.StatID) == t.key
+			})
+		}) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+type StatContrast struct {
+	Label         string
+	With, Without int
+	Difference    float64
+}
+
+// Match on the other defining traits so a strong second defence cannot
+// masquerade as the value of the first. Differences are not additive.
+func (r *Result) StatContrasts() []StatContrast {
+	peers := r.independentPeers(false)
+	if len(peers) < 6 {
+		return nil
+	}
+	keys := r.definingFilters(features(r.Mine, r.Item.Class))
+	var out []StatContrast
+	for _, f := range keys {
+		var a, b []float64
+		for _, l := range peers {
+			if l.Cmp.Deficit+l.Cmp.Surplus > LikeDistance+unitEpsilon || slices.ContainsFunc(keys, func(k FilterRow) bool { return k.ID != f.ID && !k.accepts(l.Item) }) {
+				continue
+			}
+			if f.accepts(l.Item) {
+				a = append(a, l.Divine)
+			} else {
+				b = append(b, l.Divine)
+			}
+		}
+		if min(len(a), len(b)) >= 3 {
+			slices.Sort(a)
+			slices.Sort(b)
+			if quantile(a, .25) > quantile(b, .75) || quantile(b, .25) > quantile(a, .75) {
+				out = append(out, StatContrast{f.Label, len(a), len(b), median(a) - median(b)})
+			}
+		}
+	}
+	return out
 }

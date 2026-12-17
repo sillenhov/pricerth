@@ -532,7 +532,14 @@ comparison if its overall deficit is small. The middle half of close asks is sho
 three sellers. An isolated cheapest offer below 60% of the next price is set aside when
 the following three cluster within a factor of 1.6. Wide spreads, isolation and major
 disagreements outside the matching prices reduce confidence and withhold automatic
-listing suggestions and the item trend point. The original estimate remains visible.
+listing suggestions and the item trend point. The original estimate remains visible. On an unfiltered check with no other caution,
+a sharp disagreement may revise the headline to the lower quartile of matching asks.
+This requires two searchable defining stats, at least five independent sellers within
+a 1.5× spread, no isolated low ask and at least three offers meeting all defining values
+with little deficit elsewhere. A cheaper eligible equivalent can block an increase.
+The original price and rationale appear in Evidence. **Review a stricter search** stages
+the defining minimums for you to check before repricing. Individual median differences
+hold the other defining minimums fixed and need at least three sellers per group.
 The reference range describes asking prices. A thin sample cannot establish resale value.
 
 **Rune replacement costs** lets you select exact augments using enabled exchange quotes.
@@ -542,3 +549,11 @@ defining stats saved when recording a checked item. Positive bias means overpric
 The median absolute error uses the amount received as denominator. Sales with missing
 estimates are excluded. Results describe the sales you entered and can be biased toward
 items that sold quickly.
+
+**Pricing diagnostics → Your market** tests a separate category suggestion on recent
+sales within half to twice the current price in this league. Each prediction uses
+only earlier sales. At least four held-out predictions must improve median absolute
+percentage error by over one percentage point after the first six examples. Three
+listings open at least two days at the current ask or three cuts over 10% block
+increases. Unsold offers never count as completed sales. Adjustments stay within
+12% and the supported asking range.
