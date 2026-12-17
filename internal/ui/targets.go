@@ -27,7 +27,8 @@ type targetState struct {
 	keep, remove     []string
 	allowLoss        bool
 	preferOdds       bool
-	path             []int
+	path             []int // positions of the chosen outcomes, one per decision
+	choiceStart      int
 	backend          TargetBackend
 	mods             []craft.TargetMod
 	goals            []craft.Goal
@@ -95,6 +96,7 @@ func (s *targetState) intent(id string) string {
 func (s *targetState) selectedCount() int { return len(s.goals) + len(s.keep) + len(s.remove) }
 
 func (s *targetState) reset() {
+	s.startOver()
 	s.goals = nil
 	s.keep = nil
 	s.remove = nil
@@ -119,7 +121,11 @@ func (s *targetState) setIntent(id, action string) bool {
 		if !m.Current {
 			return false
 		}
-	case "Add", "":
+	case "Add":
+		if old == "Keep" {
+			return false // the player must explicitly release an exact lock
+		}
+	case "":
 	default:
 		return false
 	}
@@ -156,7 +162,7 @@ func (s *targetState) toggle(id string) bool {
 
 func (s *targetState) setTier(id string, tier int) bool {
 	m := s.mod(id)
-	if m.ID == "" || m.Fractured || tier != 0 && !slices.Contains(m.Tiers, tier) {
+	if m.ID == "" || m.Fractured || tier < 0 || tier != 0 && !slices.Contains(m.Tiers, tier) {
 		return false
 	}
 	if _, ok := s.chosen(id); !ok && !s.setIntent(id, "Add") {
@@ -165,11 +171,59 @@ func (s *targetState) setTier(id string, tier int) bool {
 	for i, g := range s.goals {
 		if g.ID == id {
 			s.editing = ""
+			s.allowLoss = false
 			s.goals[i].Tier = tier
 			return true
 		}
 	}
 	return false
+}
+
+// Choosing a minimum creates a tier goal, including when that modifier
+// is already on the item. A Keep lock can only be cleared explicitly.
+func (s *targetState) canTier(m craft.TargetMod) bool {
+	if m.ID == "" || m.Fractured || len(m.Tiers) == 0 {
+		return false
+	}
+	switch s.intent(m.ID) {
+	case "Keep", "Remove":
+		return false
+	case "Add":
+		return true
+	}
+	used, limit := s.slots(m.Side)
+	return used < limit
+}
+
+func (s *targetState) toggleTier(m craft.TargetMod) {
+	if s.editing == m.ID || !s.canTier(m) {
+		s.editing = ""
+	} else {
+		s.editing = m.ID
+	}
+}
+
+const tierHelp = "T3+ means T3, T2 or T1. T1 is best."
+
+func tierButtonName(tier int) string {
+	if tier == 0 {
+		return "Min tier"
+	}
+	return "Min " + tierName(tier)
+}
+
+func tierOptions(m craft.TargetMod) []int {
+	return append([]int{0}, m.Tiers...)
+}
+
+func tierRange(m craft.TargetMod, tier int) string {
+	if tier == 0 {
+		return "Accept any roll"
+	}
+	if text := m.TierText[tier]; text != "" {
+		return strings.ReplaceAll(text, "\n", " / ")
+	}
+	return "Roll range unavailable"
 }
 
 func tierName(t int) string {
@@ -384,7 +438,7 @@ func targetGuide(r craft.TargetRoute) string {
 // front of the current list. Use a generation even when work is cancelled.
 func (s *targetState) begin() (int, []craft.Goal) {
 	s.generation++
-	s.path = nil
+	s.startOver()
 	s.problem = ""
 	s.solving = s.selectedCount() > 0 && s.backend != nil
 	s.result = craft.TargetResult{}
@@ -515,38 +569,92 @@ func (s *targetState) routes() []craft.TargetRoute {
 }
 
 func interactiveRoute(r craft.TargetRoute) bool {
-	return r.Depth > 0 && len(r.Steps) > r.Depth && len(r.Steps) == len(r.Choices)
+	return len(r.Steps) == len(r.Choices) && slices.ContainsFunc(r.Choices, func(choices []craft.TargetChoice) bool {
+		return len(choices) > 1
+	})
 }
 
-// Only the branch selected by the player is shown. Reading a route
-// never modifies the item or changes the starting cost estimate.
+const choicesPerPage = 6
+
+// Each shown step keeps its index into StepCosts. Its number counts
+// actions on this path, excluding steps from mutually exclusive branches.
 type shownStep struct {
-	index, number int
-	text          string
-	choices       []craft.TargetChoice
+	index, number            int
+	text, condition          string
+	selected                 bool
+	choices                  []craft.TargetChoice
+	choiceStart, choiceTotal int
 }
 
+// Walk only the path the player is reading. A single continuation needs
+// no click, but its roll condition still has to appear before the action.
+// Several outcomes can lead to the same action, so remember the choice
+// itself rather than just the destination.
 func (s *targetState) steps(r craft.TargetRoute) []shownStep {
-	if interactiveRoute(r) {
-		i := 0
-		if len(s.path) > 0 {
-			i = s.path[len(s.path)-1]
-		}
-		if i < 0 || i >= len(r.Steps) {
-			i = 0
-		}
-		text := r.Steps[i]
-		if len(r.Choices[i]) > 0 {
-			text, _, _ = strings.Cut(text, "\nIf you ")
-			text, _, _ = strings.Cut(text, "\nGo to step ")
-		}
-		return []shownStep{{index: i, number: len(s.path) + 1, text: text, choices: r.Choices[i]}}
-	}
 	var out []shownStep
-	for i, step := range r.Steps {
-		out = append(out, shownStep{index: i, number: i + 1, text: step})
+	path := s.path
+	for i := 0; i < len(r.Steps); {
+		out = append(out, shownStep{index: i, number: len(out) + 1, text: r.Steps[i]})
+		step := &out[len(out)-1]
+		if len(r.Choices) == 0 {
+			// Direct recipes already contain any conditions as plain text.
+			i++
+			continue
+		}
+		if i >= len(r.Choices) || len(r.Choices[i]) == 0 {
+			break
+		}
+		step.text, _, _ = strings.Cut(step.text, "\nIf you ")
+		step.text, _, _ = strings.Cut(step.text, "\nGo to step ")
+		choices := r.Choices[i]
+		if r.Depth > 0 && len(out) >= r.Depth {
+			break
+		}
+		pick := 0
+		if len(choices) > 1 {
+			if len(path) == 0 || path[0] < 0 || path[0] >= len(choices) {
+				start := s.choiceStart
+				if start < 0 || start >= len(choices) {
+					start = 0
+				}
+				step.choiceStart, step.choiceTotal = start, len(choices)
+				step.choices = choices[start:min(start+choicesPerPage, len(choices))]
+				break
+			}
+			pick, path = path[0], path[1:]
+			step.selected = true
+		}
+		next := choices[pick]
+		if next.Next <= i+1 || next.Next > len(r.Steps) {
+			break
+		}
+		if next.When != "" {
+			step.condition = "Continue only if you " + next.When + "."
+			if step.selected {
+				step.condition = "Selected outcome · You " + next.When + "."
+			}
+		}
+		i = next.Next - 1
 	}
 	return out
+}
+
+func stepsCost(r craft.TargetRoute, steps []shownStep) (float64, bool) {
+	if !r.Known || len(steps) == 0 {
+		return 0, false
+	}
+	var sum float64
+	for _, step := range steps {
+		if step.index < 0 || step.index >= len(r.StepCosts) {
+			return 0, false
+		}
+		cost := r.StepCosts[step.index]
+		if !finite(cost) || cost < 0 {
+			return 0, false
+		}
+		sum += cost
+	}
+	return sum, finite(sum)
 }
 
 func choiceText(c craft.TargetChoice) string {
@@ -556,8 +664,23 @@ func choiceText(c craft.TargetChoice) string {
 	return "If you " + c.When + "  →"
 }
 
+func (s *targetState) pageChoices(delta int) {
+	s.choiceStart = max(0, s.choiceStart+delta*choicesPerPage)
+}
+
+func (s *targetState) choose(i int) {
+	s.path = append(s.path, s.choiceStart+i)
+	s.choiceStart = 0
+}
+
 func (s *targetState) back() {
 	if len(s.path) > 0 {
+		s.choiceStart = s.path[len(s.path)-1] / choicesPerPage * choicesPerPage
 		s.path = s.path[:len(s.path)-1]
 	}
+}
+
+func (s *targetState) startOver() {
+	s.path = nil
+	s.choiceStart = 0
 }

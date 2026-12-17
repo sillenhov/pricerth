@@ -83,6 +83,11 @@ type overlay struct {
 	cancel         context.CancelFunc
 	targetView     *targetWidgets
 	targetCancel   context.CancelFunc
+	craftCancel    context.CancelFunc
+	filterCancel   context.CancelFunc
+	pinButton      *gtk.Button
+	mousePaused    atomic.Bool // let watchMouse sleep while pinned
+	resumed        time.Time
 	pngAfterCrafts bool // DemoPNG waits for the craft advisor's answer
 
 	winMu     sync.Mutex
@@ -254,8 +259,10 @@ func (o *overlay) startCrafts() {
 		return
 	}
 	res := o.vm.res
-	ctx := o.ctx
+	ctx, cancel := context.WithCancel(o.ctx)
+	o.craftCancel = cancel
 	go func() {
+		defer cancel()
 		var returned atomic.Bool
 		report := func(st CraftStatus) {
 			if returned.Load() { // the contract: ignored once Crafts returned
@@ -266,7 +273,7 @@ func (o *overlay) startCrafts() {
 				st.Advice = &a
 			}
 			glib.IdleAdd(func() {
-				if o.closed.Load() {
+				if o.closed.Load() || o.vm.res != res {
 					return
 				}
 				o.vm.craftReport(run, st)
@@ -278,9 +285,10 @@ func (o *overlay) startCrafts() {
 		adv := cloneAdvice(o.opts.Crafts(ctx, res, report))
 		returned.Store(true)
 		glib.IdleAdd(func() {
-			if o.closed.Load() {
+			if o.closed.Load() || o.vm.res != res || o.vm.craft.id != run {
 				return
 			}
+			o.craftCancel = nil
 			o.vm.craftDone(run, adv)
 			if o.opts.StartCraftPage > 0 {
 				o.vm.selectCraftPage(o.opts.StartCraftPage - 1)
@@ -393,14 +401,32 @@ func (o *overlay) build() {
 	w.AddCSSClass("pricerth")
 
 	keys := gtk.NewEventControllerKey()
+	pinKeyDown := false
+	keys.ConnectKeyReleased(func(keyval, keycode uint, state gdk.ModifierType) {
+		if keyval == gdk.KEY_F2 {
+			pinKeyDown = false
+		}
+	})
 	keys.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
+		if keyval == gdk.KEY_F2 && state&chordMods == 0 {
+			if !pinKeyDown {
+				pinKeyDown = true
+				o.command(keyPin, "")
+			}
+			return true
+		}
 		if o.vm.Panel == panelTargets {
 			if keyval == gdk.KEY_Escape && state&chordMods == 0 {
+				if o.vm.target.editing != "" {
+					o.vm.target.editing = ""
+					o.refreshGoalLists()
+					return true
+				}
 				if v := o.targetView; v != nil && v.search.Text() != "" {
 					v.search.SetText("")
 					return true
 				}
-				o.close()
+				o.togglePanel(panelTargets)
 				return true
 			}
 			// While the search is open, letters and digits belong to the
@@ -421,7 +447,7 @@ func (o *overlay) build() {
 
 	click := gtk.NewGestureClick()
 	click.SetButton(gdk.BUTTON_SECONDARY) // right-click closes; other buttons only reach widgets
-	click.ConnectReleased(func(nPress int, x, y float64) { o.close() })
+	click.ConnectReleased(func(nPress int, x, y float64) { o.dismiss() })
 	w.AddController(click)
 
 	w.ConnectRealize(func() {
@@ -449,12 +475,23 @@ func (o *overlay) build() {
 	o.watchMouse()
 	if o.opts.AutoClose > 0 {
 		glib.TimeoutAdd(uint(o.opts.AutoClose/time.Millisecond), func() bool {
-			if (o.vm.Panel == panelCrafts || o.vm.Panel == panelTargets) && !o.closed.Load() {
-				return true // suspended while the Crafts panel is open
+			if o.closed.Load() {
+				return false
+			}
+			if o.vm.holdTimer() || time.Since(o.resumed) < o.opts.AutoClose {
+				return true
 			}
 			o.close()
 			return false
 		})
+	}
+}
+
+// Recheck on the main loop in case the pin was pressed after a mouse
+// movement was queued.
+func (o *overlay) dismiss() {
+	if !o.vm.pinned {
+		o.close()
 	}
 }
 
@@ -705,6 +742,10 @@ func (o *overlay) watchMouse() {
 			if o.closed.Load() {
 				return
 			}
+			if o.mousePaused.Load() {
+				prev = cursorAt{}
+				continue
+			}
 			x, y, err := o.hypr.cursorPos()
 			if err != nil {
 				continue
@@ -718,8 +759,7 @@ func (o *overlay) watchMouse() {
 				continue
 			}
 			if closeDecision(in) {
-				glib.IdleAdd(o.close)
-				return
+				glib.IdleAdd(o.dismiss)
 			}
 		}
 	}()
@@ -744,7 +784,16 @@ func (o *overlay) command(cmd keyCommand, unit price.Unit) bool {
 	case keyUnit:
 		o.switchUnit(unit)
 		return true
-	case keyListings, keyDetails, keyCrafts, keyTargets:
+	case keyPin:
+		o.vm.pinned = !o.vm.pinned
+		o.mousePaused.Store(o.vm.pinned)
+		o.resumed = time.Now()
+		o.updatePin()
+		if o.vm.Panel == panelDetails {
+			o.render()
+		}
+		return true
+	case keyListings, keyDetails, keyCrafts, keyTargets, keyFilters:
 		o.togglePanel(panelFor(cmd))
 		return true
 	case keyTradeSite:
@@ -769,7 +818,11 @@ func (o *overlay) openTradeSite() {
 	} else {
 		go cmd.Wait() //nolint:errcheck // reap
 	}
-	o.close()
+	if o.vm.pinned {
+		glib.TimeoutAdd(500, func() bool { o.urlOpened = false; return false })
+	} else {
+		o.close()
+	}
 }
 
 // label makes a left-aligned label with CSS classes.

@@ -171,6 +171,18 @@ button.action {
     background: none; border: none; box-shadow: none; border-radius: 0;
     padding: 0 8px; margin: 0; min-height: 40px; min-width: 0;
 }
+.compact button.action { padding: 0 4px; }
+button.target-button.pin-control { min-width: 65px; }
+.filter-panel { padding: 0 PADXpx; }
+.filter-row { padding: 4px 5px 4px 6px; border-bottom: 1px solid SEAM; }
+.filter-row.modified { background: SLATE; box-shadow: inset 3px 0 BRASS; }
+.filter-head { padding: 3px 5px 3px 6px; border-bottom: 1px solid SEAM; }
+button.target-button.filter-adjust { min-width: 18px; }
+button.filter-adjust .target-button-label { font-size: 18px; }
+.filter-panel button:disabled { opacity: 0.53; }
+.pin-active { color: VERDIGRIS; font-size: 15px; font-weight: 600; }
+button.close-control { min-width: 17px; }
+button.close-control .target-button-label { font-size: 19px; }
 button.action .action-label { color: ASH; font-size: 15px; font-weight: 500; }
 button.action:hover .action-label, button.action.open .action-label { color: BONE; }
 button.action.open { box-shadow: inset 0 -2px BRASS; }

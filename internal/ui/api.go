@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"time"
@@ -11,6 +12,8 @@ import (
 
 // Options configures the overlay.
 type Options struct {
+	// Reprice checks the same item and league with item-specific search preferences.
+	Reprice          func(context.Context, []price.FilterChoice) *price.Result
 	CloseOnMouseMove bool   // close when the cursor moves more than CloseDistance px
 	CloseDistance    int    // pixels; 0 = 50
 	Position         string // "cursor" (default) or "fixed"
@@ -95,6 +98,7 @@ func Show(item *parser.Item, updates <-chan price.Update, final <-chan *price.Re
 	vm.cmp = opts.DemoCompare
 	vm.crafts = opts.Crafts != nil
 	vm.targets = opts.Targets != nil
+	vm.reprice = opts.Reprice != nil
 	runUI(vm, updates, final, opts)
 }
 

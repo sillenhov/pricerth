@@ -4,7 +4,6 @@ package ui
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
@@ -115,7 +114,7 @@ func (o *overlay) refreshTargets(lists bool) {
 	if lists {
 		o.refreshGoalLists()
 	}
-	v.routes.SetChild(o.routeList())
+	v.routes.SetChild(o.routeList(0))
 	v.routes.VAdjustment().SetValue(0)
 }
 
@@ -146,8 +145,8 @@ func (o *overlay) refreshGoalLists() {
 		draw := func(m craft.TargetMod) {
 			tier, added := s.chosen(m.ID)
 			content.Append(o.targetChoice(m, added, tier))
-			if s.editing == m.ID {
-				content.Append(o.tierButtons(m, tier))
+			if s.editing == m.ID && s.canTier(m) {
+				content.Append(o.tierButtons(m, tier, added))
 			}
 		}
 		// Keep the tier buttons in view when changing a lower row.
@@ -183,30 +182,45 @@ func (o *overlay) refreshGoalLists() {
 
 func (o *overlay) targetChoice(m craft.TargetMod, added bool, tier int) gtk.Widgetter {
 	s := &o.vm.target
-	row := gtk.NewBox(gtk.OrientationHorizontal, 5)
-	row.AddCSSClass("target-choice")
 	intent := s.intent(m.ID)
-	if intent != "" {
-		row.AddCSSClass("target-picked")
-	}
 	name := targetLabel(m, tier, added)
 	if m.Current && !added && m.CurrentTier > 0 {
 		name = fmt.Sprintf("T%d  %s", m.CurrentTier, name)
 	}
+	if added && len(m.Tiers) == 0 {
+		name += " · No tier data"
+	}
 	text := wrapped(name, "target-text")
 	text.SetHExpand(true)
+	// Give long hybrid stats the full row. On narrow screens the three
+	// actions for an existing roll can otherwise leave only a few letters.
+	orientation := gtk.OrientationHorizontal
+	if !m.Fractured && (o.targetsWidth() < 780 || strings.Contains(name, " · ")) {
+		orientation = gtk.OrientationVertical
+	}
+	row := gtk.NewBox(orientation, 5)
+	row.AddCSSClass("target-choice")
+	if intent != "" {
+		row.AddCSSClass("target-picked")
+	}
 	row.Append(text)
 	if m.Fractured {
 		row.Append(label("Locked", "target-current"))
 		return row
 	}
+	actions := row
+	if orientation == gtk.OrientationVertical {
+		actions = gtk.NewBox(gtk.OrientationHorizontal, 5)
+		actions.SetHAlign(gtk.AlignEnd)
+		row.Append(actions)
+	}
 	used, limit := s.slots(m.Side)
-	if added {
-		if len(m.Tiers) > 0 {
-			row.Append(o.tierButton(m, tierName(tier)))
+	if s.canTier(m) {
+		text := tierButtonName(tier)
+		if added && tier == 0 {
+			text = tierName(0)
 		}
-	} else if used < limit && m.Current && m.CurrentTier > 1 && slices.ContainsFunc(m.Tiers, func(t int) bool { return t < m.CurrentTier }) && intent == "" {
-		row.Append(o.tierButton(m, "Tier"))
+		actions.Append(o.tierButton(m, text))
 	}
 	options := []string{"Add"}
 	if m.Current && !added {
@@ -236,39 +250,50 @@ func (o *overlay) targetChoice(m craft.TargetMod, added bool, tier int) gtk.Widg
 		if intent == action {
 			b.AddCSSClass("intent-" + strings.ToLower(action))
 		}
-		row.Append(b)
+		actions.Append(b)
 	}
 	return row
 }
 
 func (o *overlay) tierButton(m craft.TargetMod, text string) *gtk.Button {
 	s := &o.vm.target
-	b := targetButton(text+" ▾", "target-tier", func() {
-		if s.editing == m.ID {
-			s.editing = ""
-		} else {
-			s.editing = m.ID
-		}
+	if s.editing == m.ID {
+		text += " ▴"
+	} else {
+		text += " ▾"
+	}
+	b := targetButton(text, "target-tier", func() {
+		s.toggleTier(m)
 		o.refreshGoalLists()
 	})
 	b.SetVAlign(gtk.AlignCenter)
 	return b
 }
 
-func (o *overlay) tierButtons(m craft.TargetMod, current int) gtk.Widgetter {
-	g := gtk.NewGrid()
-	g.SetRowSpacing(4)
-	g.SetColumnSpacing(4)
-	for i, t := range append([]int{0}, m.Tiers...) {
-		b := targetButton(tierName(t), "target-grade", func() {
+func (o *overlay) tierButtons(m craft.TargetMod, current int, added bool) gtk.Widgetter {
+	g := gtk.NewBox(gtk.OrientationVertical, 4)
+	g.AddCSSClass("target-facts")
+	g.Append(wrapped("Choose a minimum tier", "target-head"))
+	g.Append(wrapped(tierHelp, "target-caption"))
+	if m.Current {
+		g.Append(wrapped("A tier goal can reroll this modifier. Keep protects the exact roll.", "target-warning"))
+	}
+	for _, t := range tierOptions(m) {
+		b := targetButton("", "target-grade", func() {
 			if o.vm.target.setTier(m.ID, t) {
 				o.solveGoals()
 			}
 		})
-		if current == t {
+		row := gtk.NewBox(gtk.OrientationHorizontal, 8)
+		tier := label(tierName(t), "target-button-label")
+		tier.SetSizeRequest(65, -1)
+		row.Append(tier)
+		row.Append(wrapped(tierRange(m, t), "target-text"))
+		b.SetChild(row)
+		if added && current == t {
 			b.AddCSSClass("active")
 		}
-		g.Attach(b, i%5, i/5, 1, 1)
+		g.Append(b)
 	}
 	return g
 }
@@ -282,7 +307,77 @@ func targetFact(title, value string) *gtk.Box {
 	return row
 }
 
-func (o *overlay) routeList() gtk.Widgetter {
+// Keep the roll the player just chose in view when the history grows.
+// Wait for GTK to wrap the instructions before measuring their position.
+func (o *overlay) focusPlanStep(out, row *gtk.Box) {
+	v := o.targetView
+	row.AddTickCallback(func(gtk.Widgetter, frameClocker) bool {
+		if o.closed.Load() || o.targetView != v {
+			return false
+		}
+		if row.Width() == 0 {
+			return true
+		}
+		if b, ok := row.ComputeBounds(out); ok {
+			adj := v.routes.VAdjustment()
+			adj.SetValue(max(0, float64(b.Y())-adj.PageSize()/6))
+		}
+		return false
+	})
+}
+
+func (o *overlay) routeChoices(out *gtk.Box, r craft.TargetRoute, step shownStep) {
+	s := &o.vm.target
+	refresh := func(number int) {
+		if v := o.targetView; v != nil {
+			v.routes.SetChild(o.routeList(number))
+		}
+	}
+	if len(s.path) > 0 {
+		bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
+		bar.Append(targetButton("← Back", "target-grade", func() {
+			s.back()
+			refresh(len(s.steps(r)))
+		}))
+		bar.Append(targetButton("Start over", "target-grade", func() {
+			s.startOver()
+			o.refreshTargets(false)
+		}))
+		out.Append(bar)
+	}
+	if len(step.choices) == 0 {
+		return
+	}
+	out.Append(wrapped("Choose a result to see the next steps", "target-head"))
+	if step.choiceTotal > len(step.choices) {
+		bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
+		end := step.choiceStart + len(step.choices)
+		if step.choiceStart > 0 {
+			bar.Append(targetButton("← Previous", "target-grade", func() {
+				s.pageChoices(-1)
+				refresh(step.number)
+			}))
+		}
+		bar.Append(label(fmt.Sprintf("%d–%d of %d", step.choiceStart+1, end, step.choiceTotal), "target-caption"))
+		if end < step.choiceTotal {
+			bar.Append(targetButton("Next →", "target-grade", func() {
+				s.pageChoices(1)
+				refresh(step.number)
+			}))
+		}
+		out.Append(bar)
+	}
+	for i, c := range step.choices {
+		b := targetButton("", "target-grade", func() {
+			s.choose(i)
+			refresh(step.number)
+		})
+		b.SetChild(wrapped(choiceText(c), "target-button-label"))
+		out.Append(b)
+	}
+}
+
+func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	vm := o.vm
 	s := &vm.target
 	out := gtk.NewBox(gtk.OrientationVertical, 5)
@@ -296,7 +391,7 @@ func (o *overlay) routeList() gtk.Widgetter {
 	if s.protectable() {
 		toggle := gtk.NewBox(gtk.OrientationHorizontal, 6)
 		for i, word := range []string{"Protect matched tiers", "Allow tier loss"} {
-			b := targetButton(word, "target-grade", func() { s.allowLoss = i == 1; s.path = nil; o.refreshTargets(false) })
+			b := targetButton(word, "target-grade", func() { s.allowLoss = i == 1; s.startOver(); o.refreshTargets(false) })
 			b.SetHExpand(true)
 			if s.allowLoss == (i == 1) {
 				b.AddCSSClass("active")
@@ -318,7 +413,8 @@ func (o *overlay) routeList() gtk.Widgetter {
 		heading("Choose what should change")
 		note("Keep   Protect this exact modifier on every step.")
 		note("Remove   Require this modifier to be gone at the end.")
-		note("Add   Search for a new modifier, then choose its minimum tier. T2+ accepts T2 or T1.")
+		note("Add   Accept any roll, or choose Min tier beside a modifier to see its roll ranges.")
+		note(tierHelp)
 		note("Unmarked modifiers can change. Fractured modifiers are locked automatically.")
 		note("Scroll each list for more. Esc clears the search.")
 		heading("What the plan compares")
@@ -393,7 +489,7 @@ func (o *overlay) routeList() gtk.Widgetter {
 	if bestOdds(s.availableRoutes()) != 0 && !s.result.Partial {
 		bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
 		for i, word := range priorities {
-			b := targetButton(word, "target-grade", func() { s.preferOdds = i == 1; s.path = nil; o.refreshTargets(false) })
+			b := targetButton(word, "target-grade", func() { s.preferOdds = i == 1; s.startOver(); o.refreshTargets(false) })
 			b.SetHExpand(true)
 			if s.preferOdds == (i == 1) {
 				b.AddCSSClass("active")
@@ -427,13 +523,11 @@ func (o *overlay) routeList() gtk.Widgetter {
 	if guide := targetGuide(r); guide != "" {
 		note(guide)
 	}
-	if interactiveRoute(r) && len(s.path) > 0 {
-		out.Append(targetButton("← Previous step", "target-grade", func() { s.back(); o.refreshTargets(false) }))
-	}
 	if r.Known {
 		out.Append(targetFact("What to use", "Step cost"))
 	}
-	for _, step := range s.steps(r) {
+	steps := s.steps(r)
+	for _, step := range steps {
 		row := gtk.NewBox(gtk.OrientationHorizontal, 9)
 		row.AddCSSClass("target-step")
 		n := label(count(step.number), "target-index")
@@ -449,11 +543,24 @@ func (o *overlay) routeList() gtk.Widgetter {
 			row.Append(c)
 		}
 		out.Append(row)
-		for _, c := range step.choices {
-			b := targetButton("", "target-grade", func() { s.path = append(s.path, c.Next-1); o.refreshTargets(false) })
-			b.SetChild(wrapped(choiceText(c), "target-button-label"))
-			out.Append(b)
+		if step.number == focusStep {
+			o.focusPlanStep(out, row)
 		}
+		if step.condition != "" {
+			style := "target-caption"
+			if step.selected {
+				style = "target-warning"
+			}
+			condition := wrapped(step.condition, style)
+			condition.SetMarginStart(31)
+			out.Append(condition)
+		}
+	}
+	if sum, ok := stepsCost(r, steps); ok && len(steps) > 1 {
+		out.Append(targetFact("Cost of steps shown", vm.targetCost(sum)))
+	}
+	if interactiveRoute(r) && len(steps) > 0 {
+		o.routeChoices(out, r, steps[len(steps)-1])
 	}
 	for _, line := range r.Notes {
 		out.Append(wrapped(line, "target-warning"))
@@ -482,16 +589,21 @@ func (o *overlay) routeList() gtk.Widgetter {
 					detail += "  ·  " + vm.targetCost(alt.Cost/alt.Chance) + label
 				}
 			}
-			text := strings.Join(alt.Steps, " → ")
+			var text string
 			if interactiveRoute(alt) {
 				text, _, _ = strings.Cut(alt.Steps[0], "\n")
 				text += " · up to " + count(alt.Depth) + " steps"
 			} else if alt.Depth > 1 {
 				var numbered []string
-				for i, step := range alt.Steps {
-					numbered = append(numbered, count(i+1)+". "+step)
+				for _, step := range s.steps(alt) {
+					numbered = append(numbered, count(step.number)+". "+step.text)
+					if step.condition != "" {
+						numbered = append(numbered, step.condition)
+					}
 				}
 				text = strings.Join(numbered, "\n")
+			} else {
+				text = strings.Join(alt.Steps, " → ")
 			}
 			out.Append(targetFact(text, targetOdds(alt.Chance)))
 			note(detail)

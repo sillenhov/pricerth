@@ -42,6 +42,8 @@ func (o *overlay) panelWidget(limit int) gtk.Widgetter {
 		box.Append(o.detailsPanel(limit))
 	case panelTargets:
 		box.Append(o.targetsPanel(limit))
+	case panelFilters:
+		box.Append(o.filtersPanel(limit))
 	}
 	return box
 }

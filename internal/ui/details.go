@@ -183,7 +183,7 @@ func (vm *viewModel) priceDetails() []detailSection {
 }
 
 // keyWords are the Keys legend's words for the actions.
-var keyWords = map[keyCommand]string{keyListings: "listings", keyCrafts: "crafts", keyTargets: "plan", keyTradeSite: "trade site", keyDetails: "details"}
+var keyWords = map[keyCommand]string{keyListings: "listings", keyCrafts: "crafts", keyTargets: "plan", keyFilters: "filters", keyTradeSite: "trade site", keyDetails: "details"}
 
 // keyLines is the Keys legend: only keys whose action exists now.
 func (vm *viewModel) keyLines() []detailLine {
@@ -200,6 +200,9 @@ func (vm *viewModel) keyLines() []detailLine {
 		out = append(out, line(strings.Join(acts, " · ")))
 	}
 	closeKeys := "Esc, Q or right click close"
+	if vm.pinned {
+		closeKeys = "F2 unpins · Esc or Q close"
+	}
 	if vm.canSwitchUnit() {
 		closeKeys = "E, C, D switch unit · " + closeKeys
 	}

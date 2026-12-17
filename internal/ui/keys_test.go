@@ -21,6 +21,7 @@ func TestKeyAction(t *testing.T) {
 		{gdk.KEY_d, keyUnit, price.UnitDivine}, {gdk.KEY_D, keyUnit, price.UnitDivine},
 		{gdk.KEY_l, keyListings, ""}, {gdk.KEY_L, keyListings, ""},
 		{gdk.KEY_i, keyDetails, ""}, {gdk.KEY_I, keyDetails, ""},
+		{gdk.KEY_F2, keyPin, ""}, {gdk.KEY_f, keyFilters, ""}, {gdk.KEY_F, keyFilters, ""},
 		{gdk.KEY_s, keyCrafts, ""}, {gdk.KEY_S, keyCrafts, ""},
 		{gdk.KEY_Escape, keyClose, ""}, {gdk.KEY_q, keyClose, ""}, {gdk.KEY_Q, keyClose, ""},
 		{gdk.KEY_o, keyTradeSite, ""}, {gdk.KEY_O, keyTradeSite, ""},
@@ -34,7 +35,7 @@ func TestKeyAction(t *testing.T) {
 }
 
 func TestPanelForKey(t *testing.T) {
-	tests := map[keyCommand]panelKind{keyListings: panelListings, keyDetails: panelDetails, keyCrafts: panelCrafts, keyClose: panelNone}
+	tests := map[keyCommand]panelKind{keyListings: panelListings, keyDetails: panelDetails, keyCrafts: panelCrafts, keyFilters: panelFilters, keyPin: panelNone, keyClose: panelNone}
 	for cmd, want := range tests {
 		if got := panelFor(cmd); got != want {
 			t.Errorf("panelFor(%v) = %v, want %v", cmd, got, want)
@@ -55,6 +56,8 @@ func TestKeyModifiers(t *testing.T) {
 		{gdk.KEY_q, gdk.AltMask, keyNone},
 		{gdk.KEY_Escape, gdk.SuperMask, keyNone},
 		{gdk.KEY_e, gdk.MetaMask, keyNone},
+		{gdk.KEY_F2, gdk.ControlMask, keyNone},
+		{gdk.KEY_f, gdk.SuperMask, keyNone},
 		{gdk.KEY_d, gdk.HyperMask, keyNone},
 		{gdk.KEY_Q, gdk.ShiftMask, keyClose},
 		{gdk.KEY_c, gdk.LockMask, keyUnit},

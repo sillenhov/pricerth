@@ -44,10 +44,14 @@ func (o *overlay) render() {
 	o.tipParent = root
 	root.Append(o.bandWidget())
 	root.Append(o.answerWidget())
-	if acts := vm.actions(); len(acts) > 0 {
+	acts := vm.actions()
+	if len(acts) > 0 {
 		root.Append(o.actionsWidget(acts))
 	}
 	width := overlayWidth
+	if len(acts) > 5 {
+		width = overlayWideWidth
+	}
 	if vm.Panel != panelNone {
 		width = overlayWideWidth
 		if vm.Panel == panelTargets {
@@ -123,7 +127,7 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	// Measure before wrapping to get the complete text width.
 	_, nw, _, _ := name.Measure(gtk.OrientationHorizontal, -1)
 	_, fw, _, _ := facts.Measure(gtk.OrientationHorizontal, -1)
-	stack := nw+fw+12 > overlayWidth-2*padX-2
+	stack := nw+fw+12 > overlayWidth-2*padX-2-130
 	box := gtk.NewBox(gtk.OrientationHorizontal, 12)
 	if stack {
 		box = gtk.NewBox(gtk.OrientationVertical, 1)
@@ -133,15 +137,41 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 		facts.SetXAlign(1)
 		facts.SetHExpand(true)
 	}
-	box.AddCSSClass("band")
+	header := gtk.NewBox(gtk.OrientationHorizontal, 8)
+	header.AddCSSClass("band")
 	if b.Rarity != "" {
-		box.AddCSSClass(b.Rarity)
+		header.AddCSSClass(b.Rarity)
 	}
+	box.SetHExpand(true)
+	box.SetVAlign(gtk.AlignCenter)
+	header.Append(box)
 	box.Append(name)
 	if b.text() != "" {
 		box.Append(facts)
 	}
-	return box
+	o.pinButton = targetButton("", "pin-control", func() { o.command(keyPin, "") })
+	o.pinButton.SetVAlign(gtk.AlignCenter)
+	o.updatePin()
+	header.Append(o.pinButton)
+	closeButton := targetButton("×", "close-control", o.close)
+	closeButton.SetVAlign(gtk.AlignCenter)
+	closeButton.SetTooltipText("Close this price check")
+	header.Append(closeButton)
+	return header
+}
+
+// Updating only the button preserves the current search text and position
+// in the planner, even while a long branch is open.
+func (o *overlay) updatePin() {
+	text, style := "F2  Pin", "target-button-label"
+	help := "Keep open when you move away, right-click or open Trade"
+	if o.vm.pinned {
+		text, style, help = "F2  Pinned", "pin-active", "Unpin to resume automatic closing"
+	}
+	l := label(text, style)
+	l.SetXAlign(.5)
+	o.pinButton.SetChild(l)
+	o.pinButton.SetTooltipText(help)
 }
 
 // ---- answer ----
@@ -150,6 +180,12 @@ func (o *overlay) answerWidget() gtk.Widgetter {
 	a := o.vm.answer()
 	box := gtk.NewBox(gtk.OrientationVertical, 4)
 	box.AddCSSClass("answer")
+	f := &o.vm.filters
+	if f.problem != "" && o.vm.Panel != panelFilters {
+		box.Append(wrapped("Price unchanged. Open Filters to retry.", "target-warning"))
+	} else if f.active() || f.pending {
+		box.Append(label(f.summary(), "target-current"))
+	}
 	switch a.Kind {
 	case answerChecking:
 		box.Append(o.progressLine())
@@ -194,18 +230,20 @@ func (o *overlay) answerWidget() gtk.Widgetter {
 		if a.OwnListing != "" {
 			box.Append(wrapped(a.OwnListing, "own-ask"))
 		}
-		for _, e := range a.Evidence {
-			box.Append(wrapped(e, "evidence"))
+		if o.vm.Panel != panelFilters {
+			for _, e := range a.Evidence {
+				box.Append(wrapped(e, "evidence"))
+			}
 		}
 		if a.Hint != "" { // a partial price: the trade search's progress, Ash 14
 			box.Append(wrapped(a.Hint, "hint"))
 		}
 		// In Crafts, reserve the height of the comparison tables for the
 		// decision. Keep the current estimate, confidence and cautions.
-		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && len(a.Defences) > 0 {
+		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && o.vm.Panel != panelFilters && len(a.Defences) > 0 {
 			box.Append(comparisonGrid(a.Defences))
 		}
-		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && len(a.Asks.Rows) > 0 {
+		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && o.vm.Panel != panelFilters && len(a.Asks.Rows) > 0 {
 			box.Append(askWidget(a.Asks))
 		}
 		if o.vm.res != nil && o.vm.Panel == panelNone {
@@ -368,6 +406,9 @@ func (o *overlay) progressLine() gtk.Widgetter {
 func (o *overlay) actionsWidget(acts []actionView) gtk.Widgetter {
 	row := gtk.NewBox(gtk.OrientationHorizontal, 4)
 	row.AddCSSClass("actions")
+	if len(acts) > 4 {
+		row.AddCSSClass("compact")
+	}
 	for _, a := range acts {
 		if a.Right {
 			spacer := gtk.NewBox(gtk.OrientationHorizontal, 0)

@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -105,6 +107,47 @@ func TestTargetIntents(t *testing.T) {
 	}
 }
 
+func TestTargetMinimumTier(t *testing.T) {
+	s := targetFixture()
+	s.query = "fier res"
+	fire := s.matches("suffix")[0]
+	if !s.canTier(fire) || !slices.Equal(tierOptions(fire), []int{0, 2, 3}) {
+		t.Fatal("search must offer exactly the available tiers plus any")
+	}
+	s.toggleTier(fire)
+	if s.editing != "fire" || s.selectedCount() != 0 || s.setTier("fire", 1) {
+		t.Fatal("inspecting roll ranges should not add a goal")
+	}
+	if !s.setTier("fire", 3) || s.editing != "" || !s.canTier(fire) {
+		t.Fatal("choosing a tier in search should create an editable goal")
+	}
+	if tier, ok := s.chosen("fire"); !ok || tier != 3 || tierButtonName(tier) != "Min T3+" {
+		t.Fatal("missing chosen threshold")
+	}
+	if !s.setTier("fire", 0) || s.selectedCount() != 1 || s.intent("fire") != "Add" {
+		t.Fatal("Any tier must update an existing goal")
+	}
+	es := s.mod("es")
+	if !s.canTier(es) || tierButtonName(0) != "Min tier" || !strings.Contains(tierRange(es, 1), "100–120") ||
+		!strings.Contains(tierHelp, "T3, T2 or T1") || tierRange(es, 2) != "Roll range unavailable" {
+		t.Fatal("tier controls should explain visible thresholds and roll ranges")
+	}
+	s.toggleTier(es)
+	if s.editing != "es" || !s.setIntent("es", "Keep") || s.editing != "" {
+		t.Fatal("locking a modifier should close its tier chooser")
+	}
+	s.toggleTier(es)
+	if s.editing != "" || s.canTier(es) || s.setTier("es", 1) || s.setTier("es", 0) || s.intent("es") != "Keep" {
+		t.Fatal("a minimum tier must never silently replace an exact lock")
+	}
+	if s.canTier(s.mod("mana")) || s.canTier(s.mod("hp")) {
+		t.Fatal("locked or untiered mod has tier controls")
+	}
+	if !s.setIntent("es", "Keep") || !s.setIntent("hp", "Add") || s.canTier(es) {
+		t.Fatal("a new tier goal requires a free planned slot")
+	}
+}
+
 func TestTargetPending(t *testing.T) {
 	s := targetFixture()
 	s.setTier("fire", 2)
@@ -179,9 +222,10 @@ func TestTargetPlanChoices(t *testing.T) {
 	if len(first) != 1 || first[0].text != "Perfect Regal Orb" || len(first[0].choices) != 2 || choiceText(first[0].choices[0]) != "If you roll life  →" {
 		t.Fatalf("step %+v", first)
 	}
-	s.path = append(s.path, first[0].choices[0].Next-1)
+	s.choose(0)
 	next := s.steps(b)
-	if len(next) != 1 || next[0].text != "Roll fire" || next[0].number != 2 || next[0].index != 2 {
+	if len(next) != 2 || next[0].text != "Perfect Regal Orb" || !next[0].selected || len(next[0].choices) != 0 ||
+		!strings.Contains(next[0].condition, "roll life") || next[1].text != "Roll fire" || next[1].number != 2 || next[1].index != 2 {
 		t.Fatalf("branch %+v", next)
 	}
 	s.back()
@@ -192,6 +236,113 @@ func TestTargetPlanChoices(t *testing.T) {
 	s.begin()
 	if len(s.path) > 0 {
 		t.Fatal("new goals must clear the old branch")
+	}
+}
+
+func TestTargetBranchHistory(t *testing.T) {
+	s := targetFixture()
+	s.setIntent("es", "Keep")
+	r := craft.TargetRoute{
+		Depth: 5, Known: true,
+		Steps: []string{
+			"Regal\nIf you roll life → 2",
+			"Exalt\nStop if all goals match.\nIf you roll dexterity → 3\nIf you roll strength → 4",
+			"Other branch",
+			"Use essence\nGo to step 5.",
+			"Annul\nIf you lose life → 6\nIf you lose strength → 6",
+			"Exalt again",
+		},
+		StepCosts: []float64{1, 2, 100, 4, 8, 16},
+		Choices: [][]craft.TargetChoice{
+			{{When: "roll life", Next: 2}},
+			{{When: "roll dexterity", Next: 3}, {When: "roll strength", Next: 4}},
+			nil,
+			{{Next: 5}},
+			{{When: "lose life", Next: 6}, {When: "lose strength", Next: 6}},
+			nil,
+		},
+	}
+	initial := s.steps(r)
+	if len(initial) != 2 || initial[0].text != "Regal" || initial[0].condition != "Continue only if you roll life." ||
+		initial[0].selected || initial[1].text != "Exalt\nStop if all goals match." || len(initial[1].choices) != 2 {
+		t.Fatalf("expected full lead-in to first decision: %+v", initial)
+	}
+	s.choose(1)
+	middle := s.steps(r)
+	if len(middle) != 4 || !middle[1].selected || !strings.Contains(middle[1].condition, "roll strength") ||
+		middle[2].index != 3 || middle[2].number != 3 || middle[2].text != "Use essence" || len(middle[3].choices) != 2 {
+		t.Fatalf("missing intermediate history: %+v", middle)
+	}
+	s.choose(1)
+	final := s.steps(r)
+	if len(final) != 5 || final[4].text != "Exalt again" || !strings.Contains(final[3].condition, "lose strength") {
+		t.Fatalf("two outcomes with the same destination must stay distinct: %+v", final)
+	}
+	if cost, known := stepsCost(r, final); !known || cost != 31 {
+		t.Fatalf("wrong path cost %v (%t)", cost, known)
+	}
+	s.back()
+	if got := s.steps(r); len(got) != 4 || len(got[3].choices) != 2 || len(s.path) != 1 {
+		t.Fatalf("Back should restore the most recent decision: %+v", got)
+	}
+	s.startOver()
+	if len(s.path) != 0 || len(s.steps(r)) != 2 || s.intent("es") != "Keep" {
+		t.Fatal("Start over must restart only the route")
+	}
+	r.StepCosts = r.StepCosts[:2]
+	if _, ok := stepsCost(r, final); ok {
+		t.Fatal("incomplete cost treated as zero")
+	}
+	r.Known = false
+	if _, ok := stepsCost(r, initial); ok {
+		t.Fatal("unknown cost treated as priced")
+	}
+}
+
+func TestTargetChoicePages(t *testing.T) {
+	s := targetFixture()
+	r := craft.TargetRoute{Depth: 2, Steps: []string{"Roll", "Finish"}, Choices: make([][]craft.TargetChoice, 2)}
+	for i := range choicesPerPage + 1 {
+		r.Choices[0] = append(r.Choices[0], craft.TargetChoice{When: "roll " + strconv.Itoa(i), Next: 2})
+	}
+	first := s.steps(r)
+	if !interactiveRoute(r) || len(first) != 1 || len(first[0].choices) != choicesPerPage || first[0].choiceTotal != choicesPerPage+1 {
+		t.Fatalf("unbounded choices: %+v", first)
+	}
+	s.pageChoices(1)
+	last := s.steps(r)[0]
+	if last.choiceStart != choicesPerPage || len(last.choices) != 1 {
+		t.Fatalf("last page: %+v", last)
+	}
+	s.choose(0)
+	if got := s.steps(r); len(got) != 2 || !strings.Contains(got[0].condition, last.choices[0].When) {
+		t.Fatalf("bad page offset: %+v", got)
+	}
+	s.back()
+	if s.steps(r)[0].choiceStart != choicesPerPage {
+		t.Fatal("Back should return to the selected page")
+	}
+	s.startOver()
+	if s.steps(r)[0].choiceStart != 0 {
+		t.Fatal("Start over should return to the first outcome")
+	}
+}
+
+func TestTargetLinearGraph(t *testing.T) {
+	s := targetFixture()
+	r := craft.TargetRoute{
+		Depth:   2,
+		Steps:   []string{"Annul\nIf you lose fire → 2", "Exalt"},
+		Choices: [][]craft.TargetChoice{{{When: "lose fire", Next: 2}}, nil},
+	}
+	if got := s.steps(r); interactiveRoute(r) || len(got) != 2 || got[0].text != "Annul" || got[0].condition != "Continue only if you lose fire." {
+		t.Fatalf("show every action and condition without a click: %+v", got)
+	}
+	for _, invalid := range []int{0, 1, 3} {
+		r.Choices[0][0].Next = invalid
+		if len(s.steps(r)) != 1 {
+			t.Fatal("a bad link must stop the plan")
+		}
 	}
 }
 

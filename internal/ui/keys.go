@@ -19,6 +19,9 @@ func keyAction(keyval uint, state gdk.ModifierType) (cmd keyCommand, unit price.
 	if state&chordMods != 0 {
 		return keyNone, ""
 	}
+	if keyval == gdk.KEY_F2 {
+		return keyPin, ""
+	}
 	if keyval == gdk.KEY_Escape {
 		keyval = 27
 	}

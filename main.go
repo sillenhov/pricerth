@@ -307,14 +307,15 @@ func runCheck(flags checkFlags) {
 	// The craft advisor reuses what it loaded: checkDeps is set before the
 	// final result is sent, and the advisor runs only after it (on S).
 	var (
-		depsMu    sync.Mutex
-		checkDeps price.Deps
+		depsMu     sync.Mutex
+		checkDeps  price.Deps
+		checkNotes notes
 	)
 	loaded := prepareFor(item, cfg.Warnings, func() (price.Deps, notes) { return loadDeps(true) })
 	prepare := func() (price.Deps, notes) {
 		deps, own := loaded()
 		depsMu.Lock()
-		checkDeps = deps
+		checkDeps, checkNotes = deps, own
 		depsMu.Unlock()
 		return deps, own
 	}
@@ -338,6 +339,16 @@ func runCheck(flags checkFlags) {
 		}
 		runDebug(ctx, item, opts, prepare, c)
 		return
+	}
+	uiOpts.Reprice = func(ctx context.Context, choices []price.FilterChoice) *price.Result {
+		depsMu.Lock()
+		deps, own := checkDeps, checkNotes
+		depsMu.Unlock()
+		custom := opts
+		custom.Filters, custom.RecordHistory = choices, false
+		res := price.Run(ctx, item, custom, deps, nil)
+		own.addTo(res)
+		return res
 	}
 	uiOpts.Crafts = craftsFor(item, crafts)
 	uiOpts.Targets = targetsFor(item, crafts)

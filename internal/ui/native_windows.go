@@ -35,6 +35,7 @@ const (
 	wmLeftDown        = 0x0201
 	wmRightDown       = 0x0204
 	wmWheel           = 0x020A
+	vkF2              = 0x71
 )
 
 var (
@@ -95,8 +96,11 @@ type nativeWindow struct {
 	ctx               context.Context
 	cancel            context.CancelFunc
 	cancelGoals       context.CancelFunc
+	cancelFilters     context.CancelFunc
+	cancelCrafts      context.CancelFunc
 	ignorePlanChar    bool
 	showMarks         bool
+	focusStep         int
 	events            chan func()
 	updates           <-chan price.Update
 	final             <-chan *price.Result
@@ -243,7 +247,12 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 	w := active
 	if w != nil && w.handle == h {
 		switch id {
-		case wmClose, wmRightDown:
+		case wmRightDown:
+			if !w.vm.pinned {
+				w.close()
+			}
+			return 0
+		case wmClose: // deliberate close, including another hotkey check
 			w.close()
 			return 0
 		case wmDestroy:
@@ -259,7 +268,11 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 			w.tick()
 			return 0
 		case wmKeyDown:
-			w.key(wp)
+			// A held F2 must toggle exactly once. WM_CHAR still repeats
+			// letters in the planner, and Backspace can keep deleting.
+			if lp&(1<<30) == 0 || wp == 8 {
+				w.key(wp)
+			}
 			return 0
 		case wmChar:
 			if w.ignorePlanChar {
@@ -269,8 +282,7 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 				}
 			}
 			if w.vm.Panel == panelTargets && wp >= 32 && wp < 127 && len(w.vm.target.query) < 64 {
-				w.vm.target.query += string(rune(wp))
-				w.resetChoices()
+				w.setPlanQuery(w.vm.target.query + string(rune(wp)))
 			}
 			return 0
 		case wmWheel:
@@ -368,7 +380,7 @@ done:
 	if dirty {
 		w.refresh()
 	}
-	if w.vm.Panel == panelTargets || w.vm.Panel == panelCrafts {
+	if w.vm.holdTimer() {
 		return
 	}
 	if !w.until.IsZero() && time.Now().After(w.until) {
@@ -404,19 +416,30 @@ func (w *nativeWindow) key(k uintptr) {
 	if clipboard.KeyDown(0x11) || clipboard.KeyDown(0x12) || clipboard.KeyDown(0x5b) || clipboard.KeyDown(0x5c) {
 		return
 	}
+	w.handleKey(k)
+}
+
+func (w *nativeWindow) handleKey(k uintptr) {
+	// Win32 virtual key F2 shares the codepoint for lowercase q. Resolve
+	// it before routing ordinary commands or planner search keystrokes.
+	if k == vkF2 {
+		w.action(keyPin, "")
+		return
+	}
 	if w.vm.Panel == panelTargets {
 		s := &w.vm.target
 		switch k {
 		case 8:
 			if s.query != "" {
 				_, size := utf8.DecodeLastRuneInString(s.query)
-				s.query = s.query[:len(s.query)-size]
+				w.setPlanQuery(s.query[:len(s.query)-size])
 			}
-			w.resetChoices()
 		case 27:
-			if s.query != "" {
-				s.query = ""
+			if s.editing != "" {
+				s.editing = ""
 				w.resetChoices()
+			} else if s.query != "" {
+				w.setPlanQuery("")
 			} else {
 				w.action(keyTargets, "")
 			}
@@ -436,19 +459,37 @@ func (w *nativeWindow) action(cmd keyCommand, u price.Unit) {
 	case keyClose:
 		w.close()
 		return
+	case keyPin:
+		vm.pinned = !vm.pinned
+		if !vm.pinned {
+			// Do not treat time or cursor movement while pinned as a
+			// dismissal immediately after the player unpins the overlay.
+			if w.opts.AutoClose > 0 {
+				w.until = time.Now().Add(w.opts.AutoClose)
+			}
+			if w.handle != 0 && w.opts.CloseOnMouseMove {
+				w.prevX, w.prevY = cursor()
+			}
+		}
 	case keyUnit:
 		vm.chooseUnit(u)
 	case keyTradeSite:
 		if url := vm.tradeURL(); safeURL(url) {
 			if err := windows.ShellExecute(windows.Handle(w.handle), nil, wide(url), nil, nil, 1); err != nil {
 				fmt.Fprintln(os.Stderr, err)
+			} else if !vm.pinned {
+				// Leave focus with the browser as it opens.
+				w.previousGame = 0
+				w.close()
+				return
 			}
 		}
-	case keyCrafts, keyTargets, keyListings, keyDetails:
+	case keyCrafts, keyTargets, keyListings, keyDetails, keyFilters:
 		if !vm.togglePanel(panelFor(cmd)) {
 			return
 		}
 		w.detail = ""
+		w.focusStep = 0
 		w.scroll = [3]scrollRegion{}
 		switch vm.Panel {
 		case panelCrafts:
@@ -476,10 +517,13 @@ func (w *nativeWindow) startCrafts() {
 		return
 	}
 	res := vm.res
+	ctx, cancel := context.WithCancel(w.ctx)
+	w.cancelCrafts = cancel
 	go func() {
+		defer cancel()
 		var returned atomic.Bool
-		a := cloneAdvice(w.opts.Crafts(w.ctx, res, func(st CraftStatus) {
-			if returned.Load() {
+		a := cloneAdvice(w.opts.Crafts(ctx, res, func(st CraftStatus) {
+			if returned.Load() || ctx.Err() != nil {
 				return
 			}
 			if st.Advice != nil {
@@ -489,7 +533,14 @@ func (w *nativeWindow) startCrafts() {
 			w.post(func() { vm.craftReport(run, st) })
 		}))
 		returned.Store(true)
+		if ctx.Err() != nil {
+			return
+		}
 		w.post(func() {
+			if vm.craft.id != run {
+				return
+			}
+			w.cancelCrafts = nil
 			vm.craftDone(run, a)
 			if n := w.opts.StartCraftPage; n > 0 {
 				vm.selectCraftPage(n - 1)
@@ -530,6 +581,12 @@ func (w *nativeWindow) startTargets() {
 		})
 	}()
 }
+func (w *nativeWindow) setPlanQuery(query string) {
+	w.vm.target.query = query
+	w.vm.target.editing = ""
+	w.resetChoices()
+}
+
 func (w *nativeWindow) resetChoices() { w.scroll[1].pos = 0; w.scroll[2].pos = 0; w.refresh() }
 func (w *nativeWindow) solveGoals() {
 	if w.cancelGoals != nil {
@@ -537,6 +594,7 @@ func (w *nativeWindow) solveGoals() {
 	}
 	w.scroll[0].pos = 0
 	w.showMarks = false
+	w.focusStep = 0
 	s := &w.vm.target
 	id, goals := s.begin()
 	if !s.solving {

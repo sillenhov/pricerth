@@ -44,6 +44,7 @@ const (
 	panelCrafts // the craft advisor (key S); opens only when offered
 	panelDetails
 	panelTargets
+	panelFilters
 )
 
 // viewModel is everything the overlay shows.
@@ -69,6 +70,9 @@ type viewModel struct {
 	chosen price.Unit
 	Rates  price.Rates
 
+	pinned  bool
+	reprice bool
+	filters filterState
 	targets bool
 	target  targetState
 	Panel   panelKind
@@ -76,6 +80,10 @@ type viewModel struct {
 	craft   craftState  // its run, for the Crafts panel
 	runs    int         // advisor runs started (numbers them)
 	cmp     compareFunc // price.Compare, or the demo's stand-in
+}
+
+func (vm *viewModel) holdTimer() bool {
+	return vm.pinned || vm.Panel == panelCrafts || vm.Panel == panelTargets || vm.Panel == panelFilters || vm.filters.pending
 }
 
 // newViewModel returns the initial "checking prices" state for item.
@@ -232,6 +240,9 @@ func (vm *viewModel) settle() {
 func (vm *viewModel) applyFinal(res *price.Result) {
 	vm.Done = true
 	if res != nil {
+		if vm.reprice && vm.filters.original == nil && len(res.Filters) != 0 {
+			vm.filters.init(res)
+		}
 		for _, s := range res.Sources {
 			vm.sources = upsertSource(vm.sources, s)
 		}

@@ -119,6 +119,9 @@ func (vm *viewModel) answer() answerView {
 		if vm.tradeDown() {
 			return answerView{Kind: answerMessage, Title: textMaintenance, Sentence: textMaintenanceDo, Cautions: vm.cautions()}
 		}
+		if vm.filters.active() {
+			return answerView{Kind: answerMessage, Title: "No price with these filters", Sentence: "Open Filters to loosen a requirement or restore the standard search.", OwnListing: vm.ownListingLine(), Cautions: vm.cautions()}
+		}
 		return answerView{Kind: answerMessage, Title: textNoPrice, Sentence: vm.noPriceSentence(), OwnListing: vm.ownListingLine(), Cautions: vm.cautions()}
 	}
 

@@ -18,6 +18,8 @@ const (
 	keyDetails
 	keyCrafts // the craft advisor; does nothing unless Crafts is offered
 	keyTargets
+	keyFilters
+	keyPin
 	keyCraftFirst
 	keyCraftLast = keyCraftFirst + 4
 )
@@ -43,6 +45,8 @@ func ordinaryKey(keyval uint) (keyCommand, price.Unit) {
 		return keyDetails, ""
 	case 'p', 'P':
 		return keyTargets, ""
+	case 'f', 'F':
+		return keyFilters, ""
 	case 's', 'S':
 		return keyCrafts, ""
 	}

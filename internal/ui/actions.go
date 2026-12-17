@@ -49,6 +49,9 @@ func (vm *viewModel) actions() []actionView {
 	if vm.targets && vm.canCraft() {
 		out = append(out, actionView{Key: "P", Label: "Plan", Cmd: keyTargets, Panel: panelTargets})
 	}
+	if len(vm.filters.rows) != 0 {
+		out = append(out, actionView{Key: "F", Label: "Filters", Cmd: keyFilters, Panel: panelFilters})
+	}
 	if safeURL(vm.tradeURL()) {
 		out = append(out, actionView{Key: "O", Label: "Trade site", Cmd: keyTradeSite})
 	}
@@ -98,6 +101,8 @@ func panelFor(cmd keyCommand) panelKind {
 		return panelCrafts
 	case keyTargets:
 		return panelTargets
+	case keyFilters:
+		return panelFilters
 	}
 	return panelNone
 }

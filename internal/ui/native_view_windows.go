@@ -3,7 +3,6 @@ package ui
 import (
 	"fmt"
 	"os"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -87,8 +86,11 @@ func (w *nativeWindow) paint() {
 	screen, _, _ := beginPaint.Call(w.handle, uintptr(unsafe.Pointer(&data)))
 	defer endPaint.Call(w.handle, uintptr(unsafe.Pointer(&data)))
 	width := 564
-	if w.vm.Panel == panelTargets {
+	switch w.vm.Panel {
+	case panelTargets:
 		width = 954
+	case panelFilters:
+		width = 708
 	}
 	area := w.anchor.area
 	width = min(width, area.W-2*screenMargin)
@@ -121,6 +123,8 @@ func (w *nativeWindow) paint() {
 	if vm.Panel == panelTargets {
 		c.planner(height - 14)
 		c.y = height - 14
+	} else if vm.Panel == panelFilters {
+		c.filters(height - 16)
 	} else if vm.Panel != panelNone {
 		if vm.Panel == panelCrafts {
 			c.pages()
@@ -275,11 +279,24 @@ func (c *canvas) header() {
 			color = r.hex
 		}
 	}
-	c.fill(rect{0, 0, c.width + 36, 66}, mixHex(colSlate, color, bandTint))
-	c.text(rect{c.x, 5, c.width - 42, 31}, b.Title, faceTitle, color, singleLine)
-	c.text(rect{c.x, 34, c.width - 42, 24}, b.text(), faceText, colAsh, singleLine)
-	c.button(rect{c.x + c.width - 31, 15, 32, 32}, "×", false, func() { w.action(keyClose, "") })
-	c.y = 77
+	// Keep both controls visible on every view, including errors and
+	// long item names. Let the title wrap instead of covering the buttons.
+	const controls = 104 + 8 + 34
+	title := rect{c.x, 9, c.width - controls - 12, 10000}
+	title.H = c.text(title, b.Title, faceTitle, color, wordBreak|calculate)
+	sub := rect{c.x, title.Y + title.H + 4, title.W, 10000}
+	sub.H = c.text(sub, b.text(), faceText, colAsh, wordBreak|calculate)
+	h := max(66, sub.Y+sub.H+10)
+	c.fill(rect{0, 0, c.width + 36, h}, mixHex(colSlate, color, bandTint))
+	c.text(title, b.Title, faceTitle, color, wordBreak)
+	c.text(sub, b.text(), faceText, colAsh, wordBreak)
+	pin := "F2  Pin"
+	if vm.pinned {
+		pin = "F2  Pinned"
+	}
+	c.button(rect{c.x + c.width - controls, (h - 34) / 2, 104, 34}, pin, vm.pinned, func() { w.action(keyPin, "") })
+	c.button(rect{c.x + c.width - 34, (h - 34) / 2, 34, 34}, "×", false, func() { w.action(keyClose, "") })
+	c.y = h + 11
 	a := vm.answer()
 	switch a.Kind {
 	case answerPrice:
@@ -294,7 +311,7 @@ func (c *canvas) header() {
 			c.line(s, faceText, colAsh)
 		}
 		c.line(a.OwnListing, faceBold, colVerdigris)
-		if vm.Panel != panelCrafts && vm.Panel != panelTargets {
+		if vm.Panel != panelCrafts && vm.Panel != panelTargets && vm.Panel != panelFilters {
 			for _, s := range a.Evidence {
 				c.line(s, faceText, colAsh)
 			}
@@ -324,21 +341,46 @@ func (c *canvas) header() {
 	default:
 		c.line(a.Title, faceTitle, colBone)
 		c.line(a.Sentence, faceText, colBone)
+		c.line(a.OwnListing, faceBold, colVerdigris)
 	}
 	c.line(a.Hint, faceText, colAsh)
 	for _, s := range a.Cautions {
 		c.line(s, faceText, colRust)
+	}
+	if vm.Panel != panelFilters {
+		switch {
+		case vm.filters.problem != "":
+			c.line("Could not apply the changes. Open Filters for details.", faceText, colRust)
+		case vm.filters.pending:
+			c.line("Checking new filters… The previous price stays visible.", faceText, colBrass)
+		case vm.filters.active():
+			c.line(vm.filters.summary(), faceBold, colBrass)
+		}
 	}
 	acts := vm.actions()
 	if len(acts) == 0 {
 		return
 	}
 	c.rule()
-	cell := (c.width + 4) / len(acts)
-	for i, a := range acts {
-		c.button(rect{c.x + i*cell, c.y, cell - 4, 33}, a.Key+"  "+a.Label, a.Open, func() { w.action(a.Cmd, "") })
+	// Six actions fit in the wide panels. Keep labels readable on a
+	// smaller price card by distributing the actions over two rows.
+	cols := len(acts)
+	if (c.width+4)/cols < 104 {
+		cols = (cols + 1) / 2
 	}
-	c.y += 40
+	for len(acts) > 0 {
+		n := min(cols, len(acts))
+		cell := (c.width + 4) / n
+		for i, a := range acts[:n] {
+			label := a.Label
+			if a.Cmd == keyListings && cell < 124 {
+				label, _, _ = strings.Cut(label, " ")
+			}
+			c.button(rect{c.x + i*cell, c.y, cell - 4, 33}, a.Key+"  "+label, a.Open, func() { w.action(a.Cmd, "") })
+		}
+		acts = acts[n:]
+		c.y += 39
+	}
 }
 
 // Hit regions are clipped with the content. The title, search box and
@@ -349,13 +391,14 @@ func (c *canvas) scrollArea(index int, r rect, paint func(*canvas)) int {
 	state, _, _ := saveDC.Call(c.dc)
 	clipDC.Call(c.dc, uintptr(r.X), uintptr(r.Y), uintptr(r.X+r.W), uintptr(r.Y+r.H))
 	col := *c
-	col.x, col.y, col.width, col.clip = r.X, r.Y-s.pos, r.W-9, r
+	initial := s.pos
+	col.x, col.y, col.width, col.clip = r.X, r.Y-initial, r.W-9, r
 	paint(&col)
 	restoreDC.Call(c.dc, state)
-	full := col.y + s.pos - r.Y
+	full := col.y + initial - r.Y
 	s.limit = max(0, full-r.H)
-	if s.pos > s.limit {
-		s.pos = s.limit
+	s.pos = max(0, min(s.pos, s.limit))
+	if s.pos != initial {
 		c.w.refresh()
 	}
 	if s.limit > 0 {
@@ -536,7 +579,7 @@ func (c *canvas) planner(bottom int) {
 		query = s.query + "  |"
 	}
 	c.text(rect{box.X + 8, box.Y, box.W - 12, box.H}, query, faceText, colBone, singleLine)
-	c.button(rect{mid + left - 70, y, 70, 34}, "Clear", false, func() { s.query = ""; w.resetChoices() })
+	c.button(rect{mid + left - 70, y, 70, 34}, "Clear", false, func() { w.setPlanQuery("") })
 	y += 44
 	h := (height - 44) / 2
 	for i, side := range []string{"prefix", "suffix"} {
@@ -553,13 +596,19 @@ func (c *canvas) choices(side string) {
 		return
 	}
 	used, limit := s.slots(side)
+	if editing := s.mod(s.editing); editing.Side == side {
+		c.choice(editing)
+	}
 	for _, m := range s.mods {
-		if m.Side == side && s.intent(m.ID) != "" {
+		if m.Side == side && m.ID != s.editing && s.intent(m.ID) != "" {
 			c.choice(m)
 		}
 	}
 	existing, available := false, false
 	for _, m := range s.matches(side) {
+		if m.ID == s.editing {
+			continue
+		}
 		if m.Current {
 			if !existing {
 				c.line("On this item", faceSmall, colAsh)
@@ -593,54 +642,76 @@ func (c *canvas) choice(m craft.TargetMod) {
 	if m.Current && !added && m.CurrentTier > 0 {
 		label = fmt.Sprintf("T%d  %s", m.CurrentTier, label)
 	}
-	var tools int
+	if added && len(m.Tiers) == 0 {
+		label += "  ·  No tier data"
+	}
+	// Leave room for complete roll text. Long hybrid modifiers get a
+	// full-width label with actions below it instead of a narrow column.
+	tools := 70
 	switch {
 	case m.Fractured:
 		tools = 86
 	case added:
-		tools = 178
+		tools = 88
 	case m.Current:
 		tools = 152
-	default:
-		tools = 68
 	}
-	upgrade := action == "" && !m.Fractured && m.Current && m.CurrentTier > 1 &&
-		slices.ContainsFunc(m.Tiers, func(n int) bool { return n < m.CurrentTier })
-	if upgrade {
-		tools += 58
+	omitKeep := false
+	if m.Current && !m.Fractured && !added && action != "Keep" {
+		if used, limit := s.slots(m.Side); used >= limit {
+			omitKeep = true
+			tools -= 68
+		}
 	}
-	c.width -= tools
+	showTier := s.canTier(m)
+	const tierWidth = 100
+	if showTier {
+		tools += tierWidth + 6
+	}
+	face, color := faceText, colBone
 	if action == "Remove" {
-		c.line(label, faceBold, colRust)
+		face, color = faceBold, colRust
 	} else if action != "" {
-		c.line(label, faceBold, colVerdigris)
-	} else {
-		c.line(label, faceText, colBone)
+		face, color = faceBold, colVerdigris
 	}
-	c.width += tools
+	space := c.width - tools
+	if space < 150 || strings.Contains(label, " · ") || c.text(rect{c.x, start, space, 10000}, label, face, color, wordBreak|calculate) > 44 {
+		c.line(label, face, color)
+		start = c.y
+	} else {
+		c.width -= tools
+		c.line(label, face, color)
+		c.width += tools
+	}
 	c.y = max(c.y, start+32)
 	x := c.x + c.width - tools + 8
 	if m.Fractured {
 		c.text(rect{x, start, tools - 8, 28}, "Locked", faceBold, colBrass, alignRight|singleLine)
 		return
 	}
-	if added && len(m.Tiers) > 0 || upgrade {
-		name, size := tierName(tier), 84
-		if upgrade {
-			name, size = "Tier", 52
+	if showTier {
+		box := rect{x, start, tierWidth, 28}
+		if tools > c.width {
+			box.X = c.x
+			start = c.y
+			c.y += 32
 		}
-		c.button(rect{x, start, size, 28}, name, s.editing == m.ID, func() {
-			if s.editing == m.ID {
-				s.editing = ""
-			} else {
-				s.editing = m.ID
-			}
+		name := tierButtonName(tier)
+		if added && tier == 0 {
+			name = tierName(0)
+		}
+		c.button(box, name, s.editing == m.ID || tier > 0, func() {
+			s.toggleTier(m)
+			w.resetChoices()
 		})
-		x += size + 6
+		x += tierWidth + 6
 	}
 	options := []string{"Add"}
 	if m.Current && !added {
 		options = []string{"Keep", "Remove"}
+		if omitKeep {
+			options = options[1:]
+		}
 	}
 	for _, intent := range options {
 		name, size := intent, 62
@@ -662,24 +733,33 @@ func (c *canvas) choice(m craft.TargetMod) {
 		x += size + 6
 	}
 	if s.editing == m.ID {
-		tiers := append([]int{0}, m.Tiers...)
-		per := max(1, c.width/52)
-		for i, t := range tiers {
-			title := tierName(t)
-			if t == 0 {
-				title = "Any"
-			}
-			c.button(rect{c.x + i%per*52, c.y + i/per*30, 49, 26}, title, t == tier, func() {
-				if s.setTier(m.ID, t) {
-					w.resetChoices()
-					w.solveGoals()
-				}
-			})
-		}
-		c.y += (len(tiers)+per-1)/per*30 + 4
+		c.tiers(m, tier, added)
 	}
-	if action != "" {
+	if action != "" || s.editing == m.ID {
 		c.rule()
+	}
+}
+
+func (c *canvas) tiers(m craft.TargetMod, selected int, added bool) {
+	w := c.w
+	c.line(tierHelp, faceSmall, colAsh)
+	if m.Current {
+		c.line("A tier goal can reroll this modifier. Keep protects the exact roll.", faceSmall, colBrass)
+	}
+	for _, tier := range tierOptions(m) {
+		text := tierRange(m, tier)
+		box := rect{c.x + 90, c.y + 4, c.width - 90, 10000}
+		box.H = c.text(box, text, faceText, colBone, wordBreak|calculate)
+		h := max(28, box.H+8)
+		c.button(rect{c.x, c.y, 82, h}, tierName(tier), added && tier == selected, nil)
+		c.text(box, text, faceText, colBone, wordBreak)
+		c.hit(rect{c.x, c.y, c.width, h}, func() {
+			if w.vm.target.setTier(m.ID, tier) {
+				w.setPlanQuery("")
+				w.solveGoals()
+			}
+		})
+		c.y += h + 4
 	}
 }
 
@@ -697,7 +777,7 @@ func (c *canvas) routes() {
 	if s.selectedCount() == 0 {
 		c.line("Choose what should change.", faceBold, colBone)
 		c.line("Keep locks an exact modifier. Remove asks to get rid of it. Fractured modifiers are locked automatically.", faceText, colAsh)
-		c.line("Type to search, then choose Add. Click a tier to set a minimum. T2+ accepts T2 or T1.", faceText, colAsh)
+		c.line("Type to search. Choose Add for any roll, or Min tier to see roll ranges and set a minimum.", faceText, colAsh)
 		c.line("Unmarked modifiers can change. Recheck the item after a failed roll.", faceText, colBrass)
 		c.line("Scroll each list with the wheel. Esc clears the search or closes the planner.", faceSmall, colAsh)
 		return
@@ -759,7 +839,7 @@ func (c *canvas) switcher(labels [2]string, useSecond *bool) {
 	for i, title := range labels {
 		c.button(rect{c.x + i*(size+6), c.y, size, 31}, title, *useSecond == (i == 1), func() {
 			*useSecond = i == 1
-			c.w.vm.target.path = nil
+			c.w.vm.target.startOver()
 			c.w.scroll[0].pos = 0
 		})
 	}
@@ -828,31 +908,85 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 		return
 	}
 	c.line(targetGuide(r), faceSmall, colAsh)
-	if interactiveRoute(r) && len(s.path) > 0 {
-		c.button(rect{c.x, c.y, c.width, 30}, "← Previous step", false, func() { s.back(); c.w.scroll[0].pos = 0 })
-		c.y += 35
-	}
+	steps := s.steps(r)
 	if r.Known && len(r.StepCosts) > 0 {
 		c.pair("What to use", "Step cost", faceText, colAsh)
 	}
-	for _, step := range s.steps(r) {
+	focus := 0
+	for _, step := range steps {
+		if i == 0 && step.number == c.w.focusStep {
+			focus = c.y
+		}
 		cost := ""
 		if r.Known && step.index < len(r.StepCosts) {
 			cost = vm.targetCost(r.StepCosts[step.index])
 		}
 		c.pair(count(step.number)+". "+step.text, cost, faceText, colBone)
-		for _, choice := range step.choices {
-			text := choiceText(choice)
-			box := rect{c.x + 7, c.y + 5, c.width - 14, 10000}
-			box.H = c.text(box, text, faceText, colBone, wordBreak|calculate)
-			button := rect{c.x, c.y, c.width, box.H + 10}
-			c.fill(button, colSlate)
-			c.text(box, text, faceText, colBone, wordBreak)
-			c.hit(button, func() { s.path = append(s.path, choice.Next-1); c.w.scroll[0].pos = 0 })
-			c.y += button.H + 5
+		if step.condition != "" {
+			color := colBrass
+			if step.selected {
+				color = colVerdigris
+			}
+			c.line(step.condition, faceText, color)
+		}
+	}
+	if sum, ok := stepsCost(r, steps); ok && len(steps) > 1 {
+		c.pair("Cost of steps shown", vm.targetCost(sum), faceBold, colBrass)
+	}
+	if i == 0 && interactiveRoute(r) && len(steps) > 0 {
+		c.routeChoices(r, steps[len(steps)-1])
+		// Scroll only when the newly revealed actions would be clipped.
+		// Keep the roll that led to this branch visible near the top.
+		if c.w.focusStep > 0 {
+			if focus < c.clip.Y || c.y > c.clip.Y+c.clip.H {
+				c.w.scroll[0].pos += focus - c.clip.Y - c.clip.H/6
+			}
+			c.w.focusStep = 0
 		}
 	}
 	for _, note := range r.Notes {
 		c.line(note, faceSmall, colAsh)
 	}
+}
+
+func (c *canvas) routeChoices(r craft.TargetRoute, step shownStep) {
+	w := c.w
+	s := &w.vm.target
+	if len(s.path) > 0 {
+		cell := (c.width - 6) / 2
+		c.button(rect{c.x, c.y, cell, 30}, "← Back", false, func() { s.back(); w.focusStep = len(s.steps(r)) })
+		c.button(rect{c.x + cell + 6, c.y, cell, 30}, "Start over", false, func() { s.startOver(); w.scroll[0].pos = 0 })
+		c.y += 37
+	}
+	if len(step.choices) == 0 {
+		return
+	}
+	c.line("Choose the outcome you rolled", faceBold, colBrass)
+	if step.choiceTotal > len(step.choices) {
+		c.outcomePages(step)
+	}
+	for pick, choice := range step.choices {
+		text := choiceText(choice)
+		box := rect{c.x + 7, c.y + 5, c.width - 14, 10000}
+		box.H = c.text(box, text, faceText, colBone, wordBreak|calculate)
+		button := rect{c.x, c.y, c.width, box.H + 10}
+		c.fill(button, colSlate)
+		c.text(box, text, faceText, colBone, wordBreak)
+		c.hit(button, func() { s.choose(pick); w.focusStep = step.number })
+		c.y += button.H + 5
+	}
+}
+
+func (c *canvas) outcomePages(step shownStep) {
+	s := &c.w.vm.target
+	start, end := step.choiceStart, step.choiceStart+len(step.choices)
+	width := min(98, c.width/3)
+	if start > 0 {
+		c.button(rect{c.x, c.y, width, 29}, "Previous", false, func() { s.pageChoices(-1); c.w.focusStep = step.number })
+	}
+	c.text(rect{c.x + width, c.y, c.width - 2*width, 29}, fmt.Sprintf("%d–%d of %d", start+1, end, step.choiceTotal), faceText, colAsh, alignCenter|singleLine)
+	if end < step.choiceTotal {
+		c.button(rect{c.x + c.width - width, c.y, width, 29}, "Next", false, func() { s.pageChoices(1); c.w.focusStep = step.number })
+	}
+	c.y += 35
 }
