@@ -224,7 +224,11 @@ alternatives and ranked complete policies. Use the same IDs in Keep,
 Remove and Add. Objective accepts Safe, Cheapest, Fastest, Budget, Profit
 and Maximum potential. The last compares completion chance for the chosen
 target. Fastest uses expected action count including failed attempts.
-Deep extends the search timeout from 20 seconds to three minutes.
+Deep extends the search timeout from 20 seconds to three minutes. The
+examples enable it for slower machines. A search timeout sets
+`Result.Partial` and explains the limit in `Result.Message`. If only
+the savings comparison times out, the original rankings remain available
+with a `Warning`.
 
 All amounts are divine. Set Costs.Initial for the first purchase and
 Costs.Replacement with ReplacementKnown for further bases. Salvage credits

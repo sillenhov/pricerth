@@ -10,6 +10,7 @@
     "FreePrefixes": 1
   },
   "Savings": true,
+  "Deep": true,
   "Prices": {
     "Regal Orb": 0.02,
     "Exalted Orb": 0.01,

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -23,6 +24,43 @@ type planRequest struct {
 	Prices    map[string]float64
 	Deep      bool
 	Savings   bool
+}
+
+type planReport struct {
+	Patch   string
+	Result  craft.TargetResult
+	Ranked  []craft.CraftPolicy
+	Savings []craft.Saving `json:",omitempty"`
+	Warning string         `json:",omitempty"`
+}
+
+type offlineSolver interface {
+	SolveGoals(context.Context, craft.GoalSet) (craft.TargetResult, error)
+	Savings(context.Context, craft.GoalSet, craft.Economics) ([]craft.Saving, error)
+}
+
+func solveOffline(ctx context.Context, p offlineSolver, req planRequest, report *planReport) error {
+	res, err := p.SolveGoals(ctx, req.GoalSet)
+	if errors.Is(err, context.DeadlineExceeded) {
+		message := "Search time limit reached. Try fewer goals."
+		if !req.Deep {
+			message = "Search time limit reached. Enable Deep to extend the search."
+		}
+		report.Result = craft.TargetResult{Partial: true, Message: message}
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	report.Result, report.Ranked = res, res.Policies(req.Objective, req.Costs)
+	if req.Savings {
+		report.Savings, err = p.Savings(ctx, req.GoalSet, req.Costs)
+		if errors.Is(err, context.DeadlineExceeded) {
+			report.Warning = "Savings comparison timed out. The original plan is still available."
+			return nil
+		}
+	}
+	return err
 }
 
 func planCLI(args []string, w io.Writer) error {
@@ -52,8 +90,14 @@ func planCLI(args []string, w io.Writer) error {
 			return fmt.Errorf("expected a single request object")
 		}
 	}
-	if req.Costs.Budget < 0 {
-		return fmt.Errorf("budget cannot be negative")
+	c := req.Costs
+	if min(c.Budget, c.Initial, c.Replacement, c.Salvage, c.Finished) < 0 || c.ReplacementKnown && c.Salvage > c.Replacement {
+		return fmt.Errorf("costs must be nonnegative and recovery cannot exceed a known replacement price")
+	}
+	for name, price := range req.Prices {
+		if price < 0 {
+			return fmt.Errorf("price of %s cannot be negative", name)
+		}
 	}
 	switch req.Objective {
 	case craft.Safe, craft.Cheapest, craft.Fastest, craft.Budget, craft.Potential, craft.Profit:
@@ -79,24 +123,9 @@ func planCLI(args []string, w io.Writer) error {
 	if len(args) == 1 {
 		return enc.Encode(p.Mods())
 	}
-	res, err := p.SolveGoals(ctx, req.GoalSet)
-	if err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
-			return enc.Encode(craft.TargetResult{Partial: true, Message: "Search time limit reached. Enable Deep to extend the search."})
-		}
+	report := planReport{Patch: eng.Patch()}
+	if err := solveOffline(ctx, p, req, &report); err != nil {
 		return err
 	}
-	var savings []craft.Saving
-	if req.Savings {
-		savings, err = p.Savings(ctx, req.GoalSet, req.Costs)
-		if err != nil {
-			return err
-		}
-	}
-	return enc.Encode(struct {
-		Patch   string
-		Result  craft.TargetResult
-		Ranked  []craft.CraftPolicy
-		Savings []craft.Saving `json:",omitempty"`
-	}{eng.Patch(), res, res.Policies(req.Objective, req.Costs), savings})
+	return enc.Encode(report)
 }

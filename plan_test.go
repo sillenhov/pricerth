@@ -2,10 +2,41 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
-	"pricerth/internal/craft"
 	"testing"
+
+	"pricerth/internal/craft"
 )
+
+type slowPlanner struct{ duringSavings bool }
+
+func (s slowPlanner) SolveGoals(context.Context, craft.GoalSet) (craft.TargetResult, error) {
+	if !s.duringSavings {
+		return craft.TargetResult{}, context.DeadlineExceeded
+	}
+	return craft.TargetResult{Routes: []craft.TargetRoute{{Known: true, Chance: 1}}}, nil
+}
+func (slowPlanner) Savings(context.Context, craft.GoalSet, craft.Economics) ([]craft.Saving, error) {
+	return nil, context.DeadlineExceeded
+}
+
+func TestOfflineDeadlines(t *testing.T) {
+	for _, late := range []bool{false, true} {
+		var report planReport
+		err := solveOffline(context.Background(), slowPlanner{late}, planRequest{Savings: true}, &report)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if late {
+			if len(report.Ranked) != 1 || report.Result.Partial || report.Warning == "" {
+				t.Fatal("lost the original plan on a savings timeout")
+			}
+		} else if !report.Result.Partial || report.Result.Message == "" || len(report.Ranked) != 0 {
+			t.Fatal("missing deadline in the plan result")
+		}
+	}
+}
 
 func TestOfflinePlan(t *testing.T) {
 	var buf bytes.Buffer
