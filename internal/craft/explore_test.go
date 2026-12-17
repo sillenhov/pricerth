@@ -49,7 +49,7 @@ func TestExploreKnownGeometric(t *testing.T) {
 			}
 		}
 	}
-	for _, n := range []int{1, 2, 6, 7, 37, 48} {
+	for _, n := range []int{1, 2, 6, 7, 37, 48, 96} {
 		result, err := p.Explore(ctx, g, .5*float64(n), max(10, n))
 		a := result.Ordinary
 		want := 1 - math.Pow(1-hit, float64(n))

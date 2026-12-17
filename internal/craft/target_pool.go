@@ -90,15 +90,28 @@ func (s targetSet) compile(a targetAction) routePool {
 			g.mod.ItemLevel = r.ItemLevel
 		}
 		bit := s.matchRoll(r)
+		fraction := 1.
+		ranges := r.Ranges
+		if bit == 0 && s.rules != nil && s.rules.fractional {
+			id := targetID(r.Side, r.Text)
+			if floor, ok := s.rules.minimum[id]; ok {
+				if x, ok := rollShare(r.Ranges, floor); ok && x > 0 {
+					bit = s.match(id, r.Tier)
+					fraction = x
+					ranges = slices.Clone(r.Ranges)
+					ranges[0] = [2]float64{floor, max(ranges[0][0], ranges[0][1])}
+				}
+			}
+		}
 		if bit == 0 {
 			continue
 		}
 		if g.hit == 0 || g.mod.ItemLevel > r.ItemLevel {
 			g.mod.ItemLevel = r.ItemLevel
 			g.mod.Tier = r.Tier
-			g.mod.Ranges = r.Ranges
+			g.mod.Ranges = ranges
 		}
-		g.hit += o.P
+		g.hit += o.P * fraction
 		g.goal = bit
 	}
 	return pool

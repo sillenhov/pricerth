@@ -13,6 +13,7 @@ import (
 // Alternatives share one success bit. A forbidden roll gets a separate
 // bit outside the completion mask and therefore cannot finish a route.
 type finishRules struct {
+	fractional                 bool
 	minimum, current           map[string]float64
 	either, banned             uint
 	any                        []Goal

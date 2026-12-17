@@ -77,13 +77,13 @@ type retryEdge struct {
 // an earlier item. Each pass consumes one action. No cyclic probability
 // is counted without also charging for the action that produced it.
 func (p *TargetPlanner) Explore(ctx context.Context, goals GoalSet, budget float64, steps int) (RetryPlan, error) {
-	return p.explore(ctx, goals, budget, steps, false)
+	return p.explore(ctx, goals, budget, steps, false, false)
 }
 
-func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float64, steps int, trace bool) (RetryPlan, error) {
+func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float64, steps int, trace, fractional bool) (RetryPlan, error) {
 	var out RetryPlan
-	if !finite(budget) || budget < 0 || steps < 1 || steps > 48 {
-		return out, errors.New("use a nonnegative budget and 1 to 48 actions")
+	if !finite(budget) || budget < 0 || steps < 1 || steps > 96 {
+		return out, errors.New("use a nonnegative budget and 1 to 96 actions")
 	}
 	if len(goals.Rules.Any) > 8 || len(goals.Rules.Avoid) > 12 {
 		return out, errors.New("too many alternatives or exclusions")
@@ -101,6 +101,9 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 		budget = b
 	}
 	out.Budget, out.Steps = budget, steps
+	if fractional && s.rules != nil {
+		s.rules.fractional = true
+	}
 	start := s.item(p.it.Rarity, p.it.Mods)
 	if s.finished(start) {
 		out.Message = "All required goals are met."
@@ -132,6 +135,9 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 	stateLimit, edgeLimit := 400, 90000
 	if steps > 24 {
 		stateLimit, edgeLimit = 640, 130000
+	}
+	if steps > 48 {
+		stateLimit, edgeLimit = 880, 175000
 	}
 	for out.States < stateLimit && search.edges < edgeLimit {
 		if err := ctx.Err(); err != nil {
@@ -185,7 +191,7 @@ func (r *retrySearch) state(it routeItem, depth int) int {
 			fractured = m.ModID
 		}
 	}
-	if temp > 2 || temp > 1 && r.steps <= 24 {
+	if temp > 3 || temp > 2 && r.steps <= 48 || temp > 1 && r.steps <= 24 {
 		r.limited = true
 		return -1
 	}

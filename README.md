@@ -51,7 +51,7 @@ pricerth help                  # flags, config path and cache path
    |---|---|
    | **L** | Listings grouped by remaining uses or strength, cheapest first in each group. Each row shows the ask, largest difference, match and age. Excluded items appear under *Left out*. Hover a row to compare that item with yours, stat by stat. |
    | **S** | [Crafts](#craft-advice) gives a recommendation and separate comparisons. Use the numbered tabs to see costs, odds and risks. |
-   | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. |
+   | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. **F3 → Goals → Plan from final stats** works backward from totals. |
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |

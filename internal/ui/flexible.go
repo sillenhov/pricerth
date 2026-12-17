@@ -12,6 +12,7 @@ import (
 )
 
 type flexibleState struct {
+	outcome       outcomeView
 	query, search string
 	floors        map[string]*string
 	page          int
@@ -51,11 +52,14 @@ func (vm *viewModel) plannerForItem() *craft.TargetPlanner {
 		paid, _ := s.Spent()
 		return p.WithBudget(max(0, s.Budget-paid))
 	}
+	if p != nil && vm.target.outcomeBudget > 0 {
+		return p.WithBudget(vm.target.outcomeBudget)
+	}
 	return p
 }
 func (vm *viewModel) ruleRows() []formRow {
 	t := &vm.target
-	if ruleCount(t.rules) == 0 {
+	if ruleCount(t.rules) == 0 && t.outcomeBudget == 0 {
 		return nil
 	}
 	title := "Flexible goals · F3 → Goals"
@@ -63,6 +67,9 @@ func (vm *viewModel) ruleRows() []formRow {
 		title = "Flexible goals · edit in Goals"
 	}
 	lines := []formRow{heading(title)}
+	if t.outcomeBudget > 0 {
+		lines = append(lines, fact("Crafting limit", vm.targetCost(t.outcomeBudget)))
+	}
 	if len(t.rules.Any) > 0 {
 		var options []string
 		for _, g := range t.rules.Any {
@@ -93,7 +100,10 @@ func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 		vm.desk.problem = ""
 		vm.solve()
 	}
-	left := []formRow{heading("Required rolls")}
+	if d.outcome.open {
+		return vm.outcomeRows()
+	}
+	left := []formRow{buttons(button("Plan from final stats", func() { d.outcome.open = true; vm.redraw() })), heading("Required rolls")}
 	if len(s.goals) == 0 {
 		left = append(left, hint("Choose Add in Plan first."))
 	} else {
@@ -125,6 +135,11 @@ func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 			name += " only"
 		}
 		left = append(left, field("Minimum "+name, value, "No minimum"))
+		if p := vm.plannerForItem(); p != nil && g.Tier > 0 && r.Minimum[g.ID] > 0 {
+			if x, ok := p.RollFraction(g.ID, g.Tier, r.Minimum[g.ID]); ok && x > 0 && x < 1 {
+				left = append(left, hint(fmt.Sprintf("Estimated %.1f%% within T%d, assuming uniform integer rolls. Excluded from the safe route.", 100*x, g.Tier)))
+			}
+		}
 	}
 	if len(s.goals) > 0 {
 		left = append(left, buttons(button("Apply minimums", func() {

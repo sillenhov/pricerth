@@ -358,10 +358,33 @@ the results of following a recovery plan, including its own 10,000 runs.
 The sampling interval describes the variation from random rolls. It
 cannot account for inaccurate prices or estimated weights.
 
+## Plan from final stats
+
+In **F3 → Goals**, reserve any empty prefixes and suffixes first. Choose **Plan from final stats**.
+Enter up to eight totals on the checked item and a crafting budget in divine. For example,
+use 1,400 evasion, 450 energy shield and 80 combined elemental resistance. The latter
+adds fire, cold and lightning resistance. It does not impose a separate floor on each.
+
+The search tests up to 12,000 combinations, retains existing rune effects and derives
+local defences and weapon DPS from the printed base. Rounding can affect the projection.
+Unselected explicit rolls contribute nothing. A contributing current roll becomes a Keep
+lock. Quality at 20% is an optional projection. Verify eligibility and budget for quality
+separately. The search starts with strong eligible tiers and relaxes them while the low
+end still reaches the requested totals. Up to four candidate plans receive a priced route
+comparison. This is a bounded search and can miss other combinations.
+
+**Depends on the roll** means only the upper end reaches a target. For up to three
+examples, the planner can derive individual first-stat thresholds and estimate an
+eight-action recovery route using uniform whole-number rolls. More complex hybrids
+may only show the range. **Review goals in Plan** transfers the thresholds, locks
+and budget. The ordinary route still requires full tiers to meet every minimum.
+Compare shows a separate partial-tier estimate for up to 24 actions when available.
+The model cannot establish the true distribution of values within a tier.
+
 ## Search recovery routes
 
 In **F3 → Compare → Recover from misses**, enter your budget and the
-first item cost. Choose 6, 12, 24 or 48 actions and
+first item cost. Choose 6, 12, 24, 48 or 96 actions and
 click **Search recovery routes**. This question concerns one copy. The
 budget deducts a first purchase, respects the current craft cap and never
 borrows against the value of a failed item. An omen and its currency count
@@ -379,7 +402,7 @@ then crafting around that permanent roll. It cannot enter the ordinary plan.
 The search includes low-tier misses, removal and replacement loops and
 recovery after losing a newly acquired target. The regular search explores
 up to 400 states with one temporary affix. Above 24 actions it can hold
-two temporary affixes and expand 640 states. Unexplored outcomes count as
+two temporary affixes and expand 640 states. Above 48 actions the limits rise to three temporary affixes and 880 states. The separate league comparison can examine up to eight priced setup choices. The workspace shows shorter searches as they finish. **Save checkpoint** remembers one completed depth locally. **Resume checkpoint** recomputes at the next depth with current prices for the same item, league, goals and budget. This does not save a partial search graph. Unexplored outcomes count as
 stops. The planner uses an exact subdivision of the budget when possible.
 Otherwise it rounds up to 1/60 of the budget, or 1/120 on the longer
 search. The reserve still uses actual quotes. A failed search does not

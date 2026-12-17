@@ -7,11 +7,14 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/project"
 )
 
 type retryView struct {
 	query, find string
 	visible     bool
+	checkpoint  string
+	partial     *craft.RetryOption
 	steps       int
 	generation  int
 	cost        craft.Economics
@@ -31,7 +34,7 @@ func (vm *viewModel) retryRows() []formRow {
 	}
 	rows := []formRow{heading("Recover from misses"), hint("Try again on this item. Preserve Keep locks and matched tiers. An omen and its currency count as one action.")}
 	var choices []formButton
-	for _, n := range []int{6, 12, 24, 48} {
+	for _, n := range []int{6, 12, 24, 48, 96} {
 		choices = append(choices, formButton{count(n) + " actions", func() { vm.cancelJob(); v.steps = n; v.result = nil; vm.redraw() }, v.steps == n})
 	}
 	costs := func() (craft.Economics, error) {
@@ -47,7 +50,8 @@ func (vm *viewModel) retryRows() []formRow {
 		}
 		return vm.limitTrialBudget(e)
 	}
-	rows = append(rows, buttons(choices...), hint("48 actions also considers two temporary misses at once. Larger searches can take longer."), buttons(button("Search recovery routes", func() {
+	rows = append(rows, buttons(choices...), hint("48 actions allows two temporary misses at once. 96 allows three. Search limits may omit routes."))
+	search := func(resume bool) {
 		e, err := costs()
 		if err != nil {
 			d.problem = err.Error()
@@ -64,14 +68,54 @@ func (vm *viewModel) retryRows() []formRow {
 				return
 			}
 		}
-		v.result = nil
+		if resume {
+			n, err := vm.sessions.store.NextHorizon(project.RecoveryKey(vm.leagueName(), vm.item, g, e))
+			if err != nil {
+				d.problem = err.Error()
+				vm.redraw()
+				return
+			}
+			steps = n
+			v.steps = n
+		}
+		v.result, v.partial, v.checkpoint = nil, nil, ""
 		vm.runJob("Comparing retries and temporary rolls…", func(ctx context.Context) (func(), error) {
-			ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+			outer := ctx
+			ctx, cancel := context.WithTimeout(ctx, 150*time.Second)
 			defer cancel()
+
+			if !resume {
+				for _, n := range []int{12, 24, 48} {
+					if n >= steps {
+						break
+					}
+					plan, err := p.Explore(ctx, g, budget, n)
+					if err != nil {
+						return nil, err
+					}
+
+					vm.post(func() {
+						if outer.Err() == nil && id == t.generation {
+							v.result = &plan
+							v.cost = e
+							v.generation = id
+							d.job = fmt.Sprintf("Checked %d actions · searching up to %d…", n, steps)
+							vm.redraw()
+						}
+					})
+				}
+			}
 			plan, err := p.ExploreTrials(ctx, g, budget, steps)
-			return func() { v.result = &plan; v.cost = e; v.generation = id }, err
+			var partial *craft.RetryOption
+			if err == nil && len(g.Rules.Minimum) > 0 {
+				if est, e := p.EstimateRolls(ctx, g, budget, min(24, steps)); e == nil {
+					partial = est.Ordinary
+				}
+			}
+			return func() { v.result = &plan; v.cost = e; v.generation = id; v.partial = partial; v.checkpoint = "" }, err
 		})
-	})))
+	}
+	rows = append(rows, buttons(button("Search recovery routes", func() { search(false) }), button("Resume checkpoint", func() { search(true) })))
 	if v.result == nil || v.generation != t.generation {
 		return rows
 	}
@@ -79,6 +123,23 @@ func (vm *viewModel) retryRows() []formRow {
 		return append(rows, warning("Costs changed. Search again to update the result."))
 	}
 	result := v.result
+	if result.Steps < 96 && d.job == "" {
+		rows = append(rows, buttons(button("Save checkpoint", func() {
+			key := project.RecoveryKey(vm.leagueName(), vm.item, t.goalsCopy(), v.cost)
+			if err := vm.sessions.store.SaveCheckpoint(project.Checkpoint{Key: key, Steps: result.Steps}); err != nil {
+				d.problem = err.Error()
+			} else {
+				v.checkpoint = "Saved. Resume recalculates at the next depth with current prices."
+			}
+			vm.redraw()
+		})))
+		if v.checkpoint != "" {
+			rows = append(rows, hint(v.checkpoint))
+		}
+	}
+	if a := v.partial; a != nil {
+		rows = append(rows, heading("Partial tiers · separate estimate"), warning("Assumes uniform integer rolls for the first stat. Excluded from the ordinary route."), fact("Up to "+count(min(24, result.Steps))+" actions", targetOdds(a.Chance)), hint("First  "+a.Action), fact("Reserve", vm.reserveCost(a.Reserve)))
+	}
 	rows = append(rows, hint(fmt.Sprintf("%d item states · up to %d actions · required goals only", result.States, result.Steps)))
 	if result.Budget > 0 {
 		rows = append(rows, fact("Available for crafting", vm.targetCost(result.Budget)))

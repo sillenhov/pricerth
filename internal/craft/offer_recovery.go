@@ -225,7 +225,11 @@ func (p *TargetPlanner) offerStrategies(ctx context.Context, g GoalSet, budget f
 			}
 			return cmp.Compare(a.a.Cost/a.a.Outcomes[a.index].P, b.a.Cost/b.a.Outcomes[b.index].P)
 		})
-		for _, x := range choices[:min(len(choices), 3)] {
+		setupLimit := 3
+		if limit > 48 {
+			setupLimit = 8
+		}
+		for _, x := range choices[:min(len(choices), setupLimit)] {
 			if ctx.Err() != nil {
 				return nil, ctx.Err()
 			}

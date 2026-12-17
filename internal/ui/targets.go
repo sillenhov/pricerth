@@ -25,6 +25,7 @@ type TargetBackend interface {
 }
 
 type targetState struct {
+	outcomeBudget              float64
 	rules                      craft.Constraints
 	chosenRoute                *craft.TargetRoute
 	keep, remove               []string
@@ -102,6 +103,7 @@ func (s *targetState) selectedCount() int {
 }
 
 func (s *targetState) reset() {
+	s.outcomeBudget = 0
 	s.startOver()
 	s.rules = craft.Constraints{}
 	s.goals = nil

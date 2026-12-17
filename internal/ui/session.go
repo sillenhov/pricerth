@@ -97,6 +97,7 @@ func (vm *viewModel) attachSession(s project.CraftSession) {
 }
 func (vm *viewModel) loadGoals(g craft.GoalSet) {
 	t := &vm.target
+	t.outcomeBudget = 0
 	t.rules = cloneRules(g.Rules)
 	vm.desk.flex = flexibleState{}
 	t.keep = slices.Clone(g.Keep)
