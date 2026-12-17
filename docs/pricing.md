@@ -353,6 +353,9 @@ Choose **F3 → Opportunities**. The first pool is the current check.
 **Search with current filters** makes one user-requested search with the
 existing cache and rate limits. Add other items manually by pasting text
 or choosing a local file and entering the purchase price in divine.
+Pinned items in the same league appear under **From other open windows**.
+Enter a price before adding one, or leave it blank for an owned item.
+The copy stays in this window even if you close the original.
 **Analyze these offers** compares the current pool locally. Results are
 a snapshot. Analyze again after changing the budget, filters or equipment.
 
@@ -363,12 +366,15 @@ medium or high confidence, and a sufficiently narrow range. The gap is
 the low estimate minus the asking price. A positive gap is a reason to
 inspect a listing, with no assurance of a sale or profit.
 
-**Gear upgrades** compares one or two replacements that fit the budget,
+In **Gear upgrades**, use **Keep equipped** before analyzing to leave
+chosen slots alone. The comparison considers one or two replacements that fit the budget,
 including both ring positions. It does not reuse an offer or a slot.
 Each gear target contributes equally up to its goal. Swaps that break an
 already-met target are excluded. Review item requirements and special
 equipment restrictions in game. Trade defences use the comparison
-quality. Imported equipment uses its displayed values.
+quality. Imported equipment uses its displayed values. With a local
+[PoB2 build](overlay.md#shop-with-your-build) you can also check both
+items together against the full build and your stat limits.
 
 **Find profitable crafts** checks the cheapest eight eligible bases
 and looks up material costs on demand. The budget includes both purchase

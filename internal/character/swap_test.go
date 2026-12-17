@@ -62,3 +62,40 @@ func TestCompareExports(t *testing.T) {
 		t.Fatal(err, p)
 	}
 }
+
+func TestLoadoutRejectsRepeatedSlots(t *testing.T) {
+	a := Replacement{Slot: "Ring 1", Raw: "x"}
+	for _, items := range [][]Replacement{nil, {a, a}, {a, {Slot: "Ring 2", Raw: ""}}, {a, a, a}} {
+		if _, err := CalculateLoadout(context.Background(), "", items); err == nil {
+			t.Fatal("invalid slots")
+		}
+	}
+}
+func TestCalculatedPair(t *testing.T) {
+	if os.Getenv("PRICERTH_POB_TEST") != "1" {
+		t.Skip("requires local PoB2 checkout")
+	}
+	input := `<PathOfBuilding2><Build className="Witch" level="85" characterLevelAutoMode="false"><PlayerStat stat="Life" value="65"/></Build><Items/></PathOfBuilding2>`
+	gear := []Replacement{}
+	for _, i := range [][2]string{{"Helmet", "magic_tiara"}, {"Ring 1", "ring_normal_sapphire"}} {
+		raw, err := os.ReadFile("../craft/testdata/items/" + i[1] + ".txt")
+		if err != nil {
+			t.Fatal(err)
+		}
+		text, _, _ := strings.Cut(string(raw), "Note:")
+		gear = append(gear, Replacement{Slot: i[0], Raw: strings.TrimSpace(text)})
+	}
+	p, err := CalculateLoadout(context.Background(), input, gear)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log(p.Changes)
+	if p.Partial || p.Shared["Energy shield"].After != 214 || p.Shared["Life"].Before == 0 || p.Shared["Life"].Before != p.Shared["Life"].After {
+		t.Fatal("incorrect baseline or helmet", p)
+	}
+	for stat, want := range map[string]float64{"Cold resistance": 26, "Lightning resistance": 37} {
+		if change := p.Shared[stat]; change.After-change.Before != want {
+			t.Error(stat, change)
+		}
+	}
+}

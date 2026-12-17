@@ -12,6 +12,8 @@ import (
 )
 
 type characterView struct {
+	held                                            map[string]bool
+	limits                                          buildLimits
 	shopping                                        *shopReport
 	imported, secondBuild, comparedSlot, comparison string
 	result                                          *character.Performance
@@ -52,6 +54,7 @@ func (vm *viewModel) equip(it *parser.Item) {
 		vm.desk.problem = "Choose identified equipment in a supported slot."
 	} else {
 		d.profile = d.profile.Swap(slot, character.Equipped(it))
+		vm.desk.deals.report = nil
 		d.notice = "Equipped in " + slot + ". Save to keep the change."
 		vm.desk.problem = ""
 	}
@@ -72,6 +75,9 @@ func (vm *viewModel) importBuild() {
 		return func() {
 			p.Goals = maps.Clone(d.profile.Goals)
 			d.profile = p
+			vm.desk.deals.report = nil
+			d.limits = buildLimits{}
+			d.held = nil
 			d.shopping = nil
 			d.imported, d.secondBuild, d.result = raw, "", nil
 			d.input = ""
@@ -94,6 +100,7 @@ func (vm *viewModel) characterGoals() {
 			d.profile.Goals[d.goal] = n
 		}
 		d.goal, d.minimum = "", ""
+		vm.desk.deals.report = nil
 		d.notice = "Targets updated. Save to keep them."
 		vm.desk.problem = ""
 	}
@@ -149,7 +156,7 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 				d.notice = "Saved locally for " + d.league + "."
 			}
 			vm.redraw()
-		}), button("Reload saved", func() { vm.cancelJob(); *d = characterView{}; vm.redraw() })))
+		}), button("Reload saved", func() { vm.cancelJob(); vm.desk.deals.report = nil; *d = characterView{}; vm.redraw() })))
 	}
 	l = append(l, field("Path of Building 2 XML file or export code", &d.input, "Local file or pasted code"), primary("Import build", vm.importBuild))
 	if d.imported != "" {
@@ -171,6 +178,8 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 		l = append(l, buttons(button("Forget build data", func() {
 			vm.cancelJob()
 			d.shopping = nil
+			d.limits = buildLimits{}
+			vm.desk.deals.report = nil
 			d.imported, d.secondBuild, d.result = "", "", nil
 			vm.redraw()
 		})))
@@ -191,7 +200,13 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 	})))
 	for _, slot := range slices.Sorted(maps.Keys(p.Items)) {
 		g := p.Items[slot]
-		l = append(l, fact(g.Name, slot), buttons(button("Unequip "+slot, func() { delete(d.profile.Items, slot); d.notice = "Equipment changed. Save to keep it."; vm.redraw() })))
+		l = append(l, fact(g.Name, slot), buttons(button("Unequip "+slot, func() {
+			delete(d.profile.Items, slot)
+			delete(d.held, slot)
+			vm.desk.deals.report = nil
+			d.notice = "Equipment changed. Save to keep it."
+			vm.redraw()
+		})))
 	}
 	r := []formRow{heading("Equipment targets"), hint("Choose a stat and enter the total you want from gear. Only supported direct bonuses and displayed defences count. Passives, conditions, caps and skill effects are excluded.")}
 	if d.result != nil && d.comparedSlot == d.slot(vm.item) {

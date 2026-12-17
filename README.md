@@ -104,7 +104,7 @@ window size and opacity. Available tabs depend on the item.
 | What if a roll misses? | **Compare → Roll tree** shows the chance and running cost of each path. **[Simulate budget](docs/crafting.md#simulate-a-budget)** runs 10,000 trials. **Recover from misses** explores retries on the same item. |
 | Is the risk worth it? | **[Risk calculator](docs/overlay.md#risk-calculator)** in Decide shows the break-even chance for permanent crafts. **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
 | Can I make this from a cheaper base? | **[Recreate](docs/crafting.md#recreate-an-item)** compares buying the item with crafting it from other starting items. |
-| Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks offers for price gaps, affordable swaps and craft margins. **[PoB2](docs/overlay.md#shop-with-your-build)** ranks gains per divine. |
+| Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks price gaps, upgrades and craft margins. **[PoB2](docs/overlay.md#shop-with-your-build)** tests pairs together and ranks single offers by gain or gain per divine. |
 | Where did I leave off? | **[Projects](docs/overlay.md#projects)** keeps confirmed craft steps, reusable presets and sales on this device. |
 
 Try a sample helmet offline with `just workspace`. To inspect the calculation

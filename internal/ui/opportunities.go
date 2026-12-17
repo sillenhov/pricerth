@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -20,6 +21,7 @@ type marketPick struct {
 	margin float64
 }
 type opportunities struct {
+	absolute        bool
 	pob             bool
 	metric          string
 	flips           *flipScan
@@ -29,6 +31,9 @@ type opportunities struct {
 	report          *scanReport
 }
 type scanReport struct {
+	held                  map[string]bool
+	budget, minimum       float64
+	verified              map[int]character.Performance
 	source                *price.Result
 	entries               []candidate
 	picks                 []marketPick
@@ -56,6 +61,7 @@ func gearFor(c candidate, class string) character.Option {
 	return character.Option{Gear: character.ReadGear(c.name, lines, props), Slots: character.Slots(class), Cost: c.cost}
 }
 func (s *scanReport) scan(ctx context.Context, summarize summarizeItem, budget, minimum float64) error {
+	s.budget, s.minimum = budget, minimum
 	var options []character.Option
 	res := s.source
 	if res == nil || res.Item == nil {
@@ -71,6 +77,7 @@ func (s *scanReport) scan(ctx context.Context, summarize summarizeItem, budget, 
 		}
 		option := gearFor(c, res.Item.Class)
 		option.Key = i
+		option.Slots = slices.DeleteFunc(option.Slots, func(slot string) bool { return s.held[slot] })
 		if len(option.Slots) > 0 {
 			options = append(options, option)
 		}
@@ -120,7 +127,8 @@ func (vm *viewModel) scanOffers() {
 		return
 	}
 	d.pob = false
-	report := &scanReport{source: vm.candidateSource(), entries: entries, profile: vm.characterView().profile.Clone()}
+	h := vm.characterView()
+	report := &scanReport{source: vm.candidateSource(), entries: entries, profile: h.profile.Clone(), held: maps.Clone(h.held)}
 	summarize := vm.summarize
 	vm.runJob("Checking prices and gear combinations…", func(ctx context.Context) (func(), error) {
 		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -155,12 +163,41 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 	}
 	if d.gear {
 		right = append(right, hint("Compare one or two replacements. Each target has equal weight up to its goal. Keep every goal already met. Trade defences are shown at the comparison quality."))
+		h := vm.characterView()
+		if len(h.profile.Items) > 0 {
+			right = append(right, heading("Keep equipped"), hint("Select slots to exclude from gear upgrades, then analyze offers."))
+			for group := range slices.Chunk(slices.Sorted(maps.Keys(h.profile.Items)), 3) {
+				var opts []formButton
+				for _, slot := range group {
+					label := slot
+					if h.held[slot] {
+						label = "Keep " + slot
+					}
+					opts = append(opts, formButton{label, func() {
+						vm.cancelJob()
+						if h.held == nil {
+							h.held = map[string]bool{}
+						}
+						h.held[slot] = !h.held[slot]
+						d.report = nil
+						vm.redraw()
+					}, h.held[slot]})
+				}
+				right = append(right, buttons(opts...))
+			}
+		}
 	} else {
 		right = append(right, hint("Compare each offer with three or more other close sellers of the same base. A gap to asking prices does not establish a resale price."))
 	}
 	report := d.report
 	if report == nil || report.source != vm.candidateSource() {
 		return left, append(right, hint("Analyze offers to see comparisons."))
+	}
+	if budget, e := readAmount(d.budget); e != nil || budget != report.budget {
+		return left, append(right, warning("Your budget changed. Analyze these offers again."))
+	}
+	if minimum, e := readAmount(d.minimum); !d.gear && (e != nil || minimum != report.minimum) {
+		return left, append(right, warning("Your minimum gap changed. Analyze these offers again."))
 	}
 	right = append(right, heading("Last analysis · "+plural(len(report.entries), "offer", "offers")))
 	if report.excess > 0 {
@@ -174,17 +211,23 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 			return left, append(right, hint("No supported swap improves your goals within budget."))
 		}
 		before := report.profile.Totals()
-		for _, u := range report.upgrades[:min(len(report.upgrades), 8)] {
-			right = append(right, fact("Purchase cost", vm.targetCost(u.Cost)))
-			for _, swap := range u.Swaps {
-				c := report.entries[swap.Key]
-				right = append(right, heading(swap.Slot+" · "+c.name))
-			}
-			for _, key := range character.Stats {
-				if goal := report.profile.Goals[key]; goal > 0 && u.Totals[key] != before[key] {
-					right = append(right, fact(key, fmt.Sprintf("%g → %g / %g", before[key], u.Totals[key], goal)))
+		h := vm.characterView()
+		canVerify := h.imported != "" && character.EngineAvailable()
+		if canVerify {
+			right = append(right, hint("PoB2 equips the selected items together on the imported build."))
+			if len(report.verified) > 0 {
+				var examples []shopResult
+				for _, n := range slices.Sorted(maps.Keys(report.verified)) {
+					examples = append(examples, shopResult{perf: report.verified[n]})
 				}
+				right = append(right, vm.limitRows(examples)...)
 			}
+			if len(h.limits.minimum) > 0 {
+				right = append(right, hint("Build limits apply to the PoB2 check. The initial shortlist uses equipment targets."))
+			}
+		}
+		for n, u := range report.upgrades[:min(len(report.upgrades), 8)] {
+			right = append(right, vm.upgradeRows(report, n, u, before, canVerify)...)
 		}
 		return left, right
 	}

@@ -32,13 +32,18 @@ type Change struct {
 type Performance struct {
 	Changes []Change
 	Partial bool
+	// Shared includes unchanged metrics needed to verify minimums.
+	Shared map[string]Change
 }
 
 func compareTotals(before, after Values) Performance {
-	var p Performance
+	p := Performance{Shared: map[string]Change{}}
 	for k, label := range Metrics {
 		a, ok := before[k]
 		b, ok2 := after[k]
+		if ok && ok2 {
+			p.Shared[label] = Change{label, a, b}
+		}
 		if ok && ok2 && math.Abs(a-b) > .00001 {
 			p.Changes = append(p.Changes, Change{label, a, b})
 		}
@@ -101,8 +106,21 @@ func EngineAvailable() bool {
 }
 
 func CalculateSwap(ctx context.Context, input, slot, raw string) (Performance, error) {
-	if !ValidSlot(slot) || strings.TrimSpace(raw) == "" || len(raw) > 128*1024 {
-		return Performance{}, fmt.Errorf("Check an identified item with complete item text.")
+	return CalculateLoadout(ctx, input, []Replacement{{Slot: slot, Raw: raw}})
+}
+
+type Replacement struct{ Slot, Raw string }
+
+// CalculateLoadout evaluates both items in the same character state, so
+// caps and interactions come from the engine even on a two-item change.
+func CalculateLoadout(ctx context.Context, input string, items []Replacement) (Performance, error) {
+	if len(items) < 1 || len(items) > 2 || len(items) == 2 && items[0].Slot == items[1].Slot {
+		return Performance{}, fmt.Errorf("Choose one or two different equipment slots.")
+	}
+	for _, item := range items {
+		if !ValidSlot(item.Slot) || strings.TrimSpace(item.Raw) == "" || len(item.Raw) > 128*1024 {
+			return Performance{}, fmt.Errorf("Check identified items with complete item text.")
+		}
 	}
 	data, err := decodeBuild(input)
 	if err != nil {
@@ -119,13 +137,19 @@ func CalculateSwap(ctx context.Context, input, slot, raw string) (Performance, e
 	cmd := exec.CommandContext(ctx, "luajit", "-e", swapProgram)
 	cmd.Dir = engineDir()
 	data = []byte(strings.ReplaceAll(string(data), "\r\n", "\n"))
-	cmd.Stdin = strings.NewReader(fmt.Sprintf("%s\n%d\n%s%s", slot, len(data), data, raw))
+	var request strings.Builder
+	fmt.Fprintf(&request, "%d\n%s%d\n", len(data), data, len(items))
+	for _, item := range items {
+		raw := strings.ReplaceAll(item.Raw, "\r\n", "\n")
+		fmt.Fprintf(&request, "%s\n%d\n%s", item.Slot, len(raw), raw)
+	}
+	cmd.Stdin = strings.NewReader(request.String())
 	out, err := cmd.Output()
 	if ctx.Err() != nil {
 		return Performance{}, ctx.Err()
 	}
 	if err != nil {
-		return Performance{}, fmt.Errorf("PoB2 could not equip this item by itself. Check the build version, item text and slot, or compare exports.")
+		return Performance{}, fmt.Errorf("PoB2 could not equip this setup without changing other slots. Check your build, items and slot choices.")
 	}
 	return readSwap(string(out))
 }

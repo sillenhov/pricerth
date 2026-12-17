@@ -221,8 +221,35 @@ func (vm *viewModel) shoppingRows() []formRow {
 		}
 		rows = append(rows, buttons(opts...))
 	}
+	rows = append(rows, vm.limitRows(s.results)...)
+	rows = append(rows, buttons(formButton{"Gain per divine", func() { d.absolute = false; vm.redraw() }, !d.absolute}, formButton{"Largest increase", func() { d.absolute = true; vm.redraw() }, d.absolute}))
 	ranks := s.rank(d.metric)
-	rows = append(rows, heading("Ranked by "+strings.ToLower(d.metric)+" gained per divine"))
+	label := "Ranked by " + strings.ToLower(d.metric) + " gained per divine"
+	if d.absolute {
+		slices.SortStableFunc(ranks, func(a, b shopRank) int {
+			return cmp.Compare(b.change.After-b.change.Before, a.change.After-a.change.Before)
+		})
+		label = "Ranked by total " + strings.ToLower(d.metric) + " gained"
+	}
+	var hidden []string
+	ranks = slices.DeleteFunc(ranks, func(k shopRank) bool {
+		x := s.results[k.index]
+		if issues := h.limits.problems(x.perf); len(issues) > 0 {
+			hidden = append(hidden, x.name+" · "+strings.Join(issues, " · "))
+			return true
+		}
+		return false
+	})
+	if len(hidden) > 0 {
+		rows = append(rows, warning(plural(len(hidden), "offer", "offers")+" outside your limits"))
+		for _, why := range hidden {
+			rows = append(rows, hint(why))
+		}
+	}
+	if len(ranks) == 0 {
+		return append(rows, hint("No improvements meet these limits."))
+	}
+	rows = append(rows, heading(label))
 	for n, k := range ranks {
 		x := &s.results[k.index]
 		label := fmt.Sprintf("%d. %s", n+1, x.name)

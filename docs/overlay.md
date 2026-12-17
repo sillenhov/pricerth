@@ -318,13 +318,28 @@ Import a build, then use **Rank offers by gain per divine** or
 existing search results. **Calculate swaps in PoB2** tests up to six
 affordable items, cheapest first. Each calculation starts from the same
 imported character. Changing the metric reorders those results without
-running PoB2 again. The ranking divides the absolute improvement by the
-price in divine. Check the losses shown below each candidate.
+running PoB2 again. Choose **Gain per divine** for efficiency or **Largest
+increase** for the most improvement within budget.
+
+Choose **Protect build stats** after a calculation. Select a metric such
+as fire resistance or maximum physical hit. Keep the pre-swap number or
+enter a minimum and press **Set minimum**. Repeat to set several limits.
+The ranking explains which offers fell below your limits or lacked the
+necessary totals. Limits apply in this window until you forget or replace
+the import. They measure complete PoB2 totals. The separate equipment
+targets in Character measure contributions from gear alone.
 
 The shortlist excludes partial calculations, unpriced offers and listings
 that cannot be reconstructed. Reconstructed offers use actual quality and
-modifier lines. For special modifiers, use an advanced item copy. The
-calculation checks one slot at a time. Review requirements and skill
+modifier lines. For special modifiers, use an advanced item copy.
+
+To check an upgrade involving two slots, set equipment targets in
+**Character**, open **Opportunities → Gear upgrades**, select the slots
+you want to keep and choose **Analyze these offers**. Select **Test this
+setup in PoB2** below a suggested pair. Both items are equipped on a copy
+of the same imported build before PoB2 recalculates it. A change to a
+third slot or an unreadable modifier stops the comparison. Check the
+combined result against your limits. Review requirements and skill
 settings before buying. Forgetting the build clears the results.
 
 **Compare exports** works without the engine. Export after changing
