@@ -227,3 +227,26 @@ selected modifiers and route. The workspace holds the window open.
   copies. Percentile reserves allow for the most expensive branch.
 - **Display** saves window size, text size and opacity in the local
   project directory. The compact view keeps its own sizing.
+
+## Character
+
+Open **F3 → Character** and equip an identified item, paste another item,
+or import a local Path of Building 2 XML file or export code. Pick the ring
+slot before comparing rings. Import replaces equipped items and retains
+your targets. **Save profile** stores the equipment names, supported
+bonuses, original summary stats and goals locally for this league. The raw
+build, clipboard, links and notes are discarded.
+
+Choose a stat and enter the total contribution you want from gear.
+Comparisons show the sum of supported direct bonuses and displayed
+defences before and after the swap. They exclude passive skills, buffs,
+conditions, conversions and caps. The separate PoB2 totals are the original
+snapshot. **Emphasize missing stats in Filters** raises matching draft
+weights. Review them in the popup before running a search.
+
+The importer follows PoB2's [equipment set selection](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ItemsTab.lua),
+[build XML](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/Build.lua)
+and [compressed export format](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ImportTab.lua).
+It reads only the active equipment and weapon set. Unsupported lines,
+variants, jewels and charms do not contribute. The local input and expanded
+XML are each limited to 8 MiB.

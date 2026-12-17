@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	hero                                         characterView
 	library                                      candidateLibrary
 	reverse                                      reverseView
 	sim                                          sandboxView
@@ -75,7 +76,7 @@ func (vm *viewModel) deskPages() []string {
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Display")
+	return append(pages, "Character", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -154,6 +155,8 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Character":
+		left, right = vm.characterRows()
 	case "Recreate":
 		left, right = vm.reverseRows()
 	case "Sandbox":
