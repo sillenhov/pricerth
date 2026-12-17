@@ -62,3 +62,17 @@ workspace:
 [linux]
 pob2:
     sh scripts/pob2.sh
+
+# Prepare the standalone executable for an immutable GitHub release.
+[unix]
+windows-asset: windows-check
+    @git rev-parse --verify HEAD >/dev/null && test -z "$(git status --porcelain)" || { echo "Use a clean checkout for release builds." >&2; exit 1; }
+    PRICERTH_WINDOWS_UPDATER_FIXTURE="$PWD/dist/windows-amd64/pricerth.exe" go test -count=1 -run '^TestRedirectAndBuild$' ./internal/release
+    cp dist/windows-amd64/pricerth.exe dist/pricerth-windows-amd64.exe
+
+# Prepare the standalone executable for an immutable GitHub release.
+[windows]
+windows-asset: windows-check
+    $state = git status --porcelain; if ($LASTEXITCODE -ne 0 -or $state) { throw 'Use a clean checkout for release builds.' }
+    $env:PRICERTH_WINDOWS_UPDATER_FIXTURE=(Resolve-Path dist/windows-amd64/pricerth.exe).Path; go test -count=1 -run '^TestRedirectAndBuild$' ./internal/release
+    Copy-Item dist/windows-amd64/pricerth.exe dist/pricerth-windows-amd64.exe
