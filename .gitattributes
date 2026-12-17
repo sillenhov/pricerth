@@ -1,0 +1,5 @@
+# Embedded engine checksums and golden test cases require identical bytes on Windows.
+* text=auto eol=lf
+*.cmd text eol=crlf
+internal/trade/testdata/hdr_*.txt -text
+internal/ui/fonts/OFL-*.txt -text

@@ -8,6 +8,7 @@ on:
       - "go.*"
       - "internal/**"
       - "scripts/*.cmd"
+      - ".gitattributes"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
 
@@ -55,4 +56,17 @@ jobs:
           & $installed startup on
           .\Uninstall.cmd
           if ((Test-Path $installed) -or (Test-Path $entry) -or (Test-Path $startup)) { throw 'Uninstall incomplete' }
-      - run: go test -timeout 20m ./...
+      - name: Test Windows packages
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          go test -timeout 20m ./... | ForEach-Object {
+            $line = [string]$_
+            if ($line -match '^\s*(--- FAIL:|panic:|fatal error:|\S+\.go:\d+:)') {
+              $message = $line.Substring(0, [Math]::Min(400, $line.Length)) -replace '[%\r\n]', ' '
+              Write-Output "::error title=Windows tests::$message"
+            } else {
+              Write-Output $line
+            }
+          }
+          exit $LASTEXITCODE
