@@ -454,6 +454,32 @@ costs and sales. It omits item snapshots, raw clipboard data and listing
 IDs. Preset exports use the same directory. Check your own names and
 notes before sharing files. Pricerth makes no uploads from this page.
 
+## Inventory and wealth
+
+Choose **Home → Inventory & wealth** or **F3 → Items → Inventory & wealth**.
+Checking or pinning an item alone never adds it to your holdings. A saved
+item can be added from its details. Choose **Add or update checked item**
+to review its price and quantity. Enter the total you own for that exact
+roll or currency. **Add currency or material** takes the exact name from
+your shopping list. Cost and value are per unit in divine. Blank cost
+means unknown, zero means free. A blank value leaves the row unpriced.
+
+**Use local prices** applies newer standard item checks from the last day
+at medium or high confidence and matching watched material prices from
+the last hour. It sends no requests. **Save value snapshot** records
+the current subtotal for this league and counts unpriced holdings. Keep
+up to 720 snapshots across leagues. Clear them per league in Inventory.
+Changes in quantities affect portfolio totals.
+
+Select a holding to change stock, remove it or **Record sale**. Enter the
+quantity sold and the full amount received. Confirming reduces stock and
+records the sale together. Do this once, either here or through Projects.
+Only Inventory changes quantities. Deleting a sale from Projects does
+not add the items back. Gains exclude unknown costs and realized profit
+uses only confirmed sales. Manual valuations do not train personal asking
+prices. Holdings, snapshots and sales are explicit records in the local
+project library, separate from automatic price history.
+
 ## Resume a draft
 
 Open **Items** in the tray's project window or in an expanded workspace.

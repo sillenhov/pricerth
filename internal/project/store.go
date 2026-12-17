@@ -157,6 +157,9 @@ func (s Store) DeleteRevision(id string, expected uint64) error {
 }
 
 func (s CraftSession) validate() error {
+	if err := s.validateAdvice(); err != nil {
+		return err
+	}
 	if s.Status != Active && s.Status != Paused && s.Status != Finished {
 		return errors.New("invalid craft session status")
 	}

@@ -42,6 +42,17 @@ type observation struct {
 func historyKey(res *Result) string {
 	item := *res.Item
 	item.Raw, item.Note, item.StackSize, item.MaxStackSize = "", nil, 0, 0
+	item.Dropped = nil
+	item.Mods = slices.Clone(item.Mods)
+	for i := range item.Mods {
+		item.Mods[i].Raw = ""
+	}
+	return cacheKey("history-v1", res.League, item)
+}
+
+func legacyHistoryKey(res *Result) string {
+	item := *res.Item
+	item.Raw, item.Note, item.StackSize, item.MaxStackSize = "", nil, 0, 0
 	return cacheKey("history-v1", res.League, item)
 }
 
@@ -131,6 +142,7 @@ func recordSnapshots(res *Result, dir string, now time.Time, days int, s marketS
 		return nil
 	}
 	key := res.seriesKey(historyKey(res))
+	legacy := res.seriesKey(legacyHistoryKey(res))
 	cutoff := now.Add(-time.Duration(historyDays(days)) * 24 * time.Hour).Unix()
 	return historyDB(dir, true, func(b *bolt.Bucket) error {
 		h := PriceHistory{}
@@ -139,7 +151,7 @@ func recordSnapshots(res *Result, dir string, now time.Time, days int, s marketS
 			if o.Key == ask.Key && o.Time >= ask.Time {
 				ask.Sellers = 0
 			}
-			if !valid || o.Key != key || o.Time > now.Unix() {
+			if !valid || (o.Key != key && o.Key != legacy) || o.Time > now.Unix() {
 				return
 			}
 			if o.Time > now.Add(-historyInterval).Unix() {
@@ -201,6 +213,7 @@ func (res *Result) Trends(dir string, now time.Time, days int) (Trends, error) {
 	}
 	trend.Filtered = len(res.filterChoices) > 0
 	item := res.seriesKey(historyKey(res))
+	legacy := res.seriesKey(legacyHistoryKey(res))
 	query := res.searchHistory
 	group := peerKey(res)
 	seen := map[string]bool{}
@@ -217,13 +230,13 @@ func (res *Result) Trends(dir string, now time.Time, days int) (Trends, error) {
 				return
 			}
 			point := TrendPoint{At: time.Unix(o.Time, 0), Divine: o.Divine, Confidence: o.Confidence, Support: o.Support, query: o.Search}
-			if o.Key != item && group != "" && o.Peer == group && !seen[o.Key] {
+			if o.Key != item && o.Key != legacy && group != "" && o.Peer == group && !seen[o.Key] {
 				seen[o.Key] = true
 				if o.Confidence == ConfidenceHigh || o.Confidence == ConfidenceMedium {
 					trend.Peers = append(trend.Peers, point)
 				}
 			}
-			if o.Key == item {
+			if o.Key == item || o.Key == legacy {
 				trend.Estimates = append(trend.Estimates, point)
 				if query == "" {
 					query = o.Search

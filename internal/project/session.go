@@ -22,7 +22,10 @@ const (
 type Store struct{ Dir string }
 
 type CraftSession struct {
-	Manual                         bool `json:",omitempty"`
+	RecoverySteps                  int     `json:",omitempty"`
+	SellAt                         float64 `json:",omitempty"`
+	Recipe                         *Recipe `json:",omitempty"`
+	Manual                         bool    `json:",omitempty"`
 	ID, Name, League, Status, Next string
 	Start, Current                 *parser.Item
 	Goals                          craft.GoalSet
@@ -140,6 +143,7 @@ func (s *CraftSession) Confirm(item *parser.Item, action string, cost float64, k
 	s.Start = snapshot(s.Start)
 	s.History = append(s.History, Entry{Action: action, Change: change, Cost: cost, Known: known, Before: snapshot(old), At: time.Now().UTC()})
 	s.Current = snapshot(item)
+	s.Recipe = nil
 	s.Next, s.NextCost, s.NextKnown = "", 0, false
 	return nil
 }

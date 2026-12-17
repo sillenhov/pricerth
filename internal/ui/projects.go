@@ -187,6 +187,7 @@ func (vm *viewModel) projectList() ([]formRow, []formRow) {
 	}
 	if s.Next != "" {
 		right = append(right, hint("Saved next step · "+s.Next))
+		right = append(right, recipeRows(s)...)
 	}
 	action := func(status string) func() {
 		return func() {

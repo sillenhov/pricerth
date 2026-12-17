@@ -44,7 +44,7 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 	} else {
 		left = append(left, warning(err.Error()))
 	}
-	left = append(left, buttons(button("Browse items", func() { vm.changePage("Items") }), button("Manage watches", func() { vm.changePage("Watch") })))
+	left = append(left, buttons(button("Browse items", func() { vm.changePage("Items") }), button("Manage watches", func() { vm.changePage("Watch") }), button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })))
 	if vm.windows != nil {
 		if rows := vm.windows(); len(rows) > 0 {
 			left = append([]formRow{heading("Open windows")}, append(rows, left...)...)
@@ -75,6 +75,7 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 		right = append(right, spendingRows(s)...)
 		if s.Next != "" {
 			right = append(right, heading("Last planned step"), callout(s.Next))
+			right = append(right, recipeRows(s)...)
 		}
 		if vm.desk.items.open != nil {
 			key := project.WorkKey(s.League, s.Current)

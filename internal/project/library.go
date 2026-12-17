@@ -23,6 +23,8 @@ import (
 )
 
 type Library struct {
+	Owned    []Holding     `json:",omitempty"`
+	Wealth   []WealthPoint `json:",omitempty"`
 	Revision uint64
 	Presets  []Preset
 	Sales    []Sale
@@ -181,6 +183,9 @@ func familyID(id string) bool {
 }
 
 func (l Library) validate() error {
+	if err := l.checkInventory(); err != nil {
+		return err
+	}
 	for _, p := range l.Presets {
 		if err := p.validate(); err != nil {
 			return err

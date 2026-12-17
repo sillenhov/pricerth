@@ -120,6 +120,7 @@ workspace pages depend on the item.
 | Is the risk worth it? | **[Risk calculator](docs/overlay.md#risk-calculator)** in Decide shows the break-even chance for permanent crafts. **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
 | Can I make this from a cheaper base? | **[Recreate](docs/crafting.md#recreate-an-item)** compares buying the item with crafting it from other starting items. |
 | Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks price gaps, upgrades and craft margins. **[PoB2](docs/overlay.md#shop-with-your-build)** tests sets of up to four items. Rank purchases by total gain, gain per divine or slot. |
+| What do I own? | **[Items → Inventory & wealth](docs/overlay.md#inventory-and-wealth)** tracks gear, currency, material shortages, portfolio snapshots and realized profit. |
 | Where did I leave off? | **[Projects](docs/overlay.md#projects)** keeps confirmed craft steps, reusable presets and sales on this device. |
 
 Try a sample helmet offline with `just workspace`. To inspect the calculation

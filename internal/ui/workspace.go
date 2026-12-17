@@ -19,6 +19,7 @@ type deskPrefs struct {
 	Pages         [3]string
 }
 type workspace struct {
+	inventory                                    inventoryView
 	hideHistory                                  bool
 	settings                                     settingsView
 	trend                                        trendView
@@ -203,7 +204,11 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 	case "Trends":
 		left, right = vm.trendRows()
 	case "Items":
-		left, right = vm.itemsRows()
+		if d.inventory.open {
+			left, right = vm.inventoryRows()
+		} else {
+			left, right = vm.itemsRows()
+		}
 	case "Progress":
 		left, right = vm.progressRows()
 	case "Watch":

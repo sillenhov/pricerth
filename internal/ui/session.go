@@ -138,7 +138,7 @@ func (vm *viewModel) sessionPlanner() TargetBackend {
 	if p := vm.plannerForItem(); p != nil {
 		if s := vm.sessions.current; s != nil && !s.Manual && reflect.DeepEqual(vm.target.goalsCopy(), vm.sessions.attached) {
 			spent, _ := s.Spent()
-			return &copilotBackend{TargetPlanner: p, goals: vm.target.goalsCopy(), revision: s.Revision, project: s.ID, budget: max(0, s.Budget-spent)}
+			return &copilotBackend{TargetPlanner: p, steps: s.Horizon(), goals: vm.target.goalsCopy(), revision: s.Revision, project: s.ID, budget: max(0, s.Budget-spent)}
 		}
 		if ruleCount(vm.target.rules) > 0 {
 			return rulesBackend{p, vm.target.goalsCopy()}
@@ -194,6 +194,7 @@ func (vm *viewModel) savePlan() {
 		}
 	}
 	s.Budget = budget
+	s.Recipe = nil
 	s.Next, s.NextKnown, s.NextCost = "", false, 0
 	notice := "Saved. Check the item again after crafting."
 	if rs := vm.target.routes(); len(rs) > 0 && len(rs[0].Steps) > 0 {
@@ -212,6 +213,9 @@ func (vm *viewModel) savePlan() {
 			s.Next, _, _ = strings.Cut(r.Steps[0], "\n")
 			if len(r.StepCosts) > 0 && r.Known {
 				s.NextCost, s.NextKnown = r.StepCosts[0], true
+				if r.Safe() && !vm.target.result.Partial {
+					s.Recipe = (nextAction{name: s.Next, route: &r, reserve: r.MaxCost, chance: r.Chance}).preview()
+				}
 			}
 		}
 	}
@@ -220,6 +224,7 @@ func (vm *viewModel) savePlan() {
 			// A just-edited budget or goal can invalidate the displayed route.
 			// Let the copilot price the exact saved setup before proposing a step.
 			s.Next, s.NextKnown, s.NextCost = "", false, 0
+			s.Recipe = nil
 			notice = "Project saved. Confirm each roll on the next check."
 		}
 	}

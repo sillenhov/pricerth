@@ -402,11 +402,15 @@ Use **Different item** if another copy was matched. A check by itself
 never records a transaction.
 
 The copilot compares complete priced ordinary routes against a fresh
-12-action recovery search. It selects the better completion chance on
+recovery search of up to 48 actions. Choose 6, 12, 24 or 48 under
+**Progress** and **Update copilot** to set the limit for this project. It selects the better completion chance on
 this item under the remaining budget. The maximum reserve is for the
 selected route, including the next step. The preview shows up to two
 possible continuations with their conditions and costs. Use just the first
-step, then check the item again. Only that proposal is saved automatically. Lost locks, missing costs on a limited budget and
+step, then check the item again. Home, Projects and **Progress → Saved branches** retain the priced
+recipe for a fixed route or examples of follow-ups for an adaptive one.
+A recheck that changes the item requires confirmation before proposing
+a new step. Previously saved branches then expire. Lost locks, missing costs on a limited budget and
 outdated project data stop the recommendation. A removed stat stays
 excluded on future checks. Reported interactions and permanent bench
 starts remain separate.
@@ -415,3 +419,23 @@ Choose **Other routes** to inspect the full planner or follow a branch.
 **Save next step** in that view selects manual tracking. Choose **Resume
 copilot** to turn automatic recommendations back on. **History** retains
 confirmed actions, changes and costs across checks.
+
+**Progress** also lets you set a low asking price at which to consider
+selling. The copilot flags it when the conservative price guide has at
+least three independent sellers. A changed next action after a roll
+indicates a strategy change. Recheck before spending. A quoted price is
+never recorded as a sale automatically.
+
+**Explain value change** compares local standard checks for the starting
+and resulting rolls. The starting estimate must be within an hour before
+tracking began. The resulting check must be within an hour before the
+latest confirmation or later. When both endpoints have a matching query
+with at least three sellers and adequate confidence, the change in median
+asks gives an estimate of market movement. The remainder can include
+model and seller differences. This calculation needs retained history.
+Unpriced steps leave the change after costs unknown.
+
+The shopping list subtracts exact material names in [your inventory](overlay.md#inventory-and-wealth).
+**Watch missing materials** watches that shortfall until you replace the
+rule. Route costs still include the value of your own materials. Confirming
+a craft does not silently consume stock.

@@ -12,6 +12,7 @@ import (
 // A copilot solve lives on the existing cancellable target worker. It owns
 // its inputs until the UI accepts the matching generation and revision.
 type copilotBackend struct {
+	steps int
 	*craft.TargetPlanner
 	goals    craft.GoalSet
 	revision uint64
@@ -20,6 +21,7 @@ type copilotBackend struct {
 	advice   nextAction
 }
 type nextAction struct {
+	limited                bool
 	route                  *craft.TargetRoute
 	name, why, detail      string
 	follow                 []craft.RetryFollow
@@ -32,11 +34,15 @@ func (b *copilotBackend) SolveWith(ctx context.Context, _ []craft.Goal, _, _ []s
 	if err != nil || result.Complete {
 		return result, err
 	}
-	plan, err := b.Explore(ctx, b.goals, b.budget, 12)
+	if b.steps == 0 {
+		b.steps = 48
+	}
+	plan, err := b.Explore(ctx, b.goals, b.budget, b.steps)
 	if ctx.Err() != nil {
 		return result, ctx.Err()
 	}
 	b.advice = pickAction(result, plan.Ordinary, b.budget)
+	b.advice.limited = plan.Limited || plan.Rounded || result.Partial
 	if err != nil && b.advice.name == "" {
 		b.advice.why = err.Error()
 	}
@@ -72,7 +78,7 @@ func pickAction(res craft.TargetResult, retry *craft.RetryOption, budget float64
 	}
 	if retry != nil && retry.Cost > 0 && retry.Reserve >= retry.Cost && (budget == 0 || retry.Reserve <= budget+1e-10) && retry.Chance > a.chance+1e-12*a.chance {
 		name, detail, _ := strings.Cut(retry.Action, "\n")
-		a = nextAction{name: name, price: retry.Cost, reserve: retry.Reserve, chance: retry.Chance, why: "The 12-action search found better odds by allowing recovery on this item.", detail: detail, follow: retry.Follow}
+		a = nextAction{name: name, price: retry.Cost, reserve: retry.Reserve, chance: retry.Chance, why: "The recovery route has better odds within your limit on this item.", detail: detail, follow: retry.Follow}
 		if retry.Stop > 1e-9 {
 			a.why += " " + targetChance(retry.Stop) + " of first rolls end this attempt without success."
 		}
@@ -95,14 +101,15 @@ func (vm *viewModel) finishPlan(id int, planner TargetBackend, result craft.Targ
 	if !result.Complete {
 		d.guide = &a
 	}
-	// Store only the proposed action. No history entry or cost is posted
+	// Save advice separately. No history entry or cost is posted
 	// before the player confirms what actually happened on the next check.
 	next := *s
+	next.Recipe = a.preview()
 	next.Next, next.NextCost, next.NextKnown = a.name, a.price, a.name != ""
 	if next.InitialEstimate == 0 && len(next.History) == 0 && a.route != nil {
 		next.InitialEstimate = a.route.Cost
 	}
-	if next.InitialEstimate != s.InitialEstimate || next.Next != s.Next || next.NextCost != s.NextCost || next.NextKnown != s.NextKnown {
+	if !reflect.DeepEqual(next.Recipe, s.Recipe) || next.InitialEstimate != s.InitialEstimate || next.Next != s.Next || next.NextCost != s.NextCost || next.NextKnown != s.NextKnown {
 		if err := d.store.Save(&next); err != nil {
 			d.problem = err.Error()
 			d.guide = nil
@@ -149,7 +156,11 @@ func (vm *viewModel) guideRows() []formRow {
 	if a.name == "" {
 		rows = append(rows, warning("Stop here · no safe next step"), hint(a.why))
 	} else {
-		rows = append(rows, heading(fmt.Sprintf("Step %d · use now", len(d.current.History)+1)), fact(a.name, vm.targetCost(a.price)))
+		rows = append(rows, vm.craftDecision(*d.current, *a)...)
+		if a.limited {
+			rows = append(rows, hint("Bounded search · some paths or budget amounts were skipped."))
+		}
+		rows = append(rows, heading(fmt.Sprintf("Step %d · if continuing", len(d.current.History)+1)), fact(a.name, vm.targetCost(a.price)))
 		if a.detail != "" {
 			rows = append(rows, hint(a.detail))
 		}

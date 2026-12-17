@@ -10,7 +10,13 @@ import (
 	"strings"
 )
 
-type progressView struct{ target string }
+type progressView struct {
+	valueOpen                        bool
+	target, shortfall, project, sell string
+	revision                         uint64
+	steps                            int
+	show                             bool
+}
 
 func spendingRows(s project.CraftSession) []formRow {
 	paid, known := s.Spent()
@@ -37,6 +43,19 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 	back := buttons(button("Review in Plan", func() { vm.changePage("Plan") }))
 	if s != nil {
 		left = append(left, spendingRows(*s)...)
+		if len(s.History) > 0 && !vm.sessions.review && !vm.sessions.stale && !vm.desk.items.preview && !vm.desk.noHistory {
+			left = append(left, buttons(formButton{"Explain value change", func() { vm.desk.bench.valueOpen = !vm.desk.bench.valueOpen; vm.redraw() }, vm.desk.bench.valueOpen}))
+			if vm.desk.bench.valueOpen {
+				left = append(left, vm.changeInValue(*s)...)
+			}
+		}
+		left = append(left, vm.copilotControls(*s)...)
+		if s.Recipe != nil && !vm.sessions.review && !vm.sessions.stale {
+			left = append(left, buttons(button("Saved branches", func() { vm.desk.bench.show = !vm.desk.bench.show; vm.redraw() })))
+			if vm.desk.bench.show {
+				left = append(left, recipeRows(*s)...)
+			}
+		}
 		if paid, known := s.Spent(); known && !vm.sessions.review && !vm.sessions.stale && len(s.History) > 0 && vm.res != nil && vm.res.Suggestions != nil && vm.res.Basis == price.BasisSimilar && vm.res.BoundKind == price.BoundNone && vm.res.Suggestions.Sellers >= 3 {
 			left = append(left, vm.stopRows(vm.res.Suggestions.Quick, paid)...)
 		}
@@ -121,9 +140,32 @@ func (vm *viewModel) materialPlan(r craft.TargetRoute) []formRow {
 		return append(rows, hint("This route has no complete material list."))
 	}
 	rows = append(rows, hint("Stock for any branch. You may have some left after the roll."))
+	lib, stockErr := vm.sessions.store.LoadLibrary()
+	var missing []craft.RouteMaterial
+	var owned bool
 	for _, m := range materials {
-		rows = append(rows, fact(m.Name, fmt.Sprintf("× %d", m.Quantity)))
+		q := lib.Stock(vm.leagueName(), m.Name)
+		if q > 0 {
+			owned = true
+		}
+		remaining := max(0, m.Quantity-q)
+		label := fmt.Sprintf("× %d", m.Quantity)
+		if q > 0 {
+			label = fmt.Sprintf("%d owned · need %d more", q, remaining)
+		}
+		rows = append(rows, fact(m.Name, label))
+		if remaining > 0 {
+			m.Quantity, m.Mean = remaining, float64(remaining)
+			missing = append(missing, m)
+		}
 	}
+	if stockErr != nil && vm.sessions.store.Dir != "" {
+		rows = append(rows, warning("Inventory unavailable. Showing full quantities."))
+	}
+	if owned {
+		rows = append(rows, hint("Route costs include the value of materials already owned. Stock stays unchanged until you update it."))
+	}
+	rows = append(rows, buttons(button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })))
 	if r.Known {
 		rows = append(rows, fact("Average used per try", sessionAmount(r.Cost)), fact("Most spent on one path", sessionAmount(r.MaxCost)))
 	}
@@ -134,6 +176,24 @@ func (vm *viewModel) materialPlan(r craft.TargetRoute) []formRow {
 	rule := project.WatchRule{League: vm.leagueName(), Basket: materials, Quantity: 1}
 	if s := vm.sessions.current; s != nil {
 		rule.ProjectID = s.ID
+	}
+	if owned && len(missing) == 0 {
+		rows = append(rows, callout("All materials are in stock."))
+	}
+	if owned && len(missing) > 0 {
+		rows = append(rows, field("Budget for missing stock in divine", &v.shortfall, "Current shortfall only"), buttons(button("Watch missing materials", func() {
+			n, err := readAmount(v.shortfall)
+			if err != nil || n <= 0 {
+				vm.desk.problem = "Enter a positive budget for missing materials."
+				vm.redraw()
+				return
+			}
+			w := rule
+			w.Basket = missing
+			w.Target = n
+			w.Name = "Missing stock · " + name
+			vm.addWatch(w, watch.Quote{})
+		})), hint("Watches the quantities missing now. Replace this watch after changing stock."))
 	}
 	rows = append(rows, hint("Watch these quantities hourly via poe.ninja. Changes to the plan need a new watch."),
 		field("Whole shopping list · maximum divine", &v.target, "Cost to stock every material"),

@@ -1,0 +1,182 @@
+package project
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"pricerth/internal/parser"
+)
+
+// A nil Item identifies fungible material stock. A checked equipment copy
+// is identified by its complete rolls. Saving a row sets the total held.
+type Holding struct {
+	League, Name string
+	Item         *parser.Item `json:",omitempty"`
+	Quantity     int
+	Unit, Paid   float64
+	PaidKnown    bool
+	Quoted       time.Time
+}
+type WealthPoint struct {
+	League  string
+	At      time.Time
+	Value   float64
+	Missing int
+}
+type Balance struct {
+	Value, Cost, KnownValue, Proceeds, Profit                float64
+	Entries, Unpriced, UnknownCost, Old, Sales, UnknownSales int
+}
+
+func (h Holding) Key() string {
+	if h.Item == nil {
+		return "stock/" + normalized(h.Name)
+	}
+	return WorkKey(h.League, h.Item)
+}
+
+func (l Library) Stock(league, name string) int {
+	for _, h := range l.Owned {
+		if h.Item == nil && h.League == league && normalized(h.Name) == normalized(name) {
+			return h.Quantity
+		}
+	}
+	return 0
+}
+
+func (l Library) Balance(league string, now time.Time) Balance {
+	var b Balance
+	for _, h := range l.Owned {
+		if h.League != league {
+			continue
+		}
+		b.Entries++
+		if h.Unit == 0 {
+			b.Unpriced++
+			continue
+		}
+		v := h.Unit * float64(h.Quantity)
+		b.Value += v
+		if now.Sub(h.Quoted) > 24*time.Hour {
+			b.Old++
+		}
+		if !h.PaidKnown {
+			b.UnknownCost++
+			continue
+		}
+		b.Cost += h.Paid * float64(h.Quantity)
+		b.KnownValue += v
+	}
+	for _, s := range l.Sales {
+		if s.League != league {
+			continue
+		}
+		b.Sales++
+		b.Proceeds += s.Received
+		if s.SpentKnown {
+			b.Profit += s.Received - s.Spent
+		} else {
+			b.UnknownSales++
+		}
+	}
+	return b
+}
+
+func (l Library) checkInventory() error {
+	if len(l.Owned) > 500 || len(l.Wealth) > 720 {
+		return errors.New("inventory limit reached")
+	}
+	seen := map[[2]string]bool{}
+	for _, h := range l.Owned {
+		k := [2]string{h.League, h.Key()}
+		n := float64(h.Quantity)
+		if seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
+			return errors.New("invalid or duplicate inventory entry")
+		}
+		seen[k] = true
+	}
+	for _, w := range l.Wealth {
+		if !libraryLabel(w.League) || w.League == "" || w.At.IsZero() || w.Missing < 0 || !money(w.Value) {
+			return errors.New("invalid portfolio snapshot")
+		}
+	}
+	return nil
+}
+
+// Mutations clone the affected slice so an unsuccessful save, including a
+// stale revision, leaves the displayed library untouched.
+func (l Library) SetHolding(h Holding) (Library, error) {
+	h.Name = strings.TrimSpace(h.Name)
+	h.Item = snapshot(h.Item)
+	if h.Item != nil {
+		h.Name = h.Item.DisplayName()
+	}
+	if h.Unit > 0 && h.Quoted.IsZero() {
+		h.Quoted = time.Now().UTC()
+	}
+	if h.Unit == 0 {
+		h.Quoted = time.Time{}
+	}
+	l.Owned = slices.Clone(l.Owned)
+	i := l.position(h.League, h.Key())
+	if i < 0 {
+		l.Owned = append(l.Owned, h)
+	} else {
+		l.Owned[i] = h
+	}
+	return l, l.checkInventory()
+}
+func (l Library) position(league, key string) int {
+	return slices.IndexFunc(l.Owned, func(h Holding) bool { return h.League == league && h.Key() == key })
+}
+func (l Library) RemoveHolding(league, key string) (Library, error) {
+	i := l.position(league, key)
+	if i < 0 {
+		return l, errors.New("reload the inventory first")
+	}
+	l.Owned = slices.Delete(slices.Clone(l.Owned), i, i+1)
+	return l, nil
+}
+
+// SellHolding changes stock and records one confirmed sale in the same
+// library revision. Prices here are totals for the quantity actually sold.
+func (l Library) SellHolding(league, key string, n int, total float64) (Library, error) {
+	i := l.position(league, key)
+	if i < 0 || n <= 0 || n > l.Owned[i].Quantity || !money(total) || total <= 0 {
+		return l, errors.New("check the quantity sold and total received")
+	}
+	h := l.Owned[i]
+	sale := Sale{Name: h.Name, League: h.League, Received: total, SpentKnown: h.PaidKnown, Spent: float64(n) * h.Paid, At: time.Now().UTC()}
+	if n > 1 {
+		sale.Name = fmt.Sprintf("%d × %s", n, h.Name)
+	}
+	// Manual inventory marks must never train personal price calibration.
+	if h.Item != nil && n == 1 {
+		sale.Base, sale.Rarity, sale.Class, sale.Corrupted = h.Item.BaseType, string(h.Item.Rarity), h.Item.Class, h.Item.Corrupted
+		if h.Item.Rarity == parser.RarityMagic {
+			sale.Base = h.Item.MagicBaseType()
+		}
+	}
+	l.Sales = append(slices.Clone(l.Sales), sale)
+	if n == h.Quantity {
+		return l.RemoveHolding(league, key)
+	}
+	l.Owned = slices.Clone(l.Owned)
+	l.Owned[i].Quantity -= n
+	return l, nil
+}
+
+func (l Library) SnapshotWealth(league string, at time.Time) (Library, error) {
+	b := l.Balance(league, at)
+	if b.Entries == 0 || b.Unpriced == b.Entries {
+		return l, errors.New("price at least one holding first")
+	}
+	l.Wealth = append(slices.Clone(l.Wealth), WealthPoint{League: league, At: at.UTC(), Value: b.Value, Missing: b.Unpriced})
+	if len(l.Wealth) > 720 {
+		l.Wealth = l.Wealth[len(l.Wealth)-720:]
+	}
+	return l, l.checkInventory()
+}
