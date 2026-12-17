@@ -225,6 +225,7 @@ func run(ctx context.Context, item *parser.Item, opts Options, deps Deps, update
 
 	outs := r.runSources(ctx, updates)
 	r.combine(res, outs)
+	res.checkCohort()
 	res.Suggestions = listingPrices(res)
 	if opts.RecordHistory && (len(opts.Filters) == 0 || opts.RecordSearches) && len(opts.ExcludeItems) == 0 && ctx.Err() == nil {
 		if err := recordSnapshots(res, deps.CacheDir, r.now(), opts.HistoryDays, r.snapshot); err != nil {

@@ -382,6 +382,7 @@ func (vm *viewModel) recordSale() {
 		}
 	}
 	lib := d.library
+	sale.CaptureEstimate(vm.res)
 	lib.Sales = append(slices.Clone(lib.Sales), sale)
 	vm.updateLibrary(lib, "Recorded a confirmed sale.")
 	if vm.desk.problem == "" {
@@ -397,7 +398,7 @@ func (vm *viewModel) salesRows() ([]formRow, []formRow) {
 			left = append(left, buttons(button("Use confirmed craft spend", func() { d.paid = decimal(paid); vm.redraw() })))
 		}
 	}
-	right := []formRow{heading("Confirmed sales · " + vm.leagueName())}
+	right := []formRow{heading("Confirmed sales · " + vm.leagueName()), buttons(button("Pricing diagnostics", func() { vm.openAudit("Category") }))}
 	var ratios []float64
 	for i := len(d.library.Sales) - 1; i >= 0; i-- {
 		sale := d.library.Sales[i]

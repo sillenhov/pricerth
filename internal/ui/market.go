@@ -13,6 +13,8 @@ import (
 )
 
 type marketView struct {
+	audit               auditView
+	cohort              price.Cohort
 	groups              []price.RollGroup
 	cheaper             []price.CheaperAsk
 	standouts           price.Standouts
@@ -32,9 +34,12 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	}
 	v := &vm.desk.market
 	if v.res != r {
-		*v = marketView{res: r, groups: r.RollGroups(), cheaper: r.CheaperAsks(), evidence: r.Evidence(), standouts: r.Standouts(), premiums: r.Premiums()}
+		*v = marketView{res: r, cohort: r.Cohort(), groups: r.RollGroups(), cheaper: r.CheaperAsks(), evidence: r.Evidence(), standouts: r.Standouts(), premiums: r.Premiums()}
 	}
 	e := v.evidence
+	if v.audit.page != "" {
+		return vm.auditRows()
+	}
 	left := []formRow{heading("What supports this estimate")}
 	if a, ok := vm.rawHeadline(); ok {
 		label := "Current estimate"
@@ -65,7 +70,8 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	if s := r.Suggestions; s != nil {
 		left = append(left, heading("Suggested asking prices"), fact("Quick listing", vm.estimateText(s.Quick)), fact("Market estimate", vm.estimateText(s.Fair)), fact("Patient listing", vm.estimateText(s.Patient)))
 	}
-	right := vm.groupRows(v.groups)
+	right := vm.cohortRows()
+	right = append(right, vm.groupRows(v.groups)...)
 	if e.Hybrid && e.CloseSellers < 3 && len(v.groups) == 0 && vm.reprice && vm.filters.original != nil && !vm.filters.pending {
 		var totals []price.FilterRow
 		for _, f := range vm.filters.rows {

@@ -113,7 +113,7 @@ workspace pages depend on the item.
 
 | What you want to decide | Where to start |
 |---|---|
-| Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. |
+| Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. Check the same-base range and **Pricing diagnostics** for past sale errors. |
 | Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, prices on the same base, search asks and confirmed sales. Select a bar to inspect a check or daily median, confidence and seller counts. |
 | Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks material costs and gear. Add price-drop alerts, require a discount to other sellers or track the median of a saved search. |
 | What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
@@ -513,7 +513,7 @@ pricerth tries to be a good API citizen:
   quarterstaves did on one day; other attack weapons are assumed alike, so a listing with 5 %
   less DPS counts as clearly worse. Unique weapons were not measured: their DPS counts as
   before, much less steeply.
-- Socketed rune effects are ignored, also ones a buyer might pay for (an extra arrow).
+- Displayed totals can include socket effects. A special effect like an extra arrow may carry an unpriced premium. In Evidence, select the exact augments to check their replacement cost separately.
 - A tablet's price is taken to be proportional to its uses left (a listing with half your
   uses counts at twice its ask), and its match % is scaled the same way (3 uses against your
   10 read 30 %); what a use is really worth was not measured.

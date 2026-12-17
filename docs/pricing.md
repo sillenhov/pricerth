@@ -517,3 +517,28 @@ middle half after five timed sales with asks within 10% of their original
 estimates. It uses the same class, base, rarity, corruption, league, price
 band and 30-day window as personal price calibration. Completed sales
 exclude unsold stock. Disappearing listings never supply a sale time.
+
+## Independent price range and diagnostics
+
+Open **Evidence** after a gear check. The second comparison uses the cheapest eligible
+offer per known seller on the same base with matching rarity and corruption. It requires
+both defining stats when available, retaining a third top-tier roll where identified.
+Hybrid defences and DPS take priority. Weapons with at least 65% of damage in one
+component check that component too. Tablets must match uses remaining.
+
+Close listings must retain at least 90% of each selected amount and 96% of total DPS.
+An offer over 10% stronger on any selected stat is considered for a separate upgrade
+comparison if its overall deficit is small. The middle half of close asks is shown from
+three sellers. An isolated cheapest offer below 60% of the next price is set aside when
+the following three cluster within a factor of 1.6. Wide spreads, isolation and major
+disagreements outside the matching prices reduce confidence and withhold automatic
+listing suggestions and the item trend point. The original estimate remains visible.
+The reference range describes asking prices. A thin sample cannot establish resale value.
+
+**Rune replacement costs** lets you select exact augments using enabled exchange quotes.
+Adding the same rune twice uses two sockets. This is a separate shopping total.
+**Pricing diagnostics** groups league sales by category, estimate bracket or the
+defining stats saved when recording a checked item. Positive bias means overpricing.
+The median absolute error uses the amount received as denominator. Sales with missing
+estimates are excluded. Results describe the sales you entered and can be biased toward
+items that sold quickly.
