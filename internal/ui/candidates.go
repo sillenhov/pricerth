@@ -216,7 +216,7 @@ func (vm *viewModel) candidateRows() []formRow {
 		rows = append(rows, buttons(button("Search with current filters", vm.findCandidates)))
 	}
 	rows = append(rows, field("Advanced item text or local file", &d.input, "Ctrl+Alt+C item text or path"), field("Asking price in divine", &d.ask, "0 if already owned"), buttons(button("Add candidate", vm.addCandidate)))
-	if vm.desk.page == "Opportunities" {
+	if vm.desk.page == "Opportunities" || vm.desk.page == "Build goals" {
 		if items := vm.openEquipment(); len(items) > 0 {
 			rows = append(rows, heading("From other open windows"), hint("Use the asking price above, or leave it blank for an item you own. These copies stay in this window."))
 			for _, c := range items {

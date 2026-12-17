@@ -90,10 +90,15 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 	if vm.plannerForItem() != nil {
 		left = append(left, buttons(formButton{"Buy only", func() { v.include = false; vm.redraw() }, !v.include}, formButton{"Buy + craft", func() { v.include = true; vm.redraw() }, v.include}))
 		if v.include {
-			left = append(left, hint("Owned starting item. Compare one priced addition without removals or permanent changes. Tier midpoints are examples. Check Keep rolls in Plan."))
+			left = append(left, hint("Compare verified additions and a legal sequence from the selected Plan on your owned item. Roll values are examples."))
 		}
 	}
-	left = append(left, primary("Find upgrades", vm.runAim))
+	check, ready := vm.aimChecklist()
+	if ready {
+		left = append(left, primary("Find upgrades", vm.runAim))
+	} else {
+		left = append(left, hint("Complete the setup on the right to compare."))
+	}
 	left = append(left, vm.aimGoalRows()...)
 	left = append(left, heading("Protected slots"))
 	var held []formButton
@@ -118,6 +123,7 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 	r := v.result
 	right := []formRow{heading("Which upgrade first?"), hint("Searches up to four slots at once. Add other bases or priced items on the left. An incomplete shortlist can miss better combinations.")}
 	if r == nil {
+		right = append(right, check...)
 		if v.build {
 			right = append(right, hint("Checks up to 18 shortlisted sets in local PoB2. Missing metrics, unparsed modifiers and breached minimums cannot pass. Use the movement multiplier as a ratio, or select Keep."))
 		}
@@ -126,7 +132,11 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 	if r.key != vm.aimKey() || r.source != vm.candidateSource() || len(r.rolls) > 0 && !vm.canSpend() {
 		return left, append(right, warning("Inputs changed. Find upgrades again."))
 	}
-	right = append(right, fact("Equipment sets considered", count(r.evaluated)))
+	right = append(right, fact("Keep current equipment", "0 div · no change"), fact("Equipment sets considered", count(r.evaluated)))
+	if r.budget > 0 {
+		right = append(right, fact("Budget", sessionAmount(r.budget)))
+	}
+	right = append(right, vm.aimPathRows(r.paths)...)
 	if v.include {
 		right = append(right, fact("Craft actions / shortlisted outcomes", fmt.Sprintf("%d / %d", r.actions, len(r.rolls))))
 	}
@@ -146,6 +156,14 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 		}
 		return left, right
 	}
+	if best := r.picks[0]; !best.Complete {
+		right = append(right, heading("Closest affordable option"))
+		for _, x := range best.Changes {
+			if x.After < x.Target {
+				right = append(right, fact(x.Metric+" still needed", fmt.Sprintf("%.5g", x.Target-x.After)))
+			}
+		}
+	}
 	picks := slices.Clone(r.picks)
 	if v.efficient {
 		slices.SortStableFunc(picks, func(a, b character.Loadout) int { return cmp.Compare(b.Efficiency(), a.Efficiency()) })
@@ -160,6 +178,9 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 			kind += " on the example roll"
 		}
 		right = append(right, heading(fmt.Sprintf("%d. %s", i+1, kind)), fact("Reserve", sessionAmount(x.Cost)))
+		if r.budget > 0 {
+			right = append(right, fact("Remaining after reserve", sessionAmount(max(0, r.budget-x.Cost))))
+		}
 		order := slices.Clone(x.Swaps)
 		slices.SortStableFunc(order, func(a, b character.Swap) int {
 			if r.entries[a.Key].crafted == r.entries[b.Key].crafted {
@@ -186,6 +207,19 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 				prefix = "First"
 			}
 			right = append(right, fact(prefix+" · "+s.Slot, sessionAmount(c.cost)), hint(c.name))
+			if vm.sessions.store.Dir != "" && !vm.desk.noHistory && !c.crafted && c.cost > 0 {
+				if rule := vm.reviewOffer(c); rule != nil {
+					right = append(right, buttons(button("Review watch · "+s.Slot, func() {
+						v := &vm.desk.watches
+						v.draft = rule
+						v.gear = true
+						v.ceiling = decimal(c.cost)
+						v.upgrade = false
+						v.belowOthers = 0
+						vm.goPanel("Watch")
+					})))
+				}
+			}
 			if o, ok := r.rolls[s.Key]; ok {
 				m := o.action.Outcomes[o.index].Added
 				details := []string{}
@@ -193,6 +227,24 @@ func (vm *viewModel) aimRows() ([]formRow, []formRow) {
 					details = append(details, c.item.Mods[j].Text)
 				}
 				right = append(right, hint(fmt.Sprintf("T%d example · %s", m.Tier, strings.Join(details, " / "))), fact("This tier outcome", targetOdds(o.probability)), buttons(button("Inspect outcome in Sandbox", func() { vm.aimPreview(o) })))
+				id := m.Side + "|" + m.Text
+				if mod := vm.target.mod(id); mod.ID != "" && vm.target.intent(id) == "" && vm.sessions.current == nil && !slices.Contains(vm.target.rules.Avoid, id) && slices.Contains(mod.Tiers, m.Tier) {
+					if v.transfer != s.Key+1 {
+						right = append(right, buttons(button("Review as craft goal", func() { v.transfer = s.Key + 1; vm.redraw() })))
+					} else {
+						right = append(right, hint("Add "+mod.Label()+" · "+tierName(m.Tier)+". Existing goals and exact locks stay in place."), buttons(button("Add goal to Plan", func() {
+							if vm.sessions.current != nil || r.key != vm.aimKey() || vm.target.intent(id) != "" || !vm.target.setTier(id, m.Tier) {
+								vm.desk.problem = "Review the available slots and current goals in Plan."
+								vm.redraw()
+								return
+							}
+							vm.target.startOver()
+							v.transfer = 0
+							vm.goPanel("Plan")
+							vm.solve()
+						}), button("Cancel", func() { v.transfer = 0; vm.redraw() })))
+					}
+				}
 			}
 		}
 		if x.Craft {

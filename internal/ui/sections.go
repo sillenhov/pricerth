@@ -93,6 +93,9 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		right = append(right, hint(line))
 	}
 	right = append(right, buttons(button("Review evidence", func() { vm.goPanel("Evidence") }), button("Price history", func() { vm.goPanel("Trends") })))
+	if vm.item != nil && len(vm.candidates()) > 0 {
+		left = append(left, buttons(button("Compare offers in Build goals", func() { vm.goPanel("Build goals") })))
+	}
 	if vm.filters.original != nil {
 		left = append(left, primary("Compare searches", func() { vm.goPanel("Filters") }))
 	}

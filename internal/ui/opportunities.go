@@ -164,7 +164,7 @@ func (vm *viewModel) opportunityRows() ([]formRow, []formRow) {
 	}
 	candidates := vm.candidates()
 	left := []formRow{heading("Check offers on demand"), hint("Use the existing pool, run one search or add your own items. No background searches or buying."), fact("Available offers", count(len(candidates))), field("Total budget in divine", &d.budget, "0 means no limit"), field("Minimum gap or craft margin in divine", &d.minimum, "0 for any positive gap"), buttons(button("Analyze these offers", vm.scanOffers), button("Find profitable crafts", vm.scanFlips))}
-	left = append(left, buttons(button("Upgrade roadmap", vm.openRoad)))
+	left = append(left, buttons(button("Upgrade roadmap", vm.openRoad), button("Compare in Build goals", func() { vm.goPanel("Build goals") })))
 	if c := d.scenario; c != nil {
 		left = append(left, heading("Hypothetical craft"), fact(c.name, vm.targetCost(c.cost)), hint("Gear and PoB2 only. The branch cost assumes this roll succeeds on the owned item."), buttons(button("Remove simulated craft", func() { vm.cancelJob(); d.scenario = nil; d.report = nil; vm.desk.hero.shopping = nil; vm.redraw() })))
 	}

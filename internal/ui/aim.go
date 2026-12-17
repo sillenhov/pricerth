@@ -14,6 +14,7 @@ import (
 )
 
 type aimView struct {
+	transfer                  int
 	build, include, efficient bool
 	budget, editing, value    string
 	mode                      character.GoalMode
@@ -21,6 +22,7 @@ type aimView struct {
 	result                    *aimReport
 }
 type aimReport struct {
+	paths aimPaths
 	scanReport
 	key                       [32]byte
 	build                     bool
@@ -38,7 +40,11 @@ type aimRoll struct {
 
 func (vm *viewModel) aimKey() [32]byte {
 	v, h := &vm.desk.aim, vm.characterView()
-	blob, _ := json.Marshal([]any{h.profile, h.held, h.limits.minimum, h.scenarioKey(), v.build, v.include, v.goals, v.budget, vm.target.keep, vm.sessions.current})
+	var sim any
+	if c := vm.desk.deals.scenario; c != nil {
+		sim = []any{c.item, c.cost}
+	}
+	blob, _ := json.Marshal([]any{h.profile, h.held, h.limits.minimum, h.scenarioKey(), v.build, v.include, v.goals, v.budget, vm.target.goalsCopy(), vm.currentRoute(), vm.sessions.current, sim})
 	return sha256.Sum256(blob)
 }
 func (vm *viewModel) aimInput() (*aimReport, character.BuildGoals, error) {
@@ -73,6 +79,9 @@ func (vm *viewModel) aimInput() (*aimReport, character.BuildGoals, error) {
 		return nil, nil, fmt.Errorf("Check an item first.")
 	}
 	r.entries = vm.candidates()
+	if c := vm.desk.deals.scenario; c != nil && c.item != nil {
+		r.paths.samples = append(r.paths.samples, aimSample{kind: "Sandbox", item: *c})
+	}
 	return r, goals, nil
 }
 func aimProxy(g character.BuildGoals, build bool) character.BuildGoals {
@@ -170,6 +179,9 @@ func (r *aimReport) craftOptions(ctx context.Context, p *craft.TargetPlanner, ke
 	return nil
 }
 func (r *aimReport) solve(ctx context.Context, goals character.BuildGoals, builds []string, limits buildLimits, calc func(context.Context, string, []character.Replacement) (character.Performance, error)) error {
+	if err := r.checkSamples(ctx, goals, builds, limits, calc); err != nil {
+		return err
+	}
 	var opts []character.AimOption
 	for i, c := range r.entries {
 		if r.build && swapText(c) == "" {
@@ -181,13 +193,27 @@ func (r *aimReport) solve(ctx context.Context, goals character.BuildGoals, build
 		if len(o.Slots) == 0 || r.budget > 0 && o.Cost > r.budget+1e-9 {
 			continue
 		}
-		opts = append(opts, character.AimOption{Option: o, Craft: c.crafted, Chance: r.rolls[i].probability})
+		prob := r.rolls[i].probability
+		if r.paths.path != nil && r.paths.index == i {
+			prob = r.paths.path.Probability
+		}
+		opts = append(opts, character.AimOption{Option: o, Craft: c.crafted, Chance: prob})
 	}
 	out, e := r.profile.Aim(ctx, opts, aimProxy(goals, r.build), r.held, r.budget, r.build)
 	if e != nil {
 		return e
 	}
 	r.evaluated, r.limited = out.Evaluated, r.limited || out.Limited
+	if path := r.paths.path; path != nil {
+		for i, x := range out.Picks {
+			if slices.ContainsFunc(x.Swaps, func(s character.Swap) bool { return s.Key == r.paths.index }) {
+				out.Picks[i].ExpectedSpend = path.Mean + path.Probability*max(0, x.Cost-r.paths.reserve)
+			}
+		}
+		if !r.build {
+			slices.SortStableFunc(out.Picks, character.RankLoadouts)
+		}
+	}
 	if !r.build {
 		r.picks = out.Picks
 		return nil
@@ -234,6 +260,7 @@ next:
 func (vm *viewModel) runAim() {
 	v, h := &vm.desk.aim, vm.characterView()
 	v.result = nil
+	v.transfer = 0
 	r, goals, e := vm.aimInput()
 	if e != nil {
 		vm.desk.problem = e.Error()
@@ -272,8 +299,17 @@ func (vm *viewModel) runAim() {
 		builds = append(builds, h.alternate)
 	}
 	limits := buildLimits{minimum: maps.Clone(h.limits.minimum)}
+	route, plan := vm.currentRoute(), vm.target.goalsCopy()
+	if vm.target.result.Partial {
+		route = nil
+	}
 	vm.startJob("Comparing upgrades within budget…", true, func(ctx context.Context) (func(), error) {
 		if p != nil {
+			if route != nil && len(route.Steps) > 1 {
+				if err := r.addRoute(ctx, p, plan, *route, cap); err != nil {
+					return nil, err
+				}
+			}
 			if err := r.craftOptions(ctx, p, keep, goals, cap); err != nil {
 				return nil, err
 			}
@@ -282,7 +318,7 @@ func (vm *viewModel) runAim() {
 			return nil, err
 		}
 		return func() {
-			if r.key == vm.aimKey() {
+			if r.key == vm.aimKey() && r.source == vm.candidateSource() {
 				v.result = r
 			}
 		}, ctx.Err()

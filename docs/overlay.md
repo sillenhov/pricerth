@@ -57,6 +57,19 @@ condition. The ledger stays unchanged. An unpriced example is illustrative.
 **Find a cheaper tier** checks smaller changes before broader compromises
 and leaves locks in place. Apply any change explicitly.
 
+## Buying or crafting for a build
+
+**Character → Build goals** uses the offers and imports shared with Opportunities.
+Enter goals, protect slots and set a budget. Equipment mode measures gear alone.
+PoB2 mode checks shortlisted combinations against local builds, including
+protected totals. Missing metrics and partial calculations cannot qualify.
+
+**Buy + craft** compares verified additions and a bounded example from the
+selected multi-step plan. The exact tier sequence has its own chance and
+spend, separate from the chance of any successful branch. A sample miss is
+checked separately for recovery. Sandbox outcomes with unknown odds are
+illustrative. Review any new Plan goal or watch minimums before accepting.
+
 ## Reading a tablet
 
 Suppose your tablet has 10 uses left. The estimate reads **about 1.5 divine**.

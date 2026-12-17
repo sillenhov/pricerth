@@ -133,6 +133,7 @@ func (vm *viewModel) scenarioRows(f simulationFrame) []formRow {
 		rows = append(rows, warning("This slot is protected in Gear upgrades."))
 	}
 	if f.unknown == 0 {
+		rows = append(rows, buttons(button("Include in Build goals", func() { vm.desk.deals.scenario = &c; vm.invalidateCandidates(); vm.goPanel("Build goals") })))
 		rows = append(rows, buttons(button("Compare with purchases", func() {
 			d := &vm.desk.deals
 			d.scenario = &c

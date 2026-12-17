@@ -16,6 +16,7 @@ import (
 )
 
 type watchView struct {
+	draft                                          *price.OfferRule
 	chart                                          chartView
 	belowOthers                                    int
 	ready, gear, above, upgrade                    bool
@@ -69,6 +70,7 @@ func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 			vm.desk.page = "Watch"
 			l, err = s.WatchOffers(r.League, vm.candidateSource(), "", nil, 0)
 			v.ceiling = ""
+			v.draft = nil
 		} else if len(r.Basket) > 0 {
 			vm.desk.page = "Watch"
 		} else if quote.ID == r.ExchangeID && time.Since(quote.At) <= watch.Interval {
@@ -81,6 +83,9 @@ func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 	v, s := &vm.desk.watches, vm.sessions.store
 	gear := vm.res.OfferRule()
+	if v.draft != nil {
+		gear = v.draft
+	}
 	list, err := s.Watches()
 	if err != nil {
 		return []formRow{warning(err.Error())}, []formRow{hint("Check the watchlist file in your projects folder.")}
@@ -97,8 +102,11 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 		}
 	}
 	left := []formRow{heading("Create a price alert")}
+	if v.draft != nil {
+		left = append(left, hint("Draft from Build goals. Check the minimums and price before saving."), buttons(button("Discard watch draft", func() { v.draft = nil; v.ceiling = ""; vm.redraw() })))
+	}
 	if gear != nil {
-		left = append(left, buttons(formButton{"Gear from this check", func() { vm.cancelJob(); v.gear = true; vm.desk.problem = ""; vm.redraw() }, v.gear}, formButton{"Materials", func() { v.gear = false; vm.desk.problem = ""; vm.redraw() }, !v.gear}))
+		left = append(left, buttons(formButton{"Gear", func() { vm.cancelJob(); v.gear = true; vm.desk.problem = ""; vm.redraw() }, v.gear}, formButton{"Materials", func() { v.gear = false; vm.desk.problem = ""; vm.redraw() }, !v.gear}))
 	}
 	if gear != nil && v.gear {
 		left = append(left, heading(gear.Base), hint(gearDescription(*gear)+" · "+vm.leagueName()))
@@ -106,7 +114,7 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 			left = append(left, hint("Required · "+min.Label))
 		}
 		if len(gear.Required) == 0 {
-			left = append(left, warning("Any rolls can match. To require specific stats, return to the popup with F3, open F and apply your requirements."))
+			left = append(left, warning("Any rolls can match. To require specific stats, open Price → Filters and apply your requirements."))
 		}
 		if amount := gear.Lowest(vm.candidateSource()); amount > 0 {
 			left = append(left, fact("Lowest matching ask", sessionAmount(amount)))
