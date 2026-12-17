@@ -290,6 +290,7 @@ func (e *Engine) callLocked(budget time.Duration, name string, fn goja.Callable,
 		vals[i] = e.vm.ToValue(a)
 	}
 	fired := make(chan struct{})
+	started := time.Now()
 	timer := time.AfterFunc(budget, func() {
 		e.vm.Interrupt(budgetHit{})
 		close(fired)
@@ -313,6 +314,11 @@ func (e *Engine) callLocked(budget time.Duration, name string, fn goja.Callable,
 			}
 		}
 		return "", fmt.Errorf("htc: %s: %w", name, err)
+	}
+	// A short call can finish after its deadline before the timer
+	// goroutine gets scheduled. Enforce the budget on this path as well.
+	if time.Since(started) >= budget {
+		return "", fmt.Errorf("%w: %s exceeded %v", ErrTimeout, name, budget)
 	}
 	s, ok := v.Export().(string)
 	if !ok {
