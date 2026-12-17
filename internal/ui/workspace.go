@@ -246,7 +246,8 @@ func (vm *viewModel) planSummary() string {
 		if vm.sessions.guide.name == "" {
 			return "Copilot · pause spending"
 		}
-		return "Copilot · next action saved for this item"
+		a := vm.sessions.guide
+		return "Next · " + a.name + " · " + sessionAmount(a.price) + " now · " + targetOdds(a.chance) + " to finish"
 	case s.loading:
 		return "Loading available modifiers…"
 	case s.solving:
@@ -276,7 +277,11 @@ func (vm *viewModel) planSummary() string {
 	if len(r.Steps) > 0 {
 		title, _, _ := strings.Cut(r.Steps[0], "\n")
 		if title != "" {
-			first = "Start with " + title + "   ·   "
+			prefix := "Start with "
+			if !r.Known || r.Estimated || r.Loss > 0 || s.result.Partial {
+				prefix = "Preview only · "
+			}
+			first = prefix + title + "   ·   "
 		}
 	}
 	return fmt.Sprintf("%s%s %s   ·   %s   ·   %s at most", first, name, targetOdds(r.Chance), reserve, plural(r.Depth, "step", "steps"))

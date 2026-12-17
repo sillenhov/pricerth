@@ -88,6 +88,34 @@ func (vm *viewModel) ruleRows() []formRow {
 	}
 	return lines
 }
+func (vm *viewModel) reviewSavings() {
+	s, d := &vm.target, &vm.desk.flex
+	p := vm.plannerForItem()
+	if p == nil || !vm.canSpend() || s.solving {
+		return
+	}
+	d.outcome.open = false
+	d.checked = false
+	vm.changePage("Goals")
+	g, id := s.goalsCopy(), s.generation
+	e, err := vm.limitTrialBudget(vm.desk.econ)
+	if err != nil {
+		vm.desk.problem = err.Error()
+		vm.redraw()
+		return
+	}
+	vm.startJob("Checking lower tiers…", true, func(ctx context.Context) (func(), error) {
+		ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+		defer cancel()
+		choices, err := p.Compromises(ctx, g, e)
+		return func() {
+			if id == s.generation {
+				d.savings, d.checked, d.generation = choices, true, id
+			}
+		}, err
+	})
+}
+
 func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 	s, d := &vm.target, &vm.desk.flex
 	r := &s.rules
@@ -269,22 +297,18 @@ func (vm *viewModel) goalsRows() ([]formRow, []formRow) {
 		}
 	}
 	right = append(right, heading("Find savings"), hint("Check one tier first, then up to two tier changes if needed to cut average cost by 25% or unlock a route. Locks and numeric minimums stay in place. Uses the costs applied in Compare."))
-	if p := vm.plannerForItem(); p != nil && vm.canSpend() && !s.solving && len(s.goals) > 0 {
-		right = append(right, buttons(button("Compare lower tiers", func() {
-			g, e, id := s.goalsCopy(), vm.desk.econ, s.generation
-			vm.runJob("Checking lower tiers…", func(ctx context.Context) (func(), error) {
-				ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
-				defer cancel()
-				choices, err := p.Compromises(ctx, g, e)
-				return func() { d.savings, d.checked, d.generation = choices, true, id }, err
-			})
-		})))
+	if vm.plannerForItem() != nil && vm.canSpend() && !s.solving && len(s.goals) > 0 {
+		right = append(right, buttons(button("Compare lower tiers", vm.reviewSavings)))
 		if d.checked && d.generation == s.generation {
 			if len(d.savings) == 0 {
 				right = append(right, hint("No cheaper one-tier change or major two-tier saving found."))
 			}
-			for _, c := range d.savings {
-				right = append(right, heading("Alternative requirements"))
+			for i, c := range d.savings {
+				label := "Alternative requirements"
+				if i == 0 {
+					label = "Lowest average among tested changes"
+				}
+				right = append(right, heading(label))
 				for _, x := range c.Changes {
 					right = append(right, fact(s.mod(x.ID).Label(), tierName(x.Tier)))
 				}

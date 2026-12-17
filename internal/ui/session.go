@@ -279,12 +279,15 @@ func (vm *viewModel) confirmStep() {
 }
 func (vm *viewModel) sessionRows() []formRow {
 	d := &vm.sessions
-	if d.store.Dir == "" || vm.target.loading {
-		return vm.ruleRows()
-	}
 	rows := vm.ruleRows()
-	if routes := vm.target.routes(); vm.desk.open && !vm.target.solving && vm.canSpend() && len(routes) > 0 && !vm.target.result.Partial && len(routes[0].Forecast) > 0 {
-		rows = append(rows, buttons(button("Explore rolls and costs", func() { vm.inspectRoute(routes[0]) })))
+	if vm.target.loading {
+		return rows
+	}
+	if !vm.companionOpen() {
+		rows = append(rows, vm.rehearsalLink()...)
+	}
+	if d.store.Dir == "" {
+		return rows
 	}
 	if d.problem != "" {
 		rows = append(rows, warning(d.problem))
@@ -316,6 +319,9 @@ func (vm *viewModel) sessionRows() []formRow {
 		}
 		return rows
 	}
+	if !d.history || d.review || d.editing || d.stale {
+		rows = append(rows, latestConfirmed(s)...)
+	}
 	if d.stale {
 		rows = append(rows, warning("This project changed in another window. Stop here and use the newer plan."))
 		if latest := vm.currentProjectWindow(); latest != nil {
@@ -326,7 +332,9 @@ func (vm *viewModel) sessionRows() []formRow {
 	if !vm.companionOpen() && !vm.desk.items.preview {
 		rows = append(rows, buttons(button("Pin craft companion", func() { vm.followCraft(s.ID) })))
 	}
-	rows = append(rows, vm.guideRows()...)
+	if vm.canSpend() {
+		rows = append(rows, vm.guideRows()...)
+	}
 	status := func(state string) func() {
 		return func() {
 			copy := *s
@@ -360,7 +368,15 @@ func (vm *viewModel) sessionRows() []formRow {
 		} else {
 			rows = append(rows, heading("Record a roll with no visible change"))
 		}
-		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost in divine", &d.cost, "Blank if unknown"), buttons(button("Confirm step", vm.confirmStep), button("Different item", vm.differentCopy)))
+		if s.NextKnown {
+			rows = append(rows, fact("Expected · "+s.Next, sessionAmount(s.NextCost)))
+		}
+		confirm := func() {
+			if d.current == s && !d.stale && (d.review || d.editing) {
+				vm.confirmStep()
+			}
+		}
+		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost in divine", &d.cost, "Blank if unknown"), buttons(button("Confirm step", confirm), button("Different item", vm.differentCopy)))
 		if !d.review {
 			rows = append(rows, buttons(button("Cancel", func() { d.editing = false; vm.refresh() })))
 		}

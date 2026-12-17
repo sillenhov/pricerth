@@ -1023,7 +1023,7 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 		title = "Progress option " + count(i+1)
 	}
 	c.line(title, faceBold, colBrass)
-	odds, basis := "All goals in one try", "Currency per success"
+	odds, basis := "All goals in one try", "Average across identical copies"
 	if partial {
 		odds, basis = "Chance of progress", "Mean cost per improvement"
 	}

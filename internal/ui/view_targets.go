@@ -119,7 +119,7 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 }
 
 func (o *overlay) refreshTargets(lists bool) {
-	if o.vm.desk.open && o.vm.desk.page != "Plan" {
+	if o.vm.desk.open && o.vm.renderPage() != "Plan" {
 		o.render()
 		return
 	}
@@ -587,7 +587,7 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 			facts.Append(targetFact("Maximum per try", vm.targetCost(r.MaxCost)))
 		}
 		if r.Chance > 0 && r.Chance < 1 {
-			label := "Currency per success"
+			label := "Average across identical copies"
 			if s.result.Partial {
 				label = "Currency per improvement"
 			}

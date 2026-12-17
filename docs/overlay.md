@@ -43,6 +43,20 @@ Each **Relax** button shows how many additional known sellers from the original
 sample would meet the remaining minimums. A click changes the draft only. It
 cannot predict how many new listings a broader trade query might find.
 
+## Following a craft
+
+Plan, Progress and the pinned companion use the active project’s next action.
+Review **Cost now**, the maximum for this item and what remains in the budget.
+The maximum includes later steps. A price per success across identical copies
+can be much higher. Stop and recheck after each action. Only **Confirm step**
+adds its actual cost. On a recheck, compare the proposed spend with the changes.
+
+**Rehearse hit or miss** opens the roll tree. Select a conditional branch or
+a terminal outcome to see the simulated spend, remaining budget and stop
+condition. The ledger stays unchanged. An unpriced example is illustrative.
+**Find a cheaper tier** checks smaller changes before broader compromises
+and leaves locks in place. Apply any change explicitly.
+
 ## Reading a tablet
 
 Suppose your tablet has 10 uses left. The estimate reads **about 1.5 divine**.

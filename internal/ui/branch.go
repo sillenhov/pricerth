@@ -9,6 +9,7 @@ import (
 
 // Keep hypothetical rolls separate from both the live plan and Copilot.
 type branchView struct {
+	end        string
 	route      *craft.TargetRoute
 	generation int
 	path       []int
@@ -88,9 +89,12 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 	}
 	if len(v.path) > 0 {
 		left = append(left, fact("Chance of following this path", targetOdds(reach)),
-			buttons(button("Back one roll", func() { v.path = v.path[:len(v.path)-1]; vm.redraw() }), button("Start over", func() { v.path = nil; vm.redraw() })))
+			buttons(button("Back one roll", func() { v.end = ""; v.path = v.path[:len(v.path)-1]; vm.redraw() }), button("Start over", func() { v.end = ""; v.path = nil; vm.redraw() })))
 	}
 	left = append(left, buttons(back, button("Explore recovery", vm.openRecovery)), hint("Preview only. This does not change your plan or record spending. Costs exclude the base."))
+	if v.end != "" {
+		return left, vm.rehearseEnd(v.end, spent, known)
+	}
 	f := r.Forecast[at]
 	right := []formRow{heading(fmt.Sprintf("Step %d · possible outcomes", len(v.path)+1)), callout(rollAction(r.Steps[at])), fact("Finish now or in later steps", targetOdds(f.Success))}
 	miss := 1 - f.Finish - f.Loss
@@ -106,6 +110,18 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 	if miss > 1e-9 {
 		right = append(right, fact("Stop after a miss", targetOdds(miss)))
 	}
+	var exits []formButton
+	for _, x := range []struct {
+		name string
+		p    float64
+	}{{"Hit", f.Finish}, {"Miss", miss}, {"Tier loss", f.Loss}} {
+		if x.p > 1e-9 {
+			exits = append(exits, button("Rehearse "+strings.ToLower(x.name), func() { v.end = x.name; vm.redraw() }))
+		}
+	}
+	if len(exits) > 0 {
+		right = append(right, buttons(exits...))
+	}
 	if len(f.Branches) > 0 {
 		right = append(right, heading("Choose a roll to follow"), hint("Odds here assume you reached this step. Follow only the outcome that matches your roll."))
 		for i, b := range f.Branches {
@@ -114,6 +130,10 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 				label = "Continue"
 			}
 			dest := b.Next - 1
+			if dest <= at || dest >= len(r.Steps) {
+				right = append(right, warning("No reliable continuation for this branch."))
+				continue
+			}
 			next, _, _ := strings.Cut(rollAction(r.Steps[dest]), "\n")
 			right = append(right, fact(label, targetOdds(min(1, b.Probability))))
 			preview := "Chance to finish after this roll · " + targetOdds(r.Forecast[dest].Success)

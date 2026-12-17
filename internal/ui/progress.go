@@ -49,6 +49,9 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 			left = append(left, buttons(button("Pin craft companion", func() { vm.followCraft(s.ID) })))
 		}
 		left = append(left, spendingRows(*s)...)
+		if !vm.canSpend() || t.solving || t.loading {
+			left = append(left, latestConfirmed(s)...)
+		}
 		if !vm.desk.noHistory && !vm.sessions.stale && !vm.sessions.review && !vm.desk.items.preview {
 			left = append(left, vm.correctMissingCost(*s)...)
 			left = append(left, vm.investmentControls(*s)...)
@@ -74,7 +77,11 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 			left = append(left, vm.stopRows(vm.res.Suggestions.Quick, paid)...)
 		}
 	} else {
-		left = append(left, hint("Draft · choose Track this craft in Plan to keep a spending record."))
+		if vm.sessions.store.Dir == "" {
+			left = append(left, hint("Preview only · spending history unavailable."))
+		} else {
+			left = append(left, hint("Draft · choose Track this craft in Plan to keep a spending record."))
+		}
 	}
 	if !vm.canSpend() {
 		left = append(left, warning("Pause spending. Review the item or budget in Plan."), back)
@@ -83,7 +90,7 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 				left = append(left, hint(c))
 			}
 		}
-		return left, []formRow{hint("The next step updates after you confirm the result.")}
+		return left, vm.sessionRows()
 	}
 	if h := vm.characterView(); len(h.profile.Goals) > 0 && vm.item != nil && !vm.item.Unidentified {
 		for _, slot := range character.Slots(vm.item.Class) {
@@ -125,23 +132,35 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 		r = vm.sessions.guide.route
 	} else if rs := t.routes(); len(rs) > 0 && !t.result.Complete {
 		r = &rs[0]
-		left = append(left, heading("Next action"))
-		for i, step := range r.Steps {
-			if i == 1 {
-				left = append(left, heading("After the roll · follow only the matching branch"))
+		label := "Next action"
+		if !r.Known || r.Estimated || r.Loss > 0 || t.result.Partial {
+			label = "Preview only · review cost and risk in Compare"
+		}
+		left = append(left, heading(label))
+		offset := 0
+		if s != nil {
+			offset = len(s.History)
+		}
+		for _, step := range t.steps(*r) {
+			if step.condition != "" {
+				left = append(left, hint(step.condition))
 			}
-			title, detail, _ := strings.Cut(step, "\n")
-			label := fmt.Sprintf("%d. %s", i+1, title)
-			if r.Known && i < len(r.StepCosts) {
-				left = append(left, fact(label, sessionAmount(r.StepCosts[i])))
+			title, detail, _ := strings.Cut(step.text, "\n")
+			line := fmt.Sprintf("%d. %s", offset+step.number, title)
+			if r.Known && step.index < len(r.StepCosts) {
+				left = append(left, fact(line, vm.targetCost(r.StepCosts[step.index])))
 			} else {
-				left = append(left, hint(label))
+				left = append(left, hint(line))
 			}
 			if detail != "" {
 				left = append(left, hint(detail))
 			}
+			if step.choiceTotal > 0 {
+				left = append(left, hint("The next action depends on the roll. Rehearse a branch before spending."))
+			}
 		}
 	}
+	left = append(left, vm.rehearsalLink()...)
 	left = append(left, back)
 	if r == nil || t.result.Partial {
 		return left, []formRow{heading("Materials"), hint("Choose a full route in Plan to price its materials. Adaptive recoveries depend on your next roll.")}
@@ -184,7 +203,7 @@ func (vm *viewModel) materialPlan(r craft.TargetRoute) []formRow {
 	}
 	rows = append(rows, buttons(button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })))
 	if r.Known {
-		rows = append(rows, fact("Average used per try", sessionAmount(r.Cost)), fact("Most spent on one path", sessionAmount(r.MaxCost)))
+		rows = append(rows, fact("Average used per try", vm.targetCost(r.Cost)), fact("Most spent on one path", vm.reserveCost(r.MaxCost)))
 	}
 	if !r.Safe() {
 		return append(rows, warning("Only fully priced routes with verified odds and no risk to matched tiers can create alerts."))

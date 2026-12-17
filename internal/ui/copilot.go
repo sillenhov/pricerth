@@ -2,7 +2,6 @@ package ui
 
 import (
 	"context"
-	"fmt"
 	"reflect"
 	"strings"
 
@@ -161,27 +160,8 @@ func (vm *viewModel) guideRows() []formRow {
 		rows = append(rows, warning("Stop here · no priced protected step"), hint(a.why))
 		rows = append(rows, exampleRows(a.example)...)
 	} else {
-		rows = append(rows, vm.craftDecision(*d.current, *a)...)
-		if a.limited {
-			rows = append(rows, hint("Bounded search · some paths or budget amounts were skipped."))
-		}
-		rows = append(rows, heading(fmt.Sprintf("Step %d · if continuing", len(d.current.History)+1)), fact(a.name, vm.targetCost(a.price)))
-		if a.detail != "" {
-			rows = append(rows, hint(a.detail))
-		}
-		reserve := vm.targetCost(a.reserve)
-		if !strings.Contains(reserve, "div") && d.current.Budget > 0 {
-			reserve += fmt.Sprintf(" · %.3g div", a.reserve)
-		}
-		rows = append(rows, hint(a.why), fact("Chance to finish on this item", targetOdds(a.chance)), fact("Maximum route cost", reserve),
-			hint("Check the item again after this step. Confirm the result before continuing. Use Record miss if nothing changed."))
-		if len(a.follow) > 0 {
-			rows = append(rows, heading("Possible next steps · preview"))
-			for _, f := range a.follow[:min(2, len(a.follow))] {
-				next, _, _ := strings.Cut(f.Action, "\n")
-				rows = append(rows, hint(f.Example), fact(next, vm.targetCost(f.Cost)))
-			}
-		}
+		rows = append(rows, vm.guideStep(*d.current, *a)...)
+		rows = append(rows, hint(a.why))
 	}
 	return append(rows, buttons(button("Other routes", func() { d.browse = true; vm.refresh() })))
 }
