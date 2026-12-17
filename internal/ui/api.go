@@ -12,6 +12,7 @@ import (
 
 // Options configures the overlay.
 type Options struct {
+	ProjectDir string
 	// Reprice checks the same item and league with item-specific search preferences.
 	Reprice          func(context.Context, []price.FilterChoice) *price.Result
 	CloseOnMouseMove bool   // close when the cursor moves more than CloseDistance px
@@ -95,6 +96,7 @@ func Show(item *parser.Item, updates <-chan price.Update, final <-chan *price.Re
 		return
 	}
 	vm := newViewModel(item, opts.League)
+	vm.setupSessions(opts)
 	vm.cmp = opts.DemoCompare
 	vm.crafts = opts.Crafts != nil
 	vm.targets = opts.Targets != nil

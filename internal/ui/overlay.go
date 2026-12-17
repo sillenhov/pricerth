@@ -224,7 +224,7 @@ func (o *overlay) applyFinal(res *price.Result) {
 		o.vm.chooseUnit(o.opts.StartUnit)
 	}
 	switch {
-	case o.opts.StartTargets:
+	case o.opts.StartTargets || o.vm.autoPlan():
 		if o.vm.togglePanel(panelTargets) {
 			o.startTargets()
 		}
@@ -863,6 +863,8 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 	defer claimDefault()()
 	registerFonts(opts.Debug)
 	o := newOverlay(vm, opts)
+	vm.solve = o.solveGoals
+	vm.refresh = func() { o.refreshTargets(true) }
 	if updates == nil && final == nil {
 		o.run(nil)
 		return

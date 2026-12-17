@@ -137,10 +137,25 @@ func (t TargetResult) Policies(objective Objective, e Economics) []CraftPolicy {
 
 // GoalSet is shared by the planner, saved projects and offline replay.
 type GoalSet struct {
+	LockedRolls  map[string]string
 	Keep, Remove []string
 	Add          []Goal
 }
 
 func (p *TargetPlanner) SolveGoals(ctx context.Context, g GoalSet) (TargetResult, error) {
 	return p.SolveWith(ctx, g.Add, g.Keep, g.Remove)
+}
+
+// WithBudget shares the immutable catalogue. Each invocation gets private
+// transition and quote caches so cancelling an earlier run is safe.
+func (p *TargetPlanner) WithBudget(budget float64) *TargetPlanner {
+	if budget == p.in.BudgetDivine {
+		return p
+	}
+	q := *p
+	q.in.BudgetDivine = budget
+	q.lock = make(chan struct{}, 1)
+	q.next = make(map[transition]*targetState)
+	q.quotes = make(map[string]Use)
+	return &q
 }

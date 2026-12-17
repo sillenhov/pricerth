@@ -568,7 +568,7 @@ func (c *canvas) planner(bottom int) {
 	height := max(140, bottom-y)
 	c.fill(rect{x + left + 12, y, 1, height}, colSeam)
 	c.text(rect{x, y, left, 30}, "Craft steps and cost", faceTitle, colBone, singleLine)
-	if w.opts.TargetBudget > 0 {
+	if w.opts.TargetBudget > 0 && w.vm.sessions.current == nil {
 		c.text(rect{x + 218, y, left - 218, 30}, "Budget "+w.vm.targetCost(w.opts.TargetBudget), faceSmall, colBrass, alignRight|singleLine)
 	}
 	c.scrollArea(0, rect{x, y + 40, left, height - 40}, func(col *canvas) { col.routes() })
@@ -576,9 +576,13 @@ func (c *canvas) planner(bottom int) {
 	c.fill(box, colSlate)
 	query := "Search mods · type fire res, es, dex…"
 	if s.query != "" {
-		query = s.query + "  |"
+		query = s.query
+		if w.input.edit == nil {
+			query += "  |"
+		}
 	}
 	c.text(rect{box.X + 8, box.Y, box.W - 12, box.H}, query, faceText, colBone, singleLine)
+	c.hit(box, func() { w.input = nativeInput{} })
 	c.button(rect{mid + left - 70, y, 70, 34}, "Clear", false, func() { w.setPlanQuery("") })
 	y += 44
 	h := (height - 44) / 2
@@ -765,6 +769,10 @@ func (c *canvas) tiers(m craft.TargetMod, selected int, added bool) {
 
 func (c *canvas) routes() {
 	w, vm := c.w, c.w.vm
+	c.form(vm.sessionRows())
+	if !vm.canSpend() {
+		return
+	}
 	s := &vm.target
 	if s.loading {
 		c.line("Reading this item's modifier pool…", faceText, colAsh)

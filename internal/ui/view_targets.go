@@ -62,7 +62,7 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 	title := label("Craft steps and cost", "target-title")
 	title.SetHExpand(true)
 	lhead.Append(title)
-	if o.opts.TargetBudget > 0 {
+	if o.opts.TargetBudget > 0 && o.vm.sessions.current == nil {
 		lhead.Append(label("Budget "+o.vm.targetCost(o.opts.TargetBudget), "target-caption"))
 	}
 	left.Append(lhead)
@@ -384,6 +384,10 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 	out.AddCSSClass("target-body")
 	note := func(t string) { out.Append(wrapped(t, "target-caption")) }
 	heading := func(t string) { out.Append(wrapped(t, "target-head")) }
+	o.form(out, vm.sessionRows())
+	if !vm.canSpend() {
+		return out
+	}
 	routes := s.routes()
 	if s.selectedCount() > 0 {
 		note(fmt.Sprintf("Keep %d    ·    Remove %d    ·    Add %d", len(s.keep), len(s.remove), len(s.goals)))

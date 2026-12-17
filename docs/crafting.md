@@ -121,7 +121,7 @@ On Windows, click the row. The amount on the right follows the heading.
 
 Plan uses the embedded [POE2 How To Craft data](../internal/htc/NOTICE.md).
 Advanced item text with modifier headers is needed to place existing
-affixes. A new check starts with fresh goals. Unsupported bases, missing
+affixes. Unsaved goals reset on the next check. Unsupported bases, missing
 headers, ambiguous rolls and locked items can prevent planning.
 
 The ordinary comparison can follow a plan through every available affix
@@ -231,3 +231,19 @@ Costs.Replacement with ReplacementKnown for further bases. Salvage credits
 each failed item in expectation, never in the spending limit. Profit
 requires a Finished value with FinishedKnown and known costs. Unknown
 replacement prices leave currency-only estimates and one-copy budget odds.
+
+## Continue on the same item
+
+Choose **Plan → Start crafting** and enter a budget in divine. Zero removes
+the limit. Saving starts a local project and pauses any other active one.
+After each in-game step, check the item again. Compare the changes, correct
+the suggested action and actual cost, then choose **Confirm step**. Two
+copies can look identical. Choose **Different item** if this is another
+copy, or **Record miss** for an unchanged roll on the original.
+
+A new check alone never records spending. A missing cost pauses a limited
+budget until you fill it in under **History**. A changed Keep roll also
+stops planning. Release it explicitly to proceed. Use **Save next step**
+after changing goals, **Pause** to keep a project for later and **Finish**
+to stop automatic matching. Snapshots in the local config directory under
+`projects` omit raw clipboard text and trade notes.

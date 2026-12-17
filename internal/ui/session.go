@@ -1,0 +1,325 @@
+package ui
+
+import (
+	"fmt"
+	"pricerth/internal/craft"
+	"pricerth/internal/project"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+type sessionState struct {
+	store                                 project.Store
+	list                                  []project.CraftSession
+	current                               *project.CraftSession
+	budget, action, cost, problem, notice string
+	review, history, editing              bool
+}
+
+func (vm *viewModel) setupSessions(o Options) {
+	if o.ProjectDir == "" {
+		return
+	}
+	vm.sessions.store.Dir = o.ProjectDir
+	vm.sessions.budget = decimal(o.TargetBudget)
+	vm.readSessions()
+}
+func sessionAmount(n float64) string { return fmt.Sprintf("%.6g div", n) }
+func decimal(n float64) string       { return strconv.FormatFloat(n, 'f', -1, 64) }
+func readAmount(raw string) (float64, error) {
+	v, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+	if err != nil || !finite(v) || v < 0 {
+		return 0, fmt.Errorf("Enter a nonnegative amount in divine.")
+	}
+	return v, nil
+}
+func (vm *viewModel) readSessions() {
+	d := &vm.sessions
+	list, err := d.store.List()
+	if err != nil {
+		d.problem = err.Error()
+		return
+	}
+	d.list = list
+}
+func (vm *viewModel) autoPlan() bool {
+	if !vm.targets || !vm.canCraft() {
+		return false
+	}
+	for _, s := range vm.sessions.list {
+		if s.Status == project.Active && s.Compatible(vm.item, vm.leagueName()) {
+			return true
+		}
+	}
+	return false
+}
+func (vm *viewModel) restoreSession() {
+	for _, s := range vm.sessions.list {
+		if s.Status == project.Active && s.Compatible(vm.item, vm.leagueName()) {
+			vm.attachSession(s)
+			return
+		}
+	}
+}
+func (vm *viewModel) attachSession(s project.CraftSession) {
+	d := &vm.sessions
+	d.current = &s
+	d.review = len(s.Changes(vm.item)) > 0
+	d.editing = false
+	d.problem = ""
+	d.action = s.Next
+	d.cost = ""
+	if s.NextKnown {
+		d.cost = decimal(s.NextCost)
+	}
+	d.budget = decimal(s.Budget)
+	vm.loadGoals(s.Goals)
+}
+func (vm *viewModel) loadGoals(g craft.GoalSet) {
+	t := &vm.target
+	t.keep = slices.Clone(g.Keep)
+	t.goals = slices.Clone(g.Add)
+	t.remove = nil
+	for _, id := range g.Remove {
+		if t.mod(id).Current {
+			t.remove = append(t.remove, id)
+		}
+	}
+	t.startOver()
+}
+func (t *targetState) goalsCopy() craft.GoalSet {
+	g := craft.GoalSet{Keep: slices.Clone(t.keep), Add: slices.Clone(t.goals), Remove: slices.Clone(t.remove), LockedRolls: map[string]string{}}
+	for _, id := range g.Keep {
+		g.LockedRolls[id] = t.mod(id).CurrentText
+	}
+	return g
+}
+func (vm *viewModel) canSpend() bool {
+	d := &vm.sessions
+	if d.current == nil {
+		return true
+	}
+	if d.review {
+		return false
+	}
+	for _, id := range d.current.Goals.Keep {
+		m := vm.target.mod(id)
+		old := d.current.Goals.LockedRolls[id]
+		if (!m.Current || old != "" && old != m.CurrentText) && slices.Contains(vm.target.keep, id) {
+			return false
+		}
+	}
+	spent, known := d.current.Spent()
+	return d.current.Budget <= 0 || known && spent < d.current.Budget
+}
+func (vm *viewModel) sessionPlanner() TargetBackend {
+	b := vm.target.backend
+	if s := vm.sessions.current; s != nil {
+		if p, ok := b.(*craft.TargetPlanner); ok {
+			paid, _ := s.Spent()
+			return p.WithBudget(max(0, s.Budget-paid))
+		}
+	}
+	return b
+}
+func (vm *viewModel) storeSession(s project.CraftSession) bool {
+	d := &vm.sessions
+	if err := d.store.Save(&s); err != nil {
+		d.problem = err.Error()
+		vm.refresh()
+		return false
+	}
+	vm.readSessions()
+	d.problem = ""
+	d.current = nil
+	if s.Status == project.Active {
+		vm.attachSession(s)
+	}
+	return true
+}
+func (vm *viewModel) savePlan() {
+	d := &vm.sessions
+	budget, err := readAmount(d.budget)
+	if err != nil {
+		d.problem = err.Error()
+		vm.refresh()
+		return
+	}
+	s := project.CraftSession{Name: vm.item.BaseType, League: vm.leagueName(), Status: project.Active, Start: vm.item, Current: vm.item}
+	if d.current != nil {
+		s = *d.current
+	}
+	s.Goals = vm.target.goalsCopy()
+	if d.current != nil {
+		for _, id := range s.Goals.Keep {
+			if old := d.current.Goals.LockedRolls[id]; old != "" && s.Goals.LockedRolls[id] != old {
+				d.problem = "A locked roll changed. Release the lock explicitly or pause this session."
+				vm.refresh()
+				return
+			}
+		}
+	}
+	s.Budget = budget
+	s.Next, s.NextKnown, s.NextCost = "", false, 0
+	if rs := vm.target.routes(); len(rs) > 0 && len(rs[0].Steps) > 0 {
+		r := rs[0]
+		s.Next, _, _ = strings.Cut(r.Steps[0], "\n")
+		if len(r.StepCosts) > 0 && r.Known && (budget == 0 || r.StepCosts[0] <= budget) {
+			s.NextCost, s.NextKnown = r.StepCosts[0], true
+		}
+	}
+	if vm.storeSession(s) {
+		d.notice = "Saved. Check the item again after crafting."
+		vm.solve()
+	}
+}
+func (vm *viewModel) confirmStep() {
+	d := &vm.sessions
+	if d.current == nil || !d.current.Compatible(vm.item, vm.leagueName()) {
+		return
+	}
+	s := *d.current
+	var cost float64
+	if d.cost != "" {
+		var err error
+		cost, err = readAmount(d.cost)
+		if err != nil {
+			d.problem = err.Error()
+			vm.refresh()
+			return
+		}
+	}
+	if err := s.Confirm(vm.item, d.action, cost, d.cost != ""); err != nil {
+		d.problem = err.Error()
+		vm.refresh()
+		return
+	}
+	if vm.storeSession(s) {
+		d.notice = "Step recorded. Review your remaining budget."
+		vm.solve()
+	}
+}
+func (vm *viewModel) sessionRows() []formRow {
+	d := &vm.sessions
+	if d.store.Dir == "" || vm.target.loading {
+		return nil
+	}
+	var rows []formRow
+	if d.problem != "" {
+		rows = append(rows, warning(d.problem))
+	}
+	if d.notice != "" {
+		rows = append(rows, hint(d.notice))
+	}
+	s := d.current
+	if s == nil {
+		if vm.target.selectedCount() > 0 && !vm.target.solving && !vm.target.result.Complete {
+			if !d.editing {
+				rows = append(rows, buttons(button("Start crafting", func() { d.editing = true; vm.refresh() })))
+			} else {
+				rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Save and start", vm.savePlan), button("Cancel", func() { d.editing = false; vm.refresh() })))
+			}
+		}
+		for _, old := range d.list {
+			if old.Status != project.Paused || !old.Compatible(vm.item, vm.leagueName()) {
+				continue
+			}
+			rows = append(rows, buttons(button("Resume "+old.Name, func() {
+				s := old
+				s.Status = project.Active
+				if vm.storeSession(s) {
+					vm.solve()
+				}
+			})))
+			break
+		}
+		return rows
+	}
+	status := func(state string) func() {
+		return func() {
+			copy := *s
+			copy.Status = state
+			if vm.storeSession(copy) {
+				d.notice = "Project " + state + "."
+				d.editing = false
+				vm.solve()
+			}
+		}
+	}
+	paid, known := s.Spent()
+	spent := sessionAmount(paid)
+	if !known {
+		spent += " + unknown"
+	}
+	rows = append(rows, fact("Confirmed spend · "+plural(len(s.History), "step", "steps"), spent))
+	if s.Budget > 0 {
+		if known {
+			rows = append(rows, fact("Remaining budget", sessionAmount(max(0, s.Budget-paid))))
+		} else {
+			rows = append(rows, warning("Budget paused until all step costs are known."))
+		}
+	}
+	if d.review || d.editing {
+		if d.review {
+			rows = append(rows, heading("Same item after crafting?"))
+			for _, line := range s.Changes(vm.item) {
+				rows = append(rows, hint(line))
+			}
+		} else {
+			rows = append(rows, heading("Record a roll with no visible change"))
+		}
+		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost in divine", &d.cost, "Blank if unknown"), buttons(button("Confirm step", vm.confirmStep), button("Different item", status(project.Paused))))
+		if !d.review {
+			rows = append(rows, buttons(button("Cancel", func() { d.editing = false; vm.refresh() })))
+		}
+		return rows
+	}
+	if !vm.canSpend() {
+		for _, id := range s.Goals.Keep {
+			m := vm.target.mod(id)
+			if (!m.Current || s.Goals.LockedRolls[id] != "" && m.CurrentText != s.Goals.LockedRolls[id]) && slices.Contains(vm.target.keep, id) {
+				rows = append(rows, warning("Lost lock · "+s.Goals.LockedRolls[id]), buttons(button("Release lost lock", func() {
+					vm.target.keep = slices.DeleteFunc(vm.target.keep, func(key string) bool { return key == id })
+					vm.savePlan()
+				})))
+			}
+		}
+		rows = append(rows, warning("Planning stopped. Check the remaining budget and any lost Keep locks."))
+	}
+	history := button("History", func() { d.history = !d.history; vm.refresh() })
+	if vm.canSpend() && !vm.target.result.Complete {
+		rows = append(rows, buttons(button("Save next step", vm.savePlan), button("Record miss", func() { d.editing = true; vm.refresh() }), history))
+	} else {
+		rows = append(rows, buttons(history))
+	}
+	if d.history {
+		for i, step := range s.History {
+			v := "Unknown"
+			if step.Known {
+				v = sessionAmount(step.Cost)
+			}
+			rows = append(rows, fact(count(i+1)+". "+step.Action, v), hint(step.Change))
+			if !step.Known {
+				rows = append(rows, field("Step "+count(i+1)+" cost in divine", &d.cost, "Actual amount"), buttons(button("Set cost", func() {
+					cost, err := readAmount(d.cost)
+					if err != nil {
+						d.problem = err.Error()
+						vm.refresh()
+						return
+					}
+					copy := *s
+					copy.History = slices.Clone(s.History)
+					copy.History[i].Cost = cost
+					copy.History[i].Known = true
+					if vm.storeSession(copy) {
+						vm.solve()
+					}
+				})))
+				break
+			}
+		}
+		rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Update budget", vm.savePlan)))
+	}
+	return append(rows, buttons(button("Pause", status(project.Paused)), button("Finish", status(project.Finished))))
+}

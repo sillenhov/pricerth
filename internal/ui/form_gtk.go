@@ -1,0 +1,39 @@
+//go:build !windows
+
+package ui
+
+import "github.com/diamondburned/gotk4/pkg/gtk/v4"
+
+func (o *overlay) form(box *gtk.Box, rows []formRow) {
+	for _, r := range rows {
+		switch {
+		case len(r.buttons) > 0:
+			bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
+			for _, b := range r.buttons {
+				w := targetButton(b.label, "target-grade", b.action)
+				w.SetHExpand(true)
+				if b.active {
+					w.AddCSSClass("active")
+				}
+				bar.Append(w)
+			}
+			box.Append(bar)
+		case r.edit != nil:
+			box.Append(wrapped(r.label, "target-caption"))
+			e := gtk.NewEntry()
+			e.AddCSSClass("target-search")
+			e.SetPlaceholderText(r.hint)
+			e.SetText(r.value)
+			e.ConnectChanged(func() { r.edit(e.Text()) })
+			box.Append(e)
+		case r.kind == "title":
+			box.Append(wrapped(r.label, "target-head"))
+		case r.kind == "warning":
+			box.Append(wrapped(r.label, "target-warning"))
+		case r.kind == "note" || r.value == "":
+			box.Append(wrapped(r.label, "target-caption"))
+		default:
+			box.Append(targetFact(r.label, r.value))
+		}
+	}
+}

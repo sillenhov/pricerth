@@ -30,6 +30,7 @@ func (o *overlay) startTargets() {
 			} else if p != nil {
 				s.backend = p
 				s.mods = p.Mods()
+				o.vm.restoreSession()
 				if o.opts.StartTargets {
 					s.preview(o.opts.DemoGoals)
 					s.query = o.opts.DemoQuery
@@ -61,6 +62,11 @@ func (o *overlay) solveGoals() {
 		v.showMarks = false
 	}
 	id, goals := s.begin()
+	if !o.vm.canSpend() {
+		s.solving = false
+		o.refreshTargets(true)
+		return
+	}
 	keep, remove := slices.Clone(s.keep), slices.Clone(s.remove)
 	o.refreshTargets(true)
 	if !s.solving {
@@ -69,7 +75,7 @@ func (o *overlay) solveGoals() {
 	}
 	ctx, cancel := context.WithCancel(o.ctx)
 	o.targetCancel = cancel
-	planner := s.backend
+	planner := o.vm.sessionPlanner()
 	// Let rapid selection and tier changes settle before asking the engine.
 	glib.TimeoutAdd(110, func() bool {
 		if ctx.Err() != nil {

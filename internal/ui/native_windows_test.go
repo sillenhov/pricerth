@@ -2,12 +2,14 @@ package ui
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 	"unsafe"
 
 	"pricerth/internal/craft"
 	"pricerth/internal/price"
+	"pricerth/internal/project"
 )
 
 func TestNativeLayouts(t *testing.T) {
@@ -173,5 +175,91 @@ func TestNativeStrategyFacts(t *testing.T) {
 		if cost != tc.cost || chance != tc.chance {
 			t.Errorf("%s got %q and %q, want %q and %q", tc.method.Evidence, cost, chance, tc.cost, tc.chance)
 		}
+	}
+}
+
+func TestNativeFormFocus(t *testing.T) {
+	w := nativeTestWindow(t)
+	w.vm.Panel = panelTargets
+	w.vm.target.query = "fier res"
+	draft := "12"
+	w.focusInput(field("Budget", &draft, ""))
+	for _, r := range "1.25" {
+		w.inputChar(uintptr(r))
+		if draft != w.input.raw {
+			t.Fatalf("edit callback lagged at %q", draft)
+		}
+	}
+	w.handleKey(vkF2)
+	w.handleKey(37) // Left
+	w.handleKey(8)
+	if draft != "1.5" || !w.vm.pinned || w.vm.target.query != "fier res" {
+		t.Fatal("editing affected the search or pin shortcut", draft)
+	}
+	w.handleKey(27)
+	if draft != "12" || w.input.edit != nil || w.vm.Panel != panelTargets {
+		t.Fatal("Escape should undo one entry and leave Plan open")
+	}
+	w.focusInput(field("Action", &draft, ""))
+	w.inputChar('é')
+	w.inputChar(0xd83d)
+	w.inputChar(0xdca0)
+	if draft != "é💠" {
+		t.Fatalf("invalid UTF-16 input %q", draft)
+	}
+	w.handleKey(8)
+	w.handleKey(13)
+	if draft != "é" || w.input.edit != nil {
+		t.Fatalf("Enter should retain edits, got %q", draft)
+	}
+	w.handleKey(8)
+	if w.vm.target.query != "fier re" || draft != "é" {
+		t.Fatal("focus didn't return to search")
+	}
+}
+
+func TestNativeFormPaste(t *testing.T) {
+	w := nativeTestWindow(t)
+	var item string
+	w.focusInput(field("Item", &item, ""))
+	raw := "Item Class: Body Armours\r\nRarity: Rare\r\nBramble Cloak"
+	w.input.replace(0, 0, raw)
+	if item != raw || inputPreview(item, len(item)) != "3 lines · Item Class: Body Armours" {
+		t.Fatal("pasted data was altered or its preview leaked extra lines")
+	}
+	w.input.replace(0, 0, strings.Repeat("x", 1<<20))
+	if w.input.problem == "" || item != raw {
+		t.Fatal("oversized paste damaged the previous value")
+	}
+	w.inputChar(1) // Ctrl+A
+	w.handleKey(8)
+	if item != "" || w.input.problem != "" {
+		t.Fatal("could not replace a pasted item")
+	}
+	(&canvas{w: w}).form(nil)
+	if w.input.edit != nil {
+		t.Fatal("removed field kept focus")
+	}
+}
+
+func TestNativeSessionPauseCancelsPreviousPlan(t *testing.T) {
+	w := nativeTestWindow(t)
+	w.vm.target = *targetFixture()
+	s := &w.vm.target
+	s.setIntent("hp", "Add")
+	if s.selectedCount() != 1 {
+		t.Fatal("missing goal")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	w.cancelGoals = cancel
+	oldID, _ := s.begin()
+	oldResult := craft.TargetResult{Routes: []craft.TargetRoute{{Steps: []string{"Old route"}}}}
+	s.result = oldResult
+	w.vm.sessions.current = &project.CraftSession{}
+	w.vm.sessions.review = true
+	w.solveGoals()
+	if ctx.Err() == nil || s.solving || len(s.result.Routes) != 0 || s.finish(oldID, oldResult, nil) {
+		t.Fatal("review must stop planning and discard any pending recommendation")
 	}
 }

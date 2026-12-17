@@ -99,6 +99,7 @@ type nativeWindow struct {
 	cancelFilters     context.CancelFunc
 	cancelCrafts      context.CancelFunc
 	ignorePlanChar    bool
+	input             nativeInput
 	showLeague        bool
 	focusStep         int
 	events            chan func()
@@ -187,6 +188,7 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 		opts.CloseDistance = DefaultCloseDistance
 	}
 	w := &nativeWindow{vm: vm, opts: opts, ctx: ctx, cancel: cancel, events: make(chan func(), 128), updates: updates, final: final, anchor: p, cursorX: x, cursorY: y, prevX: x, prevY: y, mouseX: -1, mouseY: -1}
+	vm.solve, vm.refresh = w.solveGoals, w.refresh
 	if before := windows.GetForegroundWindow(); clipboard.GameWindow(before) {
 		w.previousGame = before
 	}
@@ -281,6 +283,10 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 					return 0
 				}
 			}
+			if w.input.edit != nil {
+				w.inputChar(wp)
+				return 0
+			}
 			if w.vm.Panel == panelTargets && wp >= 32 && wp < 127 && len(w.vm.target.query) < 64 {
 				w.setPlanQuery(w.vm.target.query + string(rune(wp)))
 			}
@@ -298,6 +304,10 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 			return 0
 		case wmMouseMove, wmLeftDown:
 			w.mouseX, w.mouseY = int(int16(lp)), int(int16(lp>>16))
+			if id == wmLeftDown && w.input.edit != nil {
+				w.input = nativeInput{}
+				w.refresh()
+			}
 			for i := len(w.hits) - 1; i >= 0; i-- {
 				hit := w.hits[i]
 				if hit.contains(w.mouseX, w.mouseY) {
@@ -360,7 +370,7 @@ func (w *nativeWindow) tick() {
 				w.vm.chooseUnit(w.opts.StartUnit)
 			}
 			switch {
-			case w.opts.StartTargets:
+			case w.opts.StartTargets || w.vm.autoPlan():
 				w.action(keyTargets, "")
 			case w.opts.StartCrafts:
 				w.action(keyCrafts, "")
@@ -426,6 +436,10 @@ func (w *nativeWindow) handleKey(k uintptr) {
 		w.action(keyPin, "")
 		return
 	}
+	if w.input.edit != nil {
+		w.inputKey(k)
+		return
+	}
 	if w.vm.Panel == panelTargets {
 		s := &w.vm.target
 		switch k {
@@ -488,6 +502,7 @@ func (w *nativeWindow) action(cmd keyCommand, u price.Unit) {
 		if !vm.togglePanel(panelFor(cmd)) {
 			return
 		}
+		w.input = nativeInput{}
 		w.detail = ""
 		w.focusStep = 0
 		w.scroll = [3]scrollRegion{}
@@ -571,6 +586,7 @@ func (w *nativeWindow) startTargets() {
 			}
 			s.backend = b
 			s.mods = b.Mods()
+			w.vm.restoreSession()
 			if w.opts.StartTargets {
 				s.preview(w.opts.DemoGoals)
 				s.query = w.opts.DemoQuery
@@ -597,12 +613,17 @@ func (w *nativeWindow) solveGoals() {
 	w.focusStep = 0
 	s := &w.vm.target
 	id, goals := s.begin()
+	if !w.vm.canSpend() {
+		s.solving = false
+		w.refresh()
+		return
+	}
 	if !s.solving {
 		return
 	}
 	ctx, cancel := context.WithCancel(w.ctx)
 	w.cancelGoals = cancel
-	b := s.backend
+	b := w.vm.sessionPlanner()
 	keep, remove := slices.Clone(s.keep), slices.Clone(s.remove)
 	go func() {
 		select {

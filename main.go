@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -212,6 +213,7 @@ func runCheck(flags checkFlags) {
 	}
 	printConfigWarnings(os.Stderr, cfg.Warnings)
 	uiOpts := ui.Options{
+		ProjectDir:       filepath.Join(filepath.Dir(config.Path()), "projects"),
 		CloseOnMouseMove: config.Enabled(cfg.UI.CloseOnMouseMove),
 		CloseDistance:    cfg.UI.CloseDistance,
 		Position:         cfg.UI.Position,
