@@ -22,6 +22,7 @@ type Finish struct {
 	Known, League     bool
 	AtRisk, BreakEven float64
 	Sanctify          *Sanctification
+	FollowUp          *Use // conditional quote only, never included in the first step
 }
 
 func (ad *advisor) choice(a *Advice, league bool, name, summary string, spend ...string) *Finish {
@@ -58,12 +59,12 @@ func (ad *advisor) finishing(a *Advice) error {
 	if !gem && !jewel && !equipment(p) {
 		return ad.ctx.Err()
 	}
+	second := "Architect's Orb"
+	if gem {
+		second = "Crystallised Corruption"
+	}
 	if p.Corrupted {
-		name := "Architect's Orb"
-		if gem {
-			name = "Crystallised Corruption"
-		}
-		f := ad.choice(a, false, "Double corruption", "Can destroy the item permanently.", name)
+		f := ad.choice(a, false, "Double corruption", "Can destroy the item permanently.", second)
 		if f != nil {
 			if gem {
 				f.Details = []string{"Used on an already corrupted skill gem. It can change the gem again or destroy it."}
@@ -126,14 +127,22 @@ func (ad *advisor) finishing(a *Advice) error {
 	case p.IsUnique():
 		change = "An enchantment or changed rolls are possible. Valuable rolls can get worse."
 	}
+	chain := func(f *Finish) {
+		if f == nil {
+			return
+		}
+		next := ad.use(second)
+		f.FollowUp = &next
+	}
 	if f := ad.choice(a, false, "Corruption", change, "Vaal Orb"); f != nil {
+		chain(f)
 		if !gem && trade.ClassMaxSockets(p.Class) > 0 {
 			f.Details = append(f.Details, "An extra socket is possible.")
 		}
 		f.Details = append(f.Details, "Stats may also stay the same. No reliable odds for pricing these outcomes.", "Check again after corruption to see the cost and destruction risk of a second attempt.")
 	}
 	if !gem {
-		ad.choice(a, false, "Guaranteed change", "Removes the unchanged outcome. The change can still make the item worse.", "Vaal Orb", "Omen of Corruption")
+		chain(ad.choice(a, false, "Guaranteed change", "Removes the unchanged outcome. The change can still make the item worse.", "Vaal Orb", "Omen of Corruption"))
 		if name := qualityInfuser(p); name != "" {
 			ad.choice(a, false, name, "Can raise quality up to 30%. Repeated uses risk corruption.", name)
 		}

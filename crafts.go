@@ -154,6 +154,10 @@ func renderAdvice(a *craft.Advice, res *price.Result) ui.CraftAdvice {
 	if a != nil {
 		for _, f := range a.Finishes {
 			q := ui.FinishPrice{Name: f.Name, Summary: f.Summary, Cost: f.Cost, Known: f.Known}
+			q.Limit = a.BudgetDivine
+			if u := f.FollowUp; u != nil {
+				q.Second, q.SecondCost, q.SecondKnown = u.Name, u.Each, u.Known
+			}
 			for _, u := range f.Uses {
 				if q.Materials != "" {
 					q.Materials += " + "
@@ -161,7 +165,7 @@ func renderAdvice(a *craft.Advice, res *price.Result) ui.CraftAdvice {
 				q.Materials += u.Name
 			}
 			if f.Sanctify != nil && f.Sanctify.Samples > 0 {
-				q.Samples = f.Sanctify.Samples
+				q.Samples, q.Values = f.Sanctify.Samples, f.Sanctify.Values
 				q.Low, q.High = f.Sanctify.Low, f.Sanctify.High
 			}
 			out.Finishes = append(out.Finishes, q)

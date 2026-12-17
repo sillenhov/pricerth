@@ -92,6 +92,14 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 		}
 	}
 	var strategies []Strategy
+	// Reordering marks on the same side and grade cannot change the pool.
+	// Every assignment removes the same headers, so one cache serves them all.
+	orderCache := make(map[markOrder]float64)
+	compare := func(state CraftState) (float64, float64, bool) {
+		return markRange(state, orderCache, func(x CraftState) (float64, bool) {
+			return markSetChance(ad.ctx, x, goals, prefixes, pool)
+		})
+	}
 	mats, _, _ := slotGrades(markSlot(it), it.ItemLevel)
 	for _, mat := range mats {
 		if ad.ctx.Err() != nil {
@@ -125,14 +133,20 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 		if s.Known {
 			s.Cost = total
 		}
-		s.Chance, s.OddsKnown = markSetChance(ad.ctx, state, goals, prefixes, pool)
+		if n <= 3 {
+			low, high, ok := compare(state)
+			s.Chance, s.OddsKnown = low, ok
+			s.Detail = markRangeText(low, high)
+		} else {
+			s.Chance, s.OddsKnown = markSetChance(ad.ctx, state, goals, prefixes, pool)
+		}
 		if !s.OddsKnown {
 			s.Evidence = "Unsupported"
 			s.Detail = "Material cost only. A complete replacement distribution is unavailable. The bench order and weights are unknown."
 			s.Steps = nil
 		} else if s.Chance == 0 {
 			s.Title += " · setup only"
-			s.Detail = "No compatible set of ordinary rolls at this grade meets every goal. The actual bench pool is unknown."
+			s.Detail = "At least one modeled roll order cannot meet every goal. The actual bench pool is unknown."
 			s.Steps = nil
 		}
 		strategies = append(strategies, s)
@@ -150,23 +164,15 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 				if !slices.ContainsFunc(state.Pending, func(m PendingMark) bool { return m.Floor != state.Pending[0].Floor }) {
 					return
 				}
-				prob, ok := markSetChance(ad.ctx, state, goals, prefixes, pool)
-				if !ok || prob <= 0 {
+				chance, high, ok := compare(state)
+				if !ok || chance <= 0 {
 					return
 				}
-				reversed := state
-				reversed.Pending = slices.Clone(state.Pending)
-				slices.Reverse(reversed.Pending)
-				alt, ok := markSetChance(ad.ctx, reversed, goals, prefixes, pool)
-				if !ok || alt <= 0 {
-					return
-				}
-				chance := min(prob, alt)
 				if best != nil && (chance < best.Chance || chance == best.Chance && cost >= best.Cost) {
 					return
 				}
 				best = &Strategy{Title: "Mixed Forgemark grades · permanent", Evidence: "Estimated", Chance: chance, OddsKnown: true, Known: true, Cost: cost,
-					Detail: fmt.Sprintf("Best priced mix found. Item order %.4g%%, reverse order %.4g%%. Showing the lower estimate. Mixed-grade eligibility, order and weights are unconfirmed.", 100*prob, 100*alt),
+					Detail: "Best minimum chance among priced mixes. Mixed grades are unconfirmed. " + markRangeText(chance, high),
 					Steps:  append(slices.Clone(steps), "Reforge together only if the bench accepts the mix. Replacements become permanent.")}
 				return
 			}
@@ -189,6 +195,57 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 		}
 	}
 	return strategies
+}
+
+type markOrder [3]struct {
+	side  string
+	floor int
+}
+
+// Compare each possible roll order without assuming an ordering distribution.
+// Reject partial results if even one permutation cannot be evaluated.
+func markRange(state CraftState, cache map[markOrder]float64, chance func(CraftState) (float64, bool)) (float64, float64, bool) {
+	if len(state.Pending) == 0 || len(state.Pending) > 3 {
+		return 0, 0, false
+	}
+	state.Pending = slices.Clone(state.Pending)
+	low, high := 1., 0.
+	var visit func(int) bool
+	visit = func(i int) bool {
+		if i < len(state.Pending) {
+			m := state.Pending
+			for j := i; j < len(m); j++ {
+				m[i], m[j] = m[j], m[i]
+				if !visit(i + 1) {
+					return false
+				}
+				m[i], m[j] = m[j], m[i]
+			}
+			return true
+		}
+		var k markOrder
+		for j, m := range state.Pending {
+			k[j].side, k[j].floor = m.Side, m.Floor
+		}
+		prob, ok := cache[k]
+		if !ok {
+			prob, ok = chance(state)
+			if !ok {
+				return false
+			}
+			cache[k] = prob
+		}
+		low, high = min(low, prob), max(high, prob)
+		return true
+	}
+	if !visit(0) {
+		return 0, 0, false
+	}
+	return low, high, true
+}
+
+func markRangeText(low, high float64) string {
+	return fmt.Sprintf("All roll orders, including item order · %.4g%% to %.4g%%. Showing the lowest estimate. Assumes ordinary weights and same-side rolls after clearing all marks. Bench rules are uncertain.", 100*low, 100*high)
 }
 
 // markSetChance conditions each roll on all retained affixes and earlier

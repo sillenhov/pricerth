@@ -242,6 +242,12 @@ selected modifiers and route. The workspace holds the window open.
 - **[Trends](pricing.md#local-estimate-history)** shows dated prices for the
   current check or a saved item, with separate tabs for comparable asks
   and confirmed sales.
+- **Settings → Dashboard** shows or hides Home sections for inventory,
+  saved items, watches, step history and shortcut tips. **Compact** keeps
+  up to five chosen item pages plus Settings and the active page. Pick
+  **Trade**, **Craft** or **My gear** to start, then remove a numbered
+  page and select its replacement. **More pages** opens the full list.
+  Changes save locally and leave stored records and F4–F6 intact.
 - **Settings → Data** controls history, saved drafts and retention. Use
   **Prune** for an immediate age cutoff, **Clear history** to start over
   or **Clear cache** to discard saved trade responses. Review the counts
@@ -294,6 +300,33 @@ to see the expected net gain or loss per attempt. Compare it with the loss
 on a single miss before risking your item. The estimated probabilities for selected marks and retries refer to
 Plan goals. Treat reported interactions separately. This page never
 changes locks, recommends permanent actions or records spending.
+
+### Compare finishes
+
+Open **F3 → Decide → Compare finishes** and load finishing costs.
+Check the sale value in divine. The default comes from the current
+estimate only when it is a full price. Use the same price basis for
+every outcome. The preview does not spend, save or change a plan.
+
+- **Sanctification** uses the complete sample from Crafts if available.
+  Try a resale discount to see the adjusted median, average gain and
+  share of outcomes ahead of selling now after paying for materials.
+- **First corruption** accepts the good and average miss values plus your
+  chance of getting a good roll. Changing to an Omen of Corruption clears
+  those inputs. Leave the corruption fields blank for sanctification alone.
+- **Double only on a miss** assumes a good result is kept. Enter the
+  second attempt's survival chance and average value of a surviving item.
+  The material is [Architect's Orb](https://poe2db.tw/us/Architects_Orb)
+  for equipment or [Crystallised Corruption](https://poe2db.tw/us/Crystallised_Corruption)
+  for skill gems. Recheck eligibility on the actual corrupted item.
+  Destruction returns zero. A 40% first miss chance and 75% survival on
+  that branch give a 10% overall loss chance. Only that branch pays the
+  second material cost. The reserve still covers both steps.
+
+Compare average gain against selling now. The highlighted result excludes
+unpriced choices and over-budget branches. Active Keep locks or a paused
+project suppress the highlight. Unknown corruption odds are always yours
+to enter. This preview never promotes a permanent step to the safe route.
 
 ## Character
 

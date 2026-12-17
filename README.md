@@ -104,6 +104,8 @@ on demand. A newer quick check cancels an unfinished one.
 
 After checking an item, press **F3** to expand the popup. **F3** returns
 to the price while keeping your choices. Open **Settings** here or from applet Home.
+**Settings → Dashboard** lets you hide Home sections or switch the workspace
+to five favorite pages with **More pages** for everything else.
 **Display** controls text size, window size, opacity, shortcuts and sign-in.
 **Pricing & crafts** sets the price unit, optional sources, budget and craft
 price checks. **Data** controls recording, retention and cleanup. Available
@@ -112,12 +114,12 @@ workspace pages depend on the item.
 | What you want to decide | Where to start |
 |---|---|
 | Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. |
-| Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, prices on the same base, search asks and confirmed sales. Inspect confidence, seller counts and typical price movement. |
+| Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, prices on the same base, search asks and confirmed sales. Select a bar to inspect a check or daily median, confidence and seller counts. |
 | Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks material costs and gear. Add price-drop alerts, require a discount to other sellers or track the median of a saved search. |
 | What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
 | Sell, improve, buy or rebuild? | **[Decide](docs/overlay.md#sell-improve-or-replace)** compares the current sale value, one or two additions, ready offers and verified rebuilds within budget. |
 | What if a roll misses? | **Compare → Roll tree** shows the chance and running cost of each path. **[Simulate budget](docs/crafting.md#simulate-a-budget)** runs 10,000 trials. **Recover from misses** explores retries on the same item. |
-| Is the risk worth it? | **[Risk calculator](docs/overlay.md#risk-calculator)** in Decide shows the break-even chance for permanent crafts. **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
+| Is the risk worth it? | **[Risk calculator](docs/overlay.md#risk-calculator)** in Decide shows the break-even chance for permanent crafts. **[Compare finishes](docs/overlay.md#compare-finishes)** models one or two corruptions and a sanctification discount. **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
 | Can I make this from a cheaper base? | **[Recreate](docs/crafting.md#recreate-an-item)** compares buying the item with crafting it from other starting items. |
 | Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks price gaps, upgrades and craft margins. **[PoB2](docs/overlay.md#shop-with-your-build)** tests sets of up to four items. Rank purchases by total gain, gain per divine or slot. |
 | What do I own? | **[Items → Inventory & wealth](docs/overlay.md#inventory-and-wealth)** tracks gear, currency, material shortages, portfolio snapshots and realized profit. |

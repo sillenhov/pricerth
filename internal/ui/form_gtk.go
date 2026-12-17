@@ -7,6 +7,29 @@ import "github.com/diamondburned/gotk4/pkg/gtk/v4"
 func (o *overlay) form(box *gtk.Box, rows []formRow) {
 	for _, r := range rows {
 		switch {
+		case r.kind == "chart":
+			b := r.buttons[0]
+			w := targetButton(b.label, "target-grade", b.action)
+			w.SetFocusable(true)
+			w.AddCSSClass("history-bar")
+			if b.active {
+				w.AddCSSClass("active")
+			}
+			content := gtk.NewBox(gtk.OrientationHorizontal, 10)
+			title := label(r.label, "target-button-label")
+			title.SetSizeRequest(120, -1)
+			content.Append(title)
+			scale := gtk.NewProgressBar()
+			scale.SetFraction(r.fraction)
+			scale.SetVAlign(gtk.AlignCenter)
+			scale.SetHExpand(true)
+			content.Append(scale)
+			amount := label(r.value, "target-amount")
+			amount.SetXAlign(1)
+			amount.SetSizeRequest(112, -1)
+			content.Append(amount)
+			w.SetChild(content)
+			box.Append(w)
 		case len(r.buttons) > 0:
 			bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
 			for _, b := range r.buttons {

@@ -294,6 +294,9 @@ button.other-unit .keycap { font-size: 14px; color: BRASS; }
 `
 
 const targetCSS = `
+.history-bar trough { min-height: 9px; background: SOOT; border: 0; border-radius: 3px; }
+.history-bar progress { margin: 0; min-width: 0; min-height: 9px; background: VERDIGRIS; border: 0; border-radius: 3px; }
+.history-bar.active progress { background: BRASS; }
 .desk-callout { color: VERDIGRIS; background-color: SLATE; font-size: 17px; font-weight: 600; line-height: 1.25; padding: 10px 12px; border-left: 3px solid VERDIGRIS; border-radius: 4px; }
 .overlay.large .desk-callout { font-size: 20px; }
 .workspace-nav { padding: 9px 16px; }

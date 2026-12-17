@@ -147,13 +147,15 @@ marks before using the Reforging Bench. The original targets are chosen,
 the replacements are random and permanent. A roll can bring back the same
 unwanted stat.
 
-For multiple marks the model clears the targets, then draws in printed
-order. Each replacement changes the remaining pool. For two or three
-eligible targets, Plan also checks priced mixtures of grades within
-budget. It applies the level floor of each mark to that draw, checks
-printed and reversed order and compares the lower of those two estimates.
-Mixed-grade eligibility, order and weights are unconfirmed. Verify the
-picker before spending. These estimates stay outside the safe plan.
+For multiple [Forgemarks](https://poe2db.tw/us/Forgemarks), the model
+clears the selected slots together. Each replacement changes the remaining
+pool. For two or three targets, Plan checks every roll order for each
+grade and compares priced grade assignments within budget. The range
+covers the different orders. The headline uses the lowest chance, with
+cost breaking ties between mixtures. Four or more marks use a single
+grade and printed order only. Verify the picker before spending. Mixed
+grades, bench order and weights remain uncertain. A miss can be permanent.
+These estimates stay outside the safe plan.
 
 **Crafts → Marks** shows alternatives. A reported essence or Abyss reset
 is a player observation. Check eligibility before spending. A side-specific
@@ -181,7 +183,8 @@ remain outside ordinary recommendations. The catalogue targets patch 1.0.0.
 - The sanctification estimate samples 400 outcomes, drawing one multiplier
   per eligible modifier from 78% through 122% in whole percentage steps.
   Hybrid lines share a draw. The model holds fixed numbers and fractured
-  rolls constant. It omits any resale discount for lost craftability.
+  rolls constant. The [finish comparison](overlay.md#compare-finishes)
+  lets you apply an assumed resale discount for lost craftability.
 - Corruption has uncertain outcome weights. The double corruption loss
   includes the item and material when both can be priced. The equipment
   break-even example assumes half survive. This is a
@@ -387,8 +390,18 @@ miss?** filters examples of first rolls with a priced continuation. Recheck
 the actual roll before spending. The separate Abyss estimate compares
 eligible reveals and up to three priced setups using Light or Perfect
 Essences to remove a desecrated roll. It conditions on a single removal,
-then assumes independent offers. A missed setup counts as failure. It
-does not assign odds to the reported mark-and-reset interaction.
+then assumes independent offers. A missed setup counts as failure.
+
+The retry comparison charges for every reveal and reset that you reach.
+The reserve covers the longest branch within your budget and action limit.
+For an empty slot, a missed reveal can be reset with [Omen of Light](https://poe2db.tw/us/Omen_of_Light)
+and an Orb of Annulment. For a Perfect Essence setup, the model counts
+another cycle only when the reveal replaces that specific essence on the
+same side, every possible replacement in that slot avoids a group conflict,
+and the next essence removes the new desecrated modifier. A failed reset
+ends the branch. Always check that the original state is restored before
+continuing. The final miss stays on the item. These estimates assume
+repeatable pools and do not assign odds to reported Forgemark resets.
 
 The offline JSON option `RetrySteps` accepts 1 through 48 and adds a separate `Recovery` report. See [the tiara example](tiara.json).
 

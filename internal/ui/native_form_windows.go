@@ -167,6 +167,27 @@ func (c *canvas) form(rows []formRow) {
 	found := false
 	for _, row := range rows {
 		switch {
+		case row.kind == "chart":
+			b := row.buttons[0]
+			box := rect{c.x, c.y, c.width, 34}
+			ink := colVerdigris
+			c.fill(box, colSlate)
+			if b.active {
+				ink = colBrass
+				c.fill(box, colSeam)
+			}
+			side := min(136, box.W/3)
+			rail := rect{box.X + side, box.Y + 12, box.W - 2*side, 10}
+			c.fill(rail, colSoot)
+			rail.W = int(float64(rail.W)*row.fraction + .5)
+			if rail.W > 0 {
+				c.fill(rail, ink)
+			}
+			c.text(rect{box.X + 6, box.Y, side - 10, box.H}, row.label, faceText, colBone, singleLine)
+			c.text(rect{box.X + box.W - side + 4, box.Y, side - 10, box.H}, row.value, faceBold, colBone, singleLine|alignRight)
+			c.hit(box, b.action)
+			c.y += 40
+			continue
 		case len(row.buttons) > 0:
 		// The button strip below owns the entire row.
 		case row.edit != nil:

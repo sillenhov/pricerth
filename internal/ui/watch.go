@@ -16,6 +16,7 @@ import (
 )
 
 type watchView struct {
+	chart                                          chartView
 	belowOthers                                    int
 	ready, gear, above, upgrade                    bool
 	league, kind, query, quantity, target, ceiling string
@@ -300,7 +301,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if len(w.Recent) > 0 {
 			label += " · " + sessionAmount(w.Recent[0].Price)
 		}
-		rows = append(rows, buttons(formButton{label, func() { v.selected = w.ID; v.removing = 0; vm.redraw() }, v.selected == w.ID}))
+		rows = append(rows, buttons(formButton{label, func() { v.selected = w.ID; v.removing = 0; v.chart = chartView{}; vm.redraw() }, v.selected == w.ID}))
 		if v.selected != w.ID {
 			continue
 		}
@@ -376,7 +377,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 				rows = append(rows, heading("New drop alert from "+sessionAmount(w.Recent[0].Price)), buttons(drops...))
 			}
 		}
-		rows = append(rows, priceChart(w.Recent)...)
+		rows = append(rows, vm.priceChart(w.Recent)...)
 	}
 	return rows
 }
@@ -384,28 +385,19 @@ func watchTime(p project.WatchPoint) string {
 	return p.At.Local().Format("2 Jan 15:04") + " · " + p.Source
 }
 
-func priceChart(points []project.WatchPoint) []formRow {
+func (vm *viewModel) priceChart(points []project.WatchPoint) []formRow {
 	if len(points) == 0 {
 		return nil
 	}
 	rows := []formRow{heading("Recent prices")}
-	hi, lo := points[0].Price, points[0].Price
+	if last := points[len(points)-1]; len(points) > 1 && last.Price > 0 {
+		rows = append(rows, fact("Change since oldest sample", fmt.Sprintf("%+.2f%%", 100*(points[0].Price/last.Price-1))))
+	}
+	samples := make([]chartPoint, 0, len(points))
 	for _, p := range points {
-		hi = max(hi, p.Price)
-		lo = min(lo, p.Price)
+		samples = append(samples, chartPoint{p.At, p.Price, p.Source})
 	}
-	if len(points) > 1 && lo > 0 {
-		delta := (points[0].Price/points[len(points)-1].Price - 1) * 100
-		rows = append(rows, fact("Change since oldest sample", fmt.Sprintf("%+.2f%%", delta)), hint("Newest first · bars start at zero and end at "+sessionAmount(hi)))
-	}
-	for _, p := range points {
-		label := watchTime(p)
-		if len(points) > 1 && hi > 0 {
-			label = p.At.Local().Format("2 Jan 15:04") + "   " + strings.Repeat("━", min(12, max(1, int(12*p.Price/hi+.5))))
-		}
-		rows = append(rows, fact(label, sessionAmount(p.Price)))
-	}
-	return rows
+	return append(rows, vm.chartRows(&vm.desk.watches.chart, samples)...)
 }
 
 func (vm *viewModel) openWatchProject(w project.Watch) {

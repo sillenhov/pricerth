@@ -82,7 +82,7 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		s.tab = "Display"
 	}
 	var tabs []formButton
-	for _, name := range []string{"Display", "Pricing & crafts", "Data"} {
+	for _, name := range []string{"Display", "Pricing & crafts", "Data", "Dashboard"} {
 		tabs = append(tabs, formButton{name, func() {
 			if s.tab != name {
 				*s = settingsView{tab: name}
@@ -91,6 +91,9 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		}, s.tab == name})
 	}
 	head := []formRow{buttons(tabs...)}
+	if s.tab == "Dashboard" {
+		return vm.dashboardRows(head)
+	}
 	if s.tab == "Display" {
 		return append(head, left...), right
 	}

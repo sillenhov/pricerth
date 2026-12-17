@@ -14,6 +14,7 @@ import (
 type Sanctification struct {
 	Examples                              []string
 	Samples                               int
+	Values                                []float64 `json:"-"` // sorted, for local price sensitivity comparisons
 	Low, Median, High, Net, Ahead, Behind float64
 }
 
@@ -148,7 +149,7 @@ func (ad *advisor) sanctification(a *Advice, f *Finish) (*Sanctification, error)
 	}
 	slices.Sort(values)
 	n := len(values)
-	preview.Samples = n
+	preview.Samples, preview.Values = n, values
 	preview.Low, preview.Median, preview.High = values[n/10], (values[n/2-1]+values[n/2])/2, values[9*n/10-1]
 	preview.Net = total/float64(n) - a.Now.Divine - f.Cost
 	preview.Ahead, preview.Behind = float64(wins)/float64(n), float64(losses)/float64(n)

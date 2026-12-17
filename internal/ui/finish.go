@@ -16,11 +16,16 @@ type FinishPrice struct {
 	Cost                     float64
 	Known                    bool
 	Samples                  int
-	Low, High                float64
+	Low, High, Limit         float64
+	Second                   string
+	SecondCost               float64
+	SecondKnown              bool
+	Values                   []float64
 }
 type finishView struct {
 	load                         CraftsFunc
 	active                       bool
+	compare                      finishComparison
 	current, success, miss, odds string
 	scenario                     *finishScenario
 }
@@ -36,11 +41,13 @@ func (vm *viewModel) decisionRows() ([]formRow, []formRow) {
 	}
 	v := &vm.desk.risk
 	mode := func(on bool) func() {
-		return func() { vm.cancelJob(); vm.desk.problem = ""; v.active = on; vm.redraw() }
+		return func() { vm.cancelJob(); vm.desk.problem = ""; v.active = on; v.compare.open = false; vm.redraw() }
 	}
-	nav := buttons(formButton{"Sell or improve", mode(false), !v.active}, formButton{"Risk calculator", mode(true), v.active})
+	nav := buttons(formButton{"Sell or improve", mode(false), !v.active && !v.compare.open}, formButton{"Risk calculator", mode(true), v.active && !v.compare.open}, formButton{"Compare finishes", func() { vm.cancelJob(); vm.desk.problem = ""; v.compare.open = true; vm.redraw() }, v.compare.open})
 	var left, right []formRow
-	if v.active {
+	if v.compare.open {
+		left, right = vm.compareFinishRows()
+	} else if v.active {
 		left, right = vm.finishRows()
 	} else {
 		left, right = vm.saleRows()

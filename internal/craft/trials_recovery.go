@@ -15,7 +15,7 @@ func (p *TargetPlanner) ExploreTrials(ctx context.Context, goals GoalSet, budget
 	if ctx.Err() != nil {
 		return plan, ctx.Err()
 	}
-	plan.Alternatives, err = p.offerStrategies(ctx, goals, plan.Budget)
+	plan.Alternatives, err = p.offerStrategies(ctx, goals, plan.Budget, plan.Steps)
 	return plan, err
 }
 

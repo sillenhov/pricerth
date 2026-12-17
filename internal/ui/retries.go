@@ -148,7 +148,7 @@ func (vm *viewModel) retryRows() []formRow {
 	if len(result.Alternatives) > 0 {
 		rows = append(rows, heading("Separate estimates · Abyss options"))
 		for _, step := range result.Alternatives[:min(4, len(result.Alternatives))] {
-			rows = append(rows, fact("Estimated "+targetOdds(step.Chance), vm.reserveCost(step.Cost)))
+			rows = append(rows, heading(step.Title), fact("Estimated success", targetOdds(step.Chance)), fact("Reserve", vm.reserveCost(step.Cost)))
 			for i, instruction := range step.Steps {
 				rows = append(rows, hint(count(i+1)+". "+instruction))
 			}

@@ -14,6 +14,7 @@ import (
 )
 
 type inventoryView struct {
+	chart                                                                           chartView
 	clearLeague                                                                     string
 	open, confirm, selling, editing                                                 bool
 	league, filter, query, selected, name, qty, unit, cost, sold, received, message string
@@ -240,7 +241,14 @@ func (vm *viewModel) inventoryRows() ([]formRow, []formRow) {
 		for group := range slices.Chunk(leagues, 2) {
 			var bs []formButton
 			for _, league := range group {
-				bs = append(bs, formButton{league, func() { v.league = league; v.message = ""; v.limit = 24; vm.redraw() }, v.league == league})
+				bs = append(bs, formButton{league, func() {
+					v.league = league
+					v.chart = chartView{}
+					v.clearLeague = ""
+					v.message = ""
+					v.limit = 24
+					vm.redraw()
+				}, v.league == league})
 			}
 			left = append(left, buttons(bs...))
 		}
@@ -270,7 +278,7 @@ func (vm *viewModel) inventoryRows() ([]formRow, []formRow) {
 	if v.league == "" {
 		return left, []formRow{hint("Choose a league or add your first holding.")}
 	}
-	right := wealthRows(lib, v.league)
+	right := vm.wealthRows(lib, v.league)
 	if !v.editing {
 		right = append(right, hint("Local prices use newer supported checks from the last day and watched materials from the last hour. No new searches."))
 		right = append(right, buttons(button("Use local prices", vm.revalueInventory), button("Save value snapshot", func() {
@@ -292,7 +300,7 @@ func (vm *viewModel) inventoryRows() ([]formRow, []formRow) {
 	return left, right
 }
 
-func wealthRows(lib project.Library, league string) []formRow {
+func (vm *viewModel) wealthRows(lib project.Library, league string) []formRow {
 	b := lib.Balance(league, time.Now())
 	rows := []formRow{heading("Portfolio · " + league), fact("Estimated value", sessionAmount(b.Value)), fact("Unpriced holdings", count(b.Unpriced))}
 	if b.Old > 0 {
@@ -306,18 +314,15 @@ func wealthRows(lib project.Library, league string) []formRow {
 		rows = append(rows, hint("Unknown costs excluded from gains · "+plural(b.UnknownCost, "holding", "holdings")+" and "+plural(b.UnknownSales, "sale", "sales")))
 	}
 	rows = append(rows, heading("Value snapshots"), hint("Includes changes in stock. A change in value alone is not profit."))
-	for i, n := len(lib.Wealth)-1, 0; i >= 0 && n < 8; i-- {
+	var samples []chartPoint
+	for i := len(lib.Wealth) - 1; i >= 0; i-- {
 		p := lib.Wealth[i]
 		if p.League != league {
 			continue
 		}
-		n++
-		label := p.At.Local().Format("2 Jan · 15:04")
-		if p.Missing > 0 {
-			label += " · " + count(p.Missing) + " unpriced"
-		}
-		rows = append(rows, fact(label, sessionAmount(p.Value)))
+		samples = append(samples, chartPoint{p.At, p.Value, count(p.Missing) + " unpriced"})
 	}
+	rows = append(rows, vm.chartRows(&vm.desk.inventory.chart, samples)...)
 	var recent []project.Sale
 	for _, s := range lib.Sales {
 		if s.League == league && s.SpentKnown {

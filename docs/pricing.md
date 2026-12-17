@@ -239,6 +239,13 @@ the actual observation span, first and last amounts, percentage change,
 median, range and dated samples. One point shows a price without a trend.
 Reading these numbers never sends a trade request.
 
+Choose **Individual samples** or **Daily median**. Select a dated bar to
+inspect the value, change since the preceding observation and available
+seller or confidence details. Daily groups use local calendar days and
+show the observed range. Bars start at zero and share the same scale
+across pages. Days without samples are skipped. The same controls appear
+in watch histories and inventory value snapshots.
+
 - **Estimate** tracks a single item's value in divine, at most once an
   hour per item and league. A price note or stack size change keeps the
   same history. Different rolls, sockets, filters or weights can start a

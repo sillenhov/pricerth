@@ -14,11 +14,13 @@ import (
 )
 
 type deskPrefs struct {
+	Dashboard     dashboardPrefs
 	Width, Height int
 	Large, Dim    bool
 	Pages         [3]string
 }
 type workspace struct {
+	allPages                                     bool
 	inventory                                    inventoryView
 	hideHistory                                  bool
 	settings                                     settingsView
@@ -96,12 +98,15 @@ func (vm *viewModel) deskPages() []string {
 	if vm.home {
 		return []string{"Projects", "Items", "Watch", "Trends", "Display"}
 	}
+	return itemPages(vm.targets && vm.canCraft())
+}
+func itemPages(craft bool) []string {
 	var pages []string
-	if vm.targets && vm.canCraft() {
+	if craft {
 		pages = append(pages, "Plan", "Progress", "Goals", "Compare")
 	}
 	pages = append(pages, "Decide", "Evidence")
-	if vm.targets && vm.canCraft() {
+	if craft {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
 	return append(pages, "Character", "Opportunities", "Items", "Projects", "Watch", "Trends", "Display")
@@ -145,10 +150,7 @@ func (vm *viewModel) changePage(name string) {
 	vm.redraw()
 }
 func (vm *viewModel) deskNav() []formRow {
-	var tabs []formButton
-	for _, p := range vm.deskPages() {
-		tabs = append(tabs, formButton{pageLabel(p), func() { vm.changePage(p) }, p == vm.desk.page})
-	}
+	tabs := vm.workspaceTabs()
 	var rows []formRow
 	if vm.desk.items.preview {
 		rows = append(rows, warning("Saved copy · check the actual item before crafting or recording a step."))
@@ -157,7 +159,7 @@ func (vm *viewModel) deskNav() []formRow {
 		rows = append(rows, warning(v))
 	}
 	per := len(tabs)
-	if per > 5 {
+	if per > 8 || per > 5 && (vm.desk.prefs.Large || vm.desk.prefs.Width < 1050) {
 		per = (per + 1) / 2
 	}
 	for group := range slices.Chunk(tabs, per) {
@@ -181,6 +183,10 @@ func (vm *viewModel) planSummary() string {
 		return "Comparing routes…"
 	case s.result.Complete:
 		return "All goals met · no more currency needed"
+	case len(s.routes()) == 0 && s.result.Message != "":
+		return s.result.Message
+	case len(s.routes()) == 0 && (len(s.result.Marks) > 0 || len(s.result.Strategies) > 0):
+		return "Only uncertain or permanent options found. Review them in Decide."
 	case len(s.routes()) == 0:
 		return "Pick a modifier on the right to see your next craft."
 	}
@@ -196,7 +202,14 @@ func (vm *viewModel) planSummary() string {
 	if r.Known {
 		reserve = "Up to " + vm.targetCost(r.MaxCost) + " per try"
 	}
-	return fmt.Sprintf("%s %s   ·   %s   ·   %s at most", name, targetOdds(r.Chance), reserve, plural(r.Depth, "step", "steps"))
+	first := ""
+	if len(r.Steps) > 0 {
+		title, _, _ := strings.Cut(r.Steps[0], "\n")
+		if title != "" {
+			first = "Start with " + title + "   ·   "
+		}
+	}
+	return fmt.Sprintf("%s%s %s   ·   %s   ·   %s at most", first, name, targetOdds(r.Chance), reserve, plural(r.Depth, "step", "steps"))
 }
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk

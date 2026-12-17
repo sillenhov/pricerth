@@ -2,6 +2,7 @@ package ui
 
 type formRow struct {
 	label, value, kind string
+	fraction           float64
 	buttons            []formButton
 	edit               func(string)
 	hint               string

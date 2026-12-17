@@ -15,7 +15,8 @@ import (
 
 type trendView struct {
 	selected, tab, filter, query, problem string
-	days, limit, retention                int
+	chart                                 chartView
+	days, retention                       int
 	searchEnabled                         bool
 	loaded, off                           bool
 	current                               *price.Result
@@ -36,7 +37,7 @@ func (vm *viewModel) readTrends() {
 	if t.tab == "" {
 		t.tab = "Estimate"
 	}
-	t.limit = 10
+	t.chart.page, t.chart.pick = 0, 0
 	cfg, err := config.Load()
 	if err != nil {
 		t.problem = err.Error()
@@ -173,7 +174,29 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 	default:
 		right = append(right, hint("Your estimate for this item and league, sampled at most once an hour. Bounds and uncertain checks with cautions are excluded."))
 	}
-	right = append(right, trendSummary(points)...)
+	summary := trendSummary(points)
+	right = append(right, summary[0])
+	if len(points) > 1 {
+		samples := make([]chartPoint, 0, len(points))
+		for _, p := range points {
+			var notes []string
+			if p.Confidence != "" {
+				notes = append(notes, string(p.Confidence)+" confidence")
+			}
+			if p.Support > 0 {
+				notes = append(notes, plural(p.Support, "close seller", "close sellers"))
+			}
+			if p.Sellers > 0 {
+				notes = append(notes, plural(p.Sellers, "seller", "sellers"))
+			}
+			samples = append(samples, chartPoint{p.At, p.Divine, strings.Join(notes, " · ")})
+		}
+		bars, detail := vm.chartPanel(&t.chart, samples)
+		right = append(right, bars...)
+		left = slices.Insert(left, 2, append([]formRow{heading("Selected sample")}, detail...)...)
+		right = append(right, heading("Period summary"))
+	}
+	right = append(right, summary[1:]...)
 	if t.tab == "Estimate" {
 		right = append(right, movementRows(t.data)...)
 	}
@@ -191,22 +214,6 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 			right = append(right, buttons(drop...))
 		} else {
 			right = append(right, hint("A drop alert needs three quotes at least an hour apart."))
-		}
-	}
-	if len(points) > 0 {
-		right = append(right, heading("Newest first · local time"))
-		for _, p := range points[:min(t.limit, len(points))] {
-			label := p.At.Format("2 Jan 2006 · 15:04")
-			if p.Confidence != "" {
-				label += " · " + string(p.Confidence) + " confidence"
-			}
-			if p.Sellers > 0 {
-				label += " · " + plural(p.Sellers, "seller", "sellers")
-			}
-			right = append(right, fact(label, sessionAmount(p.Divine)))
-		}
-		if len(points) > t.limit {
-			right = append(right, buttons(button("Show more samples", func() { t.limit += 20; vm.redraw() })))
 		}
 	}
 	return left, right

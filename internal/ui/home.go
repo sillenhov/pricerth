@@ -14,11 +14,12 @@ func HomeCheck() Check {
 }
 
 func (vm *viewModel) homeRows() ([]formRow, []formRow) {
+	prefs := vm.desk.prefs.Dashboard
 	left := []formRow{heading("Workspace overview")}
 	items, err := vm.sessions.store.Items()
 	if err != nil {
 		left = append(left, warning(err.Error()))
-	} else {
+	} else if !prefs.HideSaved {
 		favorites, drafts := 0, 0
 		for _, x := range items {
 			if x.Favorite {
@@ -30,21 +31,26 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 		}
 		left = append(left, fact("Saved items", count(len(items))), fact("Drafts", count(drafts)), fact("Favorites", count(favorites)))
 	}
-	if list, err := vm.sessions.store.Watches(); err == nil {
-		n := 0
-		for _, w := range list.Rules {
-			if w.Unread {
-				n++
+	if !prefs.HideWatch {
+		if list, err := vm.sessions.store.Watches(); err == nil {
+			n := 0
+			for _, w := range list.Rules {
+				if w.Unread {
+					n++
+				}
 			}
+			left = append(left, fact("Market watches", count(len(list.Rules))))
+			if n > 0 {
+				left = append(left, primary("Review alerts · "+count(n), func() { vm.changePage("Watch") }))
+			}
+		} else {
+			left = append(left, warning(err.Error()))
 		}
-		left = append(left, fact("Market watches", count(len(list.Rules))))
-		if n > 0 {
-			left = append(left, primary("Review alerts · "+count(n), func() { vm.changePage("Watch") }))
-		}
-	} else {
-		left = append(left, warning(err.Error()))
 	}
-	left = append(left, buttons(button("Browse items", func() { vm.changePage("Items") }), button("Manage watches", func() { vm.changePage("Watch") }), button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })))
+	left = append(left, buttons(button("Browse items", func() { vm.desk.inventory.open = false; vm.changePage("Items") }), button("Manage watches", func() { vm.changePage("Watch") }), button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })))
+	if !prefs.HideWealth {
+		left = append(left, vm.dashboardBalances()...)
+	}
 	if vm.windows != nil {
 		if rows := vm.windows(); len(rows) > 0 {
 			left = append([]formRow{heading("Open windows")}, append(rows, left...)...)
@@ -93,7 +99,7 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 			}
 		}
 		right = append(right, fact("Keep", count(len(s.Goals.Keep))), fact("Remove", count(len(s.Goals.Remove))), fact("Add", count(len(s.Goals.Add))))
-		if len(s.History) > 0 {
+		if !prefs.HideSteps && len(s.History) > 0 {
 			right = append(right, heading("Confirmed steps"))
 			for i, step := range s.History {
 				cost := "Cost unknown"
@@ -104,7 +110,7 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 			}
 		}
 	}
-	left = append(left, buttons(button("Reload projects", func() { vm.readSessions(); vm.redraw() })))
+	left = append(left, buttons(button("Reload projects", func() { vm.readSessions(); vm.redraw() }), button("Customize dashboard", func() { vm.desk.settings = settingsView{tab: "Dashboard"}; vm.changePage("Display") })))
 	if len(right) == 0 {
 		if len(items) > 0 {
 			x := items[0]
@@ -116,7 +122,9 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 		} else {
 			right = append(right, heading("First price check"), callout("Hover over an item in the game and use your price shortcut."), hint("Open Listings to see comparable asks. Use Filters to require a roll or change its weight."))
 		}
-		right = append(right, heading("While checking an item"), fact("Pin or unpin the price popup", "F2"), fact("Open or close the workspace", "F3"), fact("Plan a craft", "P"), hint("Use Hide windows in the tray to return to the game. Your workspaces stay open."))
+		if !prefs.HideHelp {
+			right = append(right, heading("While checking an item"), fact("Pin or unpin the price popup", "F2"), fact("Open or close the workspace", "F3"), fact("Plan a craft", "P"), hint("Use Hide windows in the tray to return to the game. Your workspaces stay open."))
+		}
 	}
 	return left, right
 }
