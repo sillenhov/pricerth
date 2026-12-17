@@ -1,0 +1,91 @@
+package ui
+
+import (
+	"context"
+	"pricerth/internal/craft"
+	"pricerth/internal/parser"
+	"pricerth/internal/price"
+	"testing"
+	"time"
+)
+
+func deskFixture(t *testing.T) *viewModel {
+	t.Helper()
+	it := &parser.Item{Class: "Helmets", BaseType: "Steel Cap", Rarity: parser.RarityRare}
+	vm := newViewModel(it, "A")
+	vm.targets, vm.crafts = true, true
+	vm.setupSessions(Options{ProjectDir: t.TempDir()})
+	vm.applyFinal(&price.Result{Item: it, League: "A"})
+	vm.redraw = func() {}
+	vm.solve = func() {}
+	vm.refresh = func() {}
+	vm.workCtx = context.Background()
+	vm.target = *targetFixture()
+	return vm
+}
+func pressForm(t *testing.T, rows []formRow, label string) {
+	t.Helper()
+	for _, r := range rows {
+		for _, b := range r.buttons {
+			if b.label == label {
+				b.action()
+				return
+			}
+		}
+	}
+	t.Fatal("missing", label)
+}
+func TestWorkspaceRetainsPlan(t *testing.T) {
+	vm := deskFixture(t)
+	vm.Panel = panelTargets
+	vm.target.keep = []string{"es"}
+	vm.toggleWorkspace()
+	if !vm.desk.open || !vm.pinned || vm.desk.page != "Plan" {
+		t.Fatal("opening")
+	}
+	pressForm(t, vm.deskNav(), "Display")
+	_, r := vm.deskRows()
+	pressForm(t, r, "Large text")
+	opts := Options{ProjectDir: vm.sessions.store.Dir}
+	other := deskFixture(t)
+	other.setupSessions(opts)
+	if !other.desk.prefs.Large {
+		t.Fatal("settings")
+	}
+	vm.toggleWorkspace()
+	if vm.pinned || vm.Panel != panelTargets || vm.target.keep[0] != "es" {
+		t.Fatal("lost original panel")
+	}
+}
+func TestWorkspaceCompareSelection(t *testing.T) {
+	vm := deskFixture(t)
+	vm.toggleWorkspace()
+	vm.target.result.Routes = []craft.TargetRoute{{Steps: []string{"A"}, Cost: 1, MaxCost: 1, Chance: .1, Known: true}, {Steps: []string{"B"}, Cost: 3, MaxCost: 3, Chance: .4, Known: true}}
+	vm.changePage("Compare")
+	_, right := vm.deskRows()
+	pressForm(t, right, "View these steps")
+	if vm.target.routes()[0].Chance != .4 || vm.target.result.Routes[0].Chance != .1 || vm.desk.page != "Plan" {
+		t.Fatal("order")
+	}
+	vm.target.startOver()
+	if vm.target.chosenRoute != nil {
+		t.Fatal("stale comparison")
+	}
+}
+func TestWorkspaceDiscardsStaleJob(t *testing.T) {
+	vm := deskFixture(t)
+	q := make(chan func(), 1)
+	vm.post = func(f func()) { q <- f }
+	applied := false
+	vm.runJob("test", func(context.Context) (func(), error) { return func() { applied = true }, nil })
+	vm.cancelJob()
+	select {
+	case f := <-q:
+		f()
+	case <-time.After(time.Second):
+		t.Fatal("missing callback")
+	}
+	if applied {
+		t.Fatal("stale work applied")
+	}
+}

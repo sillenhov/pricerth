@@ -1,0 +1,112 @@
+package ui
+
+import "time"
+
+func (w *nativeWindow) bindModel() {
+	vm := w.vm
+	vm.solve, vm.refresh = w.solveGoals, w.refresh
+	vm.openTargets, vm.redraw = w.startTargets, w.redraw
+	vm.workCtx, vm.post = w.ctx, w.post
+}
+
+func (w *nativeWindow) inPlanner() bool {
+	if w.vm.desk.open {
+		return w.vm.desk.page == "Plan"
+	}
+	return w.vm.Panel == panelTargets
+}
+
+// Ignore the time and cursor movement accumulated while pinned or expanded.
+func (w *nativeWindow) restartDismissal() {
+	if w.opts.AutoClose > 0 {
+		w.until = time.Now().Add(w.opts.AutoClose)
+	}
+	if w.handle != 0 && w.opts.CloseOnMouseMove {
+		w.prevX, w.prevY = cursor()
+	}
+}
+
+func (w *nativeWindow) redraw() {
+	page := ""
+	if w.vm.desk.open {
+		page = w.vm.desk.page
+	}
+	if w.deskPage != page {
+		if page == "" && !w.vm.pinned {
+			w.restartDismissal()
+		}
+		w.deskPage = page
+		w.input = nativeInput{}
+		w.ignorePlanChar = false
+		w.scroll = [3]scrollRegion{}
+		w.hits = nil
+		w.focusStep = 0
+		if page == "Plan" && w.vm.target.chosenRoute != nil {
+			w.showLeague = false
+		}
+	}
+	w.refresh()
+}
+
+func (w *nativeWindow) paintSize() (int, int) {
+	width, height := 564, 824
+	switch {
+	case w.vm.desk.open:
+		width, height = w.vm.desk.prefs.Width, w.vm.desk.prefs.Height
+	case w.vm.Panel == panelTargets:
+		width = 954
+	case w.vm.Panel == panelFilters:
+		width = 708
+	}
+	area := w.anchor.area
+	return min(width, area.W-2*screenMargin), min(height, area.H-2*screenMargin)
+}
+
+func (w *nativeWindow) setOpacity(dim bool) {
+	alpha := uintptr(255)
+	if dim {
+		alpha = 235
+	}
+	windowOpacity.Call(w.handle, 0, alpha, 2) // LWA_ALPHA
+	w.dim = dim
+}
+
+func (w *nativeWindow) updateAppearance() {
+	desk := &w.vm.desk
+	if large := desk.open && desk.prefs.Large; large != w.large {
+		w.closeFonts()
+		w.large = large
+		w.openFonts()
+	}
+	if dim := desk.open && desk.prefs.Dim; dim != w.dim {
+		w.setOpacity(dim)
+	}
+}
+
+// Navigation and the Plan summary stay above the two scrollable columns.
+func (c *canvas) workspace(bottom int) {
+	vm := c.w.vm
+	for _, row := range vm.deskNav() {
+		if len(row.buttons) == 0 {
+			continue
+		}
+		cell := (c.width + 6) / len(row.buttons)
+		for i, b := range row.buttons {
+			c.button(rect{c.x + i*cell, c.y, cell - 6, 36}, b.label, b.active, b.action)
+		}
+		c.y += 42
+	}
+	c.y += 6
+	if vm.desk.page == "Plan" {
+		c.line(vm.planSummary(), faceBold, colBrass)
+		c.planner(bottom)
+		return
+	}
+	left, right := vm.deskRows()
+	width := (c.width - 28) / 2
+	h := max(1, bottom-c.y)
+	c.fill(rect{c.x + width + 12, c.y, 1, h}, colSeam)
+	for i, rows := range [][]formRow{left, right} {
+		c.scrollArea(i, rect{c.x + i*(width+28), c.y, width, h}, func(col *canvas) { col.form(rows) })
+	}
+}

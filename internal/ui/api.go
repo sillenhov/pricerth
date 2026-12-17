@@ -13,6 +13,7 @@ import (
 // Options configures the overlay.
 type Options struct {
 	ProjectDir string
+	Workspace  string // optional initial workspace page for offline previews
 	// Reprice checks the same item and league with item-specific search preferences.
 	Reprice          func(context.Context, []price.FilterChoice) *price.Result
 	CloseOnMouseMove bool   // close when the cursor moves more than CloseDistance px

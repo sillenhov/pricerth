@@ -1,0 +1,50 @@
+//go:build !windows
+
+package ui
+
+import (
+	"github.com/diamondburned/gotk4/pkg/gtk/v4"
+)
+
+func (o *overlay) workspaceView(root *gtk.Box) int {
+	vm := o.vm
+	p := vm.desk.prefs
+	if p.Large {
+		root.AddCSSClass("large")
+	}
+	if p.Dim {
+		root.AddCSSClass("dim")
+	}
+	width, h := p.Width, p.Height
+	if o.place.haveArea {
+		width = min(width, max(overlayWideWidth, o.place.area.W-2*screenMargin))
+		h = min(h, o.place.area.H-2*screenMargin)
+	}
+	nav := gtk.NewBox(gtk.OrientationVertical, 6)
+	nav.AddCSSClass("workspace-nav")
+	o.form(nav, vm.deskNav())
+	root.Append(nav)
+	_, head, _, _ := root.Measure(gtk.OrientationVertical, width)
+	limit := max(225, h-head-22)
+	if vm.desk.page == "Plan" {
+		root.Append(o.targetsPanel(limit))
+		return width
+	}
+	a, b := vm.deskRows()
+	grid := gtk.NewBox(gtk.OrientationHorizontal, 0)
+	grid.AddCSSClass("target-panel")
+	grid.SetHomogeneous(true)
+	for i, rs := range [][]formRow{a, b} {
+		box := gtk.NewBox(gtk.OrientationVertical, 9)
+		box.AddCSSClass("workspace-pane")
+		if i == 0 {
+			box.AddCSSClass("target-left")
+		}
+		o.form(box, rs)
+		sw := targetScroll(limit)
+		sw.SetChild(box)
+		grid.Append(sw)
+	}
+	root.Append(grid)
+	return width
+}

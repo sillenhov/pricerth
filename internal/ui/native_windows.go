@@ -36,6 +36,7 @@ const (
 	wmRightDown       = 0x0204
 	wmWheel           = 0x020A
 	vkF2              = 0x71
+	vkF3              = 0x72
 )
 
 var (
@@ -55,6 +56,7 @@ var (
 	destroyWindow    = user.NewProc("DestroyWindow")
 	invalidate       = user.NewProc("InvalidateRect")
 	moveWindow       = user.NewProc("SetWindowPos")
+	windowOpacity    = user.NewProc("SetLayeredWindowAttributes")
 	loadCursor       = user.NewProc("LoadCursorW")
 	setCursor        = user.NewProc("SetCursor")
 	callback         = windows.NewCallback(nativeProc)
@@ -100,6 +102,8 @@ type nativeWindow struct {
 	cancelCrafts      context.CancelFunc
 	ignorePlanChar    bool
 	input             nativeInput
+	deskPage          string
+	large, dim        bool
 	showLeague        bool
 	focusStep         int
 	events            chan func()
@@ -188,7 +192,7 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 		opts.CloseDistance = DefaultCloseDistance
 	}
 	w := &nativeWindow{vm: vm, opts: opts, ctx: ctx, cancel: cancel, events: make(chan func(), 128), updates: updates, final: final, anchor: p, cursorX: x, cursorY: y, prevX: x, prevY: y, mouseX: -1, mouseY: -1}
-	vm.solve, vm.refresh = w.solveGoals, w.refresh
+	w.bindModel()
 	if before := windows.GetForegroundWindow(); clipboard.GameWindow(before) {
 		w.previousGame = before
 	}
@@ -215,14 +219,15 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 	defer func() { active = nil }()
 	w.openFonts()
 	defer w.closeFonts()
-	// WS_EX_TOPMOST | WS_EX_TOOLWINDOW, WS_POPUP.
+	// WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, WS_POPUP.
 	px, py := p.target(564, 162)
-	h, _, err := createWindow.Call(0x88, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(wide("Pricerth"))), 0x80000000, uintptr(px), uintptr(py), 564, 162, 0, 0, uintptr(instance), 0)
+	h, _, err := createWindow.Call(0x80088, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(wide("Pricerth"))), 0x80000000, uintptr(px), uintptr(py), 564, 162, 0, 0, uintptr(instance), 0)
 	if h == 0 {
 		fmt.Fprintln(os.Stderr, "create overlay:", err)
 		return
 	}
 	w.handle = h
+	w.setOpacity(false)
 	if ok, _, err := user.NewProc("SetTimer").Call(h, 1, 32, 0); ok == 0 {
 		fmt.Fprintln(os.Stderr, "start overlay timer:", err)
 		destroyWindow.Call(h)
@@ -250,7 +255,7 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 	if w != nil && w.handle == h {
 		switch id {
 		case wmRightDown:
-			if !w.vm.pinned {
+			if !w.vm.pinned && !w.vm.desk.open {
 				w.close()
 			}
 			return 0
@@ -287,7 +292,7 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 				w.inputChar(wp)
 				return 0
 			}
-			if w.vm.Panel == panelTargets && wp >= 32 && wp < 127 && len(w.vm.target.query) < 64 {
+			if w.inPlanner() && wp >= 32 && wp < 127 && len(w.vm.target.query) < 64 {
 				w.setPlanQuery(w.vm.target.query + string(rune(wp)))
 			}
 			return 0
@@ -370,6 +375,9 @@ func (w *nativeWindow) tick() {
 				w.vm.chooseUnit(w.opts.StartUnit)
 			}
 			switch {
+			case w.opts.Workspace != "" && w.vm.res != nil:
+				w.vm.desk.page = w.opts.Workspace
+				w.vm.toggleWorkspace()
 			case w.opts.StartTargets || w.vm.autoPlan():
 				w.action(keyTargets, "")
 			case w.opts.StartCrafts:
@@ -390,7 +398,7 @@ done:
 	if dirty {
 		w.refresh()
 	}
-	if w.vm.holdTimer() {
+	if w.vm.desk.open || w.vm.holdTimer() {
 		return
 	}
 	if !w.until.IsZero() && time.Now().After(w.until) {
@@ -436,11 +444,26 @@ func (w *nativeWindow) handleKey(k uintptr) {
 		w.action(keyPin, "")
 		return
 	}
+	if k == vkF3 {
+		if w.vm.res != nil {
+			w.vm.toggleWorkspace()
+		}
+		return
+	}
 	if w.input.edit != nil {
 		w.inputKey(k)
 		return
 	}
-	if w.vm.Panel == panelTargets {
+	if w.vm.desk.open {
+		if k == 27 {
+			w.vm.toggleWorkspace()
+			return
+		}
+		if !w.inPlanner() {
+			return
+		}
+	}
+	if w.inPlanner() {
 		s := &w.vm.target
 		switch k {
 		case 8:
@@ -476,14 +499,7 @@ func (w *nativeWindow) action(cmd keyCommand, u price.Unit) {
 	case keyPin:
 		vm.pinned = !vm.pinned
 		if !vm.pinned {
-			// Do not treat time or cursor movement while pinned as a
-			// dismissal immediately after the player unpins the overlay.
-			if w.opts.AutoClose > 0 {
-				w.until = time.Now().Add(w.opts.AutoClose)
-			}
-			if w.handle != 0 && w.opts.CloseOnMouseMove {
-				w.prevX, w.prevY = cursor()
-			}
+			w.restartDismissal()
 		}
 	case keyUnit:
 		vm.chooseUnit(u)

@@ -54,6 +54,7 @@ pricerth help                  # flags, config path and cache path
    | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. |
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
+   | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
    | **E** / **C** / **D** | Show the answer and the listings in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Crafting costs follow the display unit. |

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -24,6 +25,7 @@ type TargetBackend interface {
 }
 
 type targetState struct {
+	chosenRoute                *craft.TargetRoute
 	keep, remove               []string
 	allowLoss                  bool
 	preferOdds                 bool
@@ -563,7 +565,13 @@ func bestOdds(routes []craft.TargetRoute) int {
 
 func (s *targetState) routes() []craft.TargetRoute {
 	all := s.availableRoutes()
-	if s.preferOdds {
+	if s.chosenRoute != nil {
+		if j := slices.IndexFunc(all, func(r craft.TargetRoute) bool { return reflect.DeepEqual(r, *s.chosenRoute) }); j > 0 {
+			all = slices.Clone(all)
+			copy(all[1:j+1], all[:j])
+			all[0] = *s.chosenRoute
+		}
+	} else if s.preferOdds {
 		if idx := bestOdds(all); idx != 0 {
 			all = slices.Clone(all)
 			winner := all[idx]
@@ -687,6 +695,7 @@ func (s *targetState) back() {
 }
 
 func (s *targetState) startOver() {
+	s.chosenRoute = nil
 	s.path = nil
 	s.choiceStart = 0
 }

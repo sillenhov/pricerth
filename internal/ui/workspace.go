@@ -1,0 +1,268 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"pricerth/internal/craft"
+)
+
+type deskPrefs struct {
+	Width, Height int
+	Large, Dim    bool
+}
+type workspace struct {
+	open, wasPinned                              bool
+	page                                         string
+	prefs                                        deskPrefs
+	objective                                    craft.Objective
+	budget, base, replacement, salvage, finished string
+	econ                                         craft.Economics
+	problem                                      string
+	job                                          string
+	cancel                                       context.CancelFunc
+	serial                                       int
+}
+
+func (vm *viewModel) setupWorkspace(o Options) {
+	d := &vm.desk
+	d.prefs = deskPrefs{Width: 1120, Height: 780}
+	d.budget = decimal(o.TargetBudget)
+	d.econ.Budget = o.TargetBudget
+	d.objective = craft.Safe
+	if o.ProjectDir == "" {
+		return
+	}
+	if b, err := os.ReadFile(filepath.Join(o.ProjectDir, "display.json")); err == nil {
+		var p deskPrefs
+		if json.Unmarshal(b, &p) == nil && p.Width >= 840 && p.Width <= 1800 && p.Height >= 540 && p.Height <= 1300 {
+			d.prefs = p
+		}
+	}
+}
+func (vm *viewModel) saveDisplay() {
+	dir := vm.sessions.store.Dir
+	if dir != "" {
+		b, _ := json.Marshal(vm.desk.prefs)
+		err := os.MkdirAll(dir, 0700)
+		if err == nil {
+			err = os.WriteFile(filepath.Join(dir, "display.json"), b, 0600)
+		}
+		if err != nil {
+			vm.desk.problem = "Could not save display settings."
+		}
+	}
+	vm.redraw()
+}
+func (vm *viewModel) deskPages() []string {
+	var pages []string
+	if vm.targets && vm.canCraft() {
+		pages = append(pages, "Plan", "Compare")
+	}
+	return append(pages, "Display")
+}
+func (vm *viewModel) toggleWorkspace() {
+	if vm.res == nil {
+		return
+	}
+	d := &vm.desk
+	if d.open {
+		d.open = false
+		vm.pinned = d.wasPinned
+		vm.cancelJob()
+		vm.redraw()
+		return
+	}
+	d.wasPinned = vm.pinned
+	vm.pinned, d.open = true, true
+	pages := vm.deskPages()
+	if !slices.Contains(pages, d.page) {
+		d.page = pages[0]
+	}
+	if vm.openTargets != nil && vm.targets && vm.canCraft() {
+		vm.openTargets()
+	}
+	vm.redraw()
+}
+func (vm *viewModel) changePage(name string) {
+	if vm.desk.page != name {
+		vm.cancelJob()
+		vm.desk.problem = ""
+	}
+	vm.desk.page = name
+	vm.redraw()
+}
+func (vm *viewModel) deskNav() []formRow {
+	var tabs []formButton
+	for _, p := range vm.deskPages() {
+		tabs = append(tabs, formButton{p, func() { vm.changePage(p) }, p == vm.desk.page})
+	}
+	var rows []formRow
+	for group := range slices.Chunk(tabs, 5) {
+		rows = append(rows, buttons(group...))
+	}
+	return rows
+}
+func (vm *viewModel) planSummary() string {
+	s := &vm.target
+	switch {
+	case !vm.canSpend():
+		return "Paused · review this item and your remaining budget"
+	case s.loading:
+		return "Loading available modifiers…"
+	case s.solving:
+		return "Comparing routes…"
+	case s.result.Complete:
+		return "All goals met · no more currency needed"
+	case len(s.routes()) == 0:
+		return "Choose what to keep, remove or add on the right."
+	}
+	r := s.routes()[0]
+	name := "Success"
+	if s.result.Partial {
+		name = "Progress"
+	}
+	if r.Estimated {
+		name = "Estimated " + strings.ToLower(name)
+	}
+	reserve := "Cost unknown"
+	if r.Known {
+		reserve = "Reserve " + vm.targetCost(r.MaxCost)
+	}
+	return fmt.Sprintf("%s %s   ·   %s   ·   %s at most", name, targetOdds(r.Chance), reserve, plural(r.Depth, "step", "steps"))
+}
+func (vm *viewModel) deskRows() (left, right []formRow) {
+	d := &vm.desk
+	switch d.page {
+	case "Compare":
+		left, right = vm.compareRows()
+	default:
+		p := &d.prefs
+		left = []formRow{heading("Workspace size"), hint("Choose a size that leaves room for the game. The window fits within the current monitor.")}
+		for _, size := range []deskPrefs{{Width: 940, Height: 640}, {Width: 1120, Height: 780}, {Width: 1360, Height: 920}} {
+			left = append(left, buttons(formButton{fmt.Sprintf("%d × %d", size.Width, size.Height), func() { p.Width, p.Height = size.Width, size.Height; vm.saveDisplay() }, p.Width == size.Width}))
+		}
+		right = []formRow{heading("Readability"), buttons(formButton{"Standard text", func() { p.Large = false; vm.saveDisplay() }, !p.Large}, formButton{"Large text", func() { p.Large = true; vm.saveDisplay() }, p.Large}), buttons(formButton{"Opaque", func() { p.Dim = false; vm.saveDisplay() }, !p.Dim}, formButton{"Slightly transparent", func() { p.Dim = true; vm.saveDisplay() }, p.Dim}), hint("Press F3 to switch between this workspace and the price popup. The workspace stays open when you move the cursor away.")}
+	}
+	if d.problem != "" {
+		left = append([]formRow{warning(d.problem)}, left...)
+	}
+	if d.job != "" {
+		left = append([]formRow{heading(d.job), buttons(button("Cancel", func() { vm.cancelJob(); vm.redraw() }))}, left...)
+	}
+	return
+}
+func (vm *viewModel) cancelJob() {
+	d := &vm.desk
+	if d.cancel != nil {
+		d.cancel()
+		d.cancel = nil
+	}
+	d.job = ""
+	d.serial++
+}
+func (vm *viewModel) runJob(name string, work func(context.Context) (func(), error)) {
+	vm.cancelJob()
+	d := &vm.desk
+	d.job, d.problem = name, ""
+	id := d.serial
+	ctx, cancel := context.WithCancel(vm.workCtx)
+	d.cancel = cancel
+	vm.redraw()
+	go func() {
+		apply, err := work(ctx)
+		vm.post(func() {
+			if d.serial != id || ctx.Err() != nil {
+				return
+			}
+			vm.cancelJob()
+			if err != nil {
+				d.problem = err.Error()
+			} else if apply != nil {
+				apply()
+			}
+			vm.redraw()
+		})
+	}()
+}
+
+func (vm *viewModel) compareRows() ([]formRow, []formRow) {
+	d := &vm.desk
+	left := []formRow{heading("Compare complete routes"), hint("Safe keeps locked rolls and excludes estimates. Other rankings can include risky steps. Choose a ranking to apply your inputs."), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"), field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), field("Expected resale value", &d.finished, "Unknown")}
+	var opts []formButton
+	for _, obj := range []craft.Objective{craft.Safe, craft.Cheapest, craft.Fastest, craft.Budget, craft.Profit, craft.Potential} {
+		opts = append(opts, formButton{string(obj), func() {
+			e := craft.Economics{ReplacementKnown: d.replacement != "", FinishedKnown: d.finished != ""}
+			for val, raw := range map[*float64]string{&e.Initial: d.base, &e.Replacement: d.replacement, &e.Budget: d.budget, &e.Salvage: d.salvage, &e.Finished: d.finished} {
+				if raw == "" {
+					continue
+				}
+				v, err := readAmount(raw)
+				if err != nil {
+					d.problem = err.Error()
+					vm.redraw()
+					return
+				}
+				*val = v
+			}
+			if e.ReplacementKnown && e.Salvage > e.Replacement {
+				d.problem = "Recovery exceeds the replacement cost. Check both amounts."
+				vm.redraw()
+				return
+			}
+			d.objective, d.econ, d.problem = obj, e, ""
+			vm.redraw()
+		}, d.objective == obj})
+	}
+	for group := range slices.Chunk(opts, 3) {
+		left = append(left, buttons(group...))
+	}
+	right := []formRow{heading(string(d.objective) + " · ranked routes")}
+	if !vm.canSpend() {
+		return left, right
+	}
+	ps := vm.target.result.Policies(d.objective, d.econ)
+	if len(ps) == 0 {
+		return left, append(right, hint("Select goals in Plan first. Complete, priced routes must fit your budget. Profit also needs a resale price and any replacement cost."))
+	}
+	for i, p := range ps[:min(len(ps), 8)] {
+		r, risk := p.Route, p.Risk
+		if len(r.Steps) == 0 {
+			continue
+		}
+		action, _, _ := strings.Cut(r.Steps[0], "\n")
+		right = append(right, heading(fmt.Sprintf("%d. %s", i+1, action)))
+		if r.Estimated {
+			right = append(right, warning("Estimated odds"))
+		}
+		if r.Loss > 0 {
+			right = append(right, warning("Matched tier at risk · "+targetChance(r.Loss)))
+		}
+		right = append(right, fact("Success on this item", targetOdds(r.Chance)), fact("Reserve for one attempt", vm.targetCost(r.MaxCost+d.econ.Initial)))
+		if risk.BudgetSet {
+			right = append(right, fact("Chance within budget", targetOdds(risk.WithinBudget)))
+		}
+		if !risk.AllCostsKnown {
+			right = append(right, hint("Retry figures exclude replacement items."))
+		}
+		right = append(right, fact("Average to finish", vm.targetCost(risk.Average)), fact("Reserve for 50% / 90%", vm.targetCost(risk.Median)+" / "+vm.targetCost(risk.P90)), fact("Average actions", fmt.Sprintf("%.2f", risk.ExpectedActions)))
+		if risk.ProfitKnown {
+			right = append(right, fact("Expected margin", fmt.Sprintf("%+.4g div", risk.Profit)))
+		}
+		right = append(right, buttons(button("View these steps", func() {
+			s := &vm.target
+			s.startOver()
+			s.preferOdds = false
+			s.compareEstimates = r.Estimated
+			s.allowLoss = r.Loss > 0
+			s.chosenRoute = &r
+			vm.changePage("Plan")
+		})))
+	}
+	return left, right
+}

@@ -263,3 +263,90 @@ func TestNativeSessionPauseCancelsPreviousPlan(t *testing.T) {
 		t.Fatal("review must stop planning and discard any pending recommendation")
 	}
 }
+
+func TestNativeWorkspaceNavigation(t *testing.T) {
+	w := nativeTestWindow(t)
+	w.opts.AutoClose = time.Second
+	w.opts.CloseOnMouseMove = true
+	w.bindModel()
+	vm := w.vm
+	vm.setupWorkspace(w.opts)
+	vm.targets = true
+	vm.Panel = panelDetails
+	w.handleKey(vkF3)
+	if !vm.desk.open || !w.inPlanner() || !vm.pinned || vm.Panel != panelDetails {
+		t.Fatal("workspace should overlay the current panel and focus Plan")
+	}
+	vm.target.query = "es"
+	w.handleKey(8)
+	if vm.target.query != "e" {
+		t.Fatal("workspace Plan did not receive search input")
+	}
+	vm.changePage("Compare")
+	w.handleKey(8)
+	if vm.target.query != "e" || w.inPlanner() {
+		t.Fatal("search leaked outside Plan")
+	}
+	w.scroll[1].pos = 230
+	w.focusInput(field("First item cost", &vm.desk.base, ""))
+	w.inputChar('4')
+	w.handleKey(27)
+	if vm.desk.base != "" || !vm.desk.open {
+		t.Fatal("field undo should keep the workspace open")
+	}
+	w.handleKey(vkF2)
+	w.until = time.Now().Add(-time.Second)
+	w.tick()
+	w.handleKey(27)
+	if vm.desk.open || vm.pinned || vm.Panel != panelDetails || w.scroll[1].pos != 0 || w.until.Before(time.Now()) {
+		t.Fatal("Esc should restore previous compact view and restart dismissal")
+	}
+	w.handleKey(vkF2)
+	w.handleKey(vkF3)
+	w.handleKey(vkF3)
+	if !vm.pinned || vm.desk.open {
+		t.Fatal("F3 lost the original pin")
+	}
+}
+
+func TestNativeWorkspacePreviewAndSize(t *testing.T) {
+	w := nativeTestWindow(t)
+	w.bindModel()
+	vm := w.vm
+	vm.setupWorkspace(w.opts)
+	w.opts.Workspace = "Display"
+	results := make(chan *price.Result, 1)
+	results <- similarResult()
+	w.final = results
+	w.tick()
+	if !vm.desk.open || vm.desk.page != "Display" {
+		t.Fatal("initial page did not open after final result")
+	}
+	w.anchor.area = rect{-1200, 0, 1000, 700}
+	if width, height := w.paintSize(); width != 1000-2*screenMargin || height != 700-2*screenMargin {
+		t.Fatalf("workspace exceeded monitor: %dx%d", width, height)
+	}
+	w.anchor.area = rect{0, 0, 1920, 1080}
+	if width, height := w.paintSize(); width != vm.desk.prefs.Width || height != vm.desk.prefs.Height {
+		t.Fatal("custom size not used")
+	}
+	w.handleKey(27)
+	if width, _ := w.paintSize(); width != 564 {
+		t.Fatal("compact view kept workspace size")
+	}
+}
+
+func TestNativeWorkspaceFormColumns(t *testing.T) {
+	w := nativeTestWindow(t)
+	var draft string
+	w.focusInput(field("Right-side edit", &draft, ""))
+	w.input.column = 1
+	(&canvas{w: w, column: 0}).form(nil)
+	if w.input.edit == nil {
+		t.Fatal("painting left pane stole right field focus")
+	}
+	(&canvas{w: w, column: 1}).form(nil)
+	if w.input.edit != nil {
+		t.Fatal("inactive field kept receiving keystrokes")
+	}
+}

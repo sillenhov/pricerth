@@ -43,22 +43,26 @@ func (o *overlay) render() {
 	root.AddCSSClass("overlay")
 	o.tipParent = root
 	root.Append(o.bandWidget())
-	root.Append(o.answerWidget())
-	acts := vm.actions()
-	if len(acts) > 0 {
-		root.Append(o.actionsWidget(acts))
-	}
 	width := overlayWidth
-	if len(acts) > 5 {
-		width = overlayWideWidth
-	}
-	if vm.Panel != panelNone {
-		width = overlayWideWidth
-		if vm.Panel == panelTargets {
-			width = o.targetsWidth()
+	if vm.desk.open {
+		width = o.workspaceView(root)
+	} else {
+		root.Append(o.answerWidget())
+		acts := vm.actions()
+		if len(acts) > 0 {
+			root.Append(o.actionsWidget(acts))
 		}
-		_, header, _, _ := root.Measure(gtk.OrientationVertical, width)
-		root.Append(o.panelWidget(panelHeight(o.place, header)))
+		if len(acts) > 5 {
+			width = overlayWideWidth
+		}
+		if vm.Panel != panelNone {
+			width = overlayWideWidth
+			if vm.Panel == panelTargets {
+				width = o.targetsWidth()
+			}
+			_, header, _, _ := root.Measure(gtk.OrientationVertical, width)
+			root.Append(o.panelWidget(panelHeight(o.place, header)))
+		}
 	}
 	clamp := clampWidth(root, width)
 	var content gtk.Widgetter = clamp
@@ -127,7 +131,14 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	// Measure before wrapping to get the complete text width.
 	_, nw, _, _ := name.Measure(gtk.OrientationHorizontal, -1)
 	_, fw, _, _ := facts.Measure(gtk.OrientationHorizontal, -1)
-	stack := nw+fw+12 > overlayWidth-2*padX-2-130
+	room := overlayWidth - 2*padX - 2 - 130
+	if o.vm.res != nil {
+		room -= 123
+	}
+	if o.vm.desk.open {
+		room = o.vm.desk.prefs.Width - 250
+	}
+	stack := nw+fw+12 > room
 	box := gtk.NewBox(gtk.OrientationHorizontal, 12)
 	if stack {
 		box = gtk.NewBox(gtk.OrientationVertical, 1)
@@ -152,7 +163,18 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	o.pinButton = targetButton("", "pin-control", func() { o.command(keyPin, "") })
 	o.pinButton.SetVAlign(gtk.AlignCenter)
 	o.updatePin()
-	header.Append(o.pinButton)
+	if o.vm.res != nil {
+		text := "F3  Workspace"
+		if o.vm.desk.open {
+			text = "F3  Compact"
+		}
+		expand := targetButton(text, "target-grade", o.vm.toggleWorkspace)
+		expand.SetVAlign(gtk.AlignCenter)
+		header.Append(expand)
+	}
+	if !o.vm.desk.open {
+		header.Append(o.pinButton)
+	}
 	closeButton := targetButton("×", "close-control", o.close)
 	closeButton.SetVAlign(gtk.AlignCenter)
 	closeButton.SetTooltipText("Close this price check")

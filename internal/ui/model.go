@@ -49,10 +49,14 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
-	sessions       sessionState
-	solve, refresh func()
-	item           *parser.Item
-	league         string // Options.League, until the result names one
+	desk                workspace
+	redraw, openTargets func()
+	post                func(func())
+	workCtx             context.Context
+	sessions            sessionState
+	solve, refresh      func()
+	item                *parser.Item
+	league              string // Options.League, until the result names one
 
 	sources []price.SourceResult   // the latest answer of each source, canonical order
 	meta    map[string]interimMeta // what each source's latest update says about its estimate

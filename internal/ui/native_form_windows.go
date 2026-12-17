@@ -17,6 +17,7 @@ type nativeInput struct {
 	edit                         func(string)
 	caret                        int // UTF-8 byte boundary
 	selected                     bool
+	column                       int
 	high                         uint16
 }
 
@@ -124,7 +125,7 @@ func inputPreview(raw string, caret int) string {
 
 func (c *canvas) field(row formRow) {
 	e := &c.w.input
-	focused := e.edit != nil && e.label == row.label
+	focused := e.edit != nil && e.column == c.column && e.label == row.label
 	raw, caret := row.value, -1
 	bg, fg := colSlate, colBone
 	if focused {
@@ -149,7 +150,10 @@ func (c *canvas) field(row formRow) {
 	box := rect{c.x, c.y, c.width, 33}
 	c.fill(box, bg)
 	c.text(rect{box.X + 8, box.Y, box.W - 16, box.H}, text, faceText, fg, singleLine)
-	c.hit(box, func() { c.w.focusInput(row) })
+	c.hit(box, func() {
+		c.w.focusInput(row)
+		c.w.input.column = c.column
+	})
 	c.y += 39
 	if focused {
 		c.fill(rect{box.X, box.Y + box.H - 2, box.W, 2}, colBrass)
@@ -178,14 +182,18 @@ func (c *canvas) form(rows []formRow) {
 		for buttons := row.buttons; len(buttons) > 0; {
 			n := min(3, len(buttons))
 			cell := (c.width + 6) / n
-			for i, b := range buttons[:n] {
-				c.filterButton(rect{c.x + i*cell, c.y, cell - 6, 32}, b.label, b.active, b.action != nil, b.action)
+			h := 32
+			for _, b := range buttons[:n] {
+				h = max(h, 10+c.text(rect{0, 0, cell - 14, 10000}, b.label, faceBold, colBone, wordBreak|calculate))
 			}
-			c.y += 39
+			for i, b := range buttons[:n] {
+				c.filterButton(rect{c.x + i*cell, c.y, cell - 6, h}, b.label, b.active, b.action != nil, b.action)
+			}
+			c.y += h + 7
 			buttons = buttons[n:]
 		}
 	}
-	if !found {
+	if !found && c.w.input.column == c.column {
 		c.w.input = nativeInput{}
 	}
 	if len(rows) > 0 {

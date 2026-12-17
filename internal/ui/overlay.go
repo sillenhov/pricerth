@@ -238,6 +238,10 @@ func (o *overlay) applyFinal(res *price.Result) {
 	case o.opts.StartDetails:
 		o.vm.togglePanel(panelDetails)
 	}
+	if o.opts.Workspace != "" && !o.vm.desk.open {
+		o.vm.desk.page = o.opts.Workspace
+		o.vm.toggleWorkspace()
+	}
 	if o.vm.Panel != panelNone {
 		o.panelOpened.Store(true)
 	}
@@ -408,6 +412,28 @@ func (o *overlay) build() {
 		}
 	})
 	keys.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
+		if keyval == gdk.KEY_F3 && state&chordMods == 0 {
+			o.vm.toggleWorkspace()
+			return true
+		}
+		if o.vm.desk.open {
+			if keyval == gdk.KEY_Escape && state&chordMods == 0 {
+				if v := o.targetView; v != nil {
+					if o.vm.target.editing != "" {
+						o.vm.target.editing = ""
+						o.refreshGoalLists()
+						return true
+					}
+					if v.search.Text() != "" {
+						v.search.SetText("")
+						return true
+					}
+				}
+				o.vm.toggleWorkspace()
+				return true
+			}
+			return false
+		}
 		if keyval == gdk.KEY_F2 && state&chordMods == 0 {
 			if !pinKeyDown {
 				pinKeyDown = true
@@ -863,6 +889,15 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 	defer claimDefault()()
 	registerFonts(opts.Debug)
 	o := newOverlay(vm, opts)
+	vm.workCtx, vm.openTargets = o.ctx, o.startTargets
+	vm.post = func(f func()) {
+		glib.IdleAdd(func() {
+			if !o.closed.Load() {
+				f()
+			}
+		})
+	}
+	vm.redraw = func() { o.mousePaused.Store(vm.pinned); o.resumed = time.Now(); o.render() }
 	vm.solve = o.solveGoals
 	vm.refresh = func() { o.refreshTargets(true) }
 	if updates == nil && final == nil {

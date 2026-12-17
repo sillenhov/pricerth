@@ -58,6 +58,9 @@ func (w *nativeWindow) openFonts() {
 	}{
 		{"Segoe UI", 16, 400}, {"Segoe UI", 16, 600}, {"Georgia", 21, 700}, {"Georgia", 30, 700}, {"Segoe UI", 14, 400},
 	} {
+		if w.large {
+			f.size += 2
+		}
 		w.fonts[i], _, _ = createFont.Call(uintptr(-f.size), 0, 0, 0, uintptr(f.weight), 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(wide(f.name))))
 	}
 }
@@ -78,6 +81,7 @@ type canvas struct {
 	w           *nativeWindow
 	dc, brush   uintptr
 	x, y, width int
+	column      int
 	clip        rect
 }
 
@@ -85,16 +89,8 @@ func (w *nativeWindow) paint() {
 	var data paintData
 	screen, _, _ := beginPaint.Call(w.handle, uintptr(unsafe.Pointer(&data)))
 	defer endPaint.Call(w.handle, uintptr(unsafe.Pointer(&data)))
-	width := 564
-	switch w.vm.Panel {
-	case panelTargets:
-		width = 954
-	case panelFilters:
-		width = 708
-	}
-	area := w.anchor.area
-	width = min(width, area.W-2*screenMargin)
-	height := min(824, area.H-2*screenMargin)
+	w.updateAppearance()
+	width, height := w.paintSize()
 	if width < 1 || height < 1 {
 		return
 	}
@@ -120,7 +116,10 @@ func (w *nativeWindow) paint() {
 	c.fill(c.clip, colSoot)
 	c.header()
 	vm := w.vm
-	if vm.Panel == panelTargets {
+	if vm.desk.open {
+		c.workspace(height - 14)
+		c.y = height - 14
+	} else if vm.Panel == panelTargets {
 		c.planner(height - 14)
 		c.y = height - 14
 	} else if vm.Panel == panelFilters {
@@ -261,7 +260,12 @@ func (c *canvas) button(r rect, text string, selected bool, action func()) {
 	if selected {
 		c.fill(rect{r.X, r.Y + r.H - 2, r.W, 2}, colBrass)
 	}
-	c.text(rect{r.X + 4, r.Y, r.W - 8, r.H}, text, faceBold, fg, alignCenter|singleLine)
+	if r.H > 40 {
+		h := c.text(rect{r.X, r.Y, r.W - 8, 10000}, text, faceBold, fg, wordBreak|calculate)
+		c.text(rect{r.X + 4, r.Y + (r.H-h)/2, r.W - 8, h}, text, faceBold, fg, wordBreak|alignCenter)
+	} else {
+		c.text(rect{r.X + 4, r.Y, r.W - 8, r.H}, text, faceBold, fg, alignCenter|singleLine)
+	}
 	c.hit(r, action)
 }
 func (c *canvas) rule() {
@@ -279,14 +283,22 @@ func (c *canvas) header() {
 			color = r.hex
 		}
 	}
-	// Keep both controls visible on every view, including errors and
-	// long item names. Let the title wrap instead of covering the buttons.
+	// Keep the full title width on a narrow price card by placing
+	// Workspace below the pin and close controls.
 	const controls = 104 + 8 + 34
-	title := rect{c.x, 9, c.width - controls - 12, 10000}
+	stack := vm.res != nil && c.width < 688
+	reserved := controls
+	if vm.res != nil && !stack {
+		reserved += controls + 8
+	}
+	title := rect{c.x, 9, c.width - reserved - 12, 10000}
 	title.H = c.text(title, b.Title, faceTitle, color, wordBreak|calculate)
 	sub := rect{c.x, title.Y + title.H + 4, title.W, 10000}
 	sub.H = c.text(sub, b.text(), faceText, colAsh, wordBreak|calculate)
 	h := max(66, sub.Y+sub.H+10)
+	if stack {
+		h = max(h, 90)
+	}
 	c.fill(rect{0, 0, c.width + 36, h}, mixHex(colSlate, color, bandTint))
 	c.text(title, b.Title, faceTitle, color, wordBreak)
 	c.text(sub, b.text(), faceText, colAsh, wordBreak)
@@ -294,9 +306,25 @@ func (c *canvas) header() {
 	if vm.pinned {
 		pin = "F2  Pinned"
 	}
-	c.button(rect{c.x + c.width - controls, (h - 34) / 2, 104, 34}, pin, vm.pinned, func() { w.action(keyPin, "") })
-	c.button(rect{c.x + c.width - 34, (h - 34) / 2, 34, 34}, "×", false, func() { w.action(keyClose, "") })
+	top := (h - 34) / 2
+	if vm.res != nil {
+		label := "F3  Workspace"
+		if vm.desk.open {
+			label = "F3  Compact"
+		}
+		y := top
+		if stack {
+			top -= 20
+			y += 20
+		}
+		c.button(rect{c.x + c.width - reserved, y, controls, 34}, label, vm.desk.open, vm.toggleWorkspace)
+	}
+	c.button(rect{c.x + c.width - controls, top, 104, 34}, pin, vm.pinned, func() { w.action(keyPin, "") })
+	c.button(rect{c.x + c.width - 34, top, 34, 34}, "×", false, func() { w.action(keyClose, "") })
 	c.y = h + 11
+	if vm.desk.open {
+		return
+	}
 	a := vm.answer()
 	switch a.Kind {
 	case answerPrice:
@@ -391,6 +419,7 @@ func (c *canvas) scrollArea(index int, r rect, paint func(*canvas)) int {
 	state, _, _ := saveDC.Call(c.dc)
 	clipDC.Call(c.dc, uintptr(r.X), uintptr(r.Y), uintptr(r.X+r.W), uintptr(r.Y+r.H))
 	col := *c
+	col.column = index
 	initial := s.pos
 	col.x, col.y, col.width, col.clip = r.X, r.Y-initial, r.W-9, r
 	paint(&col)
@@ -652,13 +681,17 @@ func (c *canvas) choice(m craft.TargetMod) {
 	// Leave room for complete roll text. Long hybrid modifiers get a
 	// full-width label with actions below it instead of a narrow column.
 	tools := 70
+	removeWidth := 76
+	if w.large {
+		removeWidth = 88
+	}
 	switch {
 	case m.Fractured:
 		tools = 86
 	case added:
 		tools = 88
 	case m.Current:
-		tools = 152
+		tools = 76 + removeWidth
 	}
 	omitKeep := false
 	if m.Current && !m.Fractured && !added && action != "Keep" {
@@ -720,7 +753,7 @@ func (c *canvas) choice(m craft.TargetMod) {
 	for _, intent := range options {
 		name, size := intent, 62
 		if intent == "Remove" {
-			size = 76
+			size = removeWidth
 		}
 		if added {
 			name, size = "Added ×", 80
@@ -870,7 +903,10 @@ func (c *canvas) switcher(labels [2]string, useSecond *bool) {
 	for i, title := range labels {
 		c.button(rect{c.x + i*(size+6), c.y, size, 31}, title, *useSecond == (i == 1), func() {
 			*useSecond = i == 1
-			c.w.vm.target.startOver()
+			s := &c.w.vm.target
+			if useSecond == &s.preferOdds || useSecond == &s.allowLoss || useSecond == &s.compareEstimates {
+				s.startOver()
+			}
 			c.w.scroll[0].pos = 0
 		})
 	}
@@ -944,7 +980,12 @@ func (c *canvas) route(i int, r craft.TargetRoute, partial bool) {
 	if i == 0 && s.preferOdds && bestOdds(s.availableRoutes()) != 0 {
 		title = "Highest chance on one item"
 	}
-	if r.Estimated {
+	if i == 0 && s.chosenRoute != nil {
+		title = "Selected in Compare"
+		if r.Estimated {
+			title += " · Estimated rolls"
+		}
+	} else if r.Estimated {
 		title = "Estimated rolls · comparison only"
 	}
 	if partial {

@@ -18,6 +18,7 @@ type sessionState struct {
 }
 
 func (vm *viewModel) setupSessions(o Options) {
+	vm.setupWorkspace(o)
 	if o.ProjectDir == "" {
 		return
 	}

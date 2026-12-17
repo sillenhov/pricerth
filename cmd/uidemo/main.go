@@ -67,6 +67,8 @@ func main() {
 	league := flag.String("league", "Conquerors of Wraeclast", "league shown in Details until the result names one")
 	listings := flag.Bool("listings", false, "start with the Listings panel open")
 	details := flag.Bool("details", false, "start with the Details panel open")
+	workspace := flag.String("workspace", "", "open a workspace page")
+	projects := flag.String("projects", "", "use a local project directory")
 	goals := flag.String("goals", "", "semicolon-separated modifier searches for targets, prefix a removal with -")
 	query := flag.String("query", "", "initial modifier search for targets")
 	craftPage := flag.Int("craft-page", 0, "show this Crafts tab (1-based)")
@@ -89,7 +91,7 @@ func main() {
 		return
 	}
 
-	opts := ui.Options{
+	opts := ui.Options{Workspace: *workspace, ProjectDir: *projects,
 		CloseOnMouseMove: *mouse,
 		League:           *league,
 		AutoClose:        *closeAfter,

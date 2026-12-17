@@ -14,6 +14,7 @@ import (
 // completions so the cursor and input method stay with the player.
 type targetWidgets struct {
 	showMarks bool
+	summary   *gtk.Label
 	search    *gtk.Entry
 	routes    *gtk.ScrolledWindow
 	sides     [2]*gtk.ScrolledWindow
@@ -66,7 +67,13 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 		lhead.Append(label("Budget "+o.vm.targetCost(o.opts.TargetBudget), "target-caption"))
 	}
 	left.Append(lhead)
-	v.routes = targetScroll(max(82, limit-50))
+	offset := 50
+	if o.vm.desk.open {
+		v.summary = wrapped(o.vm.planSummary(), "target-head")
+		left.Append(v.summary)
+		offset += 36
+	}
+	v.routes = targetScroll(max(82, limit-offset))
 	left.Append(v.routes)
 	grid.Append(left)
 
@@ -107,9 +114,16 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 }
 
 func (o *overlay) refreshTargets(lists bool) {
+	if o.vm.desk.open && o.vm.desk.page != "Plan" {
+		o.render()
+		return
+	}
 	v := o.targetView
 	if v == nil {
 		return
+	}
+	if v.summary != nil {
+		v.summary.SetText(o.vm.planSummary())
 	}
 	if lists {
 		o.refreshGoalLists()
@@ -531,7 +545,16 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		title = "First step toward your goals"
 		chance = "Chance of progress"
 	}
-	if bestOdds(s.availableRoutes()) != 0 && !s.result.Partial {
+	if s.chosenRoute != nil {
+		heading("Selected in Compare")
+		out.Append(targetButton("Return to recommended route", "target-grade", func() {
+			s.startOver()
+			s.preferOdds = true
+			s.allowLoss = false
+			s.compareEstimates = false
+			o.refreshTargets(false)
+		}))
+	} else if bestOdds(s.availableRoutes()) != 0 && !s.result.Partial {
 		bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
 		for i, word := range priorities {
 			b := targetButton(word, "target-grade", func() { s.preferOdds = i == 1; s.startOver(); o.refreshTargets(false) })
