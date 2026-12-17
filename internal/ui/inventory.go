@@ -27,7 +27,7 @@ type inventoryView struct {
 func (vm *viewModel) openInventory(h project.Holding) {
 	vm.desk.projects.loaded = false
 	v := &vm.desk.inventory
-	*v = inventoryView{open: true, league: vm.leagueName(), limit: 24}
+	*v = inventoryView{open: v.open, league: vm.leagueName(), limit: 24}
 	if h.League != "" {
 		v.league = h.League
 	}
@@ -47,7 +47,7 @@ func (vm *viewModel) openInventory(h project.Holding) {
 	if h.Name != "" {
 		v.edit(lib, h)
 	}
-	vm.changePage("Items")
+	vm.changePage("Inventory")
 }
 
 func (v *inventoryView) edit(lib project.Library, h project.Holding) {

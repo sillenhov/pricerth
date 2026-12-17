@@ -54,6 +54,11 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			e.AddCSSClass("target-search")
 			e.SetPlaceholderText(r.hint)
 			e.SetText(r.value)
+			page := o.deskPage
+			if o.editFocus[page] == r.label {
+				o.restoreEntry = e
+			}
+			e.ConnectChanged(func() { o.editFocus[page] = r.label })
 			if o.vm.desk.page == "Compare" && o.vm.desk.tree.trials != nil {
 				changed := wrapped("Inputs changed. Run again to update the results.", "target-warning")
 				changed.SetVisible(false)

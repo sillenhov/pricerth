@@ -13,11 +13,11 @@ type deskSection struct {
 }
 
 var deskSections = []deskSection{
-	{"Price", []string{"Valuation", "Evidence", "Trends", "Decide"}},
-	{"Craft", []string{"Plan", "Progress", "Goals", "Compare", "Potential", "Sandbox", "Recreate"}},
+	{"Price", []string{"Valuation", "Listings", "Filters", "Evidence", "Details", "Trends", "Decide"}},
+	{"Craft", []string{"Plan", "Crafts", "Progress", "Goals", "Compare", "Potential", "Sandbox", "Recreate"}},
 	{"Character", []string{"Character", "Build goals"}},
 	{"Market", []string{"Opportunities", "Watch", "Inventory"}},
-	{"Library", []string{"Projects", "Items", "Queue", "Roll log", "Display"}},
+	{"Library", []string{"Projects", "Items", "Queue", "Roll log"}},
 }
 
 func (vm *viewModel) currentPanel() string {
@@ -28,12 +28,9 @@ func (vm *viewModel) currentPanel() string {
 }
 func (vm *viewModel) goPanel(name string) {
 	vm.desk.find = commandSearch{}
-	if name == "Inventory" {
+	if name == "Inventory" && vm.desk.inventory.league == "" {
 		vm.openInventory(project.Holding{})
 		return
-	}
-	if name == "Items" {
-		vm.desk.inventory.open = false
 	}
 	vm.changePage(name)
 }
@@ -51,7 +48,13 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 			continue
 		}
 		active := slices.Contains(shown, vm.currentPanel())
-		top = append(top, formButton{g.name, func() { vm.goPanel(shown[0]) }, active})
+		dest := vm.desk.nav.last[g.name]
+		if active {
+			dest = vm.currentPanel()
+		} else if !slices.Contains(shown, dest) {
+			dest = shown[0]
+		}
+		top = append(top, formButton{g.name, func() { vm.goPanel(dest) }, active})
 		if active && len(shown) > 1 {
 			for _, name := range shown {
 				if name != "Display" {
@@ -60,7 +63,8 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 			}
 		}
 	}
-	top = append(top, formButton{"Settings", func() { vm.goPanel("Display") }, vm.desk.page == "Display"}, button("F1  Find", vm.toggleCommands))
+	top = append(top, formButton{"Settings", func() { vm.goPanel("Display") }, vm.desk.page == "Display"})
+	top = append(top, vm.headerActions()...)
 	rows = append(rows, buttons(top...))
 	if len(bar) > 0 {
 		rows = append(rows, buttons(bar...))
@@ -99,26 +103,16 @@ func (vm *viewModel) panelCommands() []formButton {
 		return nil
 	}
 	var list []formButton
-	for _, a := range []struct {
-		name  string
-		panel panelKind
-	}{{"Compare listings", panelListings}, {"Adjust weights and required matches", panelFilters}, {"Price details", panelDetails}, {"Crafting advice", panelCrafts}} {
+	for _, a := range itemPanels {
 		if vm.panelAvailable(a.panel) {
-			list = append(list, button(a.name, func() {
-				vm.desk.find = commandSearch{}
-				vm.Panel = a.panel
-				vm.desk.wasPinned = true
-				vm.toggleWorkspace()
-				if a.panel == panelCrafts && vm.startAdvice != nil {
-					vm.startAdvice()
-				}
-			}))
+			list = append(list, button(a.title, func() { vm.goPanel(a.page) }))
 		}
 	}
 	return list
 }
 
 type commandSearch struct {
+	tool                     string
 	active, popup, submitted bool
 	query                    string
 	index                    int
@@ -188,7 +182,7 @@ func (vm *viewModel) finishNavigation() {
 func (vm *viewModel) pageCommands() []formButton {
 	var list []formButton
 	for _, name := range vm.deskPages() {
-		label := pageLabel(name)
+		label := vm.pageTitle(name)
 		for _, g := range deskSections {
 			if slices.Contains(g.pages, name) && label != g.name {
 				label = g.name + "   /   " + label
@@ -200,7 +194,8 @@ func (vm *viewModel) pageCommands() []formButton {
 }
 func (vm *viewModel) commands() []formButton {
 	d := &vm.desk
-	list := append(vm.pageCommands(), vm.panelCommands()...)
+	list := vm.pageCommands()
+	list = append(list, button("Activity · jobs and alerts", func() { vm.tools("Activity") }), button("Layout · size and position", func() { vm.tools("Layout") }), button("Back", vm.back))
 	list = append(list, button("Inventory and sales", func() { vm.goPanel("Inventory") }))
 	if !d.noHistory && vm.sessions.store.Dir != "" {
 		list = append(list, button("Backup and restore", func() { vm.openTransfer() }), button("Notification rules and quiet hours", func() { d.settings = settingsView{tab: "Data"}; vm.goPanel("Display"); vm.openNotificationRules() }))
@@ -222,6 +217,9 @@ func (vm *viewModel) filterCommands(list []formButton) []formButton {
 func (vm *viewModel) commandKey(k rune) bool {
 	d := &vm.desk
 	f := &d.find
+	if f.tool != "" && k != 27 {
+		return false
+	}
 	if !f.active {
 		return false
 	}
@@ -295,8 +293,10 @@ func (vm *viewModel) commandRows() ([]formRow, []formRow) {
 	return left, vm.activityRows()
 }
 func (vm *viewModel) activityRows() []formRow {
-	rows := vm.layoutRows()
-	rows = append(rows, heading("Running calculations"))
+	return append(append(vm.layoutRows(), vm.runningRows()...), vm.alertRows()...)
+}
+func (vm *viewModel) runningRows() []formRow {
+	rows := []formRow{heading("Running calculations")}
 	windows := []*viewModel{vm}
 	for w := range vm.links {
 		if w != vm {
@@ -310,6 +310,7 @@ func (vm *viewModel) activityRows() []formRow {
 			name = w.item.BaseType + " · " + name
 		}
 		if w.desk.job != "" {
+			name = strings.TrimSuffix(name, w.currentPanel()) + w.desk.jobPage
 			id := w.desk.serial
 			rows = append(rows, hint(name), buttons(button("Cancel · "+w.desk.job, func() {
 				if w != vm && vm.links[w] == nil {
@@ -348,8 +349,12 @@ func (vm *viewModel) activityRows() []formRow {
 	if n == 0 {
 		rows = append(rows, hint("No active calculations."))
 	}
+	return rows
+}
+func (vm *viewModel) alertRows() []formRow {
+	var rows []formRow
 	if vm.desk.noHistory || vm.sessions.store.Dir == "" {
-		return rows
+		return []formRow{hint("Notifications require local history.")}
 	}
 	rows = append(rows, heading("Unread notifications"), buttons(button("Notification settings", func() {
 		vm.desk.settings = settingsView{tab: "Data"}

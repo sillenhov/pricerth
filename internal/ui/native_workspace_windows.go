@@ -32,6 +32,12 @@ func (w *nativeWindow) restartDismissal() {
 	}
 }
 
+type nativePage struct {
+	pos   [3]int
+	label string
+	col   int
+}
+
 func (w *nativeWindow) redraw() {
 	page := ""
 	if w.vm.desk.open {
@@ -41,11 +47,26 @@ func (w *nativeWindow) redraw() {
 		if page == "" && !w.vm.pinned {
 			w.restartDismissal()
 		}
+		if w.pages == nil {
+			w.pages = map[string]nativePage{}
+		}
+		old := w.pages[w.deskPage]
+		for i, r := range w.scroll {
+			old.pos[i] = r.pos
+		}
+		if w.input.label != "" {
+			old.label, old.col = w.input.label, w.input.column
+		}
+		w.pages[w.deskPage] = old
+		w.resume = w.pages[page]
 		w.deskPage = page
 		w.owner.refreshHome()
 		w.input = nativeInput{}
 		w.ignorePlanChar = false
 		w.scroll = [3]scrollRegion{}
+		for i, v := range w.resume.pos {
+			w.scroll[i].pos = v
+		}
 		w.hits = nil
 		w.focusStep = 0
 		if page == "Plan" && w.vm.target.chosenRoute != nil {
@@ -121,7 +142,26 @@ func (c *canvas) workspace(bottom int) {
 		c.y += h + 6
 	}
 	c.y += 6
-	if vm.renderPage() == "Plan" {
+	switch vm.renderPage() {
+	case "Listings", "Crafts", "Details":
+		if vm.renderPage() == "Crafts" {
+			c.pages()
+		}
+		c.scrollArea(0, rect{c.x, c.y, c.width, max(1, bottom-c.y)}, func(col *canvas) {
+			switch vm.renderPage() {
+			case "Listings":
+				col.listings()
+			case "Crafts":
+				col.crafts()
+			case "Details":
+				col.details()
+			}
+		})
+		return
+	case "Filters":
+		c.filters(bottom)
+		return
+	case "Plan":
 		c.line(vm.planSummary(), faceBold, colBrass)
 		c.planner(bottom)
 		return

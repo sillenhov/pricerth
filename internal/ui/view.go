@@ -53,6 +53,7 @@ func (o *overlay) render() {
 	o.forgetTip()
 	o.demoRow = nil
 	o.targetView = nil
+	o.restoreEntry = nil
 	root := gtk.NewBox(gtk.OrientationVertical, 0)
 	root.AddCSSClass("overlay")
 	o.tipParent = root
@@ -112,6 +113,10 @@ func (o *overlay) render() {
 	if vm.desk.find.active {
 		clamp.SetFocusable(true)
 		clamp.GrabFocus()
+	}
+	if e := o.restoreEntry; e != nil {
+		e.GrabFocusWithoutSelecting()
+		e.SetPosition(-1)
 	}
 	if v := o.targetView; v != nil {
 		v.search.GrabFocusWithoutSelecting()

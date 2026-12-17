@@ -34,12 +34,12 @@ var rarityColours = []struct{ class, hex string }{
 // bandTint is how much of the rarity colour is mixed into the band's Slate.
 const bandTint = 0.10
 
-// Font stacks (spec §4.2): Vollkorn (and its small-caps cut) for names and
-// the numeral, Barlow Semi Condensed for everything else. Both are bundled.
+// Prefer a regular-width interface face. Keep the bundled fallback for
+// installations without a desktop font collection.
 const (
 	fontSerifSC = `"Vollkorn SC", "Vollkorn", serif`
 	fontSerif   = `"Vollkorn", serif`
-	fontSans    = `"Barlow Semi Condensed", "Noto Sans", sans-serif`
+	fontSans    = `"Noto Sans", "DejaVu Sans", "Barlow Semi Condensed", sans-serif`
 )
 
 // Widths (spec §4.3).
@@ -114,14 +114,14 @@ scrolledwindow undershoot, scrolledwindow overshoot { background: none; }
     padding: 10px PADXpx 10px PADXpx;
 }
 .item-name { font-family: SERIFSC; font-weight: 600; font-size: 18px; }
-.item-name.plain { color: ASH; font-family: SERIF; } /* "pricerth": lower case, not small caps */
+.item-name.plain { color: ASH; font-family: SANS; } /* "pricerth": lower case, not small caps */
 .band-facts { color: ASH; font-family: SANS; font-size: 15px; }
 
 /* ---- answer ---- */
 .answer { padding: 10px PADXpx 10px PADXpx; }
 .qualifier { color: BONE; font-size: 18px; font-weight: 600; }
 .numeral {
-    font-family: SERIF;
+    font-family: SANS;
     font-weight: 700;
     font-size: 46px;
     line-height: 1.0;
@@ -145,7 +145,7 @@ button.other-unit:hover label { color: BONE; }
 .meaning { color: BONE; font-size: 16px; font-weight: 500; line-height: 1.25; }
 .evidence { color: ASH; font-size: 15px; line-height: 1.25; font-feature-settings: "tnum" 1; }
 .checking { color: ASH; font-size: 16px; font-weight: 500; }
-.small-headline { font-family: SERIF; font-weight: 700; font-size: 24px; color: BONE; }
+.small-headline { font-family: SANS; font-weight: 700; font-size: 24px; color: BONE; }
 .message { color: BONE; font-size: 16px; font-weight: 500; line-height: 1.25; }
 .hint { color: ASH; font-size: 15px; line-height: 1.25; }
 
@@ -299,7 +299,10 @@ const targetCSS = `
 .history-bar.active progress { background: BRASS; }
 .desk-callout { color: VERDIGRIS; background-color: SLATE; font-size: 17px; font-weight: 600; line-height: 1.25; padding: 10px 12px; border-left: 3px solid VERDIGRIS; border-radius: 4px; }
 .overlay.large .desk-callout { font-size: 20px; }
-.workspace-nav { padding: 9px 16px; }
+.workspace-nav { padding: 8px 14px; }
+.workspace-nav button.target-button { padding: 4px 6px; min-height: 23px; }
+.workspace-pane .target-amount, .numeral { font-feature-settings: "tnum" 1; }
+.overlay button:focus-visible, .overlay entry:focus-within { outline: 2px solid BONE; outline-offset: 1px; }
 .workspace-nav button:focus-visible, .workspace-pane button:focus-visible, .workspace-pane entry:focus-within { outline: 2px solid BONE; outline-offset: 1px; }
 .workspace-pane .target-warning, .workspace-pane .target-text { line-height: 1.32; }
 .workspace-pane .target-head { font-weight: 650; }

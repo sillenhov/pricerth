@@ -42,7 +42,7 @@ func TestDashboardPreferencesAndNavigation(t *testing.T) {
 	}
 	other.home = true
 	tabs := other.workspaceTabs()
-	want := []string{"Projects", "Items", "Queue", "Watch", "Trends", "Settings"}
+	want := []string{"Home", "Items", "Queue", "Watch", "Trends", "Settings"}
 	if len(tabs) != len(want) {
 		t.Fatal("lost Home tabs")
 	}

@@ -110,6 +110,11 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 	}
 	grid.Append(right)
 	o.refreshTargets(true)
+	if o.vm.desk.open && o.deskScroll != nil {
+		for i, s := range []*gtk.ScrolledWindow{v.routes, v.sides[0], v.sides[1]} {
+			o.restoreScroll(s, &o.deskScroll[i])
+		}
+	}
 	return grid
 }
 

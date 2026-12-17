@@ -19,6 +19,18 @@ The header shows the name in its rarity colour, then the base, level, quality an
 other relevant facts. Long lines wrap. Look here for corruption, exceptional items,
 extra sockets, a gem's support sockets or a tablet's remaining uses.
 
+## Staying with one item
+
+**F3** expands the price card. The header shows the page, source, check time
+when available and league. **Price** keeps the listings, filters and details
+beside your other tasks. Each section remembers its last page. **Back**
+retraces your steps. Press **F3** again to return to the original popup and pin.
+
+**Activity** shows calculations and unread alerts. **Layout** changes size,
+position and text or detaches a copy. **F1** finds these controls and pages by
+name. The build comparison can finish while you inspect another page. Changing
+the item or comparison inputs invalidates its result.
+
 ## Reading a tablet
 
 Suppose your tablet has 10 uses left. The estimate reads **about 1.5 divine**.

@@ -51,11 +51,14 @@ type overlay struct {
 	// The open panel's scroll position, kept across renders (spec §7):
 	// scrollPanel is the panel it belongs to, scrollGen the render whose
 	// scrolled window may store it.
-	deskScroll  [2]float64
-	deskPage    string
-	scrollPanel panelKind
-	scrollValue float64
-	scrollGen   int
+	deskScroll   *[3]float64
+	pages        map[string]*[3]float64
+	editFocus    map[string]string
+	restoreEntry *gtk.Entry
+	deskPage     string
+	scrollPanel  panelKind
+	scrollValue  float64
+	scrollGen    int
 	// afterLayout are this render's updates that read the laid-out widgets
 	// (the panels' fold lines); savePNG runs them before its snapshot.
 	afterLayout []func()
@@ -289,7 +292,7 @@ func (o *overlay) startCrafts() {
 					return
 				}
 				o.vm.craftReport(run, st)
-				if o.vm.Panel == panelCrafts {
+				if o.vm.showingCrafts() {
 					o.render()
 				}
 			})
@@ -305,7 +308,7 @@ func (o *overlay) startCrafts() {
 			if o.opts.StartCraftPage > 0 {
 				o.vm.selectCraftPage(o.opts.StartCraftPage - 1)
 			}
-			if o.vm.Panel == panelCrafts {
+			if o.vm.showingCrafts() {
 				o.render()
 			}
 			if o.pngAfterCrafts && o.opts.DemoPNGAt <= 0 {

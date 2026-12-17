@@ -107,6 +107,8 @@ type nativeWindow struct {
 	ignorePlanChar    bool
 	input             nativeInput
 	deskPage          string
+	pages             map[string]nativePage
+	resume            nativePage
 	large, dim        bool
 	showLeague        bool
 	focusStep         int

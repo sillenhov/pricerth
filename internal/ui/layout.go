@@ -10,9 +10,12 @@ type panelLayout struct{ Width, Height, Dock int }
 func validSize(w, h int) bool { return w >= 840 && w <= 1800 && h >= 540 && h <= 1300 }
 func (vm *viewModel) renderPage() string {
 	if vm.desk.find.active {
+		if vm.desk.find.tool != "" {
+			return vm.desk.find.tool
+		}
 		return "Find"
 	}
-	return vm.desk.page
+	return vm.currentPanel()
 }
 func (vm *viewModel) panelSize() panelLayout {
 	p := vm.desk.prefs

@@ -153,6 +153,11 @@ func (c *canvas) field(row formRow) {
 	c.hit(box, func() {
 		c.w.focusInput(row)
 		c.w.input.column = c.column
+		if c.w.pages != nil {
+			p := c.w.pages[c.w.deskPage]
+			p.label, p.col = row.label, c.column
+			c.w.pages[c.w.deskPage] = p
+		}
 	})
 	c.y += 39
 	if focused {
@@ -191,6 +196,12 @@ func (c *canvas) form(rows []formRow) {
 		case len(row.buttons) > 0:
 		// The button strip below owns the entire row.
 		case row.edit != nil:
+			if w := c.w; w.resume.label == row.label && w.resume.col == c.column && w.input.edit == nil {
+				w.focusInput(row)
+				w.input.column = c.column
+				w.input.selected = false
+				w.resume.label = ""
+			}
 			c.field(row)
 			found = found || c.w.input.label == row.label
 		case row.kind == "callout":

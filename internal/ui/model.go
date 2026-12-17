@@ -620,6 +620,9 @@ func (b bandView) text() string {
 
 func (vm *viewModel) band() bandView {
 	it := vm.item
+	if vm.home {
+		return bandView{Title: "pricerth", Plain: true, Facts: []string{vm.itemContext()}}
+	}
 	if it == nil || vm.noItem {
 		return bandView{Title: "pricerth", Plain: true}
 	}
@@ -675,6 +678,9 @@ func (vm *viewModel) band() bandView {
 		b.Corrupted = "twice corrupted"
 	case it.Corrupted:
 		b.Corrupted = "corrupted"
+	}
+	if info := vm.itemContext(); info != "" {
+		b.Facts = append(b.Facts, info)
 	}
 	return b
 }

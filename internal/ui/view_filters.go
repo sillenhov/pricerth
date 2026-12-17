@@ -41,7 +41,7 @@ func (o *overlay) afterFilters(changed bool) {
 			o.craftCancel()
 			o.craftCancel = nil
 		}
-		if o.vm.Panel == panelCrafts {
+		if o.vm.showingCrafts() {
 			o.startCrafts()
 		}
 	}

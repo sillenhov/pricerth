@@ -70,7 +70,7 @@ func TestEvidenceFilterDraftAndSalePace(t *testing.T) {
 	vm.filters.draft[3].Weight = 2
 	vm.toggleWorkspace()
 	vm.reviewRequirements(vm.res.Filters[1:3])
-	if vm.desk.open || vm.Panel != panelFilters || !vm.pinned || !vm.filters.draft[2].Required || !vm.filters.draft[0].Required || vm.filters.draft[3].Weight != 2 || vm.filters.pending || vm.filters.active() {
+	if !vm.desk.open || vm.renderPage() != "Filters" || !vm.pinned || !vm.filters.draft[2].Required || !vm.filters.draft[0].Required || vm.filters.draft[3].Weight != 2 || vm.filters.pending || vm.filters.active() {
 		t.Fatal("filter draft did not wait for Apply")
 	}
 	vm.desk.projects.hours = ".5"

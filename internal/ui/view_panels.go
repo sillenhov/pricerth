@@ -64,6 +64,10 @@ func scrolled(child gtk.Widgetter, maxPx int) *gtk.ScrolledWindow {
 // Only the latest render's window stores (an old one being torn down may
 // report 0).
 func (o *overlay) keepScroll(sw *gtk.ScrolledWindow) {
+	if o.vm.desk.open && o.deskScroll != nil {
+		o.restoreScroll(sw, &o.deskScroll[0])
+		return
+	}
 	o.restoreScroll(sw, &o.scrollValue)
 }
 func (o *overlay) restoreScroll(sw *gtk.ScrolledWindow, position *float64) {

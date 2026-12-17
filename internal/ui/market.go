@@ -410,7 +410,10 @@ func (vm *viewModel) reviewRequirements(rows []price.FilterRow) {
 			vm.filters.draft[i].Required = true
 		}
 	}
+	if vm.desk.open {
+		vm.goPanel("Filters")
+		return
+	}
 	vm.Panel = panelFilters
-	vm.desk.wasPinned = true
-	vm.toggleWorkspace()
+	vm.pinned = true
 }

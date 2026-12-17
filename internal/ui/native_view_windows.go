@@ -56,7 +56,7 @@ func (w *nativeWindow) openFonts() {
 		name         string
 		size, weight int
 	}{
-		{"Segoe UI", 16, 400}, {"Segoe UI", 16, 600}, {"Georgia", 21, 700}, {"Georgia", 30, 700}, {"Segoe UI", 14, 400},
+		{"Segoe UI", 16, 400}, {"Segoe UI", 16, 600}, {"Georgia", 21, 700}, {"Segoe UI", 30, 700}, {"Segoe UI", 14, 400},
 	} {
 		if w.large {
 			f.size += 2

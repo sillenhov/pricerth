@@ -272,7 +272,7 @@ func (vm *viewModel) runAim() {
 		builds = append(builds, h.alternate)
 	}
 	limits := buildLimits{minimum: maps.Clone(h.limits.minimum)}
-	vm.runJob("Comparing upgrades within budget…", func(ctx context.Context) (func(), error) {
+	vm.startJob("Comparing upgrades within budget…", true, func(ctx context.Context) (func(), error) {
 		if p != nil {
 			if err := r.craftOptions(ctx, p, keep, goals, cap); err != nil {
 				return nil, err
@@ -281,7 +281,11 @@ func (vm *viewModel) runAim() {
 		if err := r.solve(ctx, goals, builds, limits, character.CalculateLoadout); err != nil {
 			return nil, err
 		}
-		return func() { v.result = r }, ctx.Err()
+		return func() {
+			if r.key == vm.aimKey() {
+				v.result = r
+			}
+		}, ctx.Err()
 	})
 }
 func (vm *viewModel) aimPreview(o aimRoll) {

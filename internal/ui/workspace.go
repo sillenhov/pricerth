@@ -26,6 +26,9 @@ type deskPrefs struct {
 	Pages         [3]string
 }
 type workspace struct {
+	nav           navigation
+	jobPage       string
+	readOnly      bool
 	aim           aimView
 	roll          rollView
 	find          commandSearch
@@ -127,7 +130,13 @@ func (vm *viewModel) deskPages() []string {
 	if vm.home {
 		return []string{"Projects", "Items", "Queue", "Watch", "Trends", "Display"}
 	}
-	return itemPages(vm.targets && vm.canCraft())
+	pages := itemPages(vm.targets && vm.canCraft())
+	for _, p := range itemPanels {
+		if vm.panelAvailable(p.panel) {
+			pages = append(pages, p.page)
+		}
+	}
+	return pages
 }
 func itemPages(craft bool) []string {
 	var pages []string
@@ -171,11 +180,23 @@ func (vm *viewModel) toggleWorkspace() {
 }
 func (vm *viewModel) changePage(name string) {
 	vm.desk.find = commandSearch{}
+	vm.remember(vm.currentPanel(), name)
+	if name == "Inventory" {
+		name = "Items"
+		vm.desk.inventory.open = true
+	} else if name == "Items" {
+		vm.desk.inventory.open = false
+	}
 	if vm.desk.page != name {
-		vm.cancelJob()
+		if !vm.desk.readOnly {
+			vm.cancelJob()
+		}
 		vm.desk.problem = ""
 	}
 	vm.desk.page = name
+	if name == "Crafts" && vm.startAdvice != nil {
+		vm.startAdvice()
+	}
 	if name == "Queue" {
 		vm.desk.queue.loaded = false
 	}
@@ -190,7 +211,7 @@ func (vm *viewModel) changePage(name string) {
 }
 func (vm *viewModel) deskNav() []formRow {
 	if vm.desk.find.active {
-		return []formRow{buttons(button("Esc   Back to "+pageLabel(vm.desk.page), vm.toggleCommands), button("Settings", func() { vm.goPanel("Display") }))}
+		return []formRow{buttons(button("Esc   Back to "+vm.pageTitle(vm.currentPanel()), vm.toggleCommands), button("Settings", func() { vm.goPanel("Display") }))}
 	}
 	if vm.companionOpen() {
 		return []formRow{buttons(button("Full workspace", func() { vm.changePage("Progress") }), button("Stop following", func() { vm.desk.prefs.Companion = ""; vm.desk.page = "Progress"; vm.saveDisplay() }))}
@@ -206,10 +227,10 @@ func (vm *viewModel) deskNav() []formRow {
 	if !vm.home && !vm.desk.prefs.Dashboard.Compact {
 		return vm.sectionNav(rows)
 	}
-	tabs = append(tabs, button("F1  Find", vm.toggleCommands))
+	tabs = append(tabs, vm.headerActions()...)
 	per := len(tabs)
 	if per > 8 || per > 5 && (vm.desk.prefs.Large || vm.desk.prefs.Width < 1050) {
-		per = (per + 1) / 2
+		per = min(7, (per+1)/2)
 	}
 	for group := range slices.Chunk(tabs, per) {
 		rows = append(rows, buttons(group...))
@@ -263,6 +284,12 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	if d.find.active {
+		switch d.find.tool {
+		case "Layout":
+			return vm.layoutRows(), []formRow{heading("Workspace defaults"), hint("These controls apply to " + vm.pageTitle(vm.currentPanel()) + ". Adjust the default size and appearance in Settings."), primary("Open Settings", func() { vm.goPanel("Display") })}
+		case "Activity":
+			return vm.runningRows(), vm.alertRows()
+		}
 		return vm.commandRows()
 	}
 	switch d.page {
@@ -326,7 +353,7 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 	if d.problem != "" {
 		left = append([]formRow{warning(d.problem)}, left...)
 	}
-	if d.job != "" {
+	if d.job != "" && d.jobPage == vm.currentPanel() {
 		left = append([]formRow{heading(d.job), buttons(button("Cancel", func() { vm.cancelJob(); vm.redraw() }))}, left...)
 	}
 	return
@@ -337,13 +364,17 @@ func (vm *viewModel) cancelJob() {
 		d.cancel()
 		d.cancel = nil
 	}
-	d.job = ""
+	d.job, d.jobPage, d.readOnly = "", "", false
 	d.serial++
 }
 func (vm *viewModel) runJob(name string, work func(context.Context) (func(), error)) {
+	vm.startJob(name, false, work)
+}
+func (vm *viewModel) startJob(name string, readOnly bool, work func(context.Context) (func(), error)) {
 	vm.cancelJob()
 	d := &vm.desk
-	d.job, d.problem = name, ""
+	d.job, d.problem, d.jobPage, d.readOnly = name, "", vm.currentPanel(), readOnly
+	quote := vm.res
 	id := d.serial
 	ctx, cancel := context.WithCancel(vm.workCtx)
 	d.cancel = cancel
@@ -355,6 +386,10 @@ func (vm *viewModel) runJob(name string, work func(context.Context) (func(), err
 				return
 			}
 			vm.cancelJob()
+			if readOnly && vm.res != quote {
+				vm.redraw()
+				return
+			}
 			if err != nil {
 				d.problem = err.Error()
 			} else if apply != nil {

@@ -270,7 +270,7 @@ func (vm *viewModel) craftPageLines() []CraftLine {
 }
 
 func (vm *viewModel) selectCraftPage(index int) bool {
-	if vm.Panel != panelCrafts {
+	if !vm.showingCrafts() {
 		return false
 	}
 	pages := vm.craftPages()

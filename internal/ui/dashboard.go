@@ -118,7 +118,7 @@ func (vm *viewModel) workspaceTabs() []formButton {
 	}
 	var tabs []formButton
 	for _, page := range pages {
-		tabs = append(tabs, formButton{pageLabel(page), func() { vm.changePage(page) }, page == d.page})
+		tabs = append(tabs, formButton{vm.pageTitle(page), func() { vm.goPanel(page) }, page == vm.currentPanel()})
 	}
 	if compact {
 		name := "More pages"

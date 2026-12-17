@@ -57,7 +57,7 @@ func (w *nativeWindow) afterFilters(before *price.Result) {
 		case panelCrafts, panelListings, panelDetails:
 			w.detail = ""
 			w.scroll[0].pos = 0
-			if w.vm.Panel == panelCrafts {
+			if w.vm.showingCrafts() {
 				w.startCrafts()
 			}
 		}

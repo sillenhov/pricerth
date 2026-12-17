@@ -8,10 +8,16 @@ import (
 
 func (o *overlay) workspaceView(root *gtk.Box) int {
 	vm := o.vm
-	if o.deskPage != vm.renderPage() {
-		o.deskPage = vm.renderPage()
-		o.deskScroll = [2]float64{}
+	o.deskPage = vm.renderPage()
+	if o.pages == nil {
+		o.pages = map[string]*[3]float64{}
+		o.editFocus = map[string]string{}
 	}
+	if o.pages[o.deskPage] == nil {
+		o.pages[o.deskPage] = new([3]float64)
+	}
+	o.deskScroll = o.pages[o.deskPage]
+	o.debugf("Workspace page %s", vm.pageTitle(o.deskPage))
 	p := vm.desk.prefs
 	if p.Large {
 		root.AddCSSClass("large")
@@ -34,7 +40,20 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	root.Append(nav)
 	_, head, _, _ := root.Measure(gtk.OrientationVertical, width)
 	limit := max(225, h-head-22)
-	if vm.renderPage() == "Plan" {
+	switch vm.renderPage() {
+	case "Listings":
+		root.Append(o.listingsPanel(limit))
+		return width
+	case "Details":
+		root.Append(o.detailsPanel(limit))
+		return width
+	case "Filters":
+		root.Append(o.filtersPanel(limit))
+		return width
+	case "Crafts":
+		root.Append(o.craftsPanel(limit))
+		return width
+	case "Plan":
 		root.Append(o.targetsPanel(limit))
 		return width
 	}
