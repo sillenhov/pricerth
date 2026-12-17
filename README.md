@@ -42,20 +42,22 @@ pricerth help                  # flags, config path and cache path
      the **Defences** table. The price above that column is the actual ask.
    - Read the confidence line and any cautions before you list. Press **I** to see
      all the cautions when the answer says there are more.
-3. **Look closer.** Move the mouse onto the overlay: it stays open while the cursor is near
-   where it opened or near the overlay, and closes when you move away. A new check closes the
-   previous overlay before it presses Ctrl+C, so the copy reaches the game; while the overlay
-   is open it ignores keys pressed with Ctrl, Alt or Super.
+3. **Look closer.** Press **F2** or click **Pin** to keep the overlay open while
+   you move away. Click **×** to close it. A new check replaces the current
+   popup, even when pinned. Outside Plan, the shortcuts below work when
+   the overlay has focus.
 
    | Key (or click) | |
    |---|---|
    | **L** | Listings grouped by remaining uses or strength, cheapest first in each group. Each row shows the ask, largest difference, match and age. Excluded items appear under *Left out*. Hover a row to compare that item with yours, stat by stat. |
    | **S** | [Crafts](#craft-advice) gives a recommendation and separate comparisons. Use the numbered tabs to see costs, odds and risks. |
-   | **P** | [Plan](docs/crafting.md) lets you keep exact rolls, remove unwanted modifiers and search for new ones. |
+   | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. |
+   | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
+   | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
    | **E** / **C** / **D** | Show the answer and the listings in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Crafting costs follow the display unit. |
-   | **Esc**, **q**, right-click | Close. In Plan, letters go to search and Esc clears the search first. |
+   | **Esc**, **Q**, **×** | Close. Right-click also closes an unpinned popup. In Plan, letters go to search and Esc backs out of the tier menu, search and Plan in turn. |
 
 Everything the overlay can show, state by state, is in [docs/overlay.md](docs/overlay.md).
 
@@ -108,11 +110,13 @@ Everything the overlay can show, state by state, is in [docs/overlay.md](docs/ov
 Press **P** on a supported item to plan changes for your build. Choose **Keep**
 to protect an exact modifier, **Remove** to require it gone, and **Add** on a
 search result to request a new modifier. Type `fire res`, `es` or `dex`.
-Select a minimum tier if it matters. The left column shows what to use, when
+Use **Min tier** to pick an acceptable roll, or **Add** for any tier.
+The left column shows what to use, when
 to stop, the chance of meeting the goals and the estimated cost. Compare
 **Lowest cost per success** and **Highest chance** when they differ. Click
-the outcome you rolled to follow a branch. A lock filters the plan. It
-does nothing to the item in the game.
+the outcome you rolled to follow a branch. Earlier steps stay in order with
+their costs. **Back** revisits a choice and **Start over** keeps your goals.
+The planner changes nothing in the game.
 
 Press **S** to judge whether a craft is worth doing for resale. The first
 tab gives advice. Click a numbered tab or press its number to compare options.
@@ -315,7 +319,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 | `crafts.check_market` | `true` | Allow one separate trade search for a high-impact craft outcome. |
 | `sources.poe_ninja` | `true` | Use poe.ninja (currency, uniques, exchange rates, and the craft advisor's currency prices). |
 | `sources.poe2scout` | `true` | Use poe2scout as a fallback for currency and uniques. |
-| `ui.close_on_mouse_move` | `true` | Close the overlay once the cursor is more than `close_distance` px away from both where it opened and the overlay window, so the overlay can be inspected with the mouse. Turn it off to keep it open until Esc, **q** or a right-click. |
+| `ui.close_on_mouse_move` | `true` | Close the overlay once the cursor is more than `close_distance` px away from both where it opened and the overlay window, so the overlay can be inspected with the mouse. Turn it off to disable movement dismissal for all checks, or press **F2** to pin one. |
 | `ui.close_distance` | `50` | Pixels the cursor may be away from the opening spot and from the overlay before it closes. |
 | `ui.position` | `"cursor"` | `"cursor"` or `"fixed"`. |
 | `ui.fixed_x`, `ui.fixed_y` | `0` | Top-left corner for `"fixed"`, in Hyprland's global layout coordinates (as `hyprctl cursorpos` reports them; monitors side by side add up, e.g. x = 2560 is the left edge of a second monitor right of a 2560 px one). Clamped to the monitor. With the Lua example's `move` rule, a fixed overlay opens at the cursor and jumps to its place; drop that rule if you use `"fixed"`. |

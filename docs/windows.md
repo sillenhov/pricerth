@@ -19,10 +19,12 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **E**, **C**, **D** | Change the unit to exalted, chaos or divine orbs where rates are available. |
 | **S** | Open craft advice. Use the numbered tabs or click a step to see details. |
 | **P** | Open the [modifier planner](crafting.md). Type to search, for example `es` or `fire res`. |
+| **F** | Open [Filters](pricing.md#adjust-the-search-for-one-item). Set weights, require particular rolls, then click **Apply & reprice**. Reset restores the first check. |
+| **F2** | Pin or unpin this popup. Pin prevents movement, timeout, right-click and opening Trade from closing it. The next item check still replaces it. |
 | **O** | Open the item's trade search in the default browser. |
-| **Esc**, **Q**, **×** or right-click | Close the overlay. In Plan, Esc clears the search first, then exits Plan. Letter keys enter search text while Plan is open. |
+| **Esc**, **Q**, **×** | Close the overlay. Right-click also closes it when unpinned. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
 
-In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gone, and **Add** to target a modifier. Fractured modifiers are locked. Select a tier to set the minimum quality, so **T2+** accepts T2 or T1. Repeat a selected action to clear it. Scroll over the routes, prefixes or suffixes separately. Use **Highest chance** to compare the best odds for a single item with the lowest average cost per success. Click the outcome you rolled to follow a branch. Use **Previous step** to go back. Currency estimates exclude replacement items. Recheck after each craft.
+In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gone, and **Add** to target a modifier. Fractured modifiers are locked. Choose **Min tier** to set a minimum roll. **T2+** accepts T2 or T1. Repeat a selected action to clear it. Scroll over the routes, prefixes or suffixes separately. Use **Highest chance** to compare the best odds for a single item with the lowest average cost per success. Click the outcome you rolled to follow a branch. The chosen steps and their costs stay visible. Use **Back** to revisit a choice or **Start over** to keep the goals and clear the path. Currency estimates exclude replacement items. Recheck after each craft.
 
 **Forgemark** appears separately where available. Using the Reforging Bench locks the new roll even on a miss. The planner uses ordinary modifier weights to approximate chances because the bench odds are unknown.
 

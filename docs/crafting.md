@@ -13,19 +13,26 @@ Use the game to perform a craft, then check the changed item again.
 3. Search for a modifier. Try `es`, `fire res`, `hp` or `dex`. The search
    accepts partial names and common typos. It keeps selected rows visible.
    Scroll prefixes and suffixes separately.
-4. Click **Add**. Choose **Any tier** or set a minimum. T2+ accepts T2
-   and T1. The **Tier** control on an existing roll lets you target
-   a replacement at a better tier. Click a selected action again to clear
-   it. **Reset** starts over.
+4. Click **Add** to accept any tier, or **Min tier** beside a search result
+   to see its roll ranges and add it with a minimum. T2+ accepts T2 and T1.
+   Click **Any tier** or the minimum on an added row to change it. On an
+   eligible existing roll, choose **Min tier** to target a replacement.
+   Release **Keep** first if you want to replace that exact roll. **Reset**
+   clears all goals.
 5. Compare **Lowest cost per success** with **Highest chance** when they
    differ. The first minimizes expected currency spend across many copies.
    The second gives you the best modeled odds with one copy. When prices are
    available, both compare fully priced options within your budget.
-6. Read the numbered steps on the left. When the path branches, click the
-   outcome you rolled to see the next step. **Previous step** lets you
-   explore another outcome. Stop when all goals match. If no option matches,
-   check the changed item again. Selecting an outcome only previews a path.
-   The totals still describe the entire attempt from the original item.
+6. Read the numbered steps on the left. A single continuation appears
+   automatically with the roll it needs. At a branch, select your outcome.
+   Earlier steps and their costs stay in the list. **Back** returns to the
+   last choice. **Start over** clears the path and keeps your goals.
+   Stop when all goals match. If no option matches, recheck the changed item.
+   **Cost of steps shown** adds up this path. The estimate at the top still
+   covers the entire attempt from the original item, including other outcomes.
+
+Press **F2** or click **Pin** before moving the mouse away. A fresh item
+check opens a new popup. Use the same popup to keep exploring a preview.
 
 **Keep** excludes any modeled action that could remove that exact modifier
 at any step, even if a fresh roll could have the same stat. **Remove** requires

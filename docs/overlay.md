@@ -87,12 +87,15 @@ prices come from asks. There is no guarantee of a sale time.
 | **S** | Open Crafts. Press a tab number or click the tab. Hover a step for the breakdown. |
 | **P** | Open Plan. Type to filter modifiers, then choose Keep, Remove or Add. |
 | **I** | Open Details for cautions, price drivers, searches, sources, rates, league, notes and active keys. An error's cause appears here. |
-| **O** | Open the corresponding trade search and close the overlay. |
+| **F** | [Adjust the price search](pricing.md#adjust-the-search-for-one-item) on Magic and Rare gear. |
+| **F2** | Toggle Pin, including while typing a modifier. Pin keeps the popup open when you move away, right-click, open Trade or reach a timeout. |
+| **O** | Open the corresponding trade search. An unpinned popup closes. |
 | **E**, **C**, **D** | Convert the estimate, listings and crafting amounts. The excluded ask stays in its original currency. |
-| **Esc**, **Q**, right-click | Close the overlay. |
+| **Esc**, **Q**, **×** | Close the overlay. A right-click also closes it when unpinned. |
 
-In Plan, letters and digits go to the modifier search. Esc clears the search
-before closing. Click Plan to return to the price. For other panels, press
+In Plan, letters and digits go to the modifier search. Esc closes an open
+tier menu, clears a nonempty search, then exits Plan on successive presses.
+Click Plan to return to the price or click Filters to adjust the search. For other panels, press
 the same key again to close them. You can also click an action or an
 alternate price. Only available actions appear. Currency switching needs rates
 and a change in the printed price. The choice lasts for the current overlay,
@@ -101,10 +104,19 @@ use two significant digits and quoted prices normally use three. Whole asks
 below 100,000 keep their digits in their original currency. Values below 0.01
 move to a smaller unit or appear as a reciprocal rate.
 
-One panel opens at a time. The window widens from 440 to 540 pixels and panels
+One panel opens at a time. The Linux popup is usually 440 pixels wide,
+540 with six actions or a standard panel, and up to 940 for Plan. Panels
 scroll to fit the monitor's available height. On a shorter screen, keep scrolling
 past **More below** to reach the last line. The hint has its own space. The
 price and controls stay visible. A panel keeps its scroll position during updates.
+
+## Price filters
+
+**Weight** sets the influence of a stat. **Require** excludes listings
+below the displayed roll. Your changes remain a draft until **Apply &
+reprice**. The previous price stays visible while the search runs. A
+custom price is marked above the estimate or in the Filters panel.
+**Reset to defaults** restores the original price even during a new search.
 
 ## Listings and comparisons
 
@@ -155,14 +167,16 @@ options. An already corrupted item can show double corruption directly.
 Press **P**. The right side shows prefixes above suffixes. Scroll the two
 lists separately. Choose **Keep** to lock a current roll or **Remove** to
 require it gone. Type a stat such as `fire res` and choose **Add**. Use
-the tier button to narrow acceptable rolls. T2+ accepts T2 or T1. A hybrid
+**Min tier** to see roll ranges and choose the weakest acceptable tier.
+T2+ accepts T2 or T1. A hybrid
 with several lines occupies a single slot. Choose a selected action again
 to clear it.
 
 Read the left column in order. Compare **Lowest cost per success** with
 **Highest chance** when they differ. For branching routes, click the
-result you rolled to reveal the next action. Use **Previous step** to
-explore a different outcome. Stop when every goal matches. If you miss,
+result you rolled to reveal the next actions. Earlier steps, chosen outcomes
+and costs stay in the list. Use **Back** to revisit the last choice or
+**Start over** to explore the route again with the same goals. Stop when every goal matches. If you miss,
 check the changed item again. The cost per attempt includes failed rolls
 and the chance of reaching each subsequent step. [Read the examples and limitations](crafting.md) before
 spending currency. The overlay never crafts the item for you.
@@ -190,6 +204,7 @@ The overlay ignores keys pressed with Ctrl, Alt or Super.
   Details for each source's status and any age warning on a cached quote.
 
 By default the overlay stays open within 50 pixels of the starting pointer
-position or the window. Moving away from both closes it. Opening a panel
+position or the window. Moving away from both closes an unpinned check.
+A new check always replaces the previous popup, including a pinned one. Opening a panel
 anchors the window where possible. Shrinking it under the pointer does
 not close it.
