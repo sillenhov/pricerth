@@ -222,13 +222,18 @@ selected modifiers and route. The workspace holds the window open.
 
 - **Plan** keeps the odds, reserve for one try and maximum step count
   visible as you scroll. Follow the branch for the roll you actually saw.
-- **Compare** accepts amounts in divine. Select a ranking to apply your
+- **Compare**, **Goals**, **Decide**, **Recreate** and **Opportunities**
+  use divine for both budgets and results. The compact popup and **Plan**
+  use your selected display currency.
+- In **Compare**, select a ranking to apply your
   values, then **View these steps** to inspect a particular route. Protect tiers
   excludes estimates and matched tier loss. Budget allows estimates.
   The chance per try ranking compares the chance of completing the full
   target on a single item. A blank replacement price limits the budget
   calculation to one attempt. Repeated-attempt costs then exclude other
   copies. Percentile reserves allow for the most expensive branch.
+  **[Simulate budget](crafting.md#simulate-a-budget)** shows what 10,000
+  runs would spend, including attempts that stop early.
 - **Roll tree** in Compare follows one possible path. **Explore this route**
   opens a specific comparison. Read the total after each step on the left
   and the chances of finishing, stopping or continuing on the right.

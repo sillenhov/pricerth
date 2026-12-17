@@ -6,8 +6,39 @@ import (
 	"testing"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/price"
 	"pricerth/internal/project"
 )
+
+func TestBudgetPagesAlwaysUseInputCurrency(t *testing.T) {
+	vm := deskFixture(t)
+	vm.Unit = price.UnitExalted
+	vm.Rates.ExaltedPerDivine = 200
+	vm.toggleWorkspace()
+	for _, page := range []string{"Goals", "Compare", "Recreate", "Opportunities", "Decide"} {
+		vm.changePage(page)
+		if got := vm.targetCost(1.25); got != "1.25 div" {
+			t.Fatalf("%s showed %s", page, got)
+		}
+	}
+	for n, want := range map[float64]string{6.39173: "6.4 div", .001231: "0.00124 div", 1.25: "1.25 div", 1999: "1,999 div", 0: "0 div"} {
+		if got := vm.reserveCost(n); got != want {
+			t.Errorf("%v -> %q want %q", n, got, want)
+		}
+	}
+	if got := vm.targetCost(1.6573); got != "1.66 div" {
+		t.Fatal("unreadable precision", got)
+	}
+	vm.changePage("Plan")
+	if got := vm.targetCost(1.25); got != "250 ex" {
+		t.Fatal("plan lost the selected unit", got)
+	}
+	vm.changePage("Compare")
+	vm.toggleWorkspace()
+	if got := vm.targetCost(1.25); got != "250 ex" {
+		t.Fatal("compact check lost the selected unit", got)
+	}
+}
 
 func trialUIRoute() craft.TargetRoute {
 	return craft.TargetRoute{Known: true, Chance: .4, Cost: 2.6, MaxCost: 5, Steps: []string{"Start", "Complete"}, StepCosts: []float64{1, 4},

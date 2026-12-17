@@ -56,7 +56,7 @@ func (vm *viewModel) branchRows(left []formRow) ([]formRow, []formRow) {
 	left = append(left, heading("Route on one item"), fact("Meet all goals", targetOdds(r.Chance)), fact("End without all goals", targetChance(max(0, 1-r.Chance))))
 	known := r.Known && len(r.StepCosts) == len(r.Steps)
 	if known {
-		left = append(left, fact("Average spend", vm.targetCost(r.Cost)), fact("Most you could spend", vm.targetCost(r.MaxCost)))
+		left = append(left, fact("Average spend", vm.targetCost(r.Cost)), fact("Most you could spend", vm.reserveCost(r.MaxCost)))
 		left = append(left, buttons(button("Simulate from step 1", func() { vm.startTrials(*r) })))
 	} else {
 		left = append(left, warning("Some material prices are unavailable."))

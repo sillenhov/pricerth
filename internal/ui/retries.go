@@ -102,7 +102,7 @@ func (vm *viewModel) retryRows() []formRow {
 		if details != "" {
 			rows = append(rows, hint(details))
 		}
-		rows = append(rows, fact("All goals on this copy", targetOdds(opt.Chance)), fact("Average spend", vm.targetCost(opt.Average)), fact("Reserve at most", vm.targetCost(opt.Reserve)), fact("Finish on first action", targetOdds(opt.Immediate)))
+		rows = append(rows, fact("All goals on this copy", targetOdds(opt.Chance)), fact("Average spend", vm.targetCost(opt.Average)), fact("Reserve at most", vm.reserveCost(opt.Reserve)), fact("Finish on first action", targetOdds(opt.Immediate)))
 		if opt.Stop > 1e-8 {
 			rows = append(rows, fact("First roll ends attempt without success", targetOdds(opt.Stop)))
 		}

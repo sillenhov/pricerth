@@ -181,7 +181,7 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 	}
 	policy := plan.proposal.Best
 	route := policy.Route
-	r = append(r, fact("Maximum including purchase", vm.targetCost(route.MaxCost+plan.input.cost)), fact("One-item success", targetOdds(route.Chance)))
+	r = append(r, fact("Maximum including purchase", vm.reserveCost(route.MaxCost+plan.input.cost)), fact("One-item success", targetOdds(route.Chance)))
 	if policy.Risk.BudgetSet {
 		r = append(r, fact("Chance within budget", targetOdds(policy.Risk.WithinBudget)))
 	}

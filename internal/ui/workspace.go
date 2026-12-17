@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -256,6 +257,24 @@ func rankName(o craft.Objective) string {
 	}
 	return string(o)
 }
+
+// A reserve is actionable. Entering the displayed number back into a
+// budget must leave enough for the longest branch, even after rounding.
+func (vm *viewModel) reserveCost(amount float64) string {
+	if amount >= 1e-9 && amount < 1e15 {
+		scale := math.Pow10(2 - int(math.Floor(math.Log10(amount))))
+		rounded := math.Ceil(math.Nextafter(amount*scale, 0)) / scale
+		if amount == math.Trunc(amount) && amount < 100000 {
+			rounded = amount
+		}
+		return vm.targetCost(rounded)
+	}
+	if amount > 0 && finite(amount) {
+		return decimal(amount) + " div"
+	}
+	return vm.targetCost(amount)
+}
+
 func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	d := &vm.desk
 	v := &d.retries
@@ -367,7 +386,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 				right = append(right, hint("Comparison assumes a replacement after any miss. Simulation stops at the first lost tier."))
 			}
 		}
-		right = append(right, fact("Success on this item", targetOdds(r.Chance)), fact("Reserve for one attempt", vm.targetCost(r.MaxCost+d.econ.Initial)))
+		right = append(right, fact("Success on this item", targetOdds(r.Chance)), fact("Reserve for one attempt", vm.reserveCost(r.MaxCost+d.econ.Initial)))
 		if risk.BudgetSet {
 			right = append(right, fact("Chance within budget", targetOdds(risk.WithinBudget)))
 		}
@@ -377,7 +396,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 			right = append(right, fact("Average spend this try", vm.targetCost(d.econ.Initial+r.Cost)))
 		}
 		if risk.AllCostsKnown && r.Chance < 1 {
-			right = append(right, fact("Budget for 50% chance", vm.targetCost(risk.Median)), fact("Budget for 90% chance", vm.targetCost(risk.P90)))
+			right = append(right, fact("Budget for 50% chance", vm.reserveCost(risk.Median)), fact("Budget for 90% chance", vm.reserveCost(risk.P90)))
 		}
 		if d.objective == craft.Fastest {
 			right = append(right, fact("Actions per success across copies", fmt.Sprintf("%.2f", risk.ExpectedActions)))

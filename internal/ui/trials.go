@@ -109,8 +109,8 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 	v, r := vm.desk.tree.trials, vm.desk.tree.route
 	action, _, _ := strings.Cut(r.Steps[0], "\n")
 	left = append(left, heading("Budget simulation"), callout(action), fact("All goals on one copy", targetOdds(r.Chance)),
-		fact("Reserve for materials", vm.targetCost(r.MaxCost)),
-		hint("All costs in divine. A zero budget means no limit. Simulations leave your project unchanged."),
+		fact("Reserve for materials", vm.reserveCost(r.MaxCost)),
+		hint("Amounts in divine. A zero budget removes the trial limit."),
 		field("Budget in divine", &v.budget, "0 means no limit"), field("First item cost", &v.base, "0 if already owned"))
 	var limits []formButton
 	for _, n := range []int{1, 10, 100} {
@@ -123,15 +123,18 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 	left = append(left, heading("Copies per run"), buttons(limits...))
 	if v.copies > 1 {
 		left = append(left, field("Replacement item cost", &v.replacement, "Price for the same starting rolls"),
-			field("Recovery on a replaced item", &v.recovery, "0 if unknown"),
-			hint("An ordinary miss can start a fresh copy with identical starting rolls. Reserve the longest branch first. Only reached steps cost currency. Recovery credits never fund a new copy."))
+			field("Recovery on a replaced item", &v.recovery, "0 if unknown"))
+	}
+	left = append(left, primary("Run 10,000 trials", vm.runRouteTrials))
+	if v.copies > 1 {
+		left = append(left, hint("An ordinary miss can start a fresh copy with identical starting rolls. Reserve the longest branch first. Only reached steps cost currency. Recovery credits never fund a new copy."))
 	} else {
 		left = append(left, hint("Each run follows the rolled branch. A miss without a follow-up stops the run. Use Recover from misses to try again on the same item."))
 	}
 	if r.Loss > 0 {
 		left = append(left, warning("Losing a matched tier ends the whole run, even if another copy is affordable."))
 	}
-	left = append(left, field("Seed for repeatable rolls", &v.seed, "1"), primary("Run 10,000 trials", vm.runRouteTrials))
+	left = append(left, field("Seed for repeatable rolls", &v.seed, "1"), hint("Simulations leave your project unchanged."))
 	if v.result == nil {
 		return left, []formRow{hint("This preview spends no currency and leaves the project unchanged.")}
 	}
@@ -169,7 +172,7 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 		{"Missed on this item", s.Misses}, {"Lost a matched tier", s.Lost}, {"Next copy exceeds budget", s.BudgetStops}, {"Reached the copy limit", s.Capped},
 	} {
 		if stop.n > 0 {
-			right = append(right, fact(stop.name, fmt.Sprintf("%d  ·  %s", stop.n, targetChance(float64(stop.n)/craft.TrialCount))))
+			right = append(right, fact(stop.name, fmt.Sprintf("%s  ·  %s", count(stop.n), targetChance(float64(stop.n)/craft.TrialCount))))
 		}
 	}
 	if s.Successes == craft.TrialCount {
@@ -195,7 +198,7 @@ func (vm *viewModel) sampleRows(s craft.TrialResult, base float64) []formRow {
 	}
 	return append(rows, heading("Spending across all runs"), hint("Includes purchased items and failed attempts, before recovery credits."),
 		fact("Median spend", vm.targetCost(base+s.All.Median)),
-		fact("90% spent at most", vm.targetCost(base+s.All.P90)),
+		fact("90% spent at most", vm.reserveCost(base+s.All.P90)),
 		fact("Average spend", vm.targetCost(base+s.All.Mean)),
 		fact("95% sampling interval", targetChance(lo)+" – "+targetChance(hi)),
 		hint("This interval covers random sampling only. Prices and roll weights may change."))

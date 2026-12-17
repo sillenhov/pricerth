@@ -503,6 +503,17 @@ func (vm *viewModel) targetCost(divine float64) string {
 	if !finite(divine) || divine < 0 {
 		return "Unknown"
 	}
+	// Budget fields use divine throughout these pages. Switching to a
+	// plan or the compact popup restores the player's display unit.
+	if vm.desk.open {
+		switch vm.desk.page {
+		case "Goals", "Compare", "Recreate", "Opportunities", "Decide":
+			if n := fmtNum(divine, sigQuoted); n != "–" {
+				return n + " div"
+			}
+			return sessionAmount(divine)
+		}
+	}
 	rates := vm.rates()
 	a, ok := rates.FromDivine(divine, vm.Unit)
 	if !ok {

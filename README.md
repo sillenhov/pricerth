@@ -57,7 +57,7 @@ pricerth help                  # flags, config path and cache path
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
-   | **E** / **C** / **D** | Show the answer and the listings in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Crafting costs follow the display unit. |
+   | **E** / **C** / **D** | Show prices, listings and the plan in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Budget comparisons use divine. |
    | **Esc**, **Q**, **×** | Close. Right-click also closes an unpinned popup. In Plan, letters go to search and Esc backs out of the tier menu, search and Plan in turn. |
 
 Everything the overlay can show, state by state, is in [docs/overlay.md](docs/overlay.md).
