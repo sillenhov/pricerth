@@ -55,7 +55,7 @@ pricerth help                  # flags, config path and cache path
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
-   | **F4**, **F5**, **F6** | Jump to Items, Watch or Opportunities while the popup has focus. Change these in Display. |
+   | **F4**, **F5**, **F6** | Jump to Items, Watch or Opportunities while the popup has focus. Change these in Settings → Display. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
    | **E** / **C** / **D** | Show prices, listings and the plan in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Budget comparisons use divine. |
@@ -84,7 +84,7 @@ Linux supports StatusNotifier trays including Waybar. Without a tray use
 send a file to the applet. File-based `check`, text output and planning
 commands still run independently.
 
-In **Display**, assign **F4–F6** to your most-used pages and optionally
+In **Settings → Display**, assign **F4–F6** to your most-used pages and optionally
 enable **Launch at sign-in**. Run `pricerth startup status`, `on` or `off`
 to manage the same setting from the command line. Linux uses [desktop
 autostart](https://specifications.freedesktop.org/autostart/latest/).
@@ -103,12 +103,16 @@ on demand. A newer quick check cancels an unfinished one.
 ## Desktop workspace
 
 After checking an item, press **F3** to expand the popup. **F3** returns
-to the price while keeping your choices. Use **Display** for larger type,
-window size and opacity. Available tabs depend on the item.
+to the price while keeping your choices. Open **Settings** here or from applet Home.
+**Display** controls text size, window size, opacity, shortcuts and sign-in.
+**Pricing & crafts** sets the price unit, optional sources, budget and craft
+price checks. **Data** controls recording, retention and cleanup. Available
+workspace pages depend on the item.
 
 | What you want to decide | Where to start |
 |---|---|
 | Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. |
+| Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, search asks and confirmed sales in separate views. |
 | Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks a quantity of a material or finds gear that meets your requirements in checks and imports. |
 | What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
 | Sell, improve, buy or rebuild? | **[Decide](docs/overlay.md#sell-improve-or-replace)** compares the current sale value, one or two additions, ready offers and verified rebuilds within budget. |
@@ -158,7 +162,8 @@ without opening a window, use the [offline planner](docs/crafting.md#offline-pla
   do not predict how long an item will take to sell.
 - **Local history** appears in **I** after a later check of the same item
   in the same league. It records estimates, at most once per hour for each item.
-  Use `--no-history` to skip this for one check.
+  Open **F3 → Trends** for dated samples. Use **Settings → Data** to
+  prune history or clear it. Use `--no-history` to skip it for one check.
 - **Recorded accuracy** was 147 of 185 estimates (79.5%) within a factor of two
   of the last ask among listings that disappeared. A listing may disappear
   because the seller removed or repriced it. Final sale amounts are unknown.
@@ -359,6 +364,9 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
   "contact": "you@example.com",
   "sources": { "poe_ninja": true, "poe2scout": true },
   "history": true,
+  "history_days": 30,
+  "search_history": true,
+  "remember_items": true,
   "crafts": { "budget_divine": 0, "check_market": true },
   "ui": {
     "windows_hotkey": "Ctrl+Shift+F",
@@ -385,7 +393,10 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 | `league` | auto | Trade league id, e.g. `"Conquerors of Wraeclast"`, `"HC Conquerors of Wraeclast"`, `"Standard"`. Empty = the current challenge league from the trade API's league list (cached; a list older than 6 h is refreshed in the background, so only the very first check waits for it). |
 | `unit` | auto | Force the headline unit: `"divine"`, `"exalted"` or `"chaos"`. Auto = exalted below 1 divine, divine from 1 divine up. |
 | `contact` | none | Appended to the User-Agent (`pricerth/2.0 (PoE2 price checker for Linux; contact: …)`) so API operators can reach you. Recommended. |
-| `history` | `true` | Read and record [local estimate history](docs/pricing.md#local-estimate-history) and save pinned items and drafts locally. |
+| `history` | `true` | Read and record [local estimate history](docs/pricing.md#local-estimate-history) and enable automatic draft saves. |
+| `history_days` | `30` | Keep up to 1–365 days of price samples, with a combined limit of 16,384. |
+| `search_history` | `true` | Record matching trade asks and separate custom searches when history is on. |
+| `remember_items` | `true` | Remember pinned items and unfinished drafts when history is on. |
 | `crafts.budget_divine` | `0` | Maximum total cost in divines for any path. Zero means unlimited. Unknown costs cannot earn a recommendation. |
 | `crafts.check_market` | `true` | Allow one separate trade search for a high-impact craft outcome. |
 | `sources.poe_ninja` | `true` | Use poe.ninja (currency, uniques, exchange rates, and the craft advisor's currency prices). |

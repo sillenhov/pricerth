@@ -1,22 +1,16 @@
 package price
 
 import (
-	"encoding/json"
-	"errors"
+	"cmp"
 	"math"
-	"os"
-	"path/filepath"
-	"pricerth/internal/filelock"
 	"slices"
+	"strings"
 	"time"
+
+	bolt "go.etcd.io/bbolt"
 )
 
-const (
-	historyFile     = "history-v1.json"
-	retention       = 30 * 24 * time.Hour
-	historyInterval = time.Hour
-	historyLimit    = 4096
-)
+const historyInterval = time.Hour
 
 type HistoryPoint struct {
 	At     time.Time
@@ -35,9 +29,11 @@ type PriceHistory struct {
 }
 
 type observation struct {
-	Key    string  `json:"key"`
-	Time   int64   `json:"time"`
-	Divine float64 `json:"divine"`
+	Search  string  `json:"-"`
+	Sellers int     `json:"-"`
+	Key     string  `json:"key"`
+	Time    int64   `json:"time"`
+	Divine  float64 `json:"divine"`
 }
 
 func historyKey(res *Result) string {
@@ -48,85 +44,165 @@ func historyKey(res *Result) string {
 
 func validPrice(x float64) bool { return x > 0 && !math.IsInf(x, 0) }
 
+type marketSnapshot struct {
+	search   string
+	response *queryResult
+}
+
+func (res *Result) seriesKey(key string) string {
+	if len(res.filterChoices) == 0 {
+		return key
+	}
+	choices := slices.Clone(res.filterChoices)
+	slices.SortFunc(choices, func(a, b FilterChoice) int { return cmp.Compare(a.ID, b.ID) })
+	return cacheKey("filtered-history", key, choices)
+}
+
+func (s marketSnapshot) sample(res *Result, now time.Time) observation {
+	q := s.response
+	if q == nil || q.Saved.IsZero() || q.FetchNote != "" || q.Saved.After(now) || now.Sub(q.Saved) >= ResultTTL {
+		return observation{}
+	}
+	ids := map[string]bool{}
+	for _, l := range q.Listings {
+		if l.ID != "" {
+			ids[l.ID] = true
+		}
+	}
+	cheapest := map[string]float64{}
+	for _, l := range res.MarketListings() {
+		if !ids[l.ID] || res.IsOwn(l) || l.Status != ListingUsed && l.Status != ListingAbove || !validPrice(l.Divine) {
+			continue
+		}
+		seller := strings.ToLower(strings.TrimSpace(l.Seller))
+		if seller == "" || res.OwnListing != nil && strings.EqualFold(res.OwnListing.Seller, seller) {
+			continue
+		}
+		if price, ok := cheapest[seller]; !ok || l.Divine < price {
+			cheapest[seller] = l.Divine
+		}
+	}
+	var prices []float64
+	for _, p := range cheapest {
+		prices = append(prices, p)
+	}
+	if len(prices) < 2 {
+		return observation{}
+	}
+	slices.Sort(prices)
+	return observation{Key: res.seriesKey(s.search), Time: q.Saved.Unix(), Divine: median(prices), Sellers: len(prices)}
+}
+
 func recordHistory(res *Result, dir string, now time.Time) error {
-	if res.Item == nil || res.League == "" || res.BoundKind != BoundNone || len(res.Cautions) > 0 || res.Confidence == ConfidenceNone {
+	return recordSnapshots(res, dir, now, 0, marketSnapshot{})
+}
+
+func recordSnapshots(res *Result, dir string, now time.Time, days int, s marketSnapshot) error {
+	if res.Item == nil || res.League == "" || res.FilterError != "" {
 		return nil
 	}
-	switch res.Basis {
-	case BasisSimilar, BasisAsks, BasisMarket:
-	default:
-		return nil
+	if s.search != "" {
+		res.searchHistory = res.seriesKey(s.search)
 	}
+	ask := s.sample(res, now)
 	d, ok := res.Rates.ToDivine(res.Headline)
-	if !ok || !validPrice(d) {
+	valid := ok && validPrice(d) && res.BoundKind == BoundNone && len(res.Cautions) == 0 && res.Confidence != ConfidenceNone && (res.Basis == BasisSimilar || res.Basis == BasisAsks || res.Basis == BasisMarket)
+	if !valid && ask.Sellers == 0 {
 		return nil
 	}
-	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
-	}
-	path := filepath.Join(dir, historyFile)
-	lock, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0600)
-	if err != nil {
-		return err
-	}
-	defer lock.Close()
-	if err = filelock.Exclusive(lock); err != nil {
-		return err
-	}
-	defer filelock.Unlock(lock)
-	data, err := os.ReadFile(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-	var old []observation
-	if len(data) > 0 {
-		if err = json.Unmarshal(data, &old); err != nil {
+	key := res.seriesKey(historyKey(res))
+	cutoff := now.Add(-time.Duration(historyDays(days)) * 24 * time.Hour).Unix()
+	return historyDB(dir, true, func(b *bolt.Bucket) error {
+		h := PriceHistory{}
+		add := valid
+		err := scanPoints(b, cutoff, func(o observation) {
+			if o.Key == ask.Key && o.Time >= ask.Time {
+				ask.Sellers = 0
+			}
+			if !valid || o.Key != key || o.Time > now.Unix() {
+				return
+			}
+			if o.Time > now.Add(-historyInterval).Unix() {
+				add = false
+				return
+			}
+			if h.Count == 0 {
+				h.Min = o.Divine
+				h.At, h.Previous = time.Unix(o.Time, 0).UTC(), o.Divine
+			}
+			h.Count++
+			if len(h.Recent) < 6 {
+				h.Recent = append(h.Recent, HistoryPoint{time.Unix(o.Time, 0).UTC(), o.Divine})
+			}
+			h.Min, h.Max = min(h.Min, o.Divine), max(h.Max, o.Divine)
+		})
+		if err != nil {
 			return err
 		}
-	}
-	key := historyKey(res)
-	cutoff := now.Add(-retention).Unix()
-	last := now.Add(-historyInterval).Unix()
-	list := slices.DeleteFunc(old, func(o observation) bool {
-		return o.Time < cutoff || !validPrice(o.Divine)
-	})
-	add := true
-	h := PriceHistory{}
-	for _, o := range list {
-		if o.Key != key {
-			continue
+		if h.Count > 0 {
+			res.History = &h
 		}
-		if o.Time > last {
-			add = false
-			continue
+		if add {
+			if err := putPoint(b, observation{Key: key, Time: now.Unix(), Divine: d, Search: res.searchHistory}); err != nil {
+				return err
+			}
 		}
-		if h.Count == 0 {
-			h.Min = o.Divine
+		if ask.Sellers > 0 && ask.Time >= cutoff {
+			if err := putPoint(b, ask); err != nil {
+				return err
+			}
 		}
-		h.Count++
-		h.Recent = append(h.Recent, HistoryPoint{time.Unix(o.Time, 0).UTC(), o.Divine})
-		h.Min, h.Max = min(h.Min, o.Divine), max(h.Max, o.Divine)
-		if h.Count == 1 || h.At.Unix() < o.Time {
-			h.At, h.Previous = time.Unix(o.Time, 0).UTC(), o.Divine
-		}
-	}
-	if h.Count > 0 {
-		slices.SortFunc(h.Recent, func(a, b HistoryPoint) int { return b.At.Compare(a.At) })
-		h.Recent = h.Recent[:min(len(h.Recent), 6)]
-		res.History = &h
-	}
-	if add {
-		list = append(list, observation{key, now.Unix(), d})
-	}
-	if len(list) > historyLimit {
-		list = list[len(list)-historyLimit:]
-	}
-	if !add && len(list) == len(old) {
-		return nil
-	}
-	data, err = json.Marshal(list)
-	if err != nil {
+		_, err = prunePoints(b, cutoff)
 		return err
+	})
+}
+
+// TrendPoint is an observation at the original check or fetch time.
+// Seller counts belong to the observed sample, not the whole market.
+type TrendPoint struct {
+	At      time.Time
+	Divine  float64
+	Sellers int
+}
+
+type Trends struct {
+	Estimates, Asks []TrendPoint // latest first
+	Filtered        bool
+}
+
+func (res *Result) Trends(dir string, now time.Time, days int) (Trends, error) {
+	var trend Trends
+	if res == nil || res.Item == nil || res.League == "" {
+		return trend, nil
 	}
-	return writeFileAtomic(path, data)
+	trend.Filtered = len(res.filterChoices) > 0
+	item := res.seriesKey(historyKey(res))
+	query := res.searchHistory
+	since := now.Add(-time.Duration(historyDays(days)) * 24 * time.Hour).Unix()
+	err := historyDB(dir, false, func(b *bolt.Bucket) error {
+		// A saved copy can recover its last linked query without rerunning it.
+		var asks []observation
+		err := scanPoints(b, since, func(o observation) {
+			if o.Time > now.Unix() {
+				return
+			}
+			if o.Sellers != 0 {
+				asks = append(asks, o)
+				return
+			}
+			if o.Key == item {
+				trend.Estimates = append(trend.Estimates, TrendPoint{At: time.Unix(o.Time, 0), Divine: o.Divine})
+				if query == "" {
+					query = o.Search
+				}
+			}
+		})
+		for _, o := range asks {
+			if o.Key == query {
+				trend.Asks = append(trend.Asks, TrendPoint{time.Unix(o.Time, 0), o.Divine, o.Sellers})
+			}
+		}
+		return err
+	})
+	return trend, err
 }

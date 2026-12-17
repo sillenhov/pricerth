@@ -23,8 +23,11 @@ type Config struct {
 	// Sources toggles third-party price sources.
 	Sources SourcesConfig `json:"sources"`
 	// History controls local, anonymized estimate snapshots.
-	History *bool        `json:"history"`
-	Crafts  CraftsConfig `json:"crafts"`
+	HistoryDays   int          `json:"history_days,omitempty"`
+	SearchHistory *bool        `json:"search_history,omitempty"`
+	RememberItems *bool        `json:"remember_items,omitempty"`
+	History       *bool        `json:"history"`
+	Crafts        CraftsConfig `json:"crafts"`
 	// UI holds overlay options.
 	UI UIConfig `json:"ui"`
 	// Mods extends the built-in key / valuable / minor / trash mod rules (internal/modvalue).
@@ -147,6 +150,10 @@ var unitAliases = map[string]string{
 func (c *Config) Validate() []string {
 	var warnings []string
 	c.League = strings.TrimSpace(c.League)
+	if c.HistoryDays < 0 || c.HistoryDays > 365 {
+		c.HistoryDays = 0
+		warnings = append(warnings, "config: history_days must be between 1 and 365. Using 30 days.")
+	}
 	if c.Crafts.BudgetDivine < 0 {
 		c.Crafts.BudgetDivine = 0
 		warnings = append(warnings, "config: crafts.budget_divine must be non-negative. No budget applied.")

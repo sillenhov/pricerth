@@ -9,7 +9,7 @@ Pricerth for this account. The installed copy is in
 `%LOCALAPPDATA%\Programs\Pricerth`. Use **Pricerth** in the Start
 Menu to reopen it. The standalone `pricerth.exe` is also portable.
 
-**Launch at sign-in** starts off. Enable it from **Display** or run
+**Launch at sign-in** starts off. Enable it from **Settings → Display** or run
 `.\pricerth.exe startup on`. Use `off` to remove the [Windows startup
 entry](https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473)
 or `status` to inspect it. The launcher starts the installed copy.
@@ -40,8 +40,8 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **P** | Open the [modifier planner](crafting.md). Type to search, for example `es` or `fire res`. |
 | **F** | Open [Filters](pricing.md#adjust-the-search-for-one-item). Set weights, require particular rolls, then click **Apply & reprice**. Reset restores the first check. |
 | **F2** | Pin or unpin this popup. A pinned popup survives a new check, mouse movement, timeout, right-click and opening Trade. |
-| **F3** | Open the [desktop workspace](overlay.md#desktop-workspace) or return to the popup. Use Display for large text and Projects for saved crafts. |
-| **F4**, **F5**, **F6** | Open Items, Watch or Opportunities. Choose different pages in Display. |
+| **F3** | Open the [desktop workspace](overlay.md#desktop-workspace) or return to the popup. Use Settings → Display for large text and Projects for saved crafts. |
+| **F4**, **F5**, **F6** | Open Items, Watch or Opportunities. Choose different pages in Settings → Display. |
 | **O** | Open the item's trade search in the default browser. |
 | **Esc**, **Q**, **×** | Close a compact popup. Right-click also closes it when unpinned. Esc in a workspace returns to the popup. Use × to close a workspace. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
 
@@ -67,7 +67,7 @@ Right-click **P → Settings**, enter a shortcut such as **Ctrl+Shift+P**
 and select **Save**. It works immediately. A conflict or failed save
 leaves the previous binding in place. Pause releases the keys so another
 application can use them. Resume registers the shortcut again.
-The mouse dismissal setting applies to new checks. Use F3 → Display
+The mouse dismissal setting applies to new checks. Use F3 → Settings → Display
 in a popup for workspace size and text controls.
 
 Quit the existing listener first if you prefer the command line.
@@ -127,6 +127,7 @@ Turn off automatic updates if you want to keep using the earlier version.
 
 ## Configuration and command line
 
+- **F3 → Settings** and applet **Home → Settings** include price units, craft budgets and data retention. Use **Data** to prune or clear [local prices](pricing.md#local-estimate-history) or remove cached trade results.
 - The [shared configuration](../README.md#configuration) lives at `%APPDATA%\pricerth\config.json`. Cache and local estimate history live under `%LOCALAPPDATA%\pricerth`. Run `.\pricerth.exe --help` to see the resolved paths.
 - Windows does not read browser profiles. The optional process environment variable `PRICERTH_POESESSID` accepts a 32-character lowercase hexadecimal session ID. Treat it as a secret. Leave it unset for anonymous requests.
 - A plain `check` reads the current Unicode clipboard. A file or standard input bypasses the clipboard. Clipboard text and standard input have a 1 MiB limit. The GTK screenshot option is Linux-only.

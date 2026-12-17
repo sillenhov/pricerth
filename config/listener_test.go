@@ -40,3 +40,26 @@ func TestListenerPreferencesDefaultAndInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestDataAndPricingPreferencesAreScoped(t *testing.T) {
+	writeConfig(t, `{"league":"Solo","other":9007199254740993,"ui":{"windows_hotkey":"Alt+X"},"Crafts":{"future":"keep"},"Sources":{"extension":42}}`)
+	if err := SaveDataPreferences(true, false, true, 90); err != nil {
+		t.Fatal(err)
+	}
+	if err := SavePricingPreferences("divine", 4.25, false, true, false); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load()
+	if err != nil || cfg.League != "Solo" || cfg.HistoryDays != 90 || Enabled(cfg.SearchHistory) || cfg.Unit != "divine" || cfg.UI.WindowsHotkey != "Alt+X" || cfg.Crafts.BudgetDivine != 4.25 || Enabled(cfg.Crafts.CheckMarket) || Enabled(cfg.Sources.Poe2Scout) {
+		t.Fatal(err, cfg)
+	}
+	raw, _ := os.ReadFile(Path())
+	for _, key := range []string{"9007199254740993", "future", "extension"} {
+		if !strings.Contains(string(raw), key) {
+			t.Fatal("dropped field", string(raw))
+		}
+	}
+	if SaveDataPreferences(true, true, true, 0) == nil || SavePricingPreferences("", -1, false, true, false) == nil {
+		t.Fatal("invalid setting")
+	}
+}

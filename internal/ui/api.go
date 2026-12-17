@@ -34,6 +34,7 @@ type Reopen func(context.Context, project.WorkItem) Check
 type Options struct {
 	AlertID          uint64
 	Remember, Stored bool
+	NoHistory        bool
 	Recent           RecentQuote
 	Summarize        func(*parser.Item) *price.ItemSummary
 	Valuer           ValuerFunc

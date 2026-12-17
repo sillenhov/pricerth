@@ -19,6 +19,10 @@ type deskPrefs struct {
 	Pages         [3]string
 }
 type workspace struct {
+	hideHistory                                  bool
+	settings                                     settingsView
+	trend                                        trendView
+	noHistory                                    bool
 	editingKey                                   int
 	items                                        workbench
 	bench                                        progressView
@@ -53,6 +57,7 @@ func (vm *viewModel) setupWorkspace(o Options) {
 	vm.valuer = o.Valuer
 	vm.desk.risk.load = o.Crafts
 	d := &vm.desk
+	d.noHistory = o.NoHistory
 	d.prefs = deskPrefs{Width: 1120, Height: 780}
 	d.budget = decimal(o.TargetBudget)
 	d.econ.Budget = o.TargetBudget
@@ -88,7 +93,7 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Items", "Watch", "Display"}
+		return []string{"Projects", "Items", "Watch", "Trends", "Display"}
 	}
 	var pages []string
 	if vm.targets && vm.canCraft() {
@@ -98,7 +103,7 @@ func (vm *viewModel) deskPages() []string {
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Opportunities", "Items", "Projects", "Watch", "Display")
+	return append(pages, "Character", "Opportunities", "Items", "Projects", "Watch", "Trends", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -129,12 +134,19 @@ func (vm *viewModel) changePage(name string) {
 		vm.desk.problem = ""
 	}
 	vm.desk.page = name
+	vm.desk.settings.confirm = ""
+	if name == "Trends" {
+		vm.desk.trend.loaded = false
+	}
+	if name == "Display" {
+		vm.desk.settings.loaded = false
+	}
 	vm.redraw()
 }
 func (vm *viewModel) deskNav() []formRow {
 	var tabs []formButton
 	for _, p := range vm.deskPages() {
-		tabs = append(tabs, formButton{p, func() { vm.changePage(p) }, p == vm.desk.page})
+		tabs = append(tabs, formButton{pageLabel(p), func() { vm.changePage(p) }, p == vm.desk.page})
 	}
 	var rows []formRow
 	if vm.desk.items.preview {
@@ -188,6 +200,8 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Trends":
+		left, right = vm.trendRows()
 	case "Items":
 		left, right = vm.itemsRows()
 	case "Progress":
@@ -226,6 +240,7 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		right = []formRow{heading("Readability"), buttons(formButton{"Standard text", func() { p.Large = false; vm.saveDisplay() }, !p.Large}, formButton{"Large text", func() { p.Large = true; vm.saveDisplay() }, p.Large}), buttons(formButton{"Opaque", func() { p.Dim = false; vm.saveDisplay() }, !p.Dim}, formButton{"Slightly transparent", func() { p.Dim = true; vm.saveDisplay() }, p.Dim}), hint("Press F3 to switch between this workspace and the price popup. The workspace stays open when you move the cursor away.")}
 		left = append(left, vm.startupRows()...)
 		right = append(right, vm.shortcutRows()...)
+		left, right = vm.settingsRows(left, right)
 	}
 	if d.problem != "" {
 		left = append([]formRow{warning(d.problem)}, left...)

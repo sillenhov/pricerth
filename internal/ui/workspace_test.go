@@ -43,7 +43,7 @@ func TestWorkspaceRetainsPlan(t *testing.T) {
 	if !vm.desk.open || !vm.pinned || vm.desk.page != "Plan" {
 		t.Fatal("opening")
 	}
-	pressForm(t, vm.deskNav(), "Display")
+	pressForm(t, vm.deskNav(), "Settings")
 	_, r := vm.deskRows()
 	pressForm(t, r, "Large text")
 	opts := Options{ProjectDir: vm.sessions.store.Dir}

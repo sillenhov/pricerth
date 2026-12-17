@@ -54,6 +54,7 @@ type outcome struct {
 }
 
 type runner struct {
+	snapshot marketSnapshot
 	required []FilterRow
 	item     *parser.Item
 	opts     Options
@@ -225,8 +226,8 @@ func run(ctx context.Context, item *parser.Item, opts Options, deps Deps, update
 	outs := r.runSources(ctx, updates)
 	r.combine(res, outs)
 	res.Suggestions = listingPrices(res)
-	if opts.RecordHistory && len(opts.Filters) == 0 && len(opts.ExcludeItems) == 0 && ctx.Err() == nil {
-		if err := recordHistory(res, deps.CacheDir, r.now()); err != nil {
+	if opts.RecordHistory && (len(opts.Filters) == 0 || opts.RecordSearches) && len(opts.ExcludeItems) == 0 && ctx.Err() == nil {
+		if err := recordSnapshots(res, deps.CacheDir, r.now(), opts.HistoryDays, r.snapshot); err != nil {
 			res.Warnings = append(res.Warnings, "Local price history is unavailable.")
 		}
 	}

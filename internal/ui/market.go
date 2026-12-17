@@ -85,7 +85,7 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 		}
 	}
 	left = append(left, vm.premiumRows(v.premiums)...)
-	if h := r.History; h != nil && h.Count > 0 {
+	if h := r.History; h != nil && h.Count > 0 && !vm.desk.hideHistory {
 		left = append(left, heading("Earlier checks · "+plural(h.Count, "estimate", "estimates")), fact("Previous range", vm.estimateText(h.Min)+" – "+vm.estimateText(h.Max)))
 		if now, ok := r.Rates.ToDivine(r.Headline); ok && h.Previous > 0 {
 			left = append(left, fact("Change since last check", fmt.Sprintf("%+.1f%%", 100*(now/h.Previous-1))))
@@ -97,6 +97,9 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 			left = append(left, fact(p.At.Local().Format("2 Jan 15:04"), vm.estimateText(p.Divine)))
 		}
 		left = append(left, hint("Your checks of this item. These estimates reflect asking prices."))
+	}
+	if !vm.desk.noHistory {
+		left = append(left, buttons(button("See price trends", func() { vm.changePage("Trends") })))
 	}
 	if len(r.Drivers) > 0 {
 		left = append(left, heading("Stats affecting value"))

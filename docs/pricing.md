@@ -10,7 +10,7 @@ Press **F** or click **Filters** after checking identified Magic or Rare gear.
 The available rows depend on the item's properties and the modifiers the trade
 stat index recognizes. Changes stay in this popup. **Apply & reprice** runs the
 check again. **Reset to defaults** cancels a pending check and restores the
-initial result from memory. Custom searches leave the usual price history alone.
+initial result from memory. Custom weights and locks have separate histories.
 
 - **Weight** changes how much a difference in a stat moves the comparison.
   Use **−** and **+** to choose 0.5× to 3×. At 1× the stat has its usual
@@ -233,20 +233,48 @@ no guarantee of a buyer or a particular sale time.
 
 ## Local estimate history
 
-Only this device records the history. The default file is
-`~/.cache/pricerth/history-v1.json`. It stores a fingerprint of the parsed
-item and league, a timestamp and a per-item estimate in divines. Changes to
-the copied price note or stack size do not change the fingerprint. Changing
-mods, sockets or league can start a new history.
+Open **F3 → Trends** from a price check, or **Home → Trends** to
+find a saved item. **F2** pins a check for later. Pick a period to see
+the actual observation span, first and last amounts, percentage change,
+median, range and dated samples. One point shows a price without a trend.
+Reading these numbers never sends a trade request.
 
-At most one sample is added per hour per fingerprint. Earlier samples at
-least an hour old appear in Details, converted at the current exchange rates.
-Each eligible check prunes samples older than 30 days and keeps up to 4,096
-across all items. An incomplete price, a caution, a bound or use of
-`--exclude-item` skips recording. Delete the file to clear it. Set
-`"history": false` in config.json to disable both reading and recording, or
-pass `--no-history` once. JSON includes optional `history` and `listingPrices`
-objects with per-item amounts in divines.
+- **Estimate** tracks a single item's value in divine, at most once an
+  hour per item and league. A price note or stack size change keeps the
+  same history. Different rolls, sockets, filters or weights can start a
+  separate series. Bounds, cautions and incomplete prices are excluded.
+  Details shows older estimates converted at current exchange rates.
+- **Search asks** shows the median for the same primary trade query and
+  search settings. A sample requires at least two known sellers. Each
+  contributes their cheapest eligible listing, excluding your identified
+  listing and seller. Reusing the cached response keeps its original
+  time and adds no duplicate. Older cache files alone cannot reconstruct
+  past estimates. Search tracking starts with qualifying checks.
+- **My sales** uses amounts you confirmed for the same league, item class,
+  base, rarity and corruption state. The rolls can differ. These records
+  live in Projects and stay separate from the price database.
+
+**Settings → Data** shows storage use. Choose how long to keep samples
+and save. The next recorded check expires old samples. **Prune** applies
+a one-time cutoff immediately and frees database pages for reuse.
+**Clear history** removes the database and any previous history file.
+**Clear cache** separately removes cached trade results for this version.
+Each action asks for confirmation and keeps drafts, pinned items, projects,
+sales, watches and rate limits. Remove a saved item from **Items**.
+
+The local database is `history-v2.db` under `~/.cache/pricerth` on Linux
+or `%LOCALAPPDATA%\pricerth` on Windows. The previous `history-v1.json`
+is removed after a successful import. The database holds fingerprints,
+times, prices and seller counts. It excludes item text, account names and
+listing IDs. By default the newest 16,384 observations across all items
+and searches are kept for up to 30 days.
+
+Set `history_days` to 1–365, `search_history` to false to skip search
+snapshots and custom series, or `remember_items` to false to disable
+automatic draft saves independently. `"history": false` disables all three.
+Use `--no-history` for a single check. `--exclude-item` skips recording.
+JSON output includes optional `history` and `listingPrices` objects with
+per-item amounts in divines.
 
 ## How accurate it is
 
@@ -296,7 +324,7 @@ The sensitivity check removes the main listing and other offers from its
 known seller, then runs the same comparison model on the remaining pool.
 Evidence flags a change of 25% or more in either direction and identifies
 multiple close offers with fewer than two confirmed independent sellers.
-Earlier checks show up to six recent estimates from the local 30-day history.
+Earlier checks show up to six recent estimates from local history.
 These figures describe asking prices. Listing age and disappearance alone
 cannot establish that an item sold.
 

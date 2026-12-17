@@ -2,7 +2,6 @@ package price
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	bolt "go.etcd.io/bbolt"
 	"pricerth/internal/parser"
 )
 
@@ -80,9 +80,7 @@ func TestHistoryPrivacyIntervalRetention(t *testing.T) {
 	if observe(now.Add(32*24*time.Hour)) != nil {
 		t.Fatal("expired samples")
 	}
-	data, _ = os.ReadFile(path)
-	var list []observation
-	if json.Unmarshal(data, &list) != nil || len(list) != 1 {
+	if stats, err := HistoryUsage(dir); err != nil || stats.Estimates != 1 {
 		t.Fatal("history did not prune")
 	}
 }
@@ -101,32 +99,25 @@ func TestHistoryParallelAndBounded(t *testing.T) {
 		})
 	}
 	wg.Wait()
-	path := filepath.Join(dir, historyFile)
-	read := func() []observation {
-		t.Helper()
-		var list []observation
-		data, err := os.ReadFile(path)
-		if err != nil || json.Unmarshal(data, &list) != nil {
-			t.Fatal("bad history")
+	stats, err := HistoryUsage(dir)
+	if err != nil || stats.Estimates != 10 {
+		t.Fatal("lost updates", stats, err)
+	}
+	if err = historyDB(dir, true, func(b *bolt.Bucket) error {
+		for i := range historyLimit {
+			if e := putPoint(b, observation{Key: fmt.Sprintf("%032x", i), Time: now.Unix() - int64(i+1), Divine: 1}); e != nil {
+				return e
+			}
 		}
-		return list
-	}
-	list := read()
-	if len(list) != 10 {
-		t.Fatal("lost updates")
-	}
-	for len(list) < historyLimit {
-		list = append(list, list[0])
-	}
-	data, _ := json.Marshal(list)
-	if err := os.WriteFile(path, data, 0600); err != nil {
+		return nil
+	}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recordHistory(historicalResult(), dir, now); err != nil {
 		t.Fatal(err)
 	}
-	if list = read(); len(list) != historyLimit || list[len(list)-1].Key != historyKey(historicalResult()) {
-		t.Fatal("limit")
+	if stats, err = HistoryUsage(dir); err != nil || stats.Estimates != historyLimit || stats.Oldest.Unix() != now.Unix()-(historyLimit-11) {
+		t.Fatal("limit", stats, err)
 	}
 }
 

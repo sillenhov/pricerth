@@ -565,6 +565,9 @@ func (lr *ladderRun) search(ctx context.Context, what string, req *trade.SearchR
 		return a
 	}
 	a.qr = qr
+	if r.opts.RecordHistory && r.opts.RecordSearches && fs == nil && req == r.plan.Search {
+		r.snapshot = marketSnapshot{cacheKey("search", r.league, req), qr}
+	}
 	if qr.FetchNote != "" {
 		lr.diagnose(what + ": " + qr.FetchNote)
 	}

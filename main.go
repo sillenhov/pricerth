@@ -256,6 +256,7 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 	printConfigWarnings(os.Stderr, cfg.Warnings)
 	uiOpts := ui.Options{
 		ProjectDir:       filepath.Join(filepath.Dir(config.Path()), "projects"),
+		NoHistory:        flags.noHistory,
 		CloseOnMouseMove: config.Enabled(cfg.UI.CloseOnMouseMove),
 		CloseDistance:    cfg.UI.CloseDistance,
 		Position:         cfg.UI.Position,
@@ -268,7 +269,7 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 	}
 
 	var item *parser.Item
-	uiOpts.Remember = !flags.noHistory && config.Enabled(cfg.History)
+	uiOpts.Remember = !flags.noHistory && config.Enabled(cfg.History) && config.Enabled(cfg.RememberItems)
 	if w := flags.stored; w != nil {
 		item, err = w.Item, nil
 		uiOpts.Stored = true
@@ -352,12 +353,13 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 	uiOpts.League = league
 
 	opts := price.Options{
-		RecordHistory: !flags.noHistory && config.Enabled(cfg.History),
-		League:        league,
-		PreferUnit:    price.Unit(cfg.Unit),
-		DisableNinja:  !config.Enabled(cfg.Sources.PoeNinja),
-		DisableScout:  !config.Enabled(cfg.Sources.Poe2Scout),
-		ExcludeItems:  flags.excludeItems,
+		RecordHistory:  !flags.noHistory && config.Enabled(cfg.History),
+		RecordSearches: config.Enabled(cfg.SearchHistory), HistoryDays: cfg.HistoryDays,
+		League:       league,
+		PreferUnit:   price.Unit(cfg.Unit),
+		DisableNinja: !config.Enabled(cfg.Sources.PoeNinja),
+		DisableScout: !config.Enabled(cfg.Sources.Poe2Scout),
+		ExcludeItems: flags.excludeItems,
 	}
 
 	// prepare loads what pricing needs. It runs after the overlay is already open.
@@ -404,7 +406,14 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 		deps, own := checkDeps, checkNotes
 		depsMu.Unlock()
 		custom := opts
-		custom.Filters, custom.RecordHistory = choices, false
+		custom.Filters = choices
+		// Respect privacy changes made in another open workspace.
+		custom.RecordHistory = false
+		if latest, err := config.Load(); err == nil && !flags.noHistory {
+			custom.RecordHistory = config.Enabled(latest.History)
+			custom.RecordSearches = config.Enabled(latest.SearchHistory)
+			custom.HistoryDays = latest.HistoryDays
+		}
 		res := price.Run(ctx, item, custom, deps, nil)
 		own.addTo(res)
 		return res

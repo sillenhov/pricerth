@@ -31,6 +31,14 @@ func (vm *viewModel) startupRows() []formRow {
 	return append(rows, hint("Uses desktop autostart. If your Hyprland session skips it, use the startup line in hyprland.lua.example. Bind the price key in Hyprland."))
 }
 
+// Keep the stored page name compatible with saved workspaces.
+func pageLabel(name string) string {
+	if name == "Display" {
+		return "Settings"
+	}
+	return name
+}
+
 var pageKeys = [3]string{"Items", "Watch", "Opportunities"}
 
 func (d *workspace) shortcut(index int) string {
@@ -65,7 +73,7 @@ func (vm *viewModel) shortcutRows() []formRow {
 	rows := []formRow{heading("Workspace shortcuts"), hint("Choose a key, then a page. These keys work while Pricerth has focus.")}
 	var keys []formButton
 	for i := range pageKeys {
-		keys = append(keys, formButton{fmt.Sprintf("F%d · %s", 4+i, d.shortcut(i)), func() {
+		keys = append(keys, formButton{fmt.Sprintf("F%d · %s", 4+i, pageLabel(d.shortcut(i))), func() {
 			if d.editingKey == i+1 {
 				d.editingKey = 0
 			} else {
@@ -83,7 +91,7 @@ func (vm *viewModel) shortcutRows() []formRow {
 	for group := range slices.Chunk(append(vm.deskPages(), "Off"), 3) {
 		var choices []formButton
 		for _, page := range group {
-			choices = append(choices, formButton{page, func() { d.prefs.Pages[i] = page; d.editingKey = 0; vm.saveDisplay() }, d.shortcut(i) == page})
+			choices = append(choices, formButton{pageLabel(page), func() { d.prefs.Pages[i] = page; d.editingKey = 0; vm.saveDisplay() }, d.shortcut(i) == page})
 		}
 		rows = append(rows, buttons(choices...))
 	}

@@ -167,7 +167,7 @@ func (vm *viewModel) priceDetails() []detailSection {
 		note := fmt.Sprintf("Based on asking prices from %d sellers. Sale times are uncertain.", p.Sellers)
 		secs = append(secs, detailSection{Heading: headingGuide, Lines: rows, Note: note})
 	}
-	if h := vm.res.History; h != nil {
+	if h := vm.res.History; h != nil && !vm.desk.hideHistory {
 		rows := []detailLine{line(h.At.Local().Format("2 Jan 2006 · 15:04"), amount(h.Previous))}
 		if h.Count > 1 {
 			label := fmt.Sprintf("Range · %d prior checks", h.Count)

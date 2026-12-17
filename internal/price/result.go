@@ -443,6 +443,7 @@ const (
 
 // Result is the final, combined answer.
 type Result struct {
+	searchHistory string
 	filterChoices []FilterChoice // retained so the craft advisor compares the same market
 	Filters       []FilterRow    `json:"-"` // controls for a new check of this item
 	FilterError   string         `json:"-"` // requested options could not be applied
@@ -517,13 +518,15 @@ type Driver struct {
 
 // Options configures Run.
 type Options struct {
-	Filters       []FilterChoice // stat preferences for this check only
-	RecordHistory bool
-	League        string        // trade league id
-	PreferUnit    Unit          // "" = auto (exalted below 1 divine, divine above)
-	Timeout       time.Duration // overall budget; 0 = 25s
-	DisableNinja  bool
-	DisableScout  bool
+	Filters        []FilterChoice // stat preferences for this check only
+	RecordHistory  bool
+	RecordSearches bool
+	HistoryDays    int
+	League         string        // trade league id
+	PreferUnit     Unit          // "" = auto (exalted below 1 divine, divine above)
+	Timeout        time.Duration // overall budget; 0 = 25s
+	DisableNinja   bool
+	DisableScout   bool
 	// ExcludeItems are trade item ids whose listings are ignored, as if
 	// they were not listed: dropped right after the fetch, before
 	// de-duplication, estimates, comparison and counts (an evaluation aid:

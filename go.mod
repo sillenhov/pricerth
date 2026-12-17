@@ -8,7 +8,8 @@ require (
 	github.com/dop251/goja v0.0.0-20261213222414-9017140e7b25
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/mattn/go-sqlite3 v1.14.32
-	golang.org/x/sys v0.44.0
+	go.etcd.io/bbolt v1.5.1
+	golang.org/x/sys v0.45.0
 )
 
 require (

@@ -239,7 +239,16 @@ selected modifiers and route. The workspace holds the window open.
   and the chances of finishing, stopping or continuing on the right.
   Every roll is conditional on reaching that step. Backtracking changes
   only the preview. Use **Explore recovery** to model retries separately.
-- **Display** saves window size, text size, opacity and page shortcuts
+- **[Trends](pricing.md#local-estimate-history)** shows dated prices for the
+  current check or a saved item, with separate tabs for comparable asks
+  and confirmed sales.
+- **Settings → Data** controls history, saved drafts and retention. Use
+  **Prune** for an immediate age cutoff, **Clear history** to start over
+  or **Clear cache** to discard saved trade responses. Review the counts
+  and confirm. These actions keep projects, sales, watches and pinned items.
+- **Settings → Pricing & crafts** sets defaults for new checks. Choose a
+  currency, optional sources, a budget in divine and craft market checks.
+- **Settings → Display** saves window size, text size, opacity and page shortcuts
   in the local project directory. The compact view keeps its own sizing.
   Pick **F4**, **F5** or **F6** and choose a page or **Off**. Defaults
   are Items, Watch and Opportunities. These keys work while Pricerth has
@@ -469,6 +478,6 @@ With history enabled, pinning, expanding or editing a plan keeps a parsed
 snapshot in `projects/workbench.json`. An ordinary quick check adds no
 workbench entry. The 40-item limit evicts the oldest unstarred entry
 without a draft first. Use **Remove…** to delete an entry. Raw copied
-text, sale notes and listing IDs are excluded. Set `history` to false or
+text, sale notes and listing IDs are excluded. Set `remember_items` to false or
 use `--no-history` to disable automatic saving. Projects and watches are
 separate. Unsaved text fields and hypothetical rolls close with the window.

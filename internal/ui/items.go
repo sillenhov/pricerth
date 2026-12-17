@@ -205,7 +205,7 @@ func (vm *viewModel) itemsRows() ([]formRow, []formRow) {
 		}
 		if v.open != nil {
 			open := vm.openItemButton(x)
-			right = append(right, buttons(open))
+			right = append(right, buttons(open, button("Price trends", func() { vm.desk.trend.selected = x.ID; vm.desk.trend.tab = "Estimate"; vm.changePage("Trends") })))
 		}
 		right = append(right, buttons(button(star, func() { change(false) }), button("Remove…", func() { v.remove = x.ID; vm.redraw() })))
 		if v.remove == x.ID {
