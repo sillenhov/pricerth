@@ -25,7 +25,17 @@ type OutcomeRequest struct {
 	Budget  float64
 	Quality int
 }
+
+// OutcomeExample is deliberately separate from priced routes. No cost or
+// budget feasibility is inferred from this demonstration of a possible path.
+type OutcomeExample struct {
+	First, If, Then string
+	Chance          float64
+}
+
 type OutcomePlan struct {
+	Example                          *OutcomeExample
+	HasThresholds                    bool
 	Goals                            GoalSet
 	Floor, High                      character.Values
 	Complete, Conditional, Estimated bool
@@ -40,10 +50,10 @@ type OutcomeReport struct {
 	Message  string
 }
 type outcomeRoll struct {
-	id        string
-	tier      int
-	keep      bool
-	low, high []parser.Mod
+	id            string
+	tier          int
+	keep, partial bool
+	low, high     []parser.Mod
 }
 
 // Render BOTH ends of the accepted band. Multiple sources can give the same
@@ -81,7 +91,8 @@ func (p *TargetPlanner) outcomeRolls(g GoalSet) map[string][]outcomeRoll {
 		var span [][2]float64
 		for _, t := range slices.Sorted(maps.Keys(tiers)) {
 			v := tiers[t]
-			if n, ok := g.Rules.Minimum[id]; ok && !guarantees(v, n) {
+			floor, constrained := g.Rules.Minimum[id]
+			if constrained && max(v[0][0], v[0][1]) < floor {
 				continue
 			}
 			if span == nil {
@@ -93,7 +104,7 @@ func (p *TargetPlanner) outcomeRolls(g GoalSet) map[string][]outcomeRoll {
 			for i, n := range v {
 				span[i] = [2]float64{min(span[i][0], n[0]), max(span[i][1], n[1])}
 			}
-			roll := outcomeRoll{id: id, tier: t}
+			roll := outcomeRoll{id: id, tier: t, partial: constrained && !guarantees(span, floor)}
 			side, text, _ := strings.Cut(id, "|")
 			for j, dst := range []*[]parser.Mod{&roll.low, &roll.high} {
 				ranges := slices.Clone(span)
@@ -289,14 +300,14 @@ func (p *TargetPlanner) Outcomes(ctx context.Context, req OutcomeRequest) (Outco
 		if meets(high, req.Minimum) {
 			rs = slices.Clone(rs)
 			low := p.outcomeTotals(base, rs, req.Quality, false)
-			cond := !meets(low, req.Minimum)
+			cond := !meets(low, req.Minimum) || slices.ContainsFunc(rs, func(r outcomeRoll) bool { return r.partial })
 			if !cond {
 				for i, r := range rs {
 					if r.keep {
 						continue
 					}
 					for _, x := range bands[r.id] {
-						if t := limit[r.id]; t > 0 && x.tier > t {
+						if t := limit[r.id]; x.partial || t > 0 && x.tier > t {
 							break
 						}
 						old := rs[i]
@@ -365,32 +376,46 @@ func (p *TargetPlanner) Outcomes(ctx context.Context, req OutcomeRequest) (Outco
 	if b := p.in.BudgetDivine; b > 0 && (budget == 0 || b < budget) {
 		budget = b
 	}
+	safe, conditional := 0, 0
 	for i := range out.Plans {
 		plan := &out.Plans[i]
 		if plan.Conditional {
-			plan.Reason = "Needs a favorable roll within the tier."
-			if i < 3 {
-				if goals, ok := p.conditionalGoals(req, plan.Goals, base, current, bands); ok {
-					plan.Goals = goals
-					alt, err := p.EstimateRolls(ctx, goals, budget, 8)
-					if err != nil {
-						if ctx.Err() != nil {
-							return out, ctx.Err()
-						}
-						continue
-					}
-					if a := alt.Ordinary; a != nil {
-						plan.First = a.Action
-						plan.Chance = a.Chance
-						plan.Average = a.Average
-						plan.Reserve = a.Reserve
-						plan.Estimated = true
-					}
+			goals, ok := p.conditionalGoals(req, plan.Goals, base, current, bands)
+			if !ok {
+				plan.Reason = "Needs a favorable roll. Separate modifier minimums cannot express this combination."
+				continue
+			}
+			plan.Goals, plan.HasThresholds = goals, true
+			if conditional >= 3 {
+				plan.Reason = "Use Compare to check this roll combination."
+				continue
+			}
+			conditional++
+			alt, err := p.EstimateRolls(ctx, goals, budget, 8)
+			if err != nil {
+				if ctx.Err() != nil {
+					return out, ctx.Err()
+				}
+				plan.Reason = err.Error()
+				plan.HasThresholds = false
+				continue
+			}
+			if a := alt.Ordinary; a != nil {
+				plan.First = a.Action
+				plan.Chance = a.Chance
+				plan.Average = a.Average
+				plan.Reserve = a.Reserve
+				plan.Estimated = true
+			} else {
+				plan.Reason = "No priced route found in eight actions. Check material prices and budget in Compare."
+				if err := p.outcomeExample(ctx, plan); err != nil {
+					return out, err
 				}
 			}
 			continue
 		}
-		if i >= 4 {
+		safe++
+		if safe > 4 {
 			out.Limited = true
 			plan.Reason = "Open Plan to calculate this combination."
 			continue
@@ -427,12 +452,33 @@ func (p *TargetPlanner) Outcomes(ctx context.Context, req OutcomeRequest) (Outco
 				plan.Reason = ""
 			}
 		}
-		if plan.Chance == 0 && plan.Reason == "" {
-			plan.Reason = "No fully priced safe route within this budget. Review recovery options."
+		if plan.Chance == 0 {
+			if plan.Reason == "" {
+				plan.Reason = "No fully priced safe route within this budget. Review recovery options."
+			}
+			if err := p.outcomeExample(ctx, plan); err != nil {
+				return out, err
+			}
 		}
 	}
 	sortPlans()
 	return out, nil
+}
+
+func (p *TargetPlanner) outcomeExample(ctx context.Context, plan *OutcomePlan) error {
+	result, err := p.explore(ctx, plan.Goals, 0, 8, retryMode{ignorePrices: true, fractional: plan.Conditional})
+	if err != nil {
+		return err
+	}
+	if a := result.Ordinary; a != nil {
+		x := &OutcomeExample{First: a.Action, Chance: a.Chance}
+		if len(a.Follow) > 0 {
+			x.If, x.Then = a.Follow[0].Example, a.Follow[0].Action
+		}
+		plan.Example = x
+		plan.Reason = "No priced route found within the search limits. Check prices and budget in Compare."
+	}
+	return nil
 }
 
 // RollFraction is conditional on rolling this exact tier. Only integer
@@ -479,7 +525,7 @@ func rollShare(ranges [][2]float64, floor float64) (float64, bool) {
 // EstimateRolls is a separate sensitivity calculation. Its assumed uniform
 // distribution is never used by SolveGoals or the ordinary recovery planner.
 func (p *TargetPlanner) EstimateRolls(ctx context.Context, g GoalSet, budget float64, steps int) (RetryPlan, error) {
-	plan, err := p.explore(ctx, g, budget, steps, false, true)
+	plan, err := p.explore(ctx, g, budget, steps, retryMode{fractional: true})
 	plan.Bench = nil
 	return plan, err
 }
@@ -516,7 +562,7 @@ func (p *TargetPlanner) conditionalGoals(req OutcomeRequest, g GoalSet, base []p
 			continue
 		}
 		side, text, _ := strings.Cut(r.id, "|")
-		lo := max(1., req.Goals.Rules.Minimum[r.id])
+		lo := max(1., math.Ceil(req.Goals.Rules.Minimum[r.id]))
 		hi := floors[r.id]
 		for lo < hi {
 			mid := math.Floor((lo + hi) / 2)

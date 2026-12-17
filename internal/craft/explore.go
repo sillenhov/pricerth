@@ -52,7 +52,7 @@ type retrySearch struct {
 	now, steps, cells, edges int
 	budget                   float64
 	limited, rounded         bool
-	trace                    bool
+	trace, ignorePrices      bool
 }
 type retryNode struct {
 	it              routeItem
@@ -77,10 +77,14 @@ type retryEdge struct {
 // an earlier item. Each pass consumes one action. No cyclic probability
 // is counted without also charging for the action that produced it.
 func (p *TargetPlanner) Explore(ctx context.Context, goals GoalSet, budget float64, steps int) (RetryPlan, error) {
-	return p.explore(ctx, goals, budget, steps, false, false)
+	return p.explore(ctx, goals, budget, steps, retryMode{})
 }
 
-func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float64, steps int, trace, fractional bool) (RetryPlan, error) {
+type retryMode struct {
+	trace, fractional, ignorePrices bool
+}
+
+func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float64, steps int, mode retryMode) (RetryPlan, error) {
 	var out RetryPlan
 	if !finite(budget) || budget < 0 || steps < 1 || steps > 96 {
 		return out, errors.New("use a nonnegative budget and 1 to 96 actions")
@@ -100,8 +104,12 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 	if b := p.in.BudgetDivine; b > 0 && (budget == 0 || b < budget) {
 		budget = b
 	}
+	if mode.ignorePrices {
+		// Feasibility previews have no budget and never enter spending trials.
+		budget = 0
+	}
 	out.Budget, out.Steps = budget, steps
-	if fractional && s.rules != nil {
+	if mode.fractional && s.rules != nil {
 		s.rules.fractional = true
 	}
 	start := s.item(p.it.Rarity, p.it.Mods)
@@ -117,7 +125,7 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 	defer func() { <-p.lock }()
 	ad := &advisor{ctx: ctx, in: Inputs{CurrencyCost: p.in.CurrencyCost}, costs: p.quotes}
 	g := &craftGraph{p: p, s: s, ad: ad}
-	search := &retrySearch{g: g, index: make(map[string]int), steps: steps, budget: budget, trace: trace}
+	search := &retrySearch{g: g, index: make(map[string]int), steps: steps, budget: budget, trace: mode.trace, ignorePrices: mode.ignorePrices}
 	g.retry = search
 	if budget > 0 {
 		search.cells = 60
@@ -156,7 +164,7 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 		search.now = i
 		search.states[i].done = true
 		g.expand(search.states[i].it, nil)
-		if i == 0 {
+		if i == 0 && !mode.ignorePrices {
 			search.bench(start)
 		}
 		out.States++
@@ -273,9 +281,11 @@ func (r *retrySearch) generate(it routeItem, pool *routePool, step htc.Step, sid
 		}
 	}
 	v := variant{step: step}
-	g.ad.price(&v)
-	if !v.costKnown || v.cost <= 0 || !finite(v.cost) || r.budget > 0 && v.cost > r.budget+eps {
-		return
+	if !r.ignorePrices {
+		g.ad.price(&v)
+		if !v.costKnown || v.cost <= 0 || !finite(v.cost) || r.budget > 0 && v.cost > r.budget+eps {
+			return
+		}
 	}
 	m := retryMove{name: name, cost: v.cost, bench: bench}
 	if pool != nil && pool.fixed {

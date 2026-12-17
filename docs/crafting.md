@@ -377,7 +377,10 @@ comparison. This is a bounded search and can miss other combinations.
 examples, the planner can derive individual first-stat thresholds and estimate an
 eight-action recovery route using uniform whole-number rolls. More complex hybrids
 may only show the range. **Review goals in Plan** transfers the thresholds, locks
-and budget. The ordinary route still requires full tiers to meet every minimum.
+and budget even when prices are missing. If no priced route is found, the planner
+can show an eight-action example with its first move and a possible follow-up.
+The example ignores prices and the spending limit. Check prices in Compare before
+spending. Examples never enter the budget ranking. The ordinary route still requires full tiers to meet every minimum.
 Compare shows a separate partial-tier estimate for up to 24 actions when available.
 The model cannot establish the true distribution of values within a tier.
 

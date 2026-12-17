@@ -50,6 +50,39 @@ func TestOutcomesBramble(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+func TestOutcomesWithoutPrices(t *testing.T) {
+	ctx := t.Context()
+	p, err := NewTargetPlanner(ctx, Inputs{Item: brambleItem(t), Engine: engine(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := OutcomeRequest{Minimum: character.Values{"Evasion Rating": 1400, "Energy Shield": 450, ElementalTotal: 80}, Budget: 30}
+	req.Goals.Rules.FreeSuffixes = 1
+	for pass := 0; pass < 2; pass++ {
+		report, err := p.Outcomes(ctx, req)
+		if err != nil || len(report.Plans) == 0 {
+			t.Fatalf("pass %d: %v, %s", pass, err, report.Message)
+		}
+		first := report.Plans[0]
+		if !first.HasThresholds || !first.Conditional || first.Estimated || first.Chance != 0 || first.First != "" || first.Example == nil || first.Example.Chance <= 0 || first.Example.First == "" {
+			t.Fatalf("unpriced goal or leaked example: %+v", first)
+		}
+		g := first.Goals
+		if len(g.Rules.Minimum) != 2 || len(g.Keep) != 3 || g.Rules.FreeSuffixes != 1 {
+			t.Fatal(g)
+		}
+		for _, n := range g.Rules.Minimum {
+			if n != 40 {
+				t.Fatal(g)
+			}
+		}
+		if priced, err := p.EstimateRolls(ctx, g, 30, 8); err != nil || priced.Ordinary != nil {
+			t.Fatal("example entered priced plans", err, priced)
+		}
+		req.Goals = g
+	}
+}
+
 func TestOutcomesRollFraction(t *testing.T) {
 	r := &htc.Roll{Side: "prefix", Text: "+# to maximum Life", Tier: 1, Ranges: [][2]float64{{40, 49}}}
 	p := TargetPlanner{pools: []targetAction{{outcomes: []htc.Outcome{{Added: r, P: 1}}}}}

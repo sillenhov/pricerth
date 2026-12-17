@@ -96,9 +96,23 @@ func (vm *viewModel) outcomeRows() ([]formRow, []formRow) {
 		return l, append(r, warning("Inputs changed. Find combinations again."))
 	}
 	a := v.result
-	r = append(r, hint(fmt.Sprintf("%d combinations checked. The search compares up to four safe routes and three conditional examples.", a.Examined)))
+	summary := fmt.Sprintf("%d combinations checked", a.Examined)
+	if req := v.checked.Goals.Rules; req.FreePrefixes+req.FreeSuffixes > 0 {
+		var slots []string
+		for i, n := range []int{req.FreePrefixes, req.FreeSuffixes} {
+			if n > 0 {
+				label := []string{"prefix", "suffix"}[i]
+				if n != 1 {
+					label += "es"
+				}
+				slots = append(slots, count(n)+" "+label)
+			}
+		}
+		summary += " · Leave " + strings.Join(slots, " and ") + " open"
+	}
+	r = append(r, hint(summary))
 	if a.Limited {
-		r = append(r, hint("Search capped. Other combinations may exist."))
+		r = append(r, hint("Showing a limited selection. Other combinations may exist."))
 	}
 	if a.Message != "" {
 		r = append(r, warning(a.Message))
@@ -121,31 +135,14 @@ func (vm *viewModel) outcomeRows() ([]formRow, []formRow) {
 			}
 			r = append(r, fact(k, amount))
 		}
-		for _, id := range x.Goals.Keep {
-			r = append(r, hint("Keep  "+vm.target.mod(id).CurrentText))
-		}
-		for _, id := range x.Goals.Remove {
-			r = append(r, hint("Remove  "+vm.target.mod(id).CurrentText))
-		}
 		for _, g := range x.Goals.Add {
-			label := "Add  " + vm.target.mod(g.ID).Label() + " · " + flexTier(g.Tier)
+			label := "Add  " + vm.target.mod(g.ID).Label() + " · " + tierName(g.Tier)
 			if n := x.Goals.Rules.Minimum[g.ID]; n > 0 {
-				label += " · minimum " + decimal(n)
+				label += " · at least " + decimal(n)
 			}
 			r = append(r, hint(label))
 		}
-		if x.First != "" {
-			label := "All goals on this copy"
-			if x.Estimated {
-				label = "Estimated · up to 8 actions"
-				r = append(r, warning("Assumes uniform integer rolls. Separate from the safe plan."))
-			}
-			r = append(r, fact(label, targetOdds(x.Chance)), hint("First  "+x.First), fact("Average spend", vm.targetCost(x.Average)), fact("Reserve", vm.reserveCost(x.Reserve)))
-		}
-		if x.Reason != "" {
-			r = append(r, hint(x.Reason))
-		}
-		if !x.Conditional || x.Estimated {
+		if !x.Conditional || x.HasThresholds {
 			r = append(r, buttons(button("Review goals in Plan", func() {
 				if req, e := vm.outcomeRequest(); e != nil || !reflect.DeepEqual(req, v.checked) || vm.sessions.current != nil {
 					vm.desk.problem = "Recheck these goals before applying."
@@ -162,6 +159,37 @@ func (vm *viewModel) outcomeRows() ([]formRow, []formRow) {
 				vm.changePage("Plan")
 				vm.solve()
 			})))
+		}
+		if example := x.Example; example != nil {
+			r = append(r, warning("Example only · costs and budget unchecked"), hint("1. "+example.First))
+			if example.If != "" && example.Then != "" {
+				condition := "If you roll " + example.If
+				if lost, ok := strings.CutPrefix(example.If, "Lose "); ok {
+					condition = "If you lose " + lost
+				}
+				r = append(r, hint(condition+" → "+example.Then))
+			}
+			if x.Conditional {
+				r = append(r, hint("Assumes uniform integer rolls. Separate from the safe plan."))
+			}
+			r = append(r, fact("Estimated chance in up to 8 actions", targetOdds(example.Chance)))
+		}
+		for _, id := range x.Goals.Keep {
+			r = append(r, hint("Keep  "+vm.target.mod(id).CurrentText))
+		}
+		for _, id := range x.Goals.Remove {
+			r = append(r, hint("Remove  "+vm.target.mod(id).CurrentText))
+		}
+		if x.First != "" {
+			label := "All goals on this copy"
+			if x.Estimated {
+				label = "Estimated · up to 8 actions"
+				r = append(r, warning("Assumes uniform integer rolls. Separate from the safe plan."))
+			}
+			r = append(r, fact(label, targetOdds(x.Chance)), hint("1. "+x.First), fact("Average spend", vm.targetCost(x.Average)), fact("Reserve", vm.reserveCost(x.Reserve)))
+		}
+		if x.Reason != "" {
+			r = append(r, hint(x.Reason))
 		}
 	}
 	return l, r
