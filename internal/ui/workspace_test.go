@@ -89,3 +89,45 @@ func TestWorkspaceDiscardsStaleJob(t *testing.T) {
 		t.Fatal("stale work applied")
 	}
 }
+
+func TestOneItemComparisonAndRecovery(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.toggleWorkspace()
+	vm.changePage("Compare")
+	vm.target.goals = []craft.Goal{{ID: "prefix|+# to maximum Energy Shield", Tier: 1}}
+	vm.target.result.Routes = []craft.TargetRoute{{Steps: []string{"Try once"}, Cost: .5, MaxCost: 1, Chance: .1, Known: true}}
+	left, right := vm.deskRows()
+	has := func(rows []formRow, label string) bool {
+		for _, r := range rows {
+			if r.label == label {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(right, "Average spend this try") || has(right, "Budget for 90% chance") {
+		t.Fatal("suggested multiple copies")
+	}
+	vm.desk.replacement = "1"
+	pressForm(t, left, "Update comparison")
+	left, right = vm.deskRows()
+	if !has(right, "Budget for 90% chance") {
+		t.Fatal("repeat budget missing")
+	}
+	pressForm(t, left, "Recover from misses")
+	vm.desk.budget = "2"
+	vm.desk.base = "2"
+	_, right = vm.deskRows()
+	pressForm(t, right, "Search recovery routes")
+	if vm.desk.problem == "" {
+		t.Fatal("ignored purchase price")
+	}
+	vm.desk.base = "1"
+	wait := jobQueue(vm)
+	_, right = vm.deskRows()
+	pressForm(t, right, "Search recovery routes")
+	wait(t)
+	if v := vm.desk.retries.result; v == nil || v.Budget != 1 {
+		t.Fatal(v)
+	}
+}

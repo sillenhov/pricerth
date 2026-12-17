@@ -323,7 +323,8 @@ for a future check of that starting item. Buying or crafting is manual.
 
 ## Search recovery routes
 
-In **F3 → Compare**, apply your costs, then choose 6, 12 or 24 actions and
+In **F3 → Compare → Recover from misses**, enter your budget and the
+first item cost. Choose 6, 12 or 24 actions and
 click **Search recovery routes**. This question concerns one copy. The
 budget deducts a first purchase, respects the current craft cap and never
 borrows against the value of a failed item. An omen and its currency count
@@ -359,8 +360,9 @@ never records a transaction.
 The copilot compares complete priced ordinary routes against a fresh
 12-action recovery search. It selects the better completion chance on
 this item under the remaining budget. The maximum reserve is for the
-selected route, including the next step. Only the proposed first step is
-saved automatically. Lost locks, missing costs on a limited budget and
+selected route, including the next step. The preview shows up to two
+possible continuations with their conditions and costs. Use just the first
+step, then check the item again. Only that proposal is saved automatically. Lost locks, missing costs on a limited budget and
 outdated project data stop the recommendation. A removed stat stays
 excluded on future checks. Reported interactions and permanent bench
 starts remain separate.

@@ -243,7 +243,28 @@ func rankName(o craft.Objective) string {
 }
 func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	d := &vm.desk
-	left := []formRow{heading("Costs in divine · 0 budget means unlimited"), hint("Protect tiers excludes estimates and matched tier loss. Success still depends on the roll. Other rankings may include risks."), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"), field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), field("Expected resale value", &d.finished, "Unknown")}
+	v := &d.retries
+	mode := func(recovery bool) func() {
+		return func() {
+			vm.cancelJob()
+			d.problem = ""
+			v.visible = recovery
+			vm.redraw()
+		}
+	}
+	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible}, formButton{"Recover from misses", mode(true), v.visible}),
+		heading("Costs in divine · 0 budget means unlimited"), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned")}
+	if v.visible {
+		if !vm.canSpend() {
+			return left, []formRow{warning("Review the project budget and Keep locks before spending.")}
+		}
+		rows := vm.retryRows()
+		if len(rows) == 0 {
+			return left, []formRow{hint("Choose your goals in Plan and wait for the calculation to finish."), buttons(button("Open Plan", func() { vm.changePage("Plan") }))}
+		}
+		return append(left, hint("This search uses one item. The budget includes buying it. No replacement costs or resale proceeds are assumed.")), rows
+	}
+	left = append(left, field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), field("Expected resale value", &d.finished, "Unknown"), hint("Protect tiers excludes estimates and matched tier loss. Other rankings can include risks."))
 	var opts []formButton
 	for _, obj := range []craft.Objective{craft.Safe, craft.Cheapest, craft.Fastest, craft.Budget, craft.Profit, craft.Potential} {
 		opts = append(opts, formButton{rankName(obj), func() {
@@ -280,12 +301,11 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	}
 	right := []formRow{heading(rankName(d.objective) + " · last applied inputs"), hint("Budgets reserve the maximum for every try. Averages include early stops.")}
 	if !d.econ.ReplacementKnown {
-		right = append(right, hint("Replacement costs excluded. Budget odds cover one item."))
+		right = append(right, hint("One item only. Enter a replacement cost to compare repeated attempts."))
 	}
 	if !vm.canSpend() {
 		return left, right
 	}
-	left = append(left, vm.retryRows()...)
 	ps := vm.target.result.Policies(d.objective, d.econ)
 	if len(ps) == 0 {
 		return left, append(right, hint("Select goals in Plan first. Complete, priced routes must fit your budget. Profit also needs a resale price and any replacement cost."))
@@ -310,12 +330,16 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		if risk.BudgetSet {
 			right = append(right, fact("Chance within budget", targetOdds(risk.WithinBudget)))
 		}
-		right = append(right, fact("Average spend to finish", vm.targetCost(risk.Average)))
-		if r.Chance < 1 {
+		if risk.AllCostsKnown {
+			right = append(right, fact("Average spend to finish", vm.targetCost(risk.Average)))
+		} else {
+			right = append(right, fact("Average spend this try", vm.targetCost(d.econ.Initial+r.Cost)))
+		}
+		if risk.AllCostsKnown && r.Chance < 1 {
 			right = append(right, fact("Budget for 50% chance", vm.targetCost(risk.Median)), fact("Budget for 90% chance", vm.targetCost(risk.P90)))
 		}
 		if d.objective == craft.Fastest {
-			right = append(right, fact("Average actions", fmt.Sprintf("%.2f", risk.ExpectedActions)))
+			right = append(right, fact("Actions per success across copies", fmt.Sprintf("%.2f", risk.ExpectedActions)))
 		}
 		if risk.ProfitKnown {
 			right = append(right, fact("Expected margin", fmt.Sprintf("%+.4g div", risk.Profit)))

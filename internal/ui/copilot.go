@@ -20,7 +20,8 @@ type copilotBackend struct {
 	advice   nextAction
 }
 type nextAction struct {
-	name, why, follow      string
+	name, why, detail      string
+	follow                 []craft.RetryFollow
 	price, reserve, chance float64
 	generation             int
 }
@@ -49,19 +50,28 @@ func pickAction(res craft.TargetResult, retry *craft.RetryOption, budget float64
 			continue
 		}
 		name, detail, _ := strings.Cut(route.Steps[0], "\n")
-		a = nextAction{name: name, price: route.StepCosts[0], reserve: route.MaxCost, chance: route.Chance, why: "Best priced chance on this item while preserving locks and matched tiers."}
+		a = nextAction{name: name, price: route.StepCosts[0], reserve: route.MaxCost, chance: route.Chance, why: "Best chance found without risking your locks or matched tiers."}
 		if strings.HasPrefix(detail, "Adds ") {
-			a.follow = detail
+			a.detail = detail
+		}
+		if len(route.Choices) > 0 {
+			for _, c := range route.Choices[0] {
+				if c.Next < 2 || c.Next > len(route.Steps) || c.Next > len(route.StepCosts) {
+					continue
+				}
+				step, _, _ := strings.Cut(route.Steps[c.Next-1], "\n")
+				when := "After this step"
+				if c.When != "" {
+					when = "If you " + c.When
+				}
+				a.follow = append(a.follow, craft.RetryFollow{Example: when, Action: step, Cost: route.StepCosts[c.Next-1]})
+			}
 		}
 		break
 	}
 	if retry != nil && retry.Cost > 0 && retry.Reserve >= retry.Cost && (budget == 0 || retry.Reserve <= budget+1e-10) && retry.Chance > a.chance+1e-12*a.chance {
 		name, detail, _ := strings.Cut(retry.Action, "\n")
-		a = nextAction{name: name, price: retry.Cost, reserve: retry.Reserve, chance: retry.Chance, why: "The 12-action search found better odds by allowing recovery on this item.", follow: detail}
-		if len(retry.Follow) > 0 {
-			f := retry.Follow[0]
-			a.follow = "Example · " + f.Example + " → " + f.Action
-		}
+		a = nextAction{name: name, price: retry.Cost, reserve: retry.Reserve, chance: retry.Chance, why: "The 12-action search found better odds by allowing recovery on this item.", detail: detail, follow: retry.Follow}
 		if retry.Stop > 1e-9 {
 			a.why += " " + targetChance(retry.Stop) + " of first rolls end this attempt without success."
 		}
@@ -135,12 +145,23 @@ func (vm *viewModel) guideRows() []formRow {
 	if a.name == "" {
 		rows = append(rows, warning("Stop here · no safe next step"), hint(a.why))
 	} else {
-		rows = append(rows, heading(fmt.Sprintf("Copilot · step %d", len(d.current.History)+1)), fact(a.name, vm.targetCost(a.price)), hint(a.why),
-			fact("Finish on this item", targetOdds(a.chance)), fact("Reserve for the route", vm.targetCost(a.reserve)))
-		if a.follow != "" {
-			rows = append(rows, hint(a.follow))
+		rows = append(rows, heading(fmt.Sprintf("Step %d · use now", len(d.current.History)+1)), fact(a.name, vm.targetCost(a.price)))
+		if a.detail != "" {
+			rows = append(rows, hint(a.detail))
 		}
-		rows = append(rows, hint("Use only this step. Check the item again and confirm the roll before continuing."))
+		reserve := vm.targetCost(a.reserve)
+		if !strings.Contains(reserve, "div") && d.current.Budget > 0 {
+			reserve += fmt.Sprintf(" · %.3g div", a.reserve)
+		}
+		rows = append(rows, hint(a.why), fact("Chance to finish on this item", targetOdds(a.chance)), fact("Maximum route cost", reserve),
+			hint("Check the item again after this step. Confirm the result before continuing. Use Record miss if nothing changed."))
+		if len(a.follow) > 0 {
+			rows = append(rows, heading("Possible next steps · preview"))
+			for _, f := range a.follow[:min(2, len(a.follow))] {
+				next, _, _ := strings.Cut(f.Action, "\n")
+				rows = append(rows, hint(f.Example), fact(next, vm.targetCost(f.Cost)))
+			}
+		}
 	}
 	return append(rows, buttons(button("Other routes", func() { d.browse = true; vm.refresh() })))
 }

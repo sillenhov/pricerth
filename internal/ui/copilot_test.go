@@ -97,3 +97,11 @@ func TestCopilotRemovalStaysExcluded(t *testing.T) {
 		t.Fatal(vm.target.rules)
 	}
 }
+
+func TestCopilotKeepsConditionalNextStepsVisible(t *testing.T) {
+	r := craft.TargetRoute{Known: true, MaxCost: 4, Cost: 2, Chance: .2, Steps: []string{"Upgrade", "Add a suffix", "Add a prefix"}, StepCosts: []float64{1, 2, 3}, Choices: [][]craft.TargetChoice{{{When: "roll life", Next: 2}, {When: "roll resistance", Next: 3}, {Next: 6}}}}
+	a := pickAction(craft.TargetResult{Routes: []craft.TargetRoute{r}}, nil, 4)
+	if len(a.follow) != 2 || a.name != "Upgrade" || a.price != 1 || a.follow[1].Cost != 3 || a.follow[1].Action != "Add a prefix" || a.follow[0].Example != "If you roll life" {
+		t.Fatal(a)
+	}
+}

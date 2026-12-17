@@ -10,6 +10,7 @@ import (
 )
 
 type retryView struct {
+	visible    bool
 	steps      int
 	generation int
 	cost       craft.Economics
@@ -27,13 +28,32 @@ func (vm *viewModel) retryRows() []formRow {
 	if v.steps == 0 {
 		v.steps = 12
 	}
-	rows := []formRow{heading("Recover from misses"), hint("Try again on this item. Protect Keep and matched tiers. Uses applied costs and the remaining project budget. One action includes any omen.")}
+	rows := []formRow{heading("Recover from misses"), hint("Try again on this item. Preserve Keep locks and matched tiers. An omen and its currency count as one action.")}
 	var choices []formButton
 	for _, n := range []int{6, 12, 24} {
 		choices = append(choices, formButton{count(n) + " actions", func() { vm.cancelJob(); v.steps = n; v.result = nil; vm.redraw() }, v.steps == n})
 	}
+	costs := func() (craft.Economics, error) {
+		var e craft.Economics
+		for x, raw := range map[*float64]string{&e.Initial: d.base, &e.Budget: d.budget} {
+			if raw != "" {
+				n, err := readAmount(raw)
+				if err != nil {
+					return e, err
+				}
+				*x = n
+			}
+		}
+		return e, nil
+	}
 	rows = append(rows, buttons(choices...), buttons(button("Search recovery routes", func() {
-		e, g, id, steps := d.econ, t.goalsCopy(), t.generation, v.steps
+		e, err := costs()
+		if err != nil {
+			d.problem = err.Error()
+			vm.redraw()
+			return
+		}
+		g, id, steps := t.goalsCopy(), t.generation, v.steps
 		budget := e.Budget
 		if budget > 0 {
 			budget -= e.Initial
@@ -51,8 +71,11 @@ func (vm *viewModel) retryRows() []formRow {
 			return func() { v.result = &plan; v.cost = e; v.generation = id }, err
 		})
 	})))
-	if v.result == nil || v.generation != t.generation || v.cost != d.econ {
+	if v.result == nil || v.generation != t.generation {
 		return rows
+	}
+	if e, err := costs(); err != nil || v.cost != e {
+		return append(rows, warning("Costs changed. Search again to update the result."))
 	}
 	result := v.result
 	rows = append(rows, hint(fmt.Sprintf("%d item states · up to %d actions · required goals only", result.States, result.Steps)))

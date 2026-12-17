@@ -295,7 +295,7 @@ button.other-unit .keycap { font-size: 14px; color: BRASS; }
 
 const targetCSS = `
 .workspace-nav { padding: 9px 16px; }
-.workspace-pane { padding: 14px 18px; }
+.workspace-pane, .workspace-pane.target-left { padding: 14px 18px; }
 .overlay.dim { opacity: 0.94; }
 .overlay.large .target-caption, .overlay.large .target-text, .overlay.large .target-step-text, .overlay.large .target-amount,
 .overlay.large .target-button-label, .overlay.large .target-current, .overlay.large entry.target-search, .overlay.large .target-warning { font-size: 18px; }
