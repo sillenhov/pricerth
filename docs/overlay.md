@@ -235,6 +235,25 @@ selected modifiers and route. The workspace holds the window open.
 - **Display** saves window size, text size and opacity in the local
   project directory. The compact view keeps its own sizing.
 
+## Sell, improve or replace
+
+**F3 → Decide** compares an independent market estimate with the
+[one- and two-step craft scan](pricing.md). Enter an assumed sale amount
+to try a scenario when the price is uncertain. Only materials count
+against the budget for an item you already own. The remaining project
+budget still applies. Zero means no additional limit.
+
+**Compare my options** prioritizes the chance of beating the sale value
+after materials, then the expected gain. This is a resale comparison.
+Adding a modifier can use a slot needed for your own goals. Check Plan
+before spending on an item you intend to use.
+
+On the right, compare ready matches and verified rebuilds using up to
+six affordable offers on the same base plus an optional clean base.
+The purchase counts toward the limit. No sale proceeds or replacement
+copies are assumed. Use **View rebuild steps** to inspect the recipe
+and save a project in Recreate.
+
 ## Character
 
 Open **F3 → Character** and equip an identified item, paste another item,

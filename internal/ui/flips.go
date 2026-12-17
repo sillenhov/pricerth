@@ -13,12 +13,15 @@ import (
 )
 
 type flip struct {
+	first                                            string
+	setupCost                                        float64
 	item                                             candidate
 	action, example                                  string
 	cost, unchanged, value, chance, coverage, margin float64
 	near                                             int
 }
 type flipScan struct {
+	chains                                           int
 	source                                           *price.Result
 	budget, minimum                                  float64
 	checked, actions, unsupported, excluded, limited int
@@ -40,7 +43,7 @@ func addition(a craft.CraftAction) bool {
 		}
 		mass += o.P
 	}
-	return mass > 0 && mass <= 1+1e-8
+	return mass >= 1-1e-8 && mass <= 1+1e-8
 }
 
 func (s *flipScan) run(ctx context.Context, planner *craft.TargetPlanner, entries []candidate, summarize summarizeItem) error {
@@ -85,39 +88,73 @@ func (s *flipScan) run(ctx context.Context, planner *craft.TargetPlanner, entrie
 		if err != nil {
 			return err
 		}
-		actions, err := p.Actions(ctx, nil)
+		routes, err := s.evaluate(ctx, p, c, original, summarize, nil, unchanged.Low)
 		if err != nil {
 			return err
 		}
-		// Cover guaranteed additions first. Skip large tables as a whole,
-		// never infer an action's odds from a truncated sample.
+		var best flip
+		for _, f := range routes {
+			if f.viable() && f.margin+1e-8 >= s.minimum && f.margin > best.margin {
+				best = f
+			}
+		}
+		if best.margin > 0 {
+			s.picks = append(s.picks, best)
+		}
+	}
+	slices.SortStableFunc(s.picks, func(a, b flip) int { return cmp.Compare(b.margin, a.margin) })
+	return ctx.Err()
+}
+
+// Compare complete outcome tables. A second action is allowed only after
+// a verified, deterministic addition. Rebuild the catalogue from that
+// exact representative item so new conflicts and slots apply.
+func (s *flipScan) evaluate(ctx context.Context, p *craft.TargetPlanner, c candidate, original price.Listing, summarize summarizeItem, keep []string, unchanged float64) ([]flip, error) {
+	var all []flip
+	type setup struct {
+		action craft.CraftAction
+		value  float64
+	}
+	var setups []setup
+	pass := func(p *craft.TargetPlanner, first *craft.CraftAction, limit int) error {
+		actions, err := p.Actions(ctx, keep)
+		if err != nil {
+			return err
+		}
 		slices.SortStableFunc(actions, func(a, b craft.CraftAction) int {
 			if n := cmp.Compare(len(a.Outcomes), len(b.Outcomes)); n != 0 {
 				return n
 			}
 			return cmp.Compare(a.Cost, b.Cost)
 		})
-		remaining := 384
-		var best flip
 		for _, a := range actions {
-			if ctx.Err() != nil {
-				return ctx.Err()
+			if err := ctx.Err(); err != nil {
+				return err
 			}
-			if !addition(a) || s.budget > 0 && a.Cost+c.cost > s.budget+1e-10 {
+			if !addition(a) {
 				continue
 			}
-			if len(a.Outcomes) > remaining {
+			f := flip{item: c, action: a.Name, cost: a.Cost, unchanged: unchanged}
+			if first != nil {
+				f.first, f.setupCost = first.Name, first.Cost
+				f.cost += first.Cost
+			}
+			if s.budget > 0 && c.cost+f.cost > s.budget+1e-10 {
+				continue
+			}
+			if len(a.Outcomes) > limit {
 				s.limited++
 				continue
 			}
-			remaining -= len(a.Outcomes)
+			limit -= len(a.Outcomes)
 			s.actions++
-			name, _, _ := strings.Cut(a.Name, "\n")
-			f := flip{item: c, action: name, cost: a.Cost, unchanged: unchanged.Low}
+			if first != nil {
+				s.chains++
+			}
 			likeliest := 0.
 			for i, o := range a.Outcomes {
-				if ctx.Err() != nil {
-					return ctx.Err()
+				if err := ctx.Err(); err != nil {
+					return err
 				}
 				if o.P == 0 {
 					continue
@@ -134,13 +171,12 @@ func (s *flipScan) run(ctx context.Context, planner *craft.TargetPlanner, entrie
 				if !b.Supported {
 					continue
 				}
-				// Unknown rolls contribute zero to both value and probability.
 				f.value += o.P * b.Low
 				f.coverage += o.P
 				if f.near == 0 || b.Near < f.near {
 					f.near = b.Near
 				}
-				if b.Low > c.cost+a.Cost+1e-8 {
+				if b.Low > max(unchanged, c.cost)+f.cost+1e-8 {
 					f.chance += o.P
 					if o.P > likeliest {
 						f.example = p.OutcomeLabel(a, i)
@@ -148,20 +184,59 @@ func (s *flipScan) run(ctx context.Context, planner *craft.TargetPlanner, entrie
 					}
 				}
 			}
+			f.margin = f.value - c.cost - f.cost
 			if f.coverage < .8-1e-9 {
 				s.unsupported++
 			}
-			if f.viable() && f.margin+1e-8 >= s.minimum && f.margin > best.margin {
-				best = f
+			all = append(all, f)
+			if first == nil && len(a.Outcomes) == 1 && (s.budget == 0 || c.cost+a.Cost < s.budget) {
+				setups = append(setups, setup{a, f.value - f.cost})
 			}
 		}
-		if best.margin > 0 {
-			s.picks = append(s.picks, best)
+		return ctx.Err()
+	}
+	if err := pass(p, nil, 384); err != nil {
+		return nil, err
+	}
+	slices.SortStableFunc(setups, func(a, b setup) int { return cmp.Compare(b.value, a.value) })
+	const capSetups = 3
+	s.limited += max(0, len(setups)-capSetups)
+	for _, x := range setups[:min(len(setups), capSetups)] {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		preview, err := p.Preview(x.action, 0)
+		if err != nil {
+			continue
+		}
+		next, err := p.ForItem(ctx, preview)
+		if err != nil {
+			continue
+		}
+		if err := pass(next, &x.action, 256); err != nil {
+			return nil, err
 		}
 	}
-	slices.SortStableFunc(s.picks, func(a, b flip) int { return cmp.Compare(b.margin, a.margin) })
-	return ctx.Err()
+	return all, ctx.Err()
 }
+
+func (vm *viewModel) costSteps(f flip, n int) []formRow {
+	var rows []formRow
+	add := func(name string, cost float64) {
+		title, detail, _ := strings.Cut(name, "\n")
+		rows = append(rows, fact(count(n)+" · "+title, vm.targetCost(cost)))
+		if detail != "" {
+			rows = append(rows, hint(detail))
+		}
+		n++
+	}
+	if f.first != "" {
+		add(f.first, f.setupCost)
+	}
+	add(f.action, f.cost-f.setupCost)
+	return rows
+}
+
 func (vm *viewModel) scanFlips() {
 	d := &vm.desk.deals
 	budget, e := readAmount(d.budget)
@@ -184,7 +259,7 @@ func (vm *viewModel) scanFlips() {
 
 func (vm *viewModel) flipRows() []formRow {
 	d := &vm.desk.deals
-	r := []formRow{heading("Buy and improve"), hint("Up to 8 low-cost bases. Only single steps that keep all existing modifiers. Verified roll tables, representative tier values and at least 3 independent close sellers per priced result."), hint("Compare low asking prices with purchase plus materials. Unpriced rolls count as zero. A resale is never guaranteed.")}
+	r := []formRow{heading("Buy and improve"), hint("Up to 8 low-cost bases. Compare one or two steps. The first step in a pair must guarantee its modifier. Every step keeps existing modifiers. Verified roll tables, representative tier values and at least 3 independent close sellers per priced result."), hint("Compare low asking prices with purchase plus materials. Unpriced rolls count as zero. A resale is never guaranteed.")}
 	s := d.flips
 	if s == nil || s.source != vm.candidateSource() {
 		return append(r, hint("Choose Find profitable crafts to check these offers and material costs."))
@@ -194,7 +269,7 @@ func (vm *viewModel) flipRows() []formRow {
 	if e != nil || e2 != nil || budget != s.budget || minimum != s.minimum {
 		return append(r, warning("Budget or minimum changed. Run the craft scan again."))
 	}
-	r = append(r, fact("Bases checked", count(s.checked)), fact("Affordable crafts compared", count(s.actions)), fact("Too few priced rolls", count(s.unsupported)), fact("Unavailable or over budget", count(s.excluded)))
+	r = append(r, fact("Bases checked", count(s.checked)), fact("Affordable crafts compared", count(s.actions)), fact("Two-step routes included", count(s.chains)), fact("Too few priced rolls", count(s.unsupported)), fact("Unavailable or over budget", count(s.excluded)))
 	if s.limited > 0 {
 		r = append(r, hint("Search limit reached. Some offers or large roll tables were skipped."))
 	}
@@ -202,7 +277,9 @@ func (vm *viewModel) flipRows() []formRow {
 		return append(r, hint("No craft cleared the minimum with 80% of rolls priced and at least a 50% chance of beating total cost. Try a complete advanced copy with an asking price."))
 	}
 	for _, x := range s.picks {
-		r = append(r, heading(x.item.name), fact("Estimated margin", vm.targetCost(x.margin)), fact("1 · Buy", vm.targetCost(x.item.cost)), fact("2 · "+x.action, vm.targetCost(x.cost)), fact("Total at risk", vm.targetCost(x.item.cost+x.cost)), fact("Weighted low asks", vm.targetCost(x.value)), fact("Rolls above total cost", targetChance(x.chance)), fact("Price coverage", targetChance(x.coverage)), fact("Minimum close sellers", count(x.near)))
+		r = append(r, heading(x.item.name), fact("Estimated margin", vm.targetCost(x.margin)), fact("1 · Buy", vm.targetCost(x.item.cost)))
+		r = append(r, vm.costSteps(x, 2)...)
+		r = append(r, fact("Total at risk", vm.targetCost(x.item.cost+x.cost)), fact("Weighted low asks", vm.targetCost(x.value)), fact("Rolls beating cost and resale as-is", targetChance(min(1, x.chance))), fact("Price coverage", targetChance(min(1, x.coverage))), fact("Minimum close sellers", count(x.near)))
 		if x.unchanged > 0 {
 			r = append(r, fact("Low estimate before crafting", vm.targetCost(x.unchanged)))
 		} else {

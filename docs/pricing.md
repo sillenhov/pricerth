@@ -329,16 +329,18 @@ quality. Imported equipment uses its displayed values.
 
 **Find profitable crafts** checks the cheapest eight eligible bases
 and looks up material costs on demand. The budget includes both purchase
-and materials. For each item it compares verified one-step additions that
-preserve every existing modifier. It tries smaller outcome tables first
-and skips whole tables beyond 384 rolls per base. Multiple-choice and
-estimated actions are excluded.
+and materials. Each step must preserve every existing modifier. The
+first pass checks up to 384 rolls per base, smaller tables first. The
+three guaranteed additions with the highest weighted low asks after cost
+can lead to a second step. Each gets a new modifier catalogue and up to
+256 more rolls. Oversized tables are skipped whole. Both steps must have
+verified odds and known costs. Multiple-choice actions are excluded.
 
 The scan uses a representative roll for each tier. Each supported roll
 needs a price from at least three other close sellers of the finished
 base, rarity and corruption state. A missing property, unmatched addition
 or thin market may prevent a valuation. Unpriced outcomes contribute zero.
-The best step per item must beat the minimum after costs, have price
+The best route per item must beat the minimum after costs, have price
 coverage of 80% or more and beat total cost on at least 50% of the roll
 weight. When the unchanged item has an independent low estimate, crafting
 also has to improve on selling it unchanged after paying for materials.

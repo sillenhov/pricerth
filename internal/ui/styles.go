@@ -297,6 +297,14 @@ const targetCSS = `
 .desk-callout { color: VERDIGRIS; background-color: SLATE; font-size: 17px; font-weight: 600; line-height: 1.25; padding: 10px 12px; border-left: 3px solid VERDIGRIS; border-radius: 4px; }
 .overlay.large .desk-callout { font-size: 20px; }
 .workspace-nav { padding: 9px 16px; }
+.workspace-nav button.target-grade.active { background: SEAM; border-color: BRASS; }
+.workspace-pane .target-caption, .workspace-pane .target-text, .workspace-pane .target-button-label, .workspace-pane .target-warning, .workspace-nav .target-button-label { font-size: 16px; }
+.workspace-pane .target-head { font-size: 18px; margin-top: 6px; }
+.workspace-pane button.desk-primary { background: BRASS; border-color: BRASS; padding: 6px 10px; }
+.workspace-pane button.desk-primary:hover { background: BONE; }
+.workspace-pane .desk-primary .target-button-label { color: SOOT; font-weight: 600; }
+.workspace-pane entry.target-search placeholder { opacity: 1; color: ASH; }
+.workspace-pane entry.target-search, .workspace-pane entry.target-search text { font-size: 16px; }
 .workspace-pane, .workspace-pane.target-left { padding: 14px 18px; }
 .overlay.dim { opacity: 0.94; }
 .overlay.large .target-caption, .overlay.large .target-text, .overlay.large .target-step-text, .overlay.large .target-amount,

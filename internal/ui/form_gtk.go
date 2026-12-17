@@ -16,6 +16,9 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 				w.SetChild(title)
 				w.SetFocusable(true)
 				w.SetHExpand(true)
+				if r.kind == "primary" {
+					w.AddCSSClass("desk-primary")
+				}
 				if b.active {
 					w.AddCSSClass("active")
 				}

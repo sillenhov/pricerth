@@ -109,3 +109,28 @@ func TestFlipOnDemandWithRealTiaraActions(t *testing.T) {
 		t.Fatal("kept stale offers")
 	}
 }
+
+func TestDeterministicSetupAndAffordableSecondStep(t *testing.T) {
+	vm := simulationFixture(t)
+	ctx := context.Background()
+	summarize := func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, price.Deps{}) }
+	p := vm.plannerForItem()
+	original := price.Listing{Item: summarize(vm.item)}
+	c := candidate{item: vm.item, cost: 2}
+	keep := []string{"prefix|#% increased Energy Shield"}
+	for _, budget := range []float64{3.99, 4} {
+		s := flipScan{source: vm.res, budget: budget}
+		routes, err := s.evaluate(ctx, p, c, original, summarize, keep, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (budget == 4) != (s.chains > 0) {
+			t.Fatalf("budget %g, checked %d, chains %d", budget, s.actions, s.chains)
+		}
+		for _, f := range routes {
+			if f.first != "" && (f.cost != 2 || f.setupCost != 1 || f.coverage != 0 || f.viable()) {
+				t.Fatal(f)
+			}
+		}
+	}
+}

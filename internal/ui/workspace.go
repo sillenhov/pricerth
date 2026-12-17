@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	decision                                     decisionView
 	tree                                         branchView
 	retries                                      retryView
 	projects                                     projectsView
@@ -77,7 +78,7 @@ func (vm *viewModel) deskPages() []string {
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Plan", "Goals", "Compare")
 	}
-	pages = append(pages, "Evidence")
+	pages = append(pages, "Decide", "Evidence")
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
@@ -175,6 +176,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		left, right = vm.reverseRows()
 	case "Sandbox":
 		left, right = vm.sandboxRows()
+	case "Decide":
+		left, right = vm.decisionRows()
 	case "Evidence":
 		left, right = vm.evidenceRows()
 	case "Potential":

@@ -167,6 +167,8 @@ func (c *canvas) form(rows []formRow) {
 	found := false
 	for _, row := range rows {
 		switch {
+		case len(row.buttons) > 0:
+		// The button strip below owns the entire row.
 		case row.edit != nil:
 			c.field(row)
 			found = found || c.w.input.label == row.label
@@ -189,7 +191,14 @@ func (c *canvas) form(rows []formRow) {
 				h = max(h, 10+c.text(rect{0, 0, cell - 14, 10000}, b.label, faceBold, colBone, wordBreak|calculate))
 			}
 			for i, b := range buttons[:n] {
-				c.filterButton(rect{c.x + i*cell, c.y, cell - 6, h}, b.label, b.active, b.action != nil, b.action)
+				box := rect{c.x + i*cell, c.y, cell - 6, h}
+				if row.kind == "primary" {
+					c.fill(box, colBrass)
+					c.text(rect{box.X + 4, box.Y + 5, box.W - 8, box.H - 10}, b.label, faceBold, colSoot, wordBreak|alignCenter)
+					c.hit(box, b.action)
+				} else {
+					c.filterButton(box, b.label, b.active, b.action != nil, b.action)
+				}
 			}
 			c.y += h + 7
 			buttons = buttons[n:]

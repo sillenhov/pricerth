@@ -91,49 +91,10 @@ func (vm *viewModel) recreateFrom(only *candidate) {
 	vm.runJob("Comparing starting items…", func(ctx context.Context) (func(), error) {
 		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		defer cancel()
-		var plans []reversePlan
-		for _, c := range options {
-			if ctx.Err() != nil {
-				return nil, ctx.Err()
-			}
-			costs := e
-			costs.Initial = c.cost
-			rec, err := p.WithBudget(0).Recreate(ctx, goals, c.item, costs)
-			row := reversePlan{input: c, proposal: rec}
-			if err != nil {
-				row.problem = err.Error()
-			} else if !rec.Found && !rec.Result.Complete {
-				row.problem = rec.Result.Message
-				if row.problem == "" {
-					row.problem = "No complete verified route in budget."
-				}
-			}
-			plans = append(plans, row)
+		plans, err := compareStarts(ctx, p, goals, options, e)
+		if err != nil {
+			return nil, err
 		}
-		slices.SortStableFunc(plans, func(a, b reversePlan) int {
-			if a.problem != "" || b.problem != "" {
-				if a.problem == "" {
-					return -1
-				}
-				if b.problem == "" {
-					return 1
-				}
-				return 0
-			}
-			chance := func(x reversePlan) float64 {
-				if x.proposal.Result.Complete {
-					return 1
-				}
-				if e.Budget > 0 {
-					return x.proposal.Best.Risk.WithinBudget
-				}
-				return x.proposal.Best.Route.Chance
-			}
-			if n := cmp.Compare(chance(b), chance(a)); n != 0 {
-				return n
-			}
-			return cmp.Compare(a.input.cost+a.proposal.Best.Route.MaxCost, b.input.cost+b.proposal.Best.Route.MaxCost)
-		})
 		return func() {
 			d.res, d.generation, d.plans, d.selected, d.budget, d.notice = res, gen, plans, 0, e.Budget, ""
 		}, ctx.Err()
@@ -189,7 +150,7 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 			vm.redraw()
 		})))
 	}
-	l = append(l, buttons(button("Compare starting items", vm.recreate)))
+	l = append(l, primary("Compare starting items", vm.recreate))
 	l = append(l, vm.candidateRows()...)
 	r := []formRow{heading("Buy or craft")}
 	if vm.res.Suggestions != nil {
@@ -244,4 +205,51 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 		r = append(r, fact(count(i+1)+". "+step, cost))
 	}
 	return l, r
+}
+
+func compareStarts(ctx context.Context, p *craft.TargetPlanner, goals craft.GoalSet, options []candidate, e craft.Economics) ([]reversePlan, error) {
+	var plans []reversePlan
+	for _, c := range options {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		costs := e
+		costs.Initial = c.cost
+		rec, err := p.WithBudget(0).Recreate(ctx, goals, c.item, costs)
+		row := reversePlan{input: c, proposal: rec}
+		if err != nil {
+			row.problem = err.Error()
+		} else if !rec.Found && !rec.Result.Complete {
+			row.problem = rec.Result.Message
+			if row.problem == "" {
+				row.problem = "No complete verified route in budget."
+			}
+		}
+		plans = append(plans, row)
+	}
+	slices.SortStableFunc(plans, func(a, b reversePlan) int {
+		if a.problem != "" || b.problem != "" {
+			if a.problem == "" {
+				return -1
+			}
+			if b.problem == "" {
+				return 1
+			}
+			return 0
+		}
+		chance := func(x reversePlan) float64 {
+			if x.proposal.Result.Complete {
+				return 1
+			}
+			if e.Budget > 0 {
+				return x.proposal.Best.Risk.WithinBudget
+			}
+			return x.proposal.Best.Route.Chance
+		}
+		if n := cmp.Compare(chance(b), chance(a)); n != 0 {
+			return n
+		}
+		return cmp.Compare(a.input.cost+a.proposal.Best.Route.MaxCost, b.input.cost+b.proposal.Best.Route.MaxCost)
+	})
+	return plans, ctx.Err()
 }
