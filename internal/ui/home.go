@@ -2,6 +2,7 @@ package ui
 
 import (
 	"path/filepath"
+	"time"
 
 	"pricerth/config"
 	"pricerth/internal/project"
@@ -31,20 +32,13 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 		}
 		left = append(left, fact("Saved items", count(len(items))), fact("Drafts", count(drafts)), fact("Favorites", count(favorites)))
 	}
-	if !prefs.HideWatch {
-		if list, err := vm.sessions.store.Watches(); err == nil {
-			n := 0
-			for _, w := range list.Rules {
-				if w.Unread {
-					n++
-				}
-			}
+	var groups [][]project.Watch
+	if !prefs.HideWatch && !vm.desk.noHistory {
+		if list, e := vm.sessions.store.Watches(); e == nil {
+			groups = project.GroupAlerts(list.Rules, time.Now())
 			left = append(left, fact("Market watches", count(len(list.Rules))))
-			if n > 0 {
-				left = append(left, primary("Review alerts · "+count(n), func() { vm.changePage("Watch") }))
-			}
 		} else {
-			left = append(left, warning(err.Error()))
+			left = append(left, warning(e.Error()))
 		}
 	}
 	left = append(left, buttons(button("Browse items", func() { vm.desk.inventory.open = false; vm.changePage("Items") }), button("Manage watches", func() { vm.changePage("Watch") }), button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })))
@@ -126,5 +120,5 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 			right = append(right, heading("While checking an item"), fact("Pin or unpin the price popup", "F2"), fact("Open or close the workspace", "F3"), fact("Plan a craft", "P"), hint("Use Hide windows in the tray to return to the game. Your workspaces stay open."))
 		}
 	}
-	return left, right
+	return left, append(vm.attentionRows(groups), right...)
 }

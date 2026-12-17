@@ -42,6 +42,7 @@ type Preset struct {
 }
 
 type Sale struct {
+	Acquired                           time.Time   `json:",omitzero"`
 	Investment                         *Investment `json:",omitempty"`
 	Listing                            *ListingLog `json:",omitempty"`
 	Features                           string      `json:",omitempty"`

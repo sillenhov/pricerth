@@ -257,6 +257,7 @@ func (vm *viewModel) applyFinal(res *price.Result) {
 	if res != nil {
 		if vm.reprice && vm.filters.original == nil && len(res.Filters) != 0 {
 			vm.filters.init(res)
+			vm.restoreWatchFilters()
 		}
 		for _, s := range res.Sources {
 			vm.sources = upsertSource(vm.sources, s)

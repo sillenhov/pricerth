@@ -19,7 +19,7 @@ func askHistory(h project.Holding, now time.Time) []formRow {
 	first := a.Changes[0]
 	rows := []formRow{heading("Listed · " + h.Name), fact("Time unsold", fmt.Sprintf("%.1f days", max(0, now.Sub(first.At).Hours()/24))), fact("Original per unit", sessionAmount(first.Unit)), fact("Current per unit", sessionAmount(a.Latest())), fact("Change", fmt.Sprintf("%+.1f%%", 100*(a.Latest()/first.Unit-1))), hint(h.ListingAdvice(now))}
 	if h.PaidKnown {
-		rows = append(rows, fact("Profit at ask per unit", netText(a.Latest()-h.Paid)))
+		rows = append(rows, fact("Estimated net at ask per unit", netText(a.Latest()-h.Paid)))
 	}
 	for i := len(a.Changes) - 1; i >= 0; i-- {
 		x := a.Changes[i]
@@ -101,14 +101,17 @@ func (vm *viewModel) listingRows(lib project.Library) ([]formRow, []formRow) {
 		}
 		shown++
 		r = append(r, fact(s.Name, sessionAmount(s.Received)))
-		if s.Listing != nil {
-			r = append(r, hint(fmt.Sprintf("First %s → last %s each · %.1f h · %d changes", sessionAmount(s.Listing.Changes[0].Unit), sessionAmount(s.Listing.Latest()), s.Hours, len(s.Listing.Changes)-1)))
-		}
-		if s.Investment != nil {
-			r = append(r, investmentRows(s.Investment)...)
-		}
 		if s.SpentKnown {
-			r = append(r, fact("Net profit", netText(s.Received-s.Spent)))
+			r = append(r, fact("Realized net", netText(s.Received-s.Spent)))
+		} else {
+			r = append(r, hint("Realized net unknown · missing cost"))
+		}
+		id := i + 1
+		if v.expandedSale == id {
+			r = append(r, buttons(button("Hide history", func() { v.expandedSale = 0; vm.redraw() })))
+			r = append(r, saleTimeline(s)...)
+		} else {
+			r = append(r, buttons(button("Sale history · "+s.At.Local().Format("2 Jan 2006"), func() { v.expandedSale = id; vm.redraw() })))
 		}
 	}
 	return l, r

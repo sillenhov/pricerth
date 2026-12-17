@@ -50,6 +50,8 @@ type WatchPoint struct {
 }
 
 type Watch struct {
+	SnoozedUntil time.Time    `json:",omitzero"`
+	Origin       *WatchOrigin `json:",omitempty"`
 	WatchRule
 	ID              uint64
 	Paused          bool
@@ -204,7 +206,7 @@ func (s Store) watches(edit func(*Watchlist) (bool, error)) (Watchlist, error) {
 		}
 		seen := map[uint64]bool{}
 		for _, w := range l.Rules {
-			if w.ID == 0 || w.ID > l.Sequence || seen[w.ID] || w.validate() != nil || len(w.Recent) > 12 {
+			if !w.Origin.valid() || w.ID == 0 || w.ID > l.Sequence || seen[w.ID] || w.validate() != nil || len(w.Recent) > 12 {
 				return empty, errors.New("invalid saved watch")
 			}
 			seen[w.ID] = true
@@ -227,6 +229,12 @@ func (s Store) watches(edit func(*Watchlist) (bool, error)) (Watchlist, error) {
 }
 
 func (s Store) AddWatch(r WatchRule) (Watchlist, error) {
+	return s.AddWatchFor(r, nil)
+}
+func (s Store) AddWatchFor(r WatchRule, origin *WatchOrigin) (Watchlist, error) {
+	if !origin.valid() {
+		return Watchlist{}, errors.New("invalid saved watch filters")
+	}
 	return s.watches(func(l *Watchlist) (bool, error) {
 		if err := r.validate(); err != nil {
 			return false, err
@@ -240,7 +248,7 @@ func (s Store) AddWatch(r WatchRule) (Watchlist, error) {
 			}
 		}
 		l.Sequence++
-		l.Rules = append(l.Rules, Watch{ID: l.Sequence, WatchRule: r})
+		l.Rules = append(l.Rules, Watch{ID: l.Sequence, WatchRule: r, Origin: origin})
 		return true, nil
 	})
 }
@@ -283,6 +291,7 @@ func (s Store) ChangeWatch(w Watch, action WatchAction) (Watchlist, error) {
 					return false, errors.New("a newer alert has arrived. Reload the watchlist")
 				}
 				x.Unread, x.Pending = false, false
+				x.SnoozedUntil = time.Time{}
 			case DeleteWatch:
 				l.Rules = slices.Delete(l.Rules, i, i+1)
 			default:
@@ -406,7 +415,7 @@ func (s Store) TakeAlerts() ([]Watch, error) {
 		changed := false
 		for i := range l.Rules {
 			w := &l.Rules[i]
-			if w.Pending {
+			if w.Pending && !w.SnoozedUntil.After(time.Now()) {
 				if !l.Quiet && w.Unread && !w.Paused && l.Hours.allows(*w, time.Now()) && l.Hours.allows(*w, w.Alert.At.Local()) {
 					batch = append(batch, *w)
 				}

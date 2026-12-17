@@ -10,13 +10,25 @@ import (
 	"pricerth/internal/parser"
 )
 
+// CheckedValue is evidence from a direct comparison, separate from a
+// manually edited inventory value. Only a confirmed single-item sale uses it.
+type CheckedValue struct {
+	Fair, Quick, Patient float64
+	Features             string
+}
+
+func (v *CheckedValue) valid() bool {
+	return v == nil || v.Fair > 0 && money(v.Fair) && money(v.Quick) && money(v.Patient) && libraryLabel(v.Features)
+}
+
 // A nil Item identifies fungible material stock. A checked equipment copy
 // is identified by its complete rolls. Saving a row sets the total held.
 type Holding struct {
-	Acquired     time.Time   `json:",omitzero"`
-	Strategy     string      `json:",omitempty"`
-	Investment   *Investment `json:",omitempty"`
-	Listing      *ListingLog `json:",omitempty"`
+	Check        *CheckedValue `json:",omitempty"`
+	Acquired     time.Time     `json:",omitzero"`
+	Strategy     string        `json:",omitempty"`
+	Investment   *Investment   `json:",omitempty"`
+	Listing      *ListingLog   `json:",omitempty"`
 	League, Name string
 	Item         *parser.Item `json:",omitempty"`
 	Quantity     int
@@ -58,6 +70,9 @@ func (l Library) Balance(league string, now time.Time) Balance {
 			continue
 		}
 		b.Entries++
+		if h.Unit == 0 || h.Quantity != 1 || h.Item == nil {
+			h.Check = nil
+		}
 		if h.Unit == 0 {
 			b.Unpriced++
 			continue
@@ -97,7 +112,7 @@ func (l Library) checkInventory() error {
 	for _, h := range l.Owned {
 		k := [2]string{h.League, h.Key()}
 		n := float64(h.Quantity)
-		if !libraryLabel(h.Strategy) || !h.Listing.valid() || seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
+		if !h.Check.valid() || (h.Check != nil && (h.Item == nil || h.Quantity != 1 || h.Unit <= 0)) || !libraryLabel(h.Strategy) || !h.Listing.valid() || seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
 			return errors.New("invalid or duplicate inventory entry")
 		}
 		seen[k] = true
@@ -137,7 +152,11 @@ func (l Library) SetHolding(h Holding) (Library, error) {
 				return l, errors.New("open the linked project holding to edit it")
 			}
 		}
-		h.Acquired = l.Owned[i].Acquired
+		old := l.Owned[i]
+		if h.Check != nil && old.Check != nil && *h.Check == *old.Check && old.Unit != h.Unit && !h.Quoted.After(old.Quoted) {
+			h.Check = nil
+		}
+		h.Acquired = old.Acquired
 		h.Listing = l.Owned[i].Listing
 		l.Owned[i] = h
 	}
@@ -170,12 +189,15 @@ func (l Library) SellHolding(league, key string, n int, total float64) (Library,
 		return l, errors.New("check the quantity sold and total received")
 	}
 	h := l.Owned[i]
-	sale := Sale{Investment: h.Investment, Name: h.Name, League: h.League, Received: total, SpentKnown: h.PaidKnown, Spent: float64(n) * h.Paid, At: time.Now().UTC()}
+	sale := Sale{Acquired: h.Acquired, Investment: h.Investment, Name: h.Name, League: h.League, Received: total, SpentKnown: h.PaidKnown, Spent: float64(n) * h.Paid, At: time.Now().UTC()}
 	if n > 1 {
 		sale.Name = fmt.Sprintf("%d × %s", n, h.Name)
 	}
 	// Manual inventory marks must never train personal price calibration.
 	if h.Item != nil && n == 1 {
+		if v := h.Check; v != nil && !h.Quoted.After(sale.At) && sale.At.Sub(h.Quoted) <= 24*time.Hour {
+			sale.Estimated, sale.Quick, sale.Patient, sale.Features = v.Fair, v.Quick, v.Patient, v.Features
+		}
 		sale.Base, sale.Rarity, sale.Class, sale.Corrupted = h.Item.BaseType, string(h.Item.Rarity), h.Item.Class, h.Item.Corrupted
 		if h.Item.Rarity == parser.RarityMagic {
 			sale.Base = h.Item.MagicBaseType()

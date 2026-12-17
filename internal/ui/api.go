@@ -32,6 +32,8 @@ type Check struct {
 type Reopen func(context.Context, project.WorkItem) Check
 
 type Options struct {
+	Review           *project.WatchOrigin
+	Asks             [2]float64
 	AlertID          uint64
 	Remember, Stored bool
 	NoHistory        bool
@@ -133,6 +135,8 @@ func (c Check) model() *viewModel {
 	}
 	vm := newViewModel(c.Item, opts.League)
 	vm.recent = opts.Recent
+	vm.desk.items.review = opts.Review
+	vm.desk.items.asks = opts.Asks
 	vm.desk.items.enabled, vm.desk.items.preview = opts.Remember, opts.Stored
 	if opts.Stored {
 		vm.pinned = true

@@ -14,6 +14,7 @@ import (
 )
 
 type inventoryView struct {
+	expandedSale                                                                    int
 	listings, logEdit                                                               bool
 	ask, strategy, age                                                              string
 	chart                                                                           chartView
@@ -57,7 +58,7 @@ func (v *inventoryView) edit(lib project.Library, h project.Holding) {
 		if old.League == h.League && old.Key() == h.Key() {
 			v.selected = old.Key()
 			if h.Unit > 0 && h.Quoted.After(old.Quoted) {
-				old.Unit, old.Quoted = h.Unit, h.Quoted
+				old.Unit, old.Quoted, old.Check = h.Unit, h.Quoted, h.Check
 			}
 			h = old
 			break
@@ -102,6 +103,14 @@ func (vm *viewModel) checkedHolding() project.Holding {
 	if r != nil && !vm.desk.items.preview && r.BoundKind == price.BoundNone && (r.Confidence == price.ConfidenceHigh || r.Confidence == price.ConfidenceMedium) && len(r.Cautions) == 0 && r.FilterError == "" {
 		if n, ok := r.Rates.ToDivine(r.Headline); ok && n > 0 {
 			h.Unit, h.Quoted = n, r.EstimatedAt
+			if h.Item != nil && r.Basis == price.BasisSimilar && !vm.filters.active() && !r.EstimatedAt.IsZero() {
+				var sample project.Sale
+				sample.CaptureEstimate(r)
+				h.Check = &project.CheckedValue{Fair: n, Features: sample.Features}
+				if p := r.Suggestions; p != nil && p.Fair > 0 {
+					h.Check.Fair, h.Check.Quick, h.Check.Patient = p.Fair, p.Quick, p.Patient
+				}
+			}
 			if h.Quoted.IsZero() {
 				h.Quoted = time.Now().UTC()
 			}
@@ -171,6 +180,7 @@ func (vm *viewModel) saveHolding() {
 	}
 	if h.Unit != v.stock.Unit {
 		h.Quoted = time.Time{}
+		h.Check = nil
 	}
 	h.PaidKnown = v.cost != ""
 	if err == nil && h.PaidKnown {
@@ -338,7 +348,7 @@ func (vm *viewModel) inventoryRows() ([]formRow, []formRow) {
 		return left, []formRow{hint("Choose a league or add your first holding.")}
 	}
 	if v.editing && v.logEdit {
-		return left, askHistory(v.stock, time.Now())
+		return left, vm.holdingTimeline(v.stock, time.Now())
 	}
 	right := vm.wealthRows(lib, v.league)
 	if !v.editing {

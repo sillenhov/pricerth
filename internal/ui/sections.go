@@ -5,6 +5,7 @@ import (
 	"pricerth/internal/project"
 	"slices"
 	"strings"
+	"time"
 )
 
 type deskSection struct {
@@ -74,6 +75,9 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 	a := vm.answer()
 	left := []formRow{heading("Estimated value")}
+	if asks := vm.desk.items.asks; asks[0] > 0 {
+		left = append(left, fact("Original ask", sessionAmount(asks[0])), fact("Last recorded ask", sessionAmount(asks[1])), hint("Compare this check with your listing. Record any change manually in Inventory."))
+	}
 	if a.Kind == answerPrice {
 		left = append(left, callout(strings.TrimSpace(a.Qualifier+" "+a.Numeral+" "+a.UnitWord)))
 	}
@@ -369,15 +373,23 @@ func (vm *viewModel) alertRows() []formRow {
 	if e != nil {
 		return append(rows, warning(e.Error()))
 	}
-	count := 0
-	for _, w := range l.Rules {
-		if !w.Unread {
-			continue
-		}
-		count++
-		rows = append(rows, hint(w.Name+" · "+w.League), fact(watchTime(w.Alert), sessionAmount(w.Alert.Price)), buttons(button("Open", func() { vm.desk.find = commandSearch{}; vm.focusAlert(w.ID); vm.redraw() }), button("Mark read", func() { vm.afterWatch(vm.sessions.store.ChangeWatch(w, project.ReadWatch)) })))
+	if vm.desk.problem != "" {
+		rows = append(rows, warning(vm.desk.problem))
 	}
-	if count == 0 {
+	groups := project.GroupAlerts(l.Rules, time.Now())
+	for _, g := range groups {
+		w := g[0]
+		title := alertKind(w) + " · " + w.Name
+		if len(g) > 1 {
+			title += " · " + count(len(g)) + " alerts"
+		}
+		actions := []formButton{vm.openAlertButton(w)}
+		if b, ok := vm.watchItemButton(w); ok {
+			actions = append(actions, b)
+		}
+		rows = append(rows, heading(title), fact(w.League+" · "+watchTime(w.Alert), sessionAmount(w.Alert.Price)), buttons(actions...), buttons(vm.snoozeButton(g), button("Dismiss", func() { vm.reviewAlerts(g, time.Time{}) })))
+	}
+	if len(groups) == 0 {
 		rows = append(rows, hint("All caught up."))
 	}
 	return rows

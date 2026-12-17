@@ -62,6 +62,21 @@ func TestPositionPurchaseToSale(t *testing.T) {
 	if h.Unit != 0 || h.Paid != 5.5 || h.Listing != nil || h.Key() == old.Key() || len(h.Investment.Steps) != 1 {
 		t.Fatal(h)
 	}
+	after.Quality++
+	if e = s.Confirm(&after, "Second orb", .75, true); e != nil {
+		t.Fatal(e)
+	}
+	if e = store.Save(&s); e != nil {
+		t.Fatal(e)
+	}
+	lib, e = store.SyncInvestment(s.ID, s.Revision, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	h = lib.Owned[0]
+	if h.Paid != 6.25 || len(h.Investment.Steps) != 2 {
+		t.Fatal(h)
+	}
 	lib, e = lib.ListAt(h.League, h.Key(), "Orb", 18, time.Now().Add(-2*time.Hour))
 	if e != nil {
 		t.Fatal(e)
@@ -80,7 +95,7 @@ func TestPositionPurchaseToSale(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(lib.Owned) != 0 || len(lib.Sales) != 1 || lib.Sales[0].Spent != 5.5 || lib.Sales[0].Asking != 16 || len(lib.Sales[0].Listing.Changes) != 2 {
+	if len(lib.Owned) != 0 || len(lib.Sales) != 1 || lib.Sales[0].Spent != 6.25 || lib.Sales[0].Acquired.IsZero() || lib.Sales[0].Asking != 16 || len(lib.Sales[0].Listing.Changes) != 2 {
 		t.Fatal(lib)
 	}
 	saved, e := store.List()
@@ -154,5 +169,35 @@ func TestPerformanceIsolation(t *testing.T) {
 	}
 	if v := l.Performance("A", now.AddDate(0, 0, 95))["Orb"]; v.Proceeds(10) != 10 {
 		t.Fatal(v)
+	}
+}
+
+func TestSaleUsesRecentCheckedRollsOnly(t *testing.T) {
+	s := sample()
+	for _, tc := range []struct {
+		name string
+		age  time.Duration
+		edit bool
+		want float64
+	}{{"checked", time.Hour, false, 7}, {"stale", 25 * time.Hour, false, 0}, {"manual", time.Hour, true, 0}} {
+		h := Holding{League: s.League, Quantity: 1, Item: s.Start, Unit: 8, Quoted: time.Now().UTC().Add(-tc.age), Check: &CheckedValue{Fair: 7, Quick: 5, Patient: 9}}
+		l, err := (Library{}).SetHolding(h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tc.edit {
+			h.Unit = 50
+			l, err = l.SetHolding(h)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		l, err = l.SellHolding(h.League, h.Key(), 1, 6)
+		if err != nil || len(l.Sales) != 1 || l.Sales[0].Estimated != tc.want || l.Sales[0].SpentKnown {
+			t.Fatal(tc.name, l, err)
+		}
+		if _, err = l.SellHolding(h.League, h.Key(), 1, 6); err == nil {
+			t.Fatal("sold same copy twice")
+		}
 	}
 }

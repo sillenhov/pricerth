@@ -773,3 +773,25 @@ eligible route per base, so the suggested route may also change.
   **Price → Decide** flags cases where your sale discounts would erase
   the gain from continuing, your recorded net is negative, or open
   listings and slow sales suggest pausing.
+
+### From an alert to a confirmed sale
+
+Home highlights pending craft confirmations, budget problems, unread alerts
+and old listings with no fresh valuation. Dashboard switches also hide the
+corresponding prompts. Activity groups thresholds crossed by the same
+observation. Snooze hides the group for an hour. Dismiss clears those
+notifications and leaves the watches running. Quiet hours mute desktop
+notifications while preserving unread activity.
+
+When item history is enabled, a gear alert can open the remembered item
+in a separate window. Its weights and required modifiers are a draft.
+Review and preview them before applying. Deleting the saved item removes
+this path. A watch stores its ID, not another copy of the item.
+
+Use Inventory → Manage listing to review the purchase, confirmed steps,
+unspent route reserve, latest valuation and each recorded asking price.
+Recheck saved item compares the original and current asks with a new check.
+Change the price in game yourself. Sale history shows confirmed proceeds
+and actual net only when all costs are known. A confirmed single-item sale
+can contribute to personal calibration with a direct comparable estimate
+from the past day. Manual marks and estimates for earlier rolls are excluded.

@@ -121,6 +121,9 @@ func (vm *viewModel) filterRows() ([]formRow, []formRow) {
 		}
 	}
 	right := []formRow{heading("Compare before applying")}
+	if vm.desk.items.review != nil && s.problem == "" && s.dirty() && s.original == vm.res {
+		right = append(right, hint("Review the draft from this watch. Preview to see matching prices."))
+	}
 	if s.problem != "" {
 		right = append(right, warning("Price unchanged. "+s.problem))
 	}

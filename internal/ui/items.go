@@ -13,6 +13,8 @@ import (
 )
 
 type workbench struct {
+	review                                               *project.WatchOrigin
+	asks                                                 [2]float64
 	enabled, preview, loaded, blocked, onlyStars, edited bool
 	open                                                 func(project.WorkItem)
 	entry                                                project.WorkItem
@@ -21,7 +23,7 @@ type workbench struct {
 
 func (vm *viewModel) readDraft() {
 	v := &vm.desk.items
-	if v.loaded || !v.enabled || vm.item == nil || vm.res == nil || vm.leagueName() == "" {
+	if v.review != nil || v.asks[0] > 0 || v.loaded || !v.enabled || vm.item == nil || vm.res == nil || vm.leagueName() == "" {
 		return
 	}
 	v.loaded = true
@@ -69,7 +71,7 @@ func (vm *viewModel) restoreDraft() {
 func (vm *viewModel) saveDraft() {
 	d := &vm.desk
 	v := &d.items
-	if !v.enabled || v.blocked || vm.home || vm.item == nil || vm.res == nil || !vm.Done || vm.leagueName() == "" {
+	if v.review != nil || v.asks[0] > 0 || !v.enabled || v.blocked || vm.home || vm.item == nil || vm.res == nil || !vm.Done || vm.leagueName() == "" {
 		return
 	}
 	if !vm.pinned && !d.open && vm.target.selectedCount() == 0 && !v.edited {

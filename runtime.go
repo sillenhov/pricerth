@@ -102,6 +102,8 @@ func (r *checkRuntime) remember(k [32]byte, res *price.Result) {
 // can return the check immediately, without a clipboard or league lookup.
 func (r *checkRuntime) reopen(ctx context.Context, w project.WorkItem) (c ui.Check) {
 	r.start(ctx, checkFlags{stored: &w}, "", func(check ui.Check) { c = check })
+	c.Options.Review = w.Review
+	c.Options.Asks = w.Asks
 	return
 }
 

@@ -53,7 +53,7 @@ func (vm *viewModel) afterWatch(l project.Watchlist, err error) {
 	}
 	watch.Changed()
 	for other := range vm.links {
-		if other != vm && other.desk.page == "Watch" && other.sessions.store.Dir == vm.sessions.store.Dir {
+		if other != vm && (other.desk.page == "Watch" || other.home || other.desk.find.active) && other.sessions.store.Dir == vm.sessions.store.Dir {
 			other.redraw()
 		}
 	}
@@ -61,7 +61,16 @@ func (vm *viewModel) afterWatch(l project.Watchlist, err error) {
 }
 func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 	s := vm.sessions.store
-	l, err := s.AddWatch(r)
+	var origin *project.WatchOrigin
+	if r.Offer != nil && vm.desk.watches.draft == nil && vm.desk.items.enabled && vm.item != nil && !vm.desk.noHistory {
+		origin = &project.WatchOrigin{WorkID: project.WorkKey(vm.leagueName(), vm.item)}
+		for _, f := range vm.filters.applied {
+			if customized(f) {
+				origin.Filters = append(origin.Filters, f)
+			}
+		}
+	}
+	l, err := s.AddWatchFor(r, origin)
 	if err == nil {
 		v := &vm.desk.watches
 		v.selected = l.Sequence
@@ -249,7 +258,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 	unread := 0
 	exchange := false
 	for _, w := range list.Rules {
-		if w.Unread {
+		if w.Visible(time.Now()) {
 			unread++
 		}
 		exchange = exchange || !w.Paused && w.UsesExchange()
@@ -277,11 +286,12 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		})))
 	}
 	slices.Reverse(list.Rules)
+	now := time.Now()
 	slices.SortStableFunc(list.Rules, func(a, b project.Watch) int {
-		if a.Unread == b.Unread {
+		if a.Visible(now) == b.Visible(now) {
 			return 0
 		}
-		if a.Unread {
+		if a.Visible(now) {
 			return -1
 		}
 		return 1
@@ -303,7 +313,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.Paused {
 			label = "Paused · " + label
 		}
-		if w.Unread {
+		if w.Visible(time.Now()) {
 			label = "New · " + label
 		}
 		if len(w.Recent) > 0 {
@@ -356,7 +366,14 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 			rows = append(rows, hint(w.League+" · "+w.Category+" · Hourly in the applet"))
 		}
 		if w.Unread {
-			rows = append(rows, callout("Target reached · "+sessionAmount(w.Alert.Price)+" · "+watchTime(w.Alert)), buttons(change(w, project.ReadWatch)))
+			if w.Visible(time.Now()) {
+				rows = append(rows, callout("Target reached · "+sessionAmount(w.Alert.Price)+" · "+watchTime(w.Alert)), buttons(change(w, project.ReadWatch), vm.snoozeButton([]project.Watch{w})))
+			} else {
+				rows = append(rows, hint("Snoozed until "+w.SnoozedUntil.Local().Format("2 Jan 15:04")), buttons(button("Resume alerts", func() { vm.reviewAlerts([]project.Watch{w}, time.Now().UTC()) }), change(w, project.ReadWatch)))
+			}
+		}
+		if b, ok := vm.watchItemButton(w); ok {
+			rows = append(rows, buttons(b))
 		}
 		if w.Problem != "" {
 			rows = append(rows, warning(w.Problem+". Earlier prices shown below."))
@@ -426,13 +443,17 @@ func (vm *viewModel) focusAlert(id uint64) {
 	if id == 0 {
 		return
 	}
+	before := vm.currentPanel()
+	vm.desk.find = commandSearch{}
 	vm.desk.watches.selected = id
+	defer func() { vm.remember(before, vm.currentPanel()) }()
 	vm.cancelJob()
 	vm.desk.page = "Watch"
 	if l, e := vm.sessions.store.Watches(); e == nil {
 		for _, w := range l.Rules {
 			if w.ID == id && w.ProjectID != "" && slices.ContainsFunc(vm.sessions.list, func(s project.CraftSession) bool { return s.ID == w.ProjectID }) {
 				vm.desk.projects.selected = w.ProjectID
+				vm.desk.projects.page = "Sessions"
 				vm.desk.page = "Projects"
 				break
 			}

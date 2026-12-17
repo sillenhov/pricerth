@@ -170,7 +170,7 @@ func (l Library) Attach(s CraftSession, key string, paid float64, known bool, st
 	next := l
 	if i >= 0 {
 		if old.Key() == h.Key() {
-			h.Listing, h.Unit, h.Quoted = old.Listing, old.Unit, old.Quoted
+			h.Listing, h.Unit, h.Quoted, h.Check = old.Listing, old.Unit, old.Quoted, old.Check
 		} else if old.Listing != nil {
 			var e error
 			next, e = next.Withdraw(old.League, old.Key(), time.Now().UTC())

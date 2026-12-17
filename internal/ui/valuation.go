@@ -57,7 +57,7 @@ func (vm *viewModel) revalueInventory() {
 			}
 		}
 		if m.At.After(h.Quoted) && m.Divine > 0 {
-			h.Unit, h.Quoted = m.Divine, m.At.UTC()
+			h.Unit, h.Quoted, h.Check = m.Divine, m.At.UTC(), nil
 			n++
 		}
 	}

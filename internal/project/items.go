@@ -18,6 +18,8 @@ import (
 // WorkItem is local to this machine. Only explicit pins, workspaces and
 // planner edits are retained. The fingerprint includes the exact rolls.
 type WorkItem struct {
+	Review           *WatchOrigin `json:"-"`
+	Asks             [2]float64   `json:"-"`
 	ID, League, Page string
 	Item             *parser.Item
 	Quote            price.Amount

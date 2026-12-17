@@ -217,14 +217,18 @@ type Notice struct {
 
 func alerts(s project.Store, notify func(Notice)) {
 	l, err := s.Watches()
-	if err != nil || !slices.ContainsFunc(l.Rules, func(w project.Watch) bool { return w.Pending }) {
+	if err != nil || !slices.ContainsFunc(l.Rules, func(w project.Watch) bool { return w.Pending && w.Visible(time.Now()) }) {
 		return
 	}
 	batch, err := s.TakeAlerts()
 	if err != nil || len(batch) == 0 {
 		return
 	}
-	first := batch[0]
+	groups := project.GroupAlerts(batch, time.Now())
+	if len(groups) == 0 {
+		return
+	}
+	first := groups[0][0]
 	msg := fmt.Sprintf("%d × %s · %.5g div · %s", first.Quantity, first.Name, first.Alert.Price, first.League)
 	if first.BelowOthers > 0 && first.Alert.Reference > 0 {
 		msg += fmt.Sprintf(" · %.0f%% below other sellers", 100*(1-first.Alert.Price/first.Alert.Reference))
@@ -233,8 +237,8 @@ func alerts(s project.Store, notify func(Notice)) {
 	} else if first.Upgrade {
 		msg += " · upgrade"
 	}
-	if len(batch) > 1 {
-		msg += fmt.Sprintf(" and %d more", len(batch)-1)
+	if len(groups) > 1 {
+		msg += fmt.Sprintf(" and %d more", len(groups)-1)
 	}
 	action := "Open Watch"
 	if first.ProjectID != "" {
