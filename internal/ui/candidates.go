@@ -106,6 +106,7 @@ func (vm *viewModel) addCandidate() {
 	vm.redraw()
 }
 func (vm *viewModel) invalidateCandidates() {
+	vm.desk.aim.result = nil
 	vm.cancelJob()
 	vm.desk.reverse.plans = nil
 	vm.desk.deals.report = nil

@@ -225,9 +225,9 @@ controls, unread alerts and notification settings.
 | --- | --- |
 | Price | Valuation, Evidence, Trends and Decide. Valuation opens listings and search weights in the pinned price popup when available. |
 | Craft | Plan, Progress, Goals, Compare, Potential, Sandbox and Recreate on craftable items. |
-| Character | Equipment, build calculations and upgrade planning. |
+| Character | Equipment, build calculations, Build goals and upgrade planning. |
 | Market | Opportunities, Watch and Inventory. |
-| Library | Projects, Items, Queue and Settings. |
+| Library | Projects, Items, Queue, Roll log and Settings. |
 
 The page names below work directly in Find. Home retains its shortcuts.
 Compact mode in Dashboard keeps your favourites. In **F1**, adjust the
@@ -374,6 +374,41 @@ defences before and after the swap. They exclude passive skills, buffs,
 conditions, conversions and caps. The separate PoB2 totals are the original
 snapshot. **Emphasize missing stats in Filters** raises matching draft
 weights. Review them in the popup before running a search.
+
+### Find upgrades by goal
+
+Choose **Character → Build goals** or type `build goals` in Find. Set a
+budget, protect slots and add offers from local files, checked items or
+a search. Leave the budget blank or enter zero for no limit.
+
+- **Equipment** uses the direct contributions and targets set in Character.
+- **PoB2 totals** uses a local build and engine. Choose a metric and apply
+  a final target, a percentage increase or Keep. For example, choose
+  Energy shield at least 8000, Combined DPS increase 20% and Keep the
+  movement multiplier. Set your individual resistance requirements.
+  Complete sets are recalculated together. Existing limits, met goals and
+  protected slots must hold. An alternate build must also pass. Results
+  use whichever build closed less of its goal gap.
+- **Buy + craft** adds priced, single-action additions to your checked
+  base, using Keep locks from Plan. It considers at most two tier outcomes
+  per action and shortlists up to 18 outcomes. Inspect an example in
+  Sandbox. The probability is for that tier outcome. Actual values can
+  vary within its ranges.
+
+Search considers up to four slots at once. Equipment contributions help
+shortlist up to 18 combinations for the local engine. The shortlist
+can miss especially useful interactions. Missing metrics, incomplete
+parses and failed checks cannot pass the full-build test. A goal's gap
+is the distance from your starting stat to its target. Progress averages
+the fraction closed for each unmet goal. An overfulfilled goal contributes
+at most 100%. A regression reduces the score.
+
+For a craft, the expected benefit counts only the shown branch. It assumes
+zero progress on any other roll. Reserve enough to cover the full set.
+Average spend charges the craft once and any subsequent purchases only
+on the selected outcome. The calculation excludes retries and the value
+of your base. Confirm the real result and requirements before buying.
+The roadmap can retain the plan for follow-up.
 
 ### Calculate a character swap
 

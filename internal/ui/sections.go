@@ -15,7 +15,7 @@ type deskSection struct {
 var deskSections = []deskSection{
 	{"Price", []string{"Valuation", "Evidence", "Trends", "Decide"}},
 	{"Craft", []string{"Plan", "Progress", "Goals", "Compare", "Potential", "Sandbox", "Recreate"}},
-	{"Character", []string{"Character"}},
+	{"Character", []string{"Character", "Build goals"}},
 	{"Market", []string{"Opportunities", "Watch", "Inventory"}},
 	{"Library", []string{"Projects", "Items", "Queue", "Roll log", "Display"}},
 }

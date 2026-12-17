@@ -145,7 +145,7 @@ func (vm *viewModel) characterRows() ([]formRow, []formRow) {
 	if p.Label != "" {
 		title = p.Label
 	}
-	l := []formRow{heading(title), buttons(button("Upgrade roadmap", vm.openRoad)), hint("Changes stay in this window until you save. Import replaces equipped items and retains your targets.")}
+	l := []formRow{heading(title), buttons(button("Find upgrades by goal", func() { vm.changePage("Build goals") }), button("Upgrade roadmap", vm.openRoad)), hint("Changes stay in this window until you save. Import replaces equipped items and retains your targets.")}
 	if d.notice != "" {
 		l = append(l, hint(d.notice))
 	}

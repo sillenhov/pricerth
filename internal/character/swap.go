@@ -20,7 +20,7 @@ import (
 var swapProgram string
 
 var Metrics = map[string]string{
-	"FullDPS": "Full DPS", "CombinedDPS": "Combined DPS", "TotalDPS": "Skill DPS", "AverageHit": "Average hit", "HitChance": "Hit chance", "Speed": "Actions per second",
+	"MovementSpeedMod": "Movement multiplier", "FullDPS": "Full DPS", "CombinedDPS": "Combined DPS", "TotalDPS": "Skill DPS", "AverageHit": "Average hit", "HitChance": "Hit chance", "Speed": "Actions per second",
 	"TotalEHP": "Effective hit pool", "PhysicalMaximumHitTaken": "Max physical hit", "FireMaximumHitTaken": "Max fire hit", "ColdMaximumHitTaken": "Max cold hit", "LightningMaximumHitTaken": "Max lightning hit", "ChaosMaximumHitTaken": "Max chaos hit",
 	"Life": "Life", "Mana": "Mana", "EnergyShield": "Energy shield", "Armour": "Armour", "Evasion": "Evasion", "FireResist": "Fire resistance", "ColdResist": "Cold resistance", "LightningResist": "Lightning resistance", "ChaosResist": "Chaos resistance", "Str": "Strength", "Dex": "Dexterity", "Int": "Intelligence", "Spirit": "Spirit",
 }
