@@ -180,3 +180,11 @@ func (p *TargetPlanner) Potential(ctx context.Context, keep []string, a CraftAct
 	}
 	return out, nil
 }
+
+// OutcomeLabel identifies a hypothetical tier without applying it.
+func (p *TargetPlanner) OutcomeLabel(a CraftAction, i int) string {
+	if i < 0 || i >= len(a.Outcomes) || a.Outcomes[i].Removed >= len(p.it.Mods) {
+		return "Unavailable outcome"
+	}
+	return p.potentialName(a.Outcomes[i])
+}

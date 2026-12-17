@@ -274,3 +274,22 @@ either Fire or Cold Resistance and room for one more prefix. Set
 ```sh
 ./pricerth plan internal/craft/testdata/items/magic_tiara.txt docs/flexible.json
 ```
+
+## Practice on a copy
+
+Open **F3 → Sandbox → Start simulation** to copy the checked item and
+its Keep locks. **Show available steps** lists actions for that copy.
+Draw a weighted roll with a numeric seed or choose a specific outcome to
+explore. Multi-offer choices are manual. The displayed probability then
+describes one draw. New rolls use representative values within their tier.
+
+Undo and try another outcome to branch. Redo returns to the latest child,
+and **Branches** restores any retained step in this window. Replanning
+uses your current goals, subtracts simulated spend from a limited budget
+and stops if a required price is missing. Simulated costs never enter the
+real project's history. Restart to copy changed locks.
+
+Marking an ordinary eligible modifier reserves the slot. Apply additional
+marks or simulate all replacements together. The simulated reforge uses
+estimated weights. Bloodmarks, upgrading marks and reported special-mod
+interactions are outside this model.
