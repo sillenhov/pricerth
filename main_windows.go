@@ -10,6 +10,7 @@ import (
 	"pricerth/config"
 	"pricerth/internal/release"
 	"pricerth/internal/ui"
+	"pricerth/internal/watch"
 )
 
 const (
@@ -86,6 +87,23 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 		l.windows.Close()
 		l.work.Wait()
 		l.cleanup()
+	}()
+	l.alerts = make(chan string, 8)
+	hwnd := l.hwnd
+	l.work.Add(1)
+	go func() {
+		defer l.work.Done()
+		watch.Run(ctx, func(msg string) {
+			if hwnd == 0 {
+				fmt.Fprintln(os.Stderr, msg)
+				return
+			}
+			select {
+			case l.alerts <- msg:
+				winUser.NewProc("PostMessageW").Call(hwnd, watchEvent, 0, 0)
+			case <-ctx.Done():
+			}
+		})
 	}()
 	fmt.Printf("Pricerth is ready. Hover an item in Path of Exile 2 and press %s. Close this console to stop.\n", key.label)
 	if l.autoUpdate {

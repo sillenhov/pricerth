@@ -9,11 +9,11 @@ import (
 // Removing the price-setting seller is a stress test, not a second valuation.
 
 type MarketEvidence struct {
-	Independent, Close, SameBase, BothDefences, MissingSeller, Excluded, Old int
-	Hybrid                                                                   bool
-	Anchor                                                                   *Listing
-	Without, TypicalLow, TypicalHigh                                         float64
-	CloseAsks                                                                []Listing
+	Independent, Close, CloseSellers, SameBase, BothDefences, MissingSeller, Excluded, Old int
+	Hybrid                                                                                 bool
+	Anchor                                                                                 *Listing
+	Without, TypicalLow, TypicalHigh                                                       float64
+	CloseAsks                                                                              []Listing
 }
 
 func (r *Result) IsOwn(l Listing) bool {
@@ -38,6 +38,7 @@ func (r *Result) Evidence() MarketEvidence {
 	var e MarketEvidence
 	var ls []Listing
 	sellers := map[string]bool{}
+	closeSellers := map[string]bool{}
 	if r.Mine != nil {
 		e.Hybrid = propOf(r.Mine, "Energy Shield") > 0 && propOf(r.Mine, "Evasion Rating") > 0
 	}
@@ -74,10 +75,14 @@ func (r *Result) Evidence() MarketEvidence {
 		}
 		if l.Cmp != nil && l.Cmp.Deficit+l.Cmp.Surplus <= LikeDistance+unitEpsilon {
 			e.Close++
+			if l.Seller != "" {
+				closeSellers[strings.ToLower(l.Seller)] = true
+			}
 			e.CloseAsks = append(e.CloseAsks, l)
 		}
 	}
 	e.Independent = len(sellers)
+	e.CloseSellers = len(closeSellers)
 	if len(e.CloseAsks) > 0 {
 		prices := make([]float64, len(e.CloseAsks))
 		for i, l := range e.CloseAsks {

@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"html"
 	"os"
 	"os/signal"
 	"sync"
@@ -15,6 +16,7 @@ import (
 
 	"pricerth/internal/clipboard"
 	"pricerth/internal/ui"
+	"pricerth/internal/watch"
 )
 
 const (
@@ -129,7 +131,7 @@ func platformCommand(args []string) (int, bool) {
 			var reply dbus.RequestNameReply
 			reply, err = bus.RequestName(appletName, dbus.NameFlagDoNotQueue)
 			if err == nil && reply == dbus.RequestNameReplyPrimaryOwner {
-				return a.run(action == "check"), true
+				return a.run(bus, action == "check"), true
 			}
 		}
 		if err != nil {
@@ -154,7 +156,7 @@ func platformCommand(args []string) (int, bool) {
 	return 0, true
 }
 
-func (a *applet) run(first bool) int {
+func (a *applet) run(bus *dbus.Conn, first bool) int {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	go func() { <-ctx.Done(); a.Command("quit", "") }()
@@ -177,6 +179,20 @@ func (a *applet) run(first bool) int {
 	}
 	stop := a.tray(ctx)
 	defer stop()
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		watch.Run(ctx, func(message string) {
+			deadline, done := context.WithTimeout(ctx, 2*time.Second)
+			defer done()
+			const service = "org.freedesktop.Notifications"
+			obj := bus.Object(service, "/org/freedesktop/Notifications")
+			if err := obj.CallWithContext(deadline, service+".Notify", 0, "Pricerth", uint32(0), "", "Pricerth · Price alert", html.EscapeString(message), []string{}, map[string]dbus.Variant{}, int32(-1)).Err; err != nil && ctx.Err() == nil {
+				fmt.Fprintln(os.Stderr, "Pricerth notification unavailable. Check Watch for alerts.")
+			}
+		})
+	}()
+	defer func() { cancel(); <-stopped }()
 	r := newCheckRuntime()
 	return ui.RunDesktop(a.events, r.check, func() (string, error) {
 		ui.EndPrevious()

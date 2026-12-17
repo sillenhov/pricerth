@@ -90,6 +90,9 @@ func (vm *viewModel) addCandidate() {
 		if err == nil {
 			d.manual = append(d.manual, candidate{raw: raw, name: it.DisplayName(), item: it, cost: cost})
 			d.input, d.ask, d.notice = "", "", "Added "+it.DisplayName()
+			if vm.summarize != nil && cost > 0 {
+				vm.recordOffers(nil, it.Class, vm.summarize(it), cost)
+			}
 			vm.desk.problem = ""
 			vm.invalidateCandidates()
 		}
@@ -168,6 +171,7 @@ func (vm *viewModel) findCandidates() {
 		return func() {
 			d := &vm.desk.library
 			d.fresh, d.forCheck = r, check
+			vm.recordOffers(r, "", nil, 0)
 			d.notice = "Search complete · " + plural(len(r.MarketListings()), "listing", "listings")
 			vm.invalidateCandidates()
 		}, nil

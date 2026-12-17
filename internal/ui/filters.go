@@ -127,6 +127,7 @@ func (vm *viewModel) finishFilters(id int, res *price.Result) bool {
 			}
 		}
 		s.applied = slices.Clone(s.draft)
+		vm.recordOffers(res, "", nil, 0)
 		vm.replacePrice(res)
 	}
 	return true

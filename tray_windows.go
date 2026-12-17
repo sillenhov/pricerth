@@ -17,6 +17,7 @@ import (
 const (
 	trayEvent       = 0x8001
 	updateEvent     = 0x8002
+	watchEvent      = 0x8003
 	actionPause     = 10
 	actionSettings  = 11
 	actionUpdate    = 12
@@ -52,6 +53,7 @@ type listener struct {
 	ctx                                       context.Context
 	work                                      sync.WaitGroup
 	pending                                   chan string
+	alerts                                    chan string
 	hwnd, icon, taskbar                       uintptr
 	present, modern, visible                  bool
 	controls                                  settingsControls
@@ -239,7 +241,7 @@ func (l *listener) menu() {
 	}
 	add(0, "Pricerth · "+l.status(), 1)
 	add(0, "", 0x800)
-	add(actionHome, "Workbench &home", 0)
+	add(actionHome, "Workbench &home and watches", 0)
 	add(actionHide, "Hide &all windows", 0)
 	workspaces := l.windows.Workspaces()
 	if len(workspaces) > 0 {
@@ -323,6 +325,13 @@ func listenerProc(h, msg, wp, lp uintptr) uintptr {
 				l.restoreIcon()
 			}
 			l.completeUpdate()
+			return 0
+		case msg == watchEvent:
+			select {
+			case text := <-l.alerts:
+				l.note(text, true)
+			default:
+			}
 			return 0
 		case msg == updateEvent:
 			l.completeUpdate()

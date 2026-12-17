@@ -141,30 +141,37 @@ func (r *runner) tune(rows []FilterRow) (trade.SearchTuning, string) {
 // details cannot prove a lock, even on an otherwise useful cached result.
 func (r *runner) accepts(item *ItemSummary) bool {
 	for _, row := range r.required {
-		if item == nil {
+		if !row.accepts(item) {
 			return false
 		}
-		switch {
-		case row.base != "":
-			if item.BaseType != row.base {
-				return false
+	}
+	return true
+}
+
+func (row FilterRow) accepts(item *ItemSummary) bool {
+	if item == nil {
+		return false
+	}
+	switch {
+	case row.base != "":
+		if item.BaseType != row.base {
+			return false
+		}
+	case row.property:
+		if propOf(item, row.ID)+1e-8 < row.value {
+			return false
+		}
+	default:
+		var total float64
+		found := false
+		for _, m := range item.Mods {
+			if filterModID(m) == row.ID {
+				found = true
+				total += m.Value
 			}
-		case row.property:
-			if propOf(item, row.ID)+1e-8 < row.value {
-				return false
-			}
-		default:
-			var total float64
-			found := false
-			for _, m := range item.Mods {
-				if filterModID(m) == row.ID {
-					found = true
-					total += m.Value
-				}
-			}
-			if !found || row.value > 0 && total+1e-8 < row.value || row.value < 0 && total-1e-8 > row.value {
-				return false
-			}
+		}
+		if !found || row.value > 0 && total+1e-8 < row.value || row.value < 0 && total-1e-8 > row.value {
+			return false
 		}
 	}
 	return true

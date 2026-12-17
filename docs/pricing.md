@@ -294,6 +294,9 @@ requires both evasion and Energy Shield to reach 90% of yours. A price
 check supported by one close match can move sharply when it disappears.
 The sensitivity check removes the main listing and other offers from its
 known seller, then runs the same comparison model on the remaining pool.
+Evidence flags a change of 25% or more in either direction and identifies
+multiple close offers with fewer than two confirmed independent sellers.
+Earlier checks show up to six recent estimates from the local 30-day history.
 These figures describe asking prices. Listing age and disappearance alone
 cannot establish that an item sold.
 
@@ -303,6 +306,46 @@ priced outcomes only, weighted by the engine's probabilities. Missing price
 mass stays visible. Gain and loss chances then show lower bounds and there
 is no overall profit figure. Choice-based outcomes require a selection rule
 and are left unpriced. No extra trade search runs for these projections.
+
+## Price alerts
+
+Open **Watch** from the tray's project window or from **F3** on a checked
+item. Watches are optional and specific to a league.
+
+- **Materials** tracks the total for a quantity. Choose the league and
+  category, type part of the name and select **Find prices**. Choose the
+  exact item, quantity, direction and target in divine. For example, watch
+  100 Exalted Orbs at or below 0.5 divine to hear when all 100 together
+  cost at most 0.5 divine. The rate is a market reference. It does not
+  guarantee that quantity is available.
+- **Gear from this check** uses the checked base, item class, rarity,
+  corruption state and any required rolls applied with **F**. Without
+  requirements, any rolls on the matching base qualify. Weights only
+  affect ranking. The lowest eligible ask in each checked pool and
+  individual priced imports can trigger an alert. Known own listings,
+  bait and duplicates are excluded. Gear watches never run background
+  trade searches. Use **Opportunities → Search with current filters** to
+  request another search.
+
+The applet checks active materials about once an hour through the
+[poe.ninja economy API](https://poe.ninja/docs/api). Items in the same
+league and category share a request. Only the league and category go
+in the query. **Refresh materials** respects the same HTTP cache and
+source setting as pricing. Set `sources.poe_ninja` to false to disable
+this source. **Reload** reads local results without requesting prices.
+
+The first qualifying price raises an alert. Another alert requires a
+price outside the target followed by one that meets it again. A missing
+or stale quote cannot trigger or reset an alert. **Mark read** clears the
+unread indicator. **Mute notifications** keeps the alerts in Watch.
+**Pause** stops one rule. Pausing the hotkey leaves watches running.
+Quit the applet to stop background updates.
+
+The local `projects/watchlist.json` holds up to 48 rules, their latest
+alerts and up to 12 observations each. The panel shows the latest six.
+Rules omit raw item text, account names and trade listing IDs. They
+remain separate from automatic price history. Use **Remove** to delete
+a rule and its observations.
 
 ## Find opportunities
 

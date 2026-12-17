@@ -70,7 +70,9 @@ pricing process alive. Press **F3** on a checked item to keep working on it
 while checking other loot. **F2** keeps a compact check. Hide windows
 from the tray and bring back the one you need from Home. Use **Track this
 craft** in Plan to save a project across restarts. Quit closes unsaved windows.
-Home lets you read saved steps and budgets without opening the game.
+Home lets you read saved steps, budgets and price alerts without opening
+the game. Use **Watch** to set an hourly material alert. Background price
+requests start only when you save a material watch.
 
 Linux supports StatusNotifier trays including Waybar. Without a tray use
 `pricerth applet home`, `workspace`, `hide`, `pause`, `resume`, `status` or
@@ -96,6 +98,7 @@ window size and opacity. Available tabs depend on the item.
 | What you want to decide | Where to start |
 |---|---|
 | Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. |
+| Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks a quantity of a material or finds gear that meets your requirements in checks and imports. |
 | What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
 | Sell, improve, buy or rebuild? | **[Decide](docs/overlay.md#sell-improve-or-replace)** compares the current sale value, one or two additions, ready offers and verified rebuilds within budget. |
 | What if a roll misses? | **Compare → Roll tree** shows the chance and running cost of each path. **[Simulate budget](docs/crafting.md#simulate-a-budget)** runs 10,000 trials. **Recover from misses** explores retries on the same item. |

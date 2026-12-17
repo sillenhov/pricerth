@@ -1,0 +1,308 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"pricerth/config"
+	"pricerth/internal/price"
+	"pricerth/internal/project"
+	"pricerth/internal/sources"
+	"pricerth/internal/watch"
+)
+
+type watchView struct {
+	ready, gear, above                             bool
+	league, kind, query, quantity, target, ceiling string
+	selected, removing                             uint64
+	choices                                        []watch.Quote
+	picked                                         watch.Quote
+	foundLeague, foundKind                         string
+}
+
+func (vm *viewModel) recordOffers(r *price.Result, class string, m *price.ItemSummary, ask float64) {
+	s := vm.sessions.store
+	if s.Dir == "" || vm.leagueName() == "" || (m == nil && (r == nil || len(r.MarketListings()) == 0)) {
+		return
+	}
+	l, err := s.WatchOffers(vm.leagueName(), r, class, m, ask)
+	if err == nil && slices.ContainsFunc(l.Rules, func(w project.Watch) bool { return w.Pending }) {
+		watch.Changed()
+	}
+}
+
+func (vm *viewModel) afterWatch(l project.Watchlist, err error) {
+	d := &vm.desk
+	if err != nil {
+		d.problem = err.Error()
+		vm.redraw()
+		return
+	}
+	d.problem = ""
+	v := &d.watches
+	v.removing = 0
+	if len(l.Rules) == 0 {
+		v.selected = 0
+	}
+	watch.Changed()
+	for other := range vm.links {
+		if other != vm && other.desk.page == "Watch" && other.sessions.store.Dir == vm.sessions.store.Dir {
+			other.redraw()
+		}
+	}
+	vm.redraw()
+}
+func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
+	s := vm.sessions.store
+	l, err := s.AddWatch(r)
+	if err == nil {
+		v := &vm.desk.watches
+		v.selected = l.Sequence
+		now := time.Now().UTC()
+		if r.Offer != nil {
+			l, err = s.WatchOffers(r.League, vm.candidateSource(), "", nil, 0)
+			v.ceiling = ""
+		} else if quote.ID == r.ExchangeID && time.Since(quote.At) <= watch.Interval {
+			l, err = s.UpdateWatches([]project.WatchUpdate{{ID: v.selected, At: now, Point: project.WatchPoint{Source: "poe.ninja", At: quote.At, Price: quote.Unit * float64(r.Quantity)}}})
+			v.target = ""
+		}
+	}
+	vm.afterWatch(l, err)
+}
+func (vm *viewModel) watchRows() ([]formRow, []formRow) {
+	v, s := &vm.desk.watches, vm.sessions.store
+	gear := vm.res.OfferRule()
+	list, err := s.Watches()
+	if err != nil {
+		return []formRow{warning(err.Error())}, []formRow{hint("Check the watchlist file in your projects folder.")}
+	}
+	if !v.ready {
+		v.ready, v.gear, v.league, v.kind, v.quantity = true, gear != nil, vm.leagueName(), "Currency", "1"
+		if v.league == "" {
+			if cfg, e := config.Load(); e == nil {
+				v.league = cfg.League
+			}
+		}
+		if v.league == "" && len(list.Rules) > 0 {
+			v.league = list.Rules[len(list.Rules)-1].League
+		}
+	}
+	left := []formRow{heading("Create a price alert")}
+	if gear != nil {
+		left = append(left, buttons(formButton{"Gear from this check", func() { vm.cancelJob(); v.gear = true; vm.desk.problem = ""; vm.redraw() }, v.gear}, formButton{"Materials", func() { v.gear = false; vm.desk.problem = ""; vm.redraw() }, !v.gear}))
+	}
+	if gear != nil && v.gear {
+		left = append(left, heading(gear.Base), hint(gearDescription(*gear)+" · "+vm.leagueName()))
+		for _, min := range gear.Required {
+			left = append(left, hint("Required · "+min.Label))
+		}
+		if len(gear.Required) == 0 {
+			left = append(left, warning("Any rolls can match. To require specific stats, return to the popup with F3, open F and apply your requirements."))
+		}
+		if amount := gear.Lowest(vm.candidateSource()); amount > 0 {
+			left = append(left, fact("Lowest matching ask", sessionAmount(amount)))
+		}
+		left = append(left, field("Alert at or below (divine)", &v.ceiling, "Maximum asking price"),
+			primary("Watch matching gear", func() {
+				amount, e := readAmount(v.ceiling)
+				if e != nil || amount <= 0 {
+					vm.desk.problem = "Enter a positive price in divine."
+					vm.redraw()
+					return
+				}
+				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
+			}), hint("Uses the lowest matching offer in each check or import. Weight changes affect ranking only. No background trade searches."))
+	} else {
+		left = append(left, vm.materialRows()...)
+	}
+	return left, vm.savedWatches(list)
+}
+
+func gearDescription(m price.OfferRule) string {
+	state := "Uncorrupted"
+	if m.Corrupted {
+		state = "Corrupted"
+	}
+	return m.Rarity + " · " + state
+}
+
+func (vm *viewModel) materialRows() []formRow {
+	v := &vm.desk.watches
+	rows := []formRow{hint("The applet checks saved materials about once an hour via poe.ninja. A watch tracks the total price for your quantity."),
+		field("Exchange league", &v.league, "League name, e.g. Standard"), heading("Category")}
+	for group := range slices.Chunk(sources.NinjaExchangeTypes, 3) {
+		var bs []formButton
+		for _, k := range group {
+			label := map[string]string{"LineageSupportGems": "Lineage gems", "SoulCores": "Soul cores", "UncutGems": "Uncut gems"}[k]
+			if label == "" {
+				label = k
+			}
+			bs = append(bs, formButton{label, func() {
+				vm.cancelJob()
+				v.kind = k
+				v.choices = nil
+				v.picked = watch.Quote{}
+				vm.desk.problem = ""
+				vm.redraw()
+			}, v.kind == k})
+		}
+		rows = append(rows, buttons(bs...))
+	}
+	rows = append(rows, field("Material name", &v.query, "e.g. exalted, essence of mind"), buttons(button("Find prices", vm.findMaterials)))
+	if v.picked.ID == "" {
+		for _, q := range v.choices[:min(len(v.choices), 10)] {
+			rows = append(rows, buttons(button(q.Name+" · "+sessionAmount(q.Unit), func() { v.picked = q; vm.redraw() })))
+		}
+		if len(v.choices) > 10 {
+			rows = append(rows, hint("Showing 10 of "+count(len(v.choices))+". Type a longer name to narrow the results."))
+		}
+		return rows
+	}
+	q := v.picked
+	return append(rows, heading(q.Name+" · "+v.foundLeague), fact("Per item", sessionAmount(q.Unit)),
+		field("Quantity", &v.quantity, "1"), buttons(formButton{"At or below", func() { v.above = false; vm.redraw() }, !v.above}, formButton{"At or above", func() { v.above = true; vm.redraw() }, v.above}),
+		field("Total price in divine", &v.target, "Target for the whole quantity"),
+		primary("Watch this material", func() {
+			qty, e := strconv.Atoi(strings.TrimSpace(v.quantity))
+			amount, err := readAmount(v.target)
+			if v.foundLeague != strings.TrimSpace(v.league) || v.foundKind != v.kind {
+				vm.desk.problem = "Find prices again for your new league or category."
+				vm.redraw()
+				return
+			}
+			if e != nil || qty < 1 || qty > 1000000 || err != nil || amount <= 0 {
+				vm.desk.problem = "Enter a whole quantity from 1 to 1,000,000 and a positive target."
+				vm.redraw()
+				return
+			}
+			vm.addWatch(project.WatchRule{League: v.foundLeague, Category: v.kind, ExchangeID: q.ID, Name: q.Name, Quantity: qty, Target: amount, Above: v.above}, q)
+		}))
+}
+
+func (vm *viewModel) findMaterials() {
+	v := &vm.desk.watches
+	league, category, name := strings.TrimSpace(v.league), v.kind, v.query
+	if league == "" {
+		vm.desk.problem = "Enter the exchange league."
+		vm.redraw()
+		return
+	}
+	v.picked, v.choices = watch.Quote{}, nil
+	vm.runJob("Looking up "+category+"…", func(ctx context.Context) (func(), error) {
+		found, err := watch.Find(ctx, league, category, name)
+		return func() { v.choices, v.foundLeague, v.foundKind = found, league, category }, err
+	})
+}
+
+func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
+	v, s := &vm.desk.watches, vm.sessions.store
+	change := func(w project.Watch, a project.WatchAction) formButton {
+		return button(string(a), func() { vm.afterWatch(s.ChangeWatch(w, a)) })
+	}
+	unread := 0
+	exchange := false
+	for _, w := range list.Rules {
+		if w.Unread {
+			unread++
+		}
+		exchange = exchange || !w.Paused && w.Offer == nil
+	}
+	title := "My watches"
+	if unread > 0 {
+		title += fmt.Sprintf(" · %d unread", unread)
+	}
+	rows := []formRow{heading(title)}
+	if len(list.Rules) == 0 {
+		return append(rows, hint("No watches yet. Add one on the left. Alerts stay here until you mark them read."), hint("To watch gear, check it first, apply the stats you require and choose F3 → Watch."))
+	}
+	quiet := project.QuietWatches
+	if list.Quiet {
+		quiet = project.LoudWatches
+	}
+	rows = append(rows, buttons(button("Reload", vm.redraw), change(project.Watch{}, quiet)))
+	if exchange {
+		rows = append(rows, buttons(button("Refresh materials", func() {
+			vm.runJob("Checking exchange prices…", func(ctx context.Context) (func(), error) {
+				err := watch.Refresh(ctx, s, true)
+				watch.Changed()
+				return nil, err
+			})
+		})))
+	}
+	slices.Reverse(list.Rules)
+	slices.SortStableFunc(list.Rules, func(a, b project.Watch) int {
+		if a.Unread == b.Unread {
+			return 0
+		}
+		if a.Unread {
+			return -1
+		}
+		return 1
+	})
+	if !slices.ContainsFunc(list.Rules, func(w project.Watch) bool { return v.selected == w.ID }) {
+		v.selected = list.Rules[0].ID
+	}
+	for _, w := range list.Rules {
+		label := w.Name
+		if w.Quantity > 1 {
+			label = fmt.Sprintf("%d × %s", w.Quantity, w.Name)
+		}
+		if w.Paused {
+			label = "Paused · " + label
+		}
+		if w.Unread {
+			label = "New · " + label
+		}
+		if len(w.Recent) > 0 {
+			label += " · " + sessionAmount(w.Recent[0].Price)
+		}
+		rows = append(rows, buttons(formButton{label, func() { v.selected = w.ID; v.removing = 0; vm.redraw() }, v.selected == w.ID}))
+		if v.selected != w.ID {
+			continue
+		}
+		when := "At or below"
+		if w.Above {
+			when = "At or above"
+		}
+		rows = append(rows, fact(when, sessionAmount(w.Target)))
+		if w.Offer != nil {
+			rows = append(rows, hint(w.League+" · "+gearDescription(*w.Offer)+" · On check or import"))
+			for _, m := range w.Offer.Required {
+				rows = append(rows, hint("Required · "+m.Label))
+			}
+		} else {
+			rows = append(rows, hint(w.League+" · "+w.Category+" · Hourly in the applet"))
+		}
+		if w.Unread {
+			rows = append(rows, callout("Target reached · "+sessionAmount(w.Alert.Price)+" · "+watchTime(w.Alert)), buttons(change(w, project.ReadWatch)))
+		}
+		if w.Problem != "" {
+			rows = append(rows, warning(w.Problem+". Earlier prices shown below."))
+		}
+		action := project.PauseWatch
+		if w.Paused {
+			action = project.ResumeWatch
+		}
+		if v.removing == w.ID {
+			rows = append(rows, warning("Remove this watch and its price history?"), buttons(change(w, project.DeleteWatch), button("Cancel", func() { v.removing = 0; vm.redraw() })))
+		} else {
+			rows = append(rows, buttons(change(w, action), button("Remove…", func() { v.removing = w.ID; vm.redraw() })))
+		}
+		if len(w.Recent) == 0 {
+			rows = append(rows, hint("Waiting for a matching price."))
+			continue
+		}
+		rows = append(rows, heading("Recent prices"))
+		for _, p := range w.Recent[:min(len(w.Recent), 6)] {
+			rows = append(rows, fact(watchTime(p), sessionAmount(p.Price)))
+		}
+	}
+	return rows
+}
+func watchTime(p project.WatchPoint) string {
+	return p.At.Local().Format("2 Jan 15:04") + " · " + p.Source
+}

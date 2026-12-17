@@ -35,7 +35,8 @@ The Windows listener runs the checks and workspace windows in one process. Press
 
 - Select **Hide** to put a pinned check or workspace away. It keeps its state. A new check also hides a window if it has focus or covers the pointer. Other pinned items and workspaces stay visible.
 - Right-click the tray icon and choose an item under **Workspaces and pinned checks** to bring it back. **Hide all windows** cancels a pending request, closes the temporary popup and hides pinned checks and workspaces.
-- Choose **Workbench home** to see saved projects and open windows without copying an item. Select a window to resume it. **Esc** hides Home. To work on an actual item, check it in the game first.
+- Choose **Workbench home and watches** to see saved projects and open windows without copying an item. Select a window to resume it. **Esc** hides Home. To work on an actual item, check it in the game first.
+- **Watch** shows saved [price alerts](pricing.md#price-alerts). Active material watches refresh about once an hour. If Windows suppresses a tray notification you can still see the alert here.
 - **Quit** closes every window, including hidden ones. Use **Track this craft** in Plan to save a project across restarts.
 
 If the tray is unavailable, the console stays open and the Hide controls are disabled. The standalone command-line check has a separate window and lifetime.

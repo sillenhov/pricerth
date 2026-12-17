@@ -259,8 +259,12 @@ func (vm *viewModel) applyFinal(res *price.Result) {
 		for _, s := range res.Sources {
 			vm.sources = upsertSource(vm.sources, s)
 		}
+		first := vm.res == nil
 		vm.res = res
 		vm.Rates = res.Rates
+		if first && vm.item != nil {
+			vm.recordOffers(res, "", nil, 0)
+		}
 	} else {
 		vm.ended = true
 	}

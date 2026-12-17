@@ -17,6 +17,7 @@ type deskPrefs struct {
 	Large, Dim    bool
 }
 type workspace struct {
+	watches                                      watchView
 	risk                                         finishView
 	decision                                     decisionView
 	tree                                         branchView
@@ -77,7 +78,7 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Display"}
+		return []string{"Projects", "Watch", "Display"}
 	}
 	var pages []string
 	if vm.targets && vm.canCraft() {
@@ -87,7 +88,7 @@ func (vm *viewModel) deskPages() []string {
 	if vm.targets && vm.canCraft() {
 		pages = append(pages, "Potential", "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Opportunities", "Projects", "Display")
+	return append(pages, "Character", "Opportunities", "Projects", "Watch", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	if vm.res == nil {
@@ -171,6 +172,8 @@ func (vm *viewModel) planSummary() string {
 func (vm *viewModel) deskRows() (left, right []formRow) {
 	d := &vm.desk
 	switch d.page {
+	case "Watch":
+		left, right = vm.watchRows()
 	case "Projects":
 		if vm.home {
 			return vm.homeRows()

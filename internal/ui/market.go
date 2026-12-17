@@ -99,7 +99,13 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 	if len(r.MarketListings()) == 0 {
 		return left, append(right, hint("No individual listings available from this check."))
 	}
-	right = append(right, fact("Distinct known sellers", count(e.Independent)), fact("Close matches", count(e.Close)), fact("Same base", count(e.SameBase)))
+	right = append(right, fact("Distinct known sellers", count(e.Independent)), fact("Close matches", count(e.Close)), fact("Known sellers with close matches", count(e.CloseSellers)), fact("Same base", count(e.SameBase)))
+	if e.Close >= 2 && e.CloseSellers < 2 {
+		right = append(right, warning("These close matches do not confirm prices from two independent sellers."))
+	}
+	if vm.res.OfferRule() != nil {
+		right = append(right, buttons(button("Watch matching gear", func() { vm.desk.watches.gear = true; vm.changePage("Watch") })))
+	}
 	if e.Hybrid {
 		right = append(right, fact("At least 90% of both evasion and ES", count(e.BothDefences)))
 	}
@@ -136,7 +142,14 @@ func (vm *viewModel) evidenceRows() ([]formRow, []formRow) {
 			if l.Seller == "" {
 				label = "Without this listing"
 			}
-			right = append(right, fact(label, vm.estimateText(e.Without)), hint("Recalculated from the remaining comparisons. Use the difference to judge how much one listing matters."))
+			right = append(right, fact(label, vm.estimateText(e.Without)))
+			if value, ok := r.Rates.ToDivine(r.Headline); ok && value > 0 {
+				delta := 100 * (e.Without/value - 1)
+				right = append(right, fact("Change in estimate", fmt.Sprintf("%+.1f%%", delta)))
+				if delta <= -25 || delta >= 25 {
+					right = append(right, warning("One comparison moves the estimate by at least 25%. Check the other listings before setting a price."))
+				}
+			}
 		} else {
 			right = append(right, warning("A second estimate without the main listing is unavailable."))
 		}

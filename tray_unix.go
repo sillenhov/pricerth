@@ -21,7 +21,7 @@ func (a *applet) tray(ctx context.Context) func() {
 	start, stop := systray.RunWithExternalLoop(func() {
 		state := systray.AddMenuItem("Use a binding for pricerth check", "")
 		state.Disable()
-		home := systray.AddMenuItem("Projects and open windows", "Review saved goals and budgets")
+		home := systray.AddMenuItem("Projects, watches and windows", "Review saved goals and budgets")
 		show := systray.AddMenuItem("Show workspaces", "Restore pinned checks and workspaces")
 		hide := systray.AddMenuItem("Hide windows", "Keep every project open")
 		systray.AddSeparator()
