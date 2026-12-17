@@ -173,15 +173,12 @@ labels to wrap. Keep item state visible even at the compact width.
   A line is left out when its value would be under 0.01.
 - Stacks: the headline is the price of one; the meaning line starts with the stack ("Stack of 8: 0.035 ex.").
 - Cheap stackables: "228 per exalted" (numeral "228", unit "per exalted").
-- Under one exalted (round 4, after the live pass: nothing is listed below 1 exalted in practice, so
-  "0.63 exalted" is not a price anyone can use): when the headline comes from the trade source, the item
-  is not currency, rates are known, the basis is not `above` and the headline, printed in exalted as the
-  headline would print it, reads below 1 (`0.99`, or `per exalted`; round 5: decided by the printed
-  value, so 0.995 exalted, which prints `0.99`, is under and 0.9951 is not), the headline reads
-  `under 1 exalted` (qualifier `under`, numeral `1`, unit `exalted`)
-  whatever unit is selected, without the amounts in the other units at the right. E, C and D still
-  switch the prices in the rows. The first explanation reads `Not worth listing.`
-  Keep important cautions even in this state.
+- For a non-currency trade estimate with known rates, use `under 1 exalted` when
+  the displayed exalted amount rounds below one and the basis is not `above`.
+  Leave out the other units. E, C and D still switch the comparison rows.
+  Show `Not worth listing.` only on final medium or high confidence results
+  without cautions, filter errors or revisions. Otherwise show `Too uncertain
+  for a listing decision.` Keep the cautions visible in both cases.
 
 ### 6.3 Asking prices
 

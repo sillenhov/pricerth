@@ -121,16 +121,43 @@ func TestFloorWithUnitSelected(t *testing.T) {
 	}
 }
 
-// A partial price from the trade search reads the same way.
+// A provisional estimate keeps the threshold and withholds listing advice.
 func TestFloorPartial(t *testing.T) {
 	vm := newViewModel(rareRing(), "")
 	vm.Rates = testRates
 	vm.applyUpdate(price.Update{Source: price.SourceResult{Source: price.SourceTrade, Pending: true, Estimate: ex(0.63),
 		Listings: 10, Confidence: price.ConfidenceMedium}})
 	a := vm.answer()
-	if a.Qualifier != "under" || a.Numeral != "1" || a.Meaning != "Not worth listing." ||
+	if a.Qualifier != "under" || a.Numeral != "1" || a.Meaning != textReviewFloor ||
 		a.MeaningNext != "Cheapest asking prices of 10 listings." {
 		t.Errorf("partial: %+v", a)
+	}
+}
+
+func TestFloorWithUncertainOffers(t *testing.T) {
+	for name, modify := range map[string]func(*price.Result){
+		"wide spread": func(r *price.Result) {
+			r.Confidence = price.ConfidenceLow
+			r.ConfidenceReason = "Conflicting asks for the defining stats"
+			r.Cautions = []string{"Wide spread among close sellers."}
+		},
+		"few sellers":   func(r *price.Result) { r.Confidence = price.ConfidenceLow },
+		"missing stats": func(r *price.Result) { r.Cautions = []string{"Missing stats."} },
+		"revised":       func(r *price.Result) { r.Revision = &price.MarketRevision{Sellers: 5} },
+		"filters":       func(r *price.Result) { r.FilterError = "Search failed." },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := floorResult(ex(.773))
+			modify(r)
+			vm := final(r)
+			for _, quick := range []bool{false, true} {
+				vm.desk.prefs.Quick = quick
+				a := vm.answer()
+				if a.Qualifier != "under" || a.Numeral != "1" || a.Meaning != textReviewFloor || len(a.Cautions) != len(r.Cautions) {
+					t.Fatalf("quick %v: %+v", quick, a)
+				}
+			}
+		})
 	}
 }
 

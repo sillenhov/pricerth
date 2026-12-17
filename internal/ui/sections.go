@@ -119,9 +119,9 @@ func (vm *viewModel) panelCommands() []formButton {
 }
 
 type commandSearch struct {
-	active, popup bool
-	query         string
-	index         int
+	active, popup, submitted bool
+	query                    string
+	index                    int
 }
 
 func (vm *viewModel) toggleCommands() {
@@ -129,7 +129,10 @@ func (vm *viewModel) toggleCommands() {
 	if d.find.active {
 		popup := d.find.popup
 		d.find = commandSearch{}
-		if popup {
+		if d.pendingOpen {
+			d.pendingOpen = false
+			vm.redraw()
+		} else if popup {
 			vm.toggleWorkspace()
 		} else {
 			vm.redraw()
@@ -137,6 +140,11 @@ func (vm *viewModel) toggleCommands() {
 		return
 	}
 	if vm.res == nil && !vm.home {
+		if !vm.Done && vm.item != nil {
+			d.pendingOpen = true
+			d.find = commandSearch{active: true, popup: true}
+			vm.redraw()
+		}
 		return
 	}
 	d.find = commandSearch{active: true, popup: !d.open}
@@ -152,8 +160,32 @@ func (vm *viewModel) detachPanel() {
 	vm.toggleCommands()
 	d.items.open(w)
 }
-func (vm *viewModel) commands() []formButton {
+
+// A provisional estimate has no planner, saved draft or final set of
+// commands. Keep the keystrokes and resolve navigation on the final result.
+func (vm *viewModel) finishNavigation() {
 	d := &vm.desk
+	if !d.pendingOpen {
+		return
+	}
+	d.pendingOpen = false
+	if vm.res == nil {
+		d.find = commandSearch{}
+		return
+	}
+	vm.toggleWorkspace()
+	submitted := d.find.submitted
+	d.find.submitted = false
+	if submitted {
+		// Only navigate to a unique page. Leave ambiguous queries and
+		// actions such as detaching a window for the user to confirm.
+		if pages := vm.filterCommands(vm.pageCommands()); len(pages) == 1 && len(vm.commands()) == 1 {
+			pages[0].action()
+		}
+	}
+}
+
+func (vm *viewModel) pageCommands() []formButton {
 	var list []formButton
 	for _, name := range vm.deskPages() {
 		label := pageLabel(name)
@@ -164,7 +196,11 @@ func (vm *viewModel) commands() []formButton {
 		}
 		list = append(list, button(label, func() { vm.goPanel(name) }))
 	}
-	list = append(list, vm.panelCommands()...)
+	return list
+}
+func (vm *viewModel) commands() []formButton {
+	d := &vm.desk
+	list := append(vm.pageCommands(), vm.panelCommands()...)
 	list = append(list, button("Inventory and sales", func() { vm.goPanel("Inventory") }))
 	if !d.noHistory && vm.sessions.store.Dir != "" {
 		list = append(list, button("Backup and restore", func() { vm.openTransfer() }), button("Notification rules and quiet hours", func() { d.settings = settingsView{tab: "Data"}; vm.goPanel("Display"); vm.openNotificationRules() }))
@@ -172,7 +208,11 @@ func (vm *viewModel) commands() []formButton {
 	if !vm.home && d.items.open != nil && vm.item != nil && d.page != "Companion" && vm.currentPanel() != "Inventory" {
 		list = append(list, button("Detach "+pageLabel(d.page)+" in a pinned copy", vm.detachPanel))
 	}
-	terms := strings.Fields(strings.ToLower(d.find.query))
+	return vm.filterCommands(list)
+}
+
+func (vm *viewModel) filterCommands(list []formButton) []formButton {
+	terms := strings.Fields(strings.ToLower(vm.desk.find.query))
 	return slices.DeleteFunc(list, func(b formButton) bool {
 		return slices.ContainsFunc(terms, func(s string) bool { return !strings.Contains(strings.ToLower(b.label), s) })
 	})
@@ -184,6 +224,18 @@ func (vm *viewModel) commandKey(k rune) bool {
 	f := &d.find
 	if !f.active {
 		return false
+	}
+	if d.pendingOpen {
+		switch k {
+		case 13:
+			f.submitted = strings.TrimSpace(f.query) != ""
+			vm.redraw()
+			return true
+		case -1, -2:
+			return true
+		default:
+			f.submitted = false
+		}
 	}
 	switch k {
 	case 27:

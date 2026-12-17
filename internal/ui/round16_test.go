@@ -103,15 +103,15 @@ func TestBoundKinds(t *testing.T) {
 		meaning, meaningNext, line string
 	}{
 		{0, ex(5), "under", "5", r16Better, "", ""},
-		{0, ex(0.6), "under", "1", textNotWorth, r16Better, ""},
+		{0, ex(0.6), "under", "1", textReviewFloor, r16Better, ""},
 		{1, ex(5), "over", "5", r16NoListing, "", r16Floor},
 		{1, ex(0.6), "over", "0.6", r16NoListing, "", r16Floor}, // "over" is never floored
 		{2, ex(5), "under", "5", r16Closest, "", r16Ceiling},
-		{2, ex(0.6), "under", "1", textNotWorth, r16Closest, ""}, // no price to bound
+		{2, ex(0.6), "under", "1", textReviewFloor, r16Closest, ""}, // no price to bound
 		{3, ex(5), "over", "5", r16Aggregator, "", ""},
 		{3, ex(0.6), "over", "0.6", r16Aggregator, "", ""},
 		{4, ex(5), "under", "5", r16Closest, "", ""},
-		{4, ex(0.6), "under", "1", textNotWorth, r16Closest, ""},
+		{4, ex(0.6), "under", "1", textReviewFloor, r16Closest, ""},
 		{5, ex(5), "over", "5", r16NoListing, "", ""},
 	}
 	for _, tt := range tests {

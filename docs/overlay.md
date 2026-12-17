@@ -12,7 +12,8 @@ much weight to give the estimate.
 | **over 5 divine** | A lower limit. The closest items may have fewer sockets or weaker stats. |
 | **196 exalted** | A market quote per item. A stack total appears below it when applicable. |
 | **228 per exalted** | The rate runs the other way. One exalted buys about 228 units. |
-| **Not worth listing.** | The non-currency trade estimate rounds below 1 exalted. A lower limit still reads `over`. |
+| **Not worth listing.** | The final non-currency trade estimate rounds below 1 exalted, with at least medium confidence and no warnings or revisions. A lower limit still reads `over`. |
+| **Too uncertain for a listing decision.** | The estimate is below 1 exalted but provisional or unreliable. Read the cautions and compare asking prices before deciding. |
 
 The header shows the name in its rarity colour, then the base, level, quality and
 other relevant facts. Long lines wrap. Look here for corruption, exceptional items,
@@ -216,7 +217,11 @@ not close it.
 ## Desktop workspace
 
 Press **F1** and type part of a name such as `price tren` or `backup`.
-Use ↑ and ↓ to select, Enter to open and Esc to return. Opening Find
+Use ↑ and ↓ to select, Enter to open and Esc to return. If the first
+price check is still running, **F3** queues the workspace and a second
+**F3** cancels. **F1** accepts typing straight away. Press Enter to open
+a unique matching page as soon as pricing finishes, or Esc to cancel.
+Ambiguous searches and actions wait for your selection. Opening Find
 leaves the current calculation running. The right pane lists active
 workspace and planner calculations across open windows, with cancellation
 controls, unread alerts and notification settings.

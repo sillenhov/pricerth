@@ -29,6 +29,7 @@ type workspace struct {
 	aim           aimView
 	roll          rollView
 	find          commandSearch
+	pendingOpen   bool
 	futureDisplay bool
 
 	queue                                        appraisalView
@@ -140,10 +141,15 @@ func itemPages(craft bool) []string {
 	return append(pages, "Character", "Build goals", "Opportunities", "Items", "Queue", "Projects", "Watch", "Trends", "Roll log", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
+	d := &vm.desk
 	if vm.res == nil {
+		if !vm.Done && vm.item != nil {
+			d.pendingOpen = !d.pendingOpen || d.find.active
+			d.find = commandSearch{}
+			vm.redraw()
+		}
 		return
 	}
-	d := &vm.desk
 	if d.open {
 		d.find = commandSearch{}
 		d.open = false

@@ -231,6 +231,7 @@ func (o *overlay) applyFinal(res *price.Result) {
 		o.vm.chooseUnit(o.opts.StartUnit)
 	}
 	switch {
+	case o.vm.desk.open: // An explicit workspace request takes priority.
 	case o.opts.StartTargets || o.vm.autoPlan():
 		if o.vm.togglePanel(panelTargets) {
 			o.startTargets()

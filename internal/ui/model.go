@@ -97,7 +97,7 @@ type viewModel struct {
 }
 
 func (vm *viewModel) holdTimer() bool {
-	return vm.pinned || vm.Panel == panelCrafts || vm.Panel == panelTargets || vm.Panel == panelFilters || vm.filters.pending
+	return vm.pinned || vm.desk.pendingOpen || vm.Panel == panelCrafts || vm.Panel == panelTargets || vm.Panel == panelFilters || vm.filters.pending
 }
 
 // newViewModel returns the initial "checking prices" state for item.
@@ -274,6 +274,7 @@ func (vm *viewModel) applyFinal(res *price.Result) {
 		vm.ended = true
 	}
 	vm.settle()
+	vm.finishNavigation()
 }
 
 // chooseUnit records the player's unit, which holds for the overlay's life,

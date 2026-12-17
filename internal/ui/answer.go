@@ -41,7 +41,7 @@ type answerView struct {
 	Others    []unitLink
 	Meaning   string
 	// MeaningNext is the line under the meaning, as ordinary text: in the
-	// floor state the meaning line "Not worth listing." displaced.
+	// floor state, it gives the basis for the listing advice.
 	MeaningNext string
 	OwnListing  string   // the excluded ask in its original currency
 	Evidence    []string // at most two lines
@@ -81,6 +81,7 @@ const (
 	textMaintenance    = "The trade site is down for maintenance."
 	textMaintenanceDo  = "Try again in a few minutes."
 	textNotWorth       = "Not worth listing."
+	textReviewFloor    = "Too uncertain for a listing decision."
 	textUnidentified   = "This item is unidentified. Identify it and check again."
 	textUntradeable    = "Cannot be traded"
 	textQuest          = "Quest items cannot be traded."
@@ -94,6 +95,22 @@ const (
 
 func (vm *viewModel) answer() answerView {
 	a := vm.baseAnswer()
+	if vm.desk.pendingOpen {
+		next := "Workspace opens after pricing. F3 cancels."
+		if f := vm.desk.find; f.active {
+			next = "Find opens after pricing. Type to search, Esc to cancel."
+			if f.query != "" {
+				next = "Find after pricing · " + f.query + "▏"
+				if f.submitted {
+					next = "Opening after pricing · " + f.query
+				}
+			}
+		}
+		if a.Hint != "" {
+			next = a.Hint + "\n" + next
+		}
+		a.Hint = next
+	}
 	if !vm.desk.open && a.Kind != answerChecking && a.Hint == "" {
 		a.Hint = vm.desk.queue.feedback
 	}
@@ -166,12 +183,17 @@ func (vm *viewModel) baseAnswer() answerView {
 			v.Others = otherUnits(c, sig, vm.rates())
 		}
 	}
-	if vm.belowFloor(source, basis) {
+	floor := vm.belowFloor(source, basis)
+	if floor {
 		// In exalted whatever the unit (rows still follow it),
 		// without the other units; the meaning moves down a line.
 		f := toMoney(price.Amount{Value: floorExalted, Unit: price.UnitExalted}, sigEstimate, vm.rates())
 		v.Qualifier, v.Numeral, v.UnitWord, v.Others = qualifier(price.BasisBelow), f.Num, f.word(), nil
-		v.Meaning, v.MeaningNext = textNotWorth, v.Meaning
+		v.Meaning, v.MeaningNext = textReviewFloor, v.Meaning
+		if r := vm.res; r != nil && (r.Confidence == price.ConfidenceMedium || r.Confidence == price.ConfidenceHigh) &&
+			len(r.Cautions) == 0 && r.Revision == nil && r.FilterError == "" {
+			v.Meaning = textNotWorth
+		}
 		// No price to bound: a search's line goes too; every caution stays.
 		v.Bound = ""
 	}
@@ -202,7 +224,7 @@ func (vm *viewModel) baseAnswer() answerView {
 	if basis == price.BasisSimilar && len(v.Asks.Rows) > 0 && v.Trust.Show &&
 		vm.res.BoundKind == price.BoundNone && (vm.item == nil || vm.item.StackSize <= 1) {
 		// The match count belongs with confidence. Keep the floor message.
-		if v.Meaning == textNotWorth {
+		if floor {
 			v.MeaningNext = ""
 		} else {
 			v.Meaning = ""
@@ -262,9 +284,8 @@ func (vm *viewModel) bound() (price.BoundKind, string) {
 	return price.BoundNone, ""
 }
 
-// floorExalted is the least a listing asks in practice (spec §6.4): an item
-// that is not currency, priced by the trade search under it, is not worth
-// listing.
+// floorExalted is a display threshold. Giving listing advice also
+// requires a completed estimate with reliable evidence.
 const floorExalted = 1.0
 
 // belowFloor reports whether the headline, from source with basis, reads

@@ -29,8 +29,9 @@ pricerth help                  # flags, config path and cache path
    - `about 7 divine` is an estimate. `under` sets an upper limit and `over` a lower one.
      The next lines explain why, for example when the closest items have fewer sockets
      or the only listed gems have higher levels. A market quote has no qualifier.
-   - A trade estimate below 1 exalted for a non-currency item reads `Not worth listing.`
-     A lower limit keeps its `over` label. Check the cautions in either case.
+   - Below 1 exalted, the popup says `Not worth listing.` only for a completed
+     trade estimate with medium or high confidence and no warnings or revisions.
+     Uncertain estimates keep the price and withhold that advice. A lower limit keeps its `over` label.
    - The table shows how many items sellers have listed and the range of their asking
      prices. For tablets, check how many uses each group has left. See the
      [tablet example](docs/overlay.md#reading-a-tablet).

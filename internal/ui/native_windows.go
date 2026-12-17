@@ -386,6 +386,7 @@ func (w *nativeWindow) tick() {
 				w.vm.chooseUnit(w.opts.StartUnit)
 			}
 			switch {
+			case w.vm.desk.open: // An explicit workspace request takes priority.
 			case w.opts.Workspace != "" && w.vm.res != nil:
 				w.vm.desk.page = w.opts.Workspace
 				w.vm.toggleWorkspace()
@@ -485,9 +486,7 @@ func (w *nativeWindow) handleKey(k uintptr) {
 		return
 	}
 	if k == vkF3 {
-		if w.vm.res != nil {
-			w.vm.toggleWorkspace()
-		}
+		w.vm.toggleWorkspace()
 		return
 	}
 	if w.input.edit != nil {

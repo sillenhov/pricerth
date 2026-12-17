@@ -434,3 +434,20 @@ func TestSectionsNativeKeys(t *testing.T) {
 		t.Fatal(vm.renderPage())
 	}
 }
+
+func TestPendingNativeKeys(t *testing.T) {
+	w := &nativeWindow{vm: waitingForPrice()}
+	w.handleKey(vkF3)
+	if !w.vm.desk.pendingOpen {
+		t.Fatal("F3 ignored")
+	}
+	w.handleKey(vkF2 - 1)
+	for _, k := range "BUILD" {
+		w.handleKey(uintptr(k))
+	}
+	w.handleKey(13)
+	w.vm.applyFinal(similarResult())
+	if w.vm.renderPage() != "Build goals" || !w.vm.desk.open {
+		t.Fatal(w.vm.renderPage())
+	}
+}
