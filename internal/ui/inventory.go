@@ -65,7 +65,10 @@ func (v *inventoryView) edit(lib project.Library, h project.Holding) {
 	}
 	v.stock = h
 	v.logEdit = false
-	v.age, v.ask, v.strategy = "", "", ""
+	v.age, v.ask, v.strategy = "", "", h.Strategy
+	if h.Investment != nil {
+		v.strategy = h.Investment.Strategy
+	}
 	if a := h.Listing; a != nil {
 		v.ask = decimal(a.Latest())
 		v.strategy = a.Strategy
@@ -74,7 +77,11 @@ func (v *inventoryView) edit(lib project.Library, h project.Holding) {
 	if h.Unit > 0 {
 		v.unit = decimal(h.Unit)
 	}
-	if h.PaidKnown {
+	if x := h.Investment; x != nil {
+		if x.Known {
+			v.cost = decimal(x.Price)
+		}
+	} else if h.PaidKnown {
 		v.cost = decimal(h.Paid)
 	}
 }
@@ -104,10 +111,13 @@ func (vm *viewModel) checkedHolding() project.Holding {
 }
 
 func (vm *viewModel) inventoryCommit(lib project.Library, err error, note string) {
-	v := &vm.desk.inventory
 	if err == nil {
 		err = vm.sessions.store.SaveLibrary(&lib)
 	}
+	vm.inventoryUpdated(lib, err, note)
+}
+func (vm *viewModel) inventoryUpdated(lib project.Library, err error, note string) {
+	v := &vm.desk.inventory
 	if err != nil {
 		vm.desk.problem = err.Error()
 		vm.redraw()
@@ -121,6 +131,9 @@ func (vm *viewModel) inventoryCommit(lib project.Library, err error, note string
 	for other := range vm.links {
 		if other != vm {
 			other.desk.trend.loaded = false
+			if !other.desk.inventory.editing {
+				other.desk.projects.loaded = false
+			}
 		}
 	}
 	vm.redraw()
@@ -168,6 +181,9 @@ func (vm *viewModel) saveHolding() {
 		vm.redraw()
 		return
 	}
+	if h.Investment != nil {
+		h = h.Purchase(h.Paid, h.PaidKnown)
+	}
 	next, err := lib.SetHolding(h)
 	v.league = h.League
 	vm.inventoryCommit(next, err, "Saved "+h.Name+".")
@@ -183,6 +199,25 @@ func (vm *viewModel) inventoryEditor(lib project.Library) []formRow {
 		return []formRow{heading("Confirm sale · " + v.name), hint("Reduces stock and records one sale in Projects. Enter the full amount received for this quantity."), field("Quantity sold · own "+count(v.stock.Quantity), &v.sold, "1"), field("Total received in divine", &v.received, "Required"), buttons(cancel, button("Confirm sale", func() {
 			n, _ := strconv.Atoi(strings.TrimSpace(v.sold))
 			amount, _ := readAmount(v.received)
+			if v.stock.Investment != nil {
+				if n != 1 {
+					vm.desk.problem = "A linked project represents one item."
+					vm.redraw()
+					return
+				}
+				next, err := vm.sessions.store.SellLinked(lib, v.stock, amount)
+				if _, sale := next.Linked(v.stock.Investment.Session); sale != nil {
+					vm.readSessions()
+					if s := vm.sessions.current; s != nil && s.ID == v.stock.Investment.Session {
+						vm.sessions.stale = true
+					}
+					if err != nil {
+						vm.desk.projects.loaded = false
+					}
+				}
+				vm.inventoryUpdated(next, err, "Sale recorded with purchase and confirmed expenses.")
+				return
+			}
 			next, err := lib.SellHolding(v.league, v.selected, n, amount)
 			vm.inventoryCommit(next, err, "Sale recorded and stock updated.")
 		}))}
@@ -199,7 +234,15 @@ func (vm *viewModel) inventoryEditor(lib project.Library) []formRow {
 	} else {
 		rows = append(rows, heading(v.name), hint(v.league+" · set total quantity owned"))
 	}
-	rows = append(rows, field("Quantity owned", &v.qty, "1"), field("Value per unit in divine", &v.unit, "Blank for unpriced"), field("Cost per unit in divine", &v.cost, "Blank for unknown, 0 if free"))
+	if v.stock.Item != nil && v.selected == "" && v.stock.Strategy != "" {
+		rows = append(rows, warning("Only save after buying the item. Confirm the price paid. This records a local purchase."), hint("Strategy · "+v.stock.Strategy))
+	}
+	if x := v.stock.Investment; x != nil {
+		rows = append(rows, investmentRows(x)...)
+		rows = append(rows, field("Value in divine", &v.unit, "Blank for unpriced"), field("Base purchase price", &v.cost, "Exclude craft costs · 0 if free"))
+	} else {
+		rows = append(rows, field("Quantity owned", &v.qty, "1"), field("Value per unit in divine", &v.unit, "Blank for unpriced"), field("Cost per unit in divine", &v.cost, "Blank for unknown, 0 if free"))
+	}
 	if !v.stock.Quoted.IsZero() {
 		rows = append(rows, hint("Last valued "+v.stock.Quoted.Local().Format("2 Jan 2006 · 15:04")+". Review before saving."))
 	}

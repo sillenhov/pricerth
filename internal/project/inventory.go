@@ -13,6 +13,9 @@ import (
 // A nil Item identifies fungible material stock. A checked equipment copy
 // is identified by its complete rolls. Saving a row sets the total held.
 type Holding struct {
+	Acquired     time.Time   `json:",omitzero"`
+	Strategy     string      `json:",omitempty"`
+	Investment   *Investment `json:",omitempty"`
 	Listing      *ListingLog `json:",omitempty"`
 	League, Name string
 	Item         *parser.Item `json:",omitempty"`
@@ -94,7 +97,7 @@ func (l Library) checkInventory() error {
 	for _, h := range l.Owned {
 		k := [2]string{h.League, h.Key()}
 		n := float64(h.Quantity)
-		if !h.Listing.valid() || seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
+		if !libraryLabel(h.Strategy) || !h.Listing.valid() || seen[k] || strings.TrimSpace(h.Name) == "" || !libraryLabel(h.Name) || strings.TrimSpace(h.League) == "" || !libraryLabel(h.League) || h.Quantity < 1 || h.Quantity > 1000000 || !money(h.Unit*n) || h.Unit > 0 && h.Quoted.IsZero() || !money(h.Paid*n) || !h.PaidKnown && h.Paid != 0 || h.Item != nil && (h.Item.Class == "" || h.Item.BaseType == "" || h.Name != h.Item.DisplayName() || h.Item.Raw != "" || h.Item.Note != nil || len(h.Item.Dropped) > 0) {
 			return errors.New("invalid or duplicate inventory entry")
 		}
 		seen[k] = true
@@ -124,8 +127,17 @@ func (l Library) SetHolding(h Holding) (Library, error) {
 	l.Owned = slices.Clone(l.Owned)
 	i := l.position(h.League, h.Key())
 	if i < 0 {
+		if h.Acquired.IsZero() {
+			h.Acquired = time.Now().UTC()
+		}
 		l.Owned = append(l.Owned, h)
 	} else {
+		if prior := l.Owned[i].Investment; prior != nil {
+			if h.Investment == nil || h.Investment.Session != prior.Session || h.Quantity != 1 {
+				return l, errors.New("open the linked project holding to edit it")
+			}
+		}
+		h.Acquired = l.Owned[i].Acquired
 		h.Listing = l.Owned[i].Listing
 		l.Owned[i] = h
 	}
@@ -158,7 +170,7 @@ func (l Library) SellHolding(league, key string, n int, total float64) (Library,
 		return l, errors.New("check the quantity sold and total received")
 	}
 	h := l.Owned[i]
-	sale := Sale{Name: h.Name, League: h.League, Received: total, SpentKnown: h.PaidKnown, Spent: float64(n) * h.Paid, At: time.Now().UTC()}
+	sale := Sale{Investment: h.Investment, Name: h.Name, League: h.League, Received: total, SpentKnown: h.PaidKnown, Spent: float64(n) * h.Paid, At: time.Now().UTC()}
 	if n > 1 {
 		sale.Name = fmt.Sprintf("%d × %s", n, h.Name)
 	}

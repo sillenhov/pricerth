@@ -104,6 +104,9 @@ func (vm *viewModel) listingRows(lib project.Library) ([]formRow, []formRow) {
 		if s.Listing != nil {
 			r = append(r, hint(fmt.Sprintf("First %s → last %s each · %.1f h · %d changes", sessionAmount(s.Listing.Changes[0].Unit), sessionAmount(s.Listing.Latest()), s.Hours, len(s.Listing.Changes)-1)))
 		}
+		if s.Investment != nil {
+			r = append(r, investmentRows(s.Investment)...)
+		}
 		if s.SpentKnown {
 			r = append(r, fact("Net profit", netText(s.Received-s.Spent)))
 		}

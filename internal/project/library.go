@@ -42,6 +42,7 @@ type Preset struct {
 }
 
 type Sale struct {
+	Investment                         *Investment `json:",omitempty"`
 	Listing                            *ListingLog `json:",omitempty"`
 	Features                           string      `json:",omitempty"`
 	Hours                              float64     `json:",omitempty"`
@@ -197,6 +198,9 @@ func (l Library) validate() error {
 		if err := r.validate(); err != nil {
 			return err
 		}
+	}
+	if err := l.validateInvestments(); err != nil {
+		return err
 	}
 	if err := l.checkRolls(); err != nil {
 		return err

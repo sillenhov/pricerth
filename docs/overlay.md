@@ -675,3 +675,45 @@ mute controls for gear, exchange prices, saved searches and crafting supplies.
 Silenced alerts still appear in the Watch inbox. **Diagnostics** reports price
 timestamps, incomplete cache entries and the source and material inputs to
 check when a valuation or craft price is missing.
+
+## From purchase to sale
+
+1. In **Market → Opportunities → Crafts**, choose **Record purchase…**
+   after you actually buy a base. Confirm the price you paid and save
+   the holding. You can also start in Progress with a new purchase.
+2. On the real item, track your plan. Open **Craft → Progress → Link
+   purchase and track profit**. Select the matching single item and
+   review its rolls, or record the original base price. A blank price is
+   unknown. Zero means free. A strategy defaults to the first confirmed
+   action if you leave it blank.
+3. Recheck and confirm each craft. Only confirmed expenses count.
+   Repeated checks replace the same project's ledger, so the cost is
+   counted once. Fill any missing step price in Progress. A different
+   roll clears the old valuation and closes its previous local listing.
+   If a sync fails, the project keeps its confirmed step. Resolve any
+   duplicate holding and use **Sync confirmed steps**.
+4. Choose **Value, list or sell**. Save the new value and use **Manage
+   listing** to log your asking price and reductions. These are local
+   records. Change the actual price in game yourself. **Record sale…**
+   takes the total received, removes that holding and finishes the
+   linked project. The sale retains the purchase, expense breakdown and
+   listing history. A missing cost excludes it from realized profit.
+
+### Ranking buy-and-craft opportunities
+
+Select the comparison you care about. Each ranking first chooses an
+eligible route per base, so the suggested route may also change.
+
+- **Margin** uses weighted low asking prices less purchase and materials.
+  **Profit / div** divides that estimate by total capital at risk.
+- **Lower risk** counts outcomes below cost and unpriced outcomes as
+  downside. This is a roll comparison. It cannot predict a sale.
+- **48 h sales** compares the historical two-day sale rate with at least
+  five observations. **Less tied up** uses known costs of current
+  inventory, including linked projects still in progress.
+- **My sales** discounts the projected value by the median sale-to-first-ask
+  ratio for the same strategy and league, capped at 100%. This needs
+  five equipment sales in 90 days. Otherwise the market estimate stands.
+  **Price → Decide** flags cases where your sale discounts would erase
+  the gain from continuing, your recorded net is negative, or open
+  listings and slow sales suggest pausing.

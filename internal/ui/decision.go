@@ -199,6 +199,7 @@ func (vm *viewModel) saleRows() ([]formRow, []formRow) {
 		result = append(result, hint("No resale estimate used."))
 	case f != nil:
 		result = append(result, callout("Improving could beat selling now"), fact("Chance to come out ahead", targetOdds(min(1, f.chance))), fact("Estimated extra after costs", sessionAmount(f.margin-in.sale)))
+		result = append(result, vm.personalDecision(*f, in.sale)...)
 		result = append(result, costSteps(*f, 1, sessionAmount)...)
 		result = append(result, fact("Materials at risk", sessionAmount(f.cost)), fact("Weighted low asks", sessionAmount(f.value)), fact("Rolls with price support", targetChance(min(1, f.coverage))), fact("Minimum close sellers", count(f.near)))
 		if f.first != "" {

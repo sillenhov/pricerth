@@ -22,6 +22,7 @@ type marketPick struct {
 	margin float64
 }
 type opportunities struct {
+	profitOrder        string
 	road               roadView
 	scenario           *candidate
 	yieldOrder, robust bool

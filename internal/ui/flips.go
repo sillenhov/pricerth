@@ -13,6 +13,7 @@ import (
 )
 
 type flip struct {
+	recovered                                        float64
 	first                                            string
 	setupCost                                        float64
 	item                                             candidate
@@ -21,6 +22,7 @@ type flip struct {
 	near                                             int
 }
 type flipScan struct {
+	alternatives                                     [][]flip
 	chains                                           int
 	source                                           *price.Result
 	budget, minimum                                  float64
@@ -93,10 +95,17 @@ func (s *flipScan) run(ctx context.Context, planner *craft.TargetPlanner, entrie
 			return err
 		}
 		var best flip
+		var eligible []flip
 		for _, f := range routes {
-			if f.viable() && f.margin+1e-8 >= s.minimum && f.margin > best.margin {
-				best = f
+			if f.viable() && f.margin+1e-8 >= s.minimum {
+				eligible = append(eligible, f)
+				if f.margin > best.margin {
+					best = f
+				}
 			}
+		}
+		if len(eligible) > 0 {
+			s.alternatives = append(s.alternatives, eligible)
 		}
 		if best.margin > 0 {
 			s.picks = append(s.picks, best)
@@ -173,6 +182,9 @@ func (s *flipScan) evaluate(ctx context.Context, p *craft.TargetPlanner, c candi
 				}
 				f.value += o.P * b.Low
 				f.coverage += o.P
+				if b.Low >= c.cost+f.cost {
+					f.recovered += o.P
+				}
 				if f.near == 0 || b.Near < f.near {
 					f.near = b.Near
 				}
@@ -276,8 +288,11 @@ func (vm *viewModel) flipRows() []formRow {
 	if len(s.picks) == 0 {
 		return append(r, hint("No craft cleared the minimum with 80% of rolls priced and at least a 50% chance of beating total cost. Try a complete advanced copy with an asking price."))
 	}
-	for _, x := range s.picks {
+	rows, picks, signals := vm.profitRanks(s)
+	r = append(r, rows...)
+	for _, x := range picks {
 		r = append(r, heading(x.item.name), fact("Estimated margin", vm.targetCost(x.margin)), fact("1 · Buy", vm.targetCost(x.item.cost)))
+		r = append(r, vm.profitDetails(x, signals[x.strategy()])...)
 		r = append(r, costSteps(x, 2, vm.targetCost)...)
 		r = append(r, fact("Total at risk", vm.targetCost(x.item.cost+x.cost)), fact("Weighted low asks", vm.targetCost(x.value)), fact("Rolls beating cost and resale as-is", targetChance(min(1, x.chance))), fact("Price coverage", targetChance(min(1, x.coverage))), fact("Minimum close sellers", count(x.near)))
 		if x.unchanged > 0 {
@@ -289,6 +304,9 @@ func (vm *viewModel) flipRows() []formRow {
 			r = append(r, hint("Example winning roll · "+x.example))
 		}
 		r = append(r, buttons(button("Explore this base", func() { vm.changePage("Recreate"); vm.recreateFrom(&x.item) })))
+		if x.item.item != nil && !vm.desk.noHistory && vm.sessions.store.Dir != "" {
+			r = append(r, buttons(button("Record purchase…", func() { vm.openPurchase(x) })))
+		}
 	}
 	return r
 }

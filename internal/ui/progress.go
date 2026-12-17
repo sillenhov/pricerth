@@ -11,6 +11,9 @@ import (
 )
 
 type progressView struct {
+	missing                          string
+	linking                          bool
+	purchase, strategy, linkKey      string
 	valueOpen                        bool
 	target, shortfall, project, sell string
 	revision                         uint64
@@ -46,6 +49,10 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 			left = append(left, buttons(button("Pin craft companion", func() { vm.followCraft(s.ID) })))
 		}
 		left = append(left, spendingRows(*s)...)
+		if !vm.desk.noHistory && !vm.sessions.stale && !vm.sessions.review && !vm.desk.items.preview {
+			left = append(left, vm.correctMissingCost(*s)...)
+			left = append(left, vm.investmentControls(*s)...)
+		}
 		if !vm.desk.noHistory && len(s.History) > 0 {
 			left = append(left, buttons(button("Log last roll", func() { vm.openRollLog(&s.History[len(s.History)-1]) })))
 		}
