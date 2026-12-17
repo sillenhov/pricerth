@@ -8,7 +8,15 @@ import (
 // ExploreTrials runs the same policy search as Explore, retaining only the
 // chosen moves long enough to sample spending. Copilot incurs no extra work.
 func (p *TargetPlanner) ExploreTrials(ctx context.Context, goals GoalSet, budget float64, steps int) (RetryPlan, error) {
-	return p.explore(ctx, goals, budget, steps, true)
+	plan, err := p.explore(ctx, goals, budget, steps, true)
+	if err != nil {
+		return plan, err
+	}
+	if ctx.Err() != nil {
+		return plan, ctx.Err()
+	}
+	plan.Alternatives, err = p.offerStrategies(ctx, goals, plan.Budget)
+	return plan, err
 }
 
 // Indexed by actions left (minus one), item state and remaining budget

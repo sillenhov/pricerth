@@ -92,8 +92,8 @@ func planCLI(args []string, w io.Writer) error {
 			return fmt.Errorf("expected a single request object")
 		}
 	}
-	if req.RetrySteps < 0 || req.RetrySteps > 24 {
-		return fmt.Errorf("RetrySteps must be 0 to 24")
+	if req.RetrySteps < 0 || req.RetrySteps > 48 {
+		return fmt.Errorf("RetrySteps must be 0 to 48")
 	}
 	c := req.Costs
 	if min(c.Budget, c.Initial, c.Replacement, c.Salvage, c.Finished) < 0 || c.ReplacementKnown && c.Salvage > c.Replacement {

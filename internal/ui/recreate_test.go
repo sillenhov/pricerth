@@ -62,3 +62,26 @@ func TestOnDemandCandidatesOnly(t *testing.T) {
 		t.Fatal("wrong candidates")
 	}
 }
+
+func TestRecreateOwnedKeepsExactRoll(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.desk.reverse.usePlan = true
+	vm.desk.econ.Budget = 5
+	vm.desk.reverse.blank = "1"
+	vm.target.keep = []string{"prefix|#% increased Energy Shield"}
+	wait := jobQueue(vm)
+	vm.recreate()
+	wait(t)
+	ps := vm.desk.reverse.plans
+	if len(ps) != 2 || ps[0].input.item != vm.item || !ps[0].proposal.Result.Complete || ps[0].proposal.Goals.LockedRolls[vm.target.keep[0]] == "" || ps[0].input.cost != 0 {
+		t.Fatalf("owned item %v", ps)
+	}
+	vm.desk.base = "5"
+	vm.desk.econ.Initial = 5
+	vm.desk.econ.Finished = 10
+	vm.desk.econ.FinishedKnown = true
+	rows := vm.stopRows(12, 2)
+	if !rowHas(rows, "After base and materials", "5 div") || !rowHas(rows, "Consider stopping here", "") {
+		t.Fatal(rows)
+	}
+}

@@ -49,9 +49,8 @@ func TestTargetMarkSetWeightedOutcomes(t *testing.T) {
 	goals.want = 1
 	check(.1/.8*.2/.5 + .2/.8*.1/.6)
 	s.Pending[1].Floor = 35
-	if _, ok := markSetChance(ctx, s, goals, 0, pool); ok {
-		t.Fatal("mixed grades must not be silently treated as identical")
-	}
+	// Only the second draw can now include the low A tier.
+	check(.1/.8*.2/.5 + .2/.8*.1/.8)
 	s.Pending[1].Floor = 50
 	cancelled, cancel := context.WithCancel(ctx)
 	cancel()

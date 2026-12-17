@@ -15,14 +15,26 @@ import (
 
 // RetryPlan compares policies for this copy only. A branch without a
 // continuation consumes its cost and contributes no further success mass.
+type RecoveryPoint struct {
+	Actions                  int
+	First                    string
+	Chance, Average, Reserve float64
+}
 type RetryPlan struct {
+	Progress         []RecoveryPoint
+	Alternatives     []Strategy
 	Steps, States    int
 	Budget           float64
 	Limited, Rounded bool
 	Ordinary, Bench  *RetryOption
 	Message          string
 }
+type RecoveryCase struct {
+	Roll, Next                         string
+	Probability, Cost, Chance, Reserve float64
+}
 type RetryOption struct {
+	Cases                                           []RecoveryCase
 	Action                                          string
 	Cost, Chance, Average, Reserve, Immediate, Stop float64
 	Follow                                          []RetryFollow
@@ -70,8 +82,8 @@ func (p *TargetPlanner) Explore(ctx context.Context, goals GoalSet, budget float
 
 func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float64, steps int, trace bool) (RetryPlan, error) {
 	var out RetryPlan
-	if !finite(budget) || budget < 0 || steps < 1 || steps > 24 {
-		return out, errors.New("use a nonnegative budget and 1 to 24 actions")
+	if !finite(budget) || budget < 0 || steps < 1 || steps > 48 {
+		return out, errors.New("use a nonnegative budget and 1 to 48 actions")
 	}
 	if len(goals.Rules.Any) > 8 || len(goals.Rules.Avoid) > 12 {
 		return out, errors.New("too many alternatives or exclusions")
@@ -117,7 +129,11 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 		}
 	}
 	search.state(start, 0)
-	for out.States < 400 && search.edges < 90000 {
+	stateLimit, edgeLimit := 400, 90000
+	if steps > 24 {
+		stateLimit, edgeLimit = 640, 130000
+	}
+	for out.States < stateLimit && search.edges < edgeLimit {
 		if err := ctx.Err(); err != nil {
 			return out, err
 		}
@@ -145,6 +161,7 @@ func (p *TargetPlanner) explore(ctx context.Context, goals GoalSet, budget float
 			break
 		}
 	}
+	search.budgetGrid()
 	if err := search.evaluate(ctx, &out); err != nil {
 		return RetryPlan{}, err
 	}
@@ -168,7 +185,7 @@ func (r *retrySearch) state(it routeItem, depth int) int {
 			fractured = m.ModID
 		}
 	}
-	if temp > 1 {
+	if temp > 2 || temp > 1 && r.steps <= 24 {
 		r.limited = true
 		return -1
 	}
@@ -179,13 +196,16 @@ func (r *retrySearch) state(it routeItem, depth int) int {
 		}
 		return i
 	}
-	if len(r.states) >= 2400 {
+	if len(r.states) >= 2400 && (r.steps <= 24 || len(r.states) >= 4800) {
 		r.limited = true
 		return -1
 	}
 	id := len(r.states)
 	r.index[key] = id
 	score := 4*bits.OnesCount(r.g.s.all^it.mask) + temp*6 + depth
+	if temp == 2 {
+		score += 18
+	}
 	r.states = append(r.states, retryNode{it: it, depth: depth, priority: score})
 	return id
 }
@@ -252,13 +272,6 @@ func (r *retrySearch) generate(it routeItem, pool *routePool, step htc.Step, sid
 		return
 	}
 	m := retryMove{name: name, cost: v.cost, bench: bench}
-	if r.cells > 0 {
-		units := float64(r.cells) * v.cost / r.budget
-		m.units = max(1, int(math.Ceil(units-1e-10)))
-		if math.Abs(units-float64(m.units)) > 1e-9 {
-			r.rounded = true
-		}
-	}
 	if pool != nil && pool.fixed {
 		m.name += strings.TrimPrefix(pool.instruction, pool.step.Name)
 	}
@@ -417,6 +430,9 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 				}
 			}
 		}
+		if v := next[r.cells]; v.move != nil && (turn == 1 || turn == 3 || turn == 6 || turn == 12 || turn == 24 || turn == r.steps) {
+			out.Progress = append(out.Progress, RecoveryPoint{turn, v.move.name, v.chance, v.mean, v.max})
+		}
 		if turn < r.steps {
 			if r.trace {
 				replay.remember(r, next)
@@ -437,6 +453,9 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 			if c.move == nil {
 				continue
 			}
+			if r.trace && e.label != "" {
+				a.Cases = append(a.Cases, RecoveryCase{e.label, c.move.name, e.p, c.move.cost, c.chance, c.max})
+			}
 			more += e.p
 			j := slices.IndexFunc(a.Follow, func(x RetryFollow) bool { return x.Action == c.move.name })
 			if j < 0 {
@@ -446,6 +465,7 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 			a.Follow[j].Chance += e.p
 		}
 		a.Stop = max(0, 1-a.Immediate-more)
+		slices.SortStableFunc(a.Cases, func(x, y RecoveryCase) int { return cmp.Compare(y.Probability, x.Probability) })
 		slices.SortStableFunc(a.Follow, func(x, y RetryFollow) int { return cmp.Compare(y.Chance, x.Chance) })
 		return a
 	}
@@ -457,4 +477,49 @@ func (r *retrySearch) evaluate(ctx context.Context, out *RetryPlan) error {
 		return replay.sample(ctx, r, bench.move, out.Bench)
 	}
 	return nil
+}
+
+// When prices share a small exact grid (e.g. seven half-divine attempts),
+// rounding each step on a fixed grid can lose a whole affordable attempt.
+// Choose the smallest exact subdivision, or a conservative bounded grid.
+// Evaluate still verifies the actual maximum spend on every branch.
+func (r *retrySearch) budgetGrid() {
+	if r.budget <= 0 {
+		return
+	}
+	prices := map[float64]bool{}
+	for _, node := range r.states {
+		for _, m := range node.moves {
+			prices[m.cost] = true
+		}
+	}
+	limit := 60
+	if r.steps > 24 {
+		limit = 120
+	}
+	r.cells = limit
+	for cells := 1; cells <= limit; cells++ {
+		exact := true
+		for cost := range prices {
+			n := float64(cells) * cost / r.budget
+			if n < .5 || math.Abs(n-math.Round(n)) > 1e-10 {
+				exact = false
+				break
+			}
+		}
+		if exact {
+			r.cells = cells
+			break
+		}
+	}
+	for i := range r.states {
+		for j := range r.states[i].moves {
+			m := &r.states[i].moves[j]
+			n := float64(r.cells) * m.cost / r.budget
+			m.units = max(1, int(math.Ceil(n-1e-10)))
+			if math.Abs(n-float64(m.units)) > 1e-9 {
+				r.rounded = true
+			}
+		}
+	}
 }

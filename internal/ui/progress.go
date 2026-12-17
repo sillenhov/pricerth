@@ -2,7 +2,9 @@ package ui
 
 import (
 	"fmt"
+	"pricerth/internal/character"
 	"pricerth/internal/craft"
+	"pricerth/internal/price"
 	"pricerth/internal/project"
 	"pricerth/internal/watch"
 	"strings"
@@ -35,6 +37,9 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 	back := buttons(button("Review in Plan", func() { vm.changePage("Plan") }))
 	if s != nil {
 		left = append(left, spendingRows(*s)...)
+		if paid, known := s.Spent(); known && !vm.sessions.review && !vm.sessions.stale && len(s.History) > 0 && vm.res != nil && vm.res.Suggestions != nil && vm.res.Basis == price.BasisSimilar && vm.res.BoundKind == price.BoundNone && vm.res.Suggestions.Sellers >= 3 {
+			left = append(left, vm.stopRows(vm.res.Suggestions.Quick, paid)...)
+		}
 	} else {
 		left = append(left, hint("Draft · choose Track this craft in Plan to keep a spending record."))
 	}
@@ -46,6 +51,22 @@ func (vm *viewModel) progressRows() ([]formRow, []formRow) {
 			}
 		}
 		return left, []formRow{hint("The next step updates after you confirm the result.")}
+	}
+	if h := vm.characterView(); len(h.profile.Goals) > 0 && vm.item != nil && !vm.item.Unidentified {
+		for _, slot := range character.Slots(vm.item.Class) {
+			old, ok := h.profile.Items[slot]
+			if !ok {
+				continue
+			}
+			proposed := h.profile.Swap(slot, character.Equipped(vm.item))
+			left = append(left, fact("Equip over "+old.Name, fmt.Sprintf("%+.2f goal points", proposed.Score()-h.profile.Score())))
+			before, after := h.profile.Totals(), proposed.Totals()
+			for _, k := range character.Stats {
+				if cap := h.profile.Goals[k]; cap > 0 && before[k] >= cap && after[k] < cap {
+					left = append(left, warning("Would drop "+k+" below your target."))
+				}
+			}
+		}
 	}
 	if t.result.Complete {
 		left = append(left, callout("All goals met · stop here."))
@@ -145,4 +166,21 @@ func (vm *viewModel) materialPlan(r craft.TargetRoute) []formRow {
 			w.Compare = &project.Projection{Chance: r.Chance, Initial: e.Initial, Replacement: e.Replacement}
 			vm.addWatch(w, watch.Quote{})
 		}))
+}
+
+// Compare an intermediate with the player's own purchase and finish
+// assumptions. A projected ask is never booked as cash or a confirmed sale.
+func (vm *viewModel) stopRows(low, spent float64) []formRow {
+	if low <= 0 {
+		return nil
+	}
+	e := vm.desk.econ
+	rows := []formRow{fact("Low asking estimate now", sessionAmount(low))}
+	if vm.desk.base != "" {
+		rows = append(rows, fact("After base and materials", sessionAmount(low-e.Initial-spent)))
+	}
+	if e.FinishedKnown && e.Finished > 0 && low >= e.Finished {
+		rows = append(rows, callout("Consider stopping here"), hint("The low asking estimate already covers your finished-item price. Recheck this roll before risking it. A sale is uncertain."))
+	}
+	return rows
 }

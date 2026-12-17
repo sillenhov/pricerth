@@ -147,10 +147,13 @@ marks before using the Reforging Bench. The original targets are chosen,
 the replacements are random and permanent. A roll can bring back the same
 unwanted stat.
 
-For multiple marks the estimate uses one grade at a time, removes all
-targets first and draws in printed order. Each replacement changes the
-remaining modifier pool. The game does not publish the exact order or
-weights. A setup that cannot achieve every goal has no completion quote.
+For multiple marks the model clears the targets, then draws in printed
+order. Each replacement changes the remaining pool. For two or three
+eligible targets, Plan also checks priced mixtures of grades within
+budget. It applies the level floor of each mark to that draw, checks
+printed and reversed order and compares the lower of those two estimates.
+Mixed-grade eligibility, order and weights are unconfirmed. Verify the
+picker before spending. These estimates stay outside the safe plan.
 
 **Crafts → Marks** shows alternatives. A reported essence or Abyss reset
 is a player observation. Check eligibility before spending. A side-specific
@@ -322,7 +325,10 @@ require an advanced item copy. Use a local text file for multiline input
 if your desktop paste drops line breaks.
 
 The comparison processes eight offers at a time plus the optional clean
-base. It counts the purchase against the budget applied in Compare. The
+base. **Plan goals** includes your current item as a single owned copy,
+preserving exact locks with no purchase required. The comparison counts
+purchases against the budget applied in Compare and respects a smaller
+remaining tracked budget. The
 first choice maximizes verified completion probability and breaks ties by
 the maximum first-attempt cost. **Save as paused project** keeps a plan
 for a future check of that starting item. Buying or crafting is manual.
@@ -351,7 +357,7 @@ cannot account for inaccurate prices or estimated weights.
 ## Search recovery routes
 
 In **F3 → Compare → Recover from misses**, enter your budget and the
-first item cost. Choose 6, 12 or 24 actions and
+first item cost. Choose 6, 12, 24 or 48 actions and
 click **Search recovery routes**. This question concerns one copy. The
 budget deducts a first purchase, respects the current craft cap and never
 borrows against the value of a failed item. An omen and its currency count
@@ -366,14 +372,25 @@ and protects matched requirements. Preferences are optional. A separate
 bench estimate can compare marking a selected ordinary removal, reforging,
 then crafting around that permanent roll. It cannot enter the ordinary plan.
 
-The planner compares a bounded set of states, including low-tier misses,
-one temporary affix, repeated removal and replacement and recovery after
-losing a newly acquired target. It expands up to 400 states, with a limit on
-stored transitions. Unexplored outcomes count as stops. When a budget is
-set, the search rounds each action up to a multiple of 1/60 of that budget.
-Displayed costs use the quotes. A failed search does not prove that the
-craft is impossible. The offline JSON option `RetrySteps` accepts 1 through
-24 and adds a separate `Recovery` report. See [the tiara example](tiara.json).
+The search includes low-tier misses, removal and replacement loops and
+recovery after losing a newly acquired target. The regular search explores
+up to 400 states with one temporary affix. Above 24 actions it can hold
+two temporary affixes and expand 640 states. Unexplored outcomes count as
+stops. The planner uses an exact subdivision of the budget when possible.
+Otherwise it rounds up to 1/60 of the budget, or 1/120 on the longer
+search. The reserve still uses actual quotes. A failed search does not
+prove that the craft is impossible.
+
+**When to stop retrying** compares the best policies found at shorter
+limits. The optimal first move can change with the limit. **What if I
+miss?** filters examples of first rolls with a priced continuation. Recheck
+the actual roll before spending. The separate Abyss estimate compares
+eligible reveals and up to three priced setups using Light or Perfect
+Essences to remove a desecrated roll. It conditions on a single removal,
+then assumes independent offers. A missed setup counts as failure. It
+does not assign odds to the reported mark-and-reset interaction.
+
+The offline JSON option `RetrySteps` accepts 1 through 48 and adds a separate `Recovery` report. See [the tiara example](tiara.json).
 
 ## Follow a tracked craft
 

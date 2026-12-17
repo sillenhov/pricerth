@@ -49,8 +49,8 @@ func TestExploreKnownGeometric(t *testing.T) {
 			}
 		}
 	}
-	for _, n := range []int{1, 2, 6} {
-		result, err := p.Explore(ctx, g, .5*float64(n), 10)
+	for _, n := range []int{1, 2, 6, 7, 37, 48} {
+		result, err := p.Explore(ctx, g, .5*float64(n), max(10, n))
 		a := result.Ordinary
 		want := 1 - math.Pow(1-hit, float64(n))
 		if err != nil || a == nil || a.Action != "Chaos Orb" || math.Abs(a.Chance-want) > eps || math.Abs(a.Average-.5*want/hit) > eps || a.Reserve != .5*float64(n) {

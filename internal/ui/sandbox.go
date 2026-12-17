@@ -13,13 +13,13 @@ import (
 )
 
 type simulationFrame struct {
-	state         craft.CraftState
-	planner       *craft.TargetPlanner
-	parent, depth int
-	action, note  string
-	paid, price   float64
-	unknown       int
-	next          craft.TargetResult
+	state            craft.CraftState
+	planner          *craft.TargetPlanner
+	parent, depth    int
+	action, note     string
+	paid, price, low float64
+	unknown          int
+	next             craft.TargetResult
 }
 type sandboxView struct {
 	frames              []simulationFrame
@@ -102,6 +102,9 @@ func (vm *viewModel) simulate(a craft.CraftAction, choice int) {
 					q := v.Value(next.Item)
 					if q.Unpriced == craft.Valued && q.Divine > 0 {
 						f.price = q.Divine
+						if q.Confidence >= craft.Medium && q.Listings >= 3 {
+							f.low = q.Low
+						}
 					}
 				}
 			}
@@ -195,6 +198,9 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	r := []formRow{heading("Simulation · " + plural(frame.depth, "step", "steps")), fact("Simulated spend", spend)}
 	if frame.price > 0 {
 		r = append(r, fact("Projected asking price", vm.targetCost(frame.price)))
+		if frame.unknown == 0 && frame.low > 0 {
+			r = append(r, vm.stopRows(frame.low, frame.paid)...)
+		}
 	}
 	jump := func(n int) func() { return func() { vm.cancelJob(); vm.desk.problem = ""; s.jump(n); vm.redraw() } }
 	var controls []formButton

@@ -120,7 +120,7 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 		s := Strategy{
 			Title: fmt.Sprintf("%d × %s · %s", n, mat.Name, grade), Steps: steps,
 			Evidence: "Estimated", Known: u.Known && finite(total),
-			Detail: "Chance of all goals using ordinary weights. Assumes all marked slots clear first, then roll on their original sides in item order. The bench order and weights are unknown. Only same-grade sets are compared.",
+			Detail: "Chance of all goals using ordinary weights. Assumes all marked slots clear first, then roll on their original sides in item order. The bench order and weights are unknown. This set uses one grade.",
 		}
 		if s.Known {
 			s.Cost = total
@@ -137,6 +137,57 @@ func (p *TargetPlanner) markStrategies(ad *advisor, goals targetSet) []Strategy 
 		}
 		strategies = append(strategies, s)
 	}
+	// Compare priced mixtures separately and only when their distribution
+	// can be enumerated in full. An unknown price cannot win this comparison.
+	if n <= 3 && len(mats) > 1 {
+		var best *Strategy
+		var evaluate func(int, CraftState, float64, []string)
+		evaluate = func(i int, state CraftState, cost float64, steps []string) {
+			if ad.ctx.Err() != nil || p.in.BudgetDivine > 0 && cost > p.in.BudgetDivine+eps {
+				return
+			}
+			if i == n {
+				if !slices.ContainsFunc(state.Pending, func(m PendingMark) bool { return m.Floor != state.Pending[0].Floor }) {
+					return
+				}
+				prob, ok := markSetChance(ad.ctx, state, goals, prefixes, pool)
+				if !ok || prob <= 0 {
+					return
+				}
+				reversed := state
+				reversed.Pending = slices.Clone(state.Pending)
+				slices.Reverse(reversed.Pending)
+				alt, ok := markSetChance(ad.ctx, reversed, goals, prefixes, pool)
+				if !ok || alt <= 0 {
+					return
+				}
+				chance := min(prob, alt)
+				if best != nil && (chance < best.Chance || chance == best.Chance && cost >= best.Cost) {
+					return
+				}
+				best = &Strategy{Title: "Mixed Forgemark grades · permanent", Evidence: "Estimated", Chance: chance, OddsKnown: true, Known: true, Cost: cost,
+					Detail: fmt.Sprintf("Best priced mix found. Item order %.4g%%, reverse order %.4g%%. Showing the lower estimate. Mixed-grade eligibility, order and weights are unconfirmed.", 100*prob, 100*alt),
+					Steps:  append(slices.Clone(steps), "Reforge together only if the bench accepts the mix. Replacements become permanent.")}
+				return
+			}
+			m := marked[i]
+			for _, mat := range mats {
+				u := ad.use(mat.Name)
+				if !u.Known || u.Each <= 0 || !finite(cost+u.Each) {
+					continue
+				}
+				next, err := state.Mark(m.Header, mat.Name, locks)
+				if err != nil {
+					continue
+				}
+				evaluate(i+1, next, cost+u.Each, append(steps, "Use "+mat.Name+" on the "+m.Side+" · "+strings.Join(m.Lines, " / ")+"."))
+			}
+		}
+		evaluate(0, start, 0, nil)
+		if best != nil {
+			strategies = append(strategies, *best)
+		}
+	}
 	return strategies
 }
 
@@ -148,22 +199,32 @@ func markSetChance(ctx context.Context, state CraftState, goals targetSet, prefi
 	if ctx.Err() != nil || len(state.Pending) == 0 || len(pool) == 0 {
 		return 0, false
 	}
-	floor := state.Pending[0].Floor
-	var ordinary targetAction
+	// A family can have different hit and miss mass at each grade.
+	// The conflict mask, however, must span every grade of that family.
 	held := routeItem{mods: state.Affixes}
-	for _, o := range pool {
-		r := o.Added
-		if r == nil || r.ModID == "" || !finite(o.P) || o.P < 0 || r.Essence != "" ||
-			r.Source != "" && r.Source != "normal" || r.Side != "prefix" && r.Side != "suffix" {
-			return 0, false
-		}
-		if r.ItemLevel < floor || o.P == 0 {
+	var groups []poolGroup
+	var floors []int
+	for _, pending := range state.Pending {
+		if slices.Contains(floors, pending.Floor) {
 			continue
 		}
-		ordinary.outcomes = append(ordinary.outcomes, o)
+		var ordinary targetAction
+		for _, o := range pool {
+			r := o.Added
+			if r == nil || r.ModID == "" || !finite(o.P) || o.P < 0 || r.Essence != "" || r.Source != "" && r.Source != "normal" || r.Side != "prefix" && r.Side != "suffix" {
+				return 0, false
+			}
+			if r.ItemLevel >= pending.Floor && o.P > 0 {
+				ordinary.outcomes = append(ordinary.outcomes, o)
+			}
+		}
+		for _, g := range goals.compile(ordinary).groups {
+			if !held.excludes(g.mod) {
+				groups = append(groups, g)
+				floors = append(floors, pending.Floor)
+			}
+		}
 	}
-	groups := goals.compile(ordinary).groups
-	groups = slices.DeleteFunc(groups, func(g poolGroup) bool { return held.excludes(g.mod) })
 	// Precompute the families blocked by each possible roll, including
 	// exclusions shared across sides. Counts allow overlapping groups.
 	conflicts := make([][]int, len(groups))
@@ -179,10 +240,7 @@ func markSetChance(ctx context.Context, state CraftState, goals targetSet, prefi
 		}
 	}
 	remaining := make([]map[string]int, len(state.Pending))
-	for i, m := range state.Pending {
-		if m.Floor != floor {
-			return 0, false
-		}
+	for i := range state.Pending {
 		remaining[i] = map[string]int{}
 		for _, pending := range state.Pending[i:] {
 			remaining[i][pending.Side]++
@@ -231,7 +289,7 @@ func markSetChance(ctx context.Context, state CraftState, goals targetSet, prefi
 		}
 		var mass, success float64
 		for j, g := range groups {
-			if blocked[j] > 0 || g.mod.Side != side {
+			if blocked[j] > 0 || g.mod.Side != side || floors[j] != state.Pending[i].Floor {
 				continue
 			}
 			mass += g.mass

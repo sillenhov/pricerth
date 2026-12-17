@@ -82,18 +82,44 @@ func (vm *viewModel) recreateFrom(only *candidate) {
 			options = append([]candidate{{name: "Clean " + it.BaseType, item: it, cost: price}}, options...)
 		}
 	}
-	if len(options) == 0 {
+	includeCurrent := d.usePlan && only == nil && vm.canSpend() && !vm.desk.items.preview
+	if len(options) == 0 && !includeCurrent {
 		vm.desk.problem = "Add an item or enter a price for a clean base."
 		vm.redraw()
 		return
 	}
-	e, gen, res := vm.desk.econ, vm.target.generation, vm.res
+	e, err := vm.limitTrialBudget(vm.desk.econ)
+	if err != nil {
+		vm.desk.problem = err.Error()
+		vm.redraw()
+		return
+	}
+	gen, res, ownedGoals, ownedItem := vm.target.generation, vm.res, vm.target.goalsCopy(), vm.item
 	vm.runJob("Comparing starting items…", func(ctx context.Context) (func(), error) {
 		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		defer cancel()
 		plans, err := compareStarts(ctx, p, goals, options, e)
 		if err != nil {
 			return nil, err
+		}
+		if includeCurrent {
+			// The owned copy must use its exact Keep locks. A purchased
+			// candidate can meet the recipe with different individual rolls.
+			base := p.WithBudget(e.Budget)
+			r, solveErr := base.SolveGoals(ctx, ownedGoals)
+			row := reversePlan{input: candidate{name: "Your current item", item: ownedItem}, proposal: craft.Recreation{Planner: base, Goals: ownedGoals, Result: r}}
+			if solveErr != nil {
+				row.problem = solveErr.Error()
+			} else if !r.Complete {
+				policies := r.Policies(craft.Safe, craft.Economics{Budget: e.Budget})
+				if len(policies) > 0 {
+					row.proposal.Best, row.proposal.Found = policies[0], true
+				} else {
+					row.problem = "No verified route within budget preserves this item's exact locks."
+				}
+			}
+			plans = append([]reversePlan{row}, plans...)
+			rankStarts(plans, e)
 		}
 		return func() {
 			d.res, d.generation, d.plans, d.selected, d.budget, d.notice = res, gen, plans, 0, e.Budget, ""
@@ -123,7 +149,7 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 	choose := func(use bool) func() { return func() { d.usePlan = use; vm.invalidateCandidates(); vm.redraw() } }
 	l = append(l, buttons(formButton{"Checked modifiers", choose(false), !d.usePlan}, formButton{"Plan goals", choose(true), d.usePlan}))
 	if d.usePlan {
-		l = append(l, hint("On another base, Keep requests the same tier or better. Remove becomes Avoid. Original locks stay unchanged."))
+		l = append(l, hint("Your current item counts as one owned copy with exact locks and zero purchase cost. On another base, Keep requests the same tier or better. Remove becomes Avoid."))
 	}
 	goals, err := vm.reverseGoals()
 	if err != nil {
@@ -177,6 +203,9 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 		return l, append(r, warning(plan.problem))
 	}
 	if plan.proposal.Result.Complete {
+		if plan.input.item == vm.item {
+			return l, append(r, heading("Keep this item · all goals met"))
+		}
 		return l, append(r, heading("Buy as is · required modifiers already present"))
 	}
 	policy := plan.proposal.Best
@@ -190,7 +219,9 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 	} else {
 		r = append(r, hint("Replacement prices are unknown. Only one attempt is budgeted."))
 	}
-	if vm.sessions.store.Dir != "" {
+	if plan.input.item == vm.item {
+		r = append(r, buttons(button("Continue with this item", func() { vm.changePage("Plan") })))
+	} else if vm.sessions.store.Dir != "" {
 		r = append(r, buttons(button("Save as paused project", func() { vm.saveRecreation(plan) })))
 	}
 	if d.notice != "" {
@@ -227,6 +258,10 @@ func compareStarts(ctx context.Context, p *craft.TargetPlanner, goals craft.Goal
 		}
 		plans = append(plans, row)
 	}
+	rankStarts(plans, e)
+	return plans, ctx.Err()
+}
+func rankStarts(plans []reversePlan, e craft.Economics) {
 	slices.SortStableFunc(plans, func(a, b reversePlan) int {
 		if a.problem != "" || b.problem != "" {
 			if a.problem == "" {
@@ -251,5 +286,4 @@ func compareStarts(ctx context.Context, p *craft.TargetPlanner, goals craft.Goal
 		}
 		return cmp.Compare(a.input.cost+a.proposal.Best.Route.MaxCost, b.input.cost+b.proposal.Best.Route.MaxCost)
 	})
-	return plans, ctx.Err()
 }
