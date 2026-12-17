@@ -216,10 +216,11 @@ func (c *canvas) pair(name, value string, face int, color string) {
 	}
 	right := min(c.width/2, max(88, len(value)*9+14))
 	left := rect{c.x, c.y, c.width - right - 10, 10000}
-	h := max(21, c.text(left, name, face, colBone, wordBreak|calculate))
-	left.H = h
+	amount := rect{c.x + c.width - right, c.y, right, 10000}
+	h := max(21, c.text(left, name, face, colBone, wordBreak|calculate), c.text(amount, value, faceBold, color, wordBreak|calculate))
+	left.H, amount.H = h, h
 	c.text(left, name, face, colBone, wordBreak)
-	c.text(rect{c.x + c.width - right, c.y, right, h}, value, faceBold, color, alignRight|singleLine)
+	c.text(amount, value, faceBold, color, alignRight|wordBreak)
 	c.y += h + 4
 }
 

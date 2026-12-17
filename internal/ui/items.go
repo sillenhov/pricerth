@@ -204,19 +204,7 @@ func (vm *viewModel) itemsRows() ([]formRow, []formRow) {
 			vm.redraw()
 		}
 		if v.open != nil {
-			open := button("Reopen and reprice", func() { v.open(x) })
-			for other, focus := range vm.links {
-				if other != vm && other.desk.items.entry.ID == x.ID {
-					open = button("Switch to open item", func() {
-						if _, ok := vm.links[other]; ok {
-							focus()
-						} else {
-							vm.redraw()
-						}
-					})
-					break
-				}
-			}
+			open := vm.openItemButton(x)
 			right = append(right, buttons(open))
 		}
 		right = append(right, buttons(button(star, func() { change(false) }), button("Remove…", func() { v.remove = x.ID; vm.redraw() })))
@@ -258,4 +246,22 @@ func itemDetails(w project.WorkItem, vs *project.WorkItem) []formRow {
 		rows = append(rows, hint(text))
 	}
 	return rows
+}
+
+func (vm *viewModel) openItemButton(x project.WorkItem) formButton {
+	v := &vm.desk.items
+	open := button("Reopen and reprice", func() { v.open(x) })
+	for other, focus := range vm.links {
+		if other != vm && other.desk.items.entry.ID == x.ID {
+			open = button("Switch to open item", func() {
+				if _, ok := vm.links[other]; ok {
+					focus()
+				} else {
+					vm.redraw()
+				}
+			})
+			break
+		}
+	}
+	return open
 }

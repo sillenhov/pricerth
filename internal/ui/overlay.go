@@ -32,6 +32,7 @@ const windowTitle = "pricerth"
 type overlay struct {
 	title   string
 	release func() // non-nil on windows owned by the resident application
+	detach  func()
 	opts    Options
 	vm      *viewModel
 	hypr    *hyprland // nil when not running under Hyprland
@@ -42,6 +43,7 @@ type overlay struct {
 
 	app    *gtk.Application
 	window *gtk.ApplicationWindow
+	clamp  *gtk.ScrolledWindow
 
 	motion     bool // animations on (GTK setting, and never for PNGs)
 	priceShown bool // the price has been shown (it fades in once)
@@ -405,9 +407,6 @@ func (o *overlay) build() {
 		o.title = windowTitle
 	}
 	w.SetTitle(o.title)
-	if o.release != nil {
-		w.ConnectCloseRequest(func() bool { o.close(); return true })
-	}
 	w.SetDecorated(false)
 	// Not resizable: GTK then asks for a fixed size, which Hyprland floats
 	// even without a window rule.
@@ -425,6 +424,9 @@ func (o *overlay) build() {
 		if o.vm.home && keyval == gdk.KEY_Escape && state&chordMods == 0 {
 			o.window.SetVisible(false)
 			return true
+		}
+		if keyval >= gdk.KEY_F4 && keyval <= gdk.KEY_F6 && state&chordMods == 0 {
+			return o.vm.workspaceKey(int(keyval - gdk.KEY_F4))
 		}
 		if keyval == gdk.KEY_F3 && state&chordMods == 0 {
 			o.vm.toggleWorkspace()
@@ -490,10 +492,24 @@ func (o *overlay) build() {
 	click.ConnectReleased(func(nPress int, x, y float64) { o.dismiss() })
 	w.AddController(click)
 
-	w.ConnectRealize(func() {
+	realize := w.ConnectRealize(func() {
 		surface := gdk.BaseSurface(w.Surface())
 		surface.ConnectLayout(func(width, height int) { o.sizeChanged(width, height) })
 	})
+	if o.release != nil {
+		request := w.ConnectCloseRequest(func() bool { o.close(); return true })
+		// The controllers and child widgets hold callbacks into this overlay.
+		// Break the cycle before destroying a resident window.
+		o.detach = func() {
+			w.HandlerDisconnect(request)
+			w.HandlerDisconnect(realize)
+			w.RemoveController(keys)
+			w.RemoveController(pointer)
+			w.RemoveController(click)
+			o.clearContent()
+			w.SetChild(nil)
+		}
+	}
 
 	o.motion = o.opts.DemoPNG == "" && animationsEnabled()
 	if o.vm.Done && o.opts.StartDetails && o.vm.togglePanel(panelDetails) {
@@ -550,7 +566,14 @@ func (o *overlay) close() {
 	o.hideTip()
 	if o.release != nil {
 		o.release()
+		o.release = nil
+		if o.detach != nil {
+			o.detach()
+			o.detach = nil
+		}
+		o.afterLayout, o.targetView, o.tipParent = nil, nil, nil
 		o.window.Destroy()
+		o.pinButton, o.window, o.tipRow, o.demoRow = nil, nil, nil, nil
 		return
 	}
 	if o.window != nil {

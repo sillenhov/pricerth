@@ -2,9 +2,28 @@
 
 The Windows x64 build includes a native Win32 overlay, price checking, the craft advisor and the modifier planner. It uses the same item parser, pricing model, craft engine and configuration format as Linux. The executable runs without GTK, a separate Go runtime or a C compiler.
 
+## Installation
+
+Extract the Windows zip. Run **Install.cmd** to install and launch
+Pricerth for this account. The installed copy is in
+`%LOCALAPPDATA%\Programs\Pricerth`. Use **Pricerth** in the Start
+Menu to reopen it. The standalone `pricerth.exe` is also portable.
+
+**Launch at sign-in** starts off. Enable it from **Display** or run
+`.\pricerth.exe startup on`. Use `off` to remove the [Windows startup
+entry](https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473)
+or `status` to inspect it. The launcher starts the installed copy.
+
+To upgrade, quit Pricerth from the tray and run **Install.cmd** from
+the new download. To remove it, quit and run **Uninstall.cmd** in the
+extracted folder. Settings, drafts and project files stay on disk.
+Command-line installation and removal use `.\pricerth.exe install` and
+`.\pricerth.exe uninstall` from that folder. Installation from the command
+line leaves the listener stopped.
+
 ## Use it in the game
 
-1. Double-click `pricerth.exe`. Look for the gold **P** icon in the Windows notification area, including hidden icons. Right-click it to open **Settings**, pause or resume listening, install an update or quit. Use `.\pricerth.exe hotkey` to keep a visible console.
+1. Start Pricerth from the Start Menu or double-click the portable `pricerth.exe`. Look for the gold **P** icon in the Windows notification area, including hidden icons. Right-click it to open **Settings**, pause or resume listening, install an update or quit. Use `.\pricerth.exe hotkey` to keep a visible console.
 2. Run Path of Exile 2 in a window or borderless fullscreen with English item text. Hover an item and press **Ctrl+Shift+F** or [your chosen shortcut](#change-the-shortcut), then release the keys.
 3. Read the estimate and use the controls below. Repeat the shortcut without moving the mouse to refresh the same item. A new check replaces the last unpinned popup. Pinned checks and expanded workspaces stay open.
 
@@ -22,6 +41,7 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **F** | Open [Filters](pricing.md#adjust-the-search-for-one-item). Set weights, require particular rolls, then click **Apply & reprice**. Reset restores the first check. |
 | **F2** | Pin or unpin this popup. A pinned popup survives a new check, mouse movement, timeout, right-click and opening Trade. |
 | **F3** | Open the [desktop workspace](overlay.md#desktop-workspace) or return to the popup. Use Display for large text and Projects for saved crafts. |
+| **F4**, **F5**, **F6** | Open Items, Watch or Opportunities. Choose different pages in Display. |
 | **O** | Open the item's trade search in the default browser. |
 | **Esc**, **Q**, **×** | Close a compact popup. Right-click also closes it when unpinned. Esc in a workspace returns to the popup. Use × to close a workspace. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
 
@@ -139,7 +159,7 @@ Cross-compile from Linux with the following command.
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o dist/windows-amd64/pricerth.exe .
 ```
 
-Run `just windows-check` to build and vet the Windows target. On Windows it also runs the test suite. On Linux it compiles the Windows test binaries into `dist/windows-tests/`. Use `just test` for the host suite, `just race` for the host race detector with a C compiler, or `just demo` to see sample craft advice. For an offline example of the planner with illustrative costs, run the following command.
+Run `just windows-installer` for a folder containing the executable and both setup scripts. Run `just windows-check` to build and vet the Windows target. On Windows it also runs the test suite. On Linux it compiles the Windows test binaries into `dist/windows-tests/`. Use `just test` for the host suite, `just race` for the host race detector with a C compiler, or `just demo` to see sample craft advice. For an offline example of the planner with illustrative costs, run the following command.
 
 ```powershell
 go run ./cmd/uidemo -scenario targets -goals "es;-light res;energy shield life@1;maximum energy shield@1"

@@ -297,7 +297,10 @@ const targetCSS = `
 .desk-callout { color: VERDIGRIS; background-color: SLATE; font-size: 17px; font-weight: 600; line-height: 1.25; padding: 10px 12px; border-left: 3px solid VERDIGRIS; border-radius: 4px; }
 .overlay.large .desk-callout { font-size: 20px; }
 .workspace-nav { padding: 9px 16px; }
-.workspace-nav button.target-grade.active { background: SEAM; border-color: BRASS; }
+.workspace-nav button.target-grade.active { background: BRASS; border-color: BRASS; }
+.workspace-nav button.target-grade.active .target-button-label { color: SOOT; font-weight: 600; }
+.workspace-pane .target-caption { color: BONE; line-height: 1.32; }
+.workspace-pane .target-amount { font-size: 17px; font-feature-settings: "tnum" 1; }
 .workspace-pane .target-caption, .workspace-pane .target-text, .workspace-pane .target-button-label, .workspace-pane .target-warning, .workspace-nav .target-button-label { font-size: 16px; }
 .workspace-pane .target-head { font-size: 18px; margin-top: 6px; }
 .workspace-pane button.desk-primary { background: BRASS; border-color: BRASS; padding: 6px 10px; }

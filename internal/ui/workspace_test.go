@@ -131,3 +131,31 @@ func TestOneItemComparisonAndRecovery(t *testing.T) {
 		t.Fatal(v)
 	}
 }
+
+func TestWorkspaceShortcuts(t *testing.T) {
+	vm := deskFixture(t)
+	if !vm.workspaceKey(0) || vm.desk.page != "Items" || !vm.pinned {
+		t.Fatal("F4 did not pin the items page")
+	}
+	vm.changePage("Display")
+	_, right := vm.deskRows()
+	pressForm(t, right, "F5 · Watch")
+	_, right = vm.deskRows()
+	pressForm(t, right, "Progress")
+	if !vm.workspaceKey(1) || vm.desk.page != "Progress" {
+		t.Fatal(vm.desk.page)
+	}
+	other := deskFixture(t)
+	other.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	if !other.workspaceKey(1) || other.desk.page != "Progress" {
+		t.Fatal("shortcut lost on reopen")
+	}
+	other.desk.prefs.Pages[1] = "Off"
+	if other.workspaceKey(1) || other.workspaceKey(3) || other.workspaceKey(-1) {
+		t.Fatal("disabled shortcut still active")
+	}
+	other.home = true
+	if other.workspaceKey(2) {
+		t.Fatal("item-specific page was available at home")
+	}
+}

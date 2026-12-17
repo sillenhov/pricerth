@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 
 	"pricerth/config"
+	"pricerth/internal/project"
 )
 
 // HomeCheck opens the local project library without touching the game,
@@ -13,7 +14,22 @@ func HomeCheck() Check {
 }
 
 func (vm *viewModel) homeRows() ([]formRow, []formRow) {
-	left := []formRow{heading("Saved projects"), hint("Use the price shortcut over an item in Path of Exile 2. Open Plan and select Track this craft to save your goals and budget.")}
+	left := []formRow{heading("Workspace overview")}
+	items, err := vm.sessions.store.Items()
+	if err != nil {
+		left = append(left, warning(err.Error()))
+	} else {
+		favorites, drafts := 0, 0
+		for _, x := range items {
+			if x.Favorite {
+				favorites++
+			}
+			if x.Draft != nil {
+				drafts++
+			}
+		}
+		left = append(left, fact("Saved items", count(len(items))), fact("Drafts", count(drafts)), fact("Favorites", count(favorites)))
+	}
 	if list, err := vm.sessions.store.Watches(); err == nil {
 		n := 0
 		for _, w := range list.Rules {
@@ -21,19 +37,23 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 				n++
 			}
 		}
+		left = append(left, fact("Market watches", count(len(list.Rules))))
 		if n > 0 {
-			left = append([]formRow{primary("Review alerts · "+count(n), func() { vm.changePage("Watch") })}, left...)
+			left = append(left, primary("Review alerts · "+count(n), func() { vm.changePage("Watch") }))
 		}
+	} else {
+		left = append(left, warning(err.Error()))
 	}
-	if xs, err := vm.sessions.store.Items(); err == nil && len(xs) > 0 {
-		left = append([]formRow{buttons(button("Resume drafts and compare items · "+count(len(xs)), func() { vm.changePage("Items") }))}, left...)
-	}
+	left = append(left, buttons(button("Browse items", func() { vm.changePage("Items") }), button("Manage watches", func() { vm.changePage("Watch") })))
 	if vm.windows != nil {
 		if rows := vm.windows(); len(rows) > 0 {
 			left = append([]formRow{heading("Open windows")}, append(rows, left...)...)
 		}
 	}
-	left = append(left, buttons(button("Reload projects", func() { vm.readSessions(); vm.redraw() })))
+	left = append(left, heading("Tracked crafts"))
+	if len(vm.sessions.list) == 0 {
+		left = append(left, hint("In Plan, choose Track this craft to save steps, spending and remaining budget."))
+	}
 	if vm.sessions.problem != "" {
 		left = append(left, warning(vm.sessions.problem))
 	}
@@ -54,7 +74,16 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 		right = []formRow{heading(s.Current.DisplayName()), hint(s.League + " · " + s.Status)}
 		right = append(right, spendingRows(s)...)
 		if s.Next != "" {
-			right = append(right, heading("Last planned step"), hint(s.Next))
+			right = append(right, heading("Last planned step"), callout(s.Next))
+		}
+		if vm.desk.items.open != nil {
+			key := project.WorkKey(s.League, s.Current)
+			for _, x := range items {
+				if x.ID == key {
+					right = append(right, buttons(vm.openItemButton(x)))
+					break
+				}
+			}
 		}
 		right = append(right, hint("Check the item again to verify its current modifiers before continuing."), heading("Saved goals"))
 		for _, id := range s.Goals.Keep {
@@ -74,8 +103,19 @@ func (vm *viewModel) homeRows() ([]formRow, []formRow) {
 			}
 		}
 	}
+	left = append(left, buttons(button("Reload projects", func() { vm.readSessions(); vm.redraw() })))
 	if len(right) == 0 {
-		right = []formRow{heading("Your workspace"), hint("F3 keeps a project open while you check other items. F2 pins a compact check. Hide windows from the tray to get back to the game.")}
+		if len(items) > 0 {
+			x := items[0]
+			right = append(right, heading("Continue with your last item"), callout(x.Item.DisplayName()), fact("League", x.League), fact("Saved page", x.Page))
+			if vm.desk.items.open != nil {
+				b := vm.openItemButton(x)
+				right = append(right, primary(b.label, b.action))
+			}
+		} else {
+			right = append(right, heading("First price check"), callout("Hover over an item in the game and use your price shortcut."), hint("Open Listings to see comparable asks. Use Filters to require a roll or change its weight."))
+		}
+		right = append(right, heading("While checking an item"), fact("Pin or unpin the price popup", "F2"), fact("Open or close the workspace", "F3"), fact("Plan a craft", "P"), hint("Use Hide windows in the tray to return to the game. Your workspaces stay open."))
 	}
 	return left, right
 }

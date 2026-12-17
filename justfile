@@ -23,6 +23,15 @@ windows:
 windows:
     $env:CGO_ENABLED='0'; $env:GOOS='windows'; $env:GOARCH='amd64'; go build -trimpath -o dist/windows-amd64/pricerth.exe .
 
+# Build the Windows installer folder. Keep all three files together.
+[unix]
+windows-installer: windows
+    cp scripts/Install.cmd scripts/Uninstall.cmd dist/windows-amd64/
+
+[windows]
+windows-installer: windows
+    Copy-Item scripts/Install.cmd,scripts/Uninstall.cmd -Destination dist/windows-amd64/
+
 # Build every Windows package and test binary without executing them.
 [unix]
 windows-check: windows

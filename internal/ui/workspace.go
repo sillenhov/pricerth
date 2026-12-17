@@ -16,8 +16,10 @@ import (
 type deskPrefs struct {
 	Width, Height int
 	Large, Dim    bool
+	Pages         [3]string
 }
 type workspace struct {
+	editingKey                                   int
 	items                                        workbench
 	bench                                        progressView
 	watches                                      watchView
@@ -75,6 +77,11 @@ func (vm *viewModel) saveDisplay() {
 		}
 		if err != nil {
 			vm.desk.problem = "Could not save display settings."
+		}
+	}
+	for other := range vm.links {
+		if other != vm && dir != "" && other.sessions.store.Dir == dir {
+			other.desk.prefs = vm.desk.prefs
 		}
 	}
 	vm.redraw()
@@ -217,6 +224,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 			left = append(left, buttons(formButton{fmt.Sprintf("%d × %d", size.Width, size.Height), func() { p.Width, p.Height = size.Width, size.Height; vm.saveDisplay() }, p.Width == size.Width}))
 		}
 		right = []formRow{heading("Readability"), buttons(formButton{"Standard text", func() { p.Large = false; vm.saveDisplay() }, !p.Large}, formButton{"Large text", func() { p.Large = true; vm.saveDisplay() }, p.Large}), buttons(formButton{"Opaque", func() { p.Dim = false; vm.saveDisplay() }, !p.Dim}, formButton{"Slightly transparent", func() { p.Dim = true; vm.saveDisplay() }, p.Dim}), hint("Press F3 to switch between this workspace and the price popup. The workspace stays open when you move the cursor away.")}
+		left = append(left, vm.startupRows()...)
+		right = append(right, vm.shortcutRows()...)
 	}
 	if d.problem != "" {
 		left = append([]formRow{warning(d.problem)}, left...)

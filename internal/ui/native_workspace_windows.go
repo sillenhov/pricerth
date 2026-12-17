@@ -89,13 +89,27 @@ func (c *canvas) workspace(bottom int) {
 	vm := c.w.vm
 	for _, row := range vm.deskNav() {
 		if len(row.buttons) == 0 {
+			if row.kind == "warning" {
+				c.line(row.label, faceBold, colRust)
+			}
 			continue
 		}
 		cell := (c.width + 6) / len(row.buttons)
-		for i, b := range row.buttons {
-			c.button(rect{c.x + i*cell, c.y, cell - 6, 36}, b.label, b.active, b.action)
+		h := 36
+		for _, b := range row.buttons {
+			h = max(h, 10+c.text(rect{0, 0, cell - 14, 10000}, b.label, faceBold, colBone, wordBreak|calculate))
 		}
-		c.y += 42
+		for i, b := range row.buttons {
+			box := rect{c.x + i*cell, c.y, cell - 6, h}
+			if b.active {
+				c.fill(box, colBrass)
+				c.text(rect{box.X + 4, box.Y + 5, box.W - 8, box.H - 10}, b.label, faceBold, colSoot, wordBreak|alignCenter)
+				c.hit(box, b.action)
+			} else {
+				c.button(box, b.label, false, b.action)
+			}
+		}
+		c.y += h + 6
 	}
 	c.y += 6
 	if vm.desk.page == "Plan" {

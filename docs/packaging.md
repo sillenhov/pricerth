@@ -14,7 +14,7 @@ existing artifacts intact if their contents differ.
 | File | Contents |
 | --- | --- |
 | `*-linux-amd64.tar.gz` | Linux overlay, Hyprland examples, docs and notices |
-| `*-windows-amd64.zip` | Windows overlay, docs and notices |
+| `*-windows-amd64.zip` | Windows overlay, per-user install and uninstall scripts, docs and notices |
 | `pricerth-windows-amd64.exe` | Identical standalone executable for the [Windows updater](windows.md) |
 | `*-source.tar.gz` | Git snapshot, Go dependencies and the pinned upstream crafting engine source archive |
 | `SHA256SUMS` | SHA-256 digests for all four files |

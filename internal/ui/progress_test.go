@@ -62,3 +62,33 @@ func TestProgressToWatchAndProject(t *testing.T) {
 		t.Fatal(h.desk.page)
 	}
 }
+
+func TestHomeShowsLastItemAndUsesOpenWindow(t *testing.T) {
+	vm := deskFixture(t)
+	vm.desk.items.enabled = true
+	vm.desk.page, vm.desk.open = "Progress", true
+	vm.saveDraft()
+	if vm.desk.items.entry.ID == "" {
+		t.Fatal(vm.desk.items.problem)
+	}
+	home := HomeCheck()
+	home.Options.ProjectDir = vm.sessions.store.Dir
+	h := home.model()
+	var raised, reopened bool
+	h.desk.items.open = func(x project.WorkItem) { reopened = x.ID == vm.desk.items.entry.ID }
+	h.redraw = func() {}
+	var group projectWindows
+	group.join(h, func() {})
+	group.join(vm, func() { raised = true })
+	_, r := h.homeRows()
+	pressForm(t, r, "Switch to open item")
+	if !raised || reopened {
+		t.Fatal("duplicate check")
+	}
+	vm.leave()
+	_, r = h.homeRows()
+	pressForm(t, r, "Reopen and reprice")
+	if !reopened {
+		t.Fatal("wrong draft")
+	}
+}

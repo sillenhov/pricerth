@@ -26,6 +26,13 @@ func animationsEnabled() bool {
 	return !ok || on
 }
 
+func (o *overlay) clearContent() {
+	if o.clamp != nil {
+		o.clamp.SetChild(nil)
+		o.clamp = nil
+	}
+}
+
 // render replaces the window content with a fresh widget tree built from vm.
 func (o *overlay) render() {
 	vm := o.vm
@@ -91,6 +98,8 @@ func (o *overlay) render() {
 			}
 		}
 	}
+	o.clearContent()
+	o.clamp = clamp
 	o.window.SetChild(content)
 	if v := o.targetView; v != nil {
 		v.search.GrabFocusWithoutSelecting()

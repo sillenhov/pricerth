@@ -1,0 +1,58 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.go"
+      - "**.lua"
+      - "go.*"
+      - "internal/**"
+      - "scripts/*.cmd"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go vet ./...
+      - run: go build -trimpath -o dist/windows-amd64/pricerth.exe .
+      - name: Verify the per-user installer in temporary folders
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'Test profile\Roaming'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'Test profile\Local'
+          $env:PRICERTH_SETUP_NO_LAUNCH = '1'
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\Pricerth\pricerth.exe'
+          $menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+          $entry = Join-Path $menu 'Pricerth.cmd'
+          $startup = Join-Path $menu 'Startup\Pricerth.cmd'
+          Copy-Item scripts/Install.cmd,scripts/Uninstall.cmd -Destination dist/windows-amd64
+          Set-Location dist/windows-amd64
+          .\Install.cmd
+          if (!(Test-Path $entry) -or (Test-Path $startup)) { throw 'Unexpected first install' }
+          if ((Get-FileHash $installed).Hash -ne (Get-FileHash .\pricerth.exe).Hash) { throw 'Binary mismatch' }
+          & $installed startup on
+          .\Install.cmd
+          if (!(Test-Path $startup)) { throw 'Startup setting lost during upgrade' }
+          & $installed startup off
+          if (Test-Path $startup) { throw 'Startup is still enabled' }
+          & $installed startup on
+          .\Uninstall.cmd
+          if ((Test-Path $installed) -or (Test-Path $entry) -or (Test-Path $startup)) { throw 'Uninstall incomplete' }
+      - run: go test -timeout 20m ./...

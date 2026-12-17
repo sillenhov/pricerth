@@ -17,6 +17,7 @@ import (
 	"pricerth/internal/auth"
 	"pricerth/internal/clipboard"
 	"pricerth/internal/gamedata"
+	"pricerth/internal/launcher"
 	"pricerth/internal/modvalue"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
@@ -47,6 +48,28 @@ func run(args []string, stdout, stderr io.Writer, check func(checkFlags)) int {
 		return 1
 	}
 	switch args[0] {
+	case "startup":
+		if len(args) != 2 || !slices.Contains([]string{"on", "off", "status"}, args[1]) {
+			fmt.Fprintln(stderr, "usage: pricerth startup on | off | status")
+			return 2
+		}
+		if args[1] != "status" {
+			if err := launcher.SetStartup(args[1] == "on"); err != nil {
+				fmt.Fprintln(stderr, "pricerth startup:", err)
+				return 1
+			}
+		}
+		on, err := launcher.Startup()
+		if err != nil {
+			fmt.Fprintln(stderr, "pricerth startup:", err)
+			return 1
+		}
+		if on {
+			fmt.Fprintln(stdout, "on")
+		} else {
+			fmt.Fprintln(stdout, "off")
+		}
+		return 0
 	case "plan":
 		if err := planCLI(args[1:], stdout); err != nil {
 			fmt.Fprintln(stderr, "pricerth plan:", err)
@@ -82,6 +105,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `pricerth - Path of Exile 2 price checker for %s
 
 Usage:
+  pricerth startup on | off | status   manage launch at sign-in
   pricerth plan ITEM.txt [REQUEST.json]
   pricerth check [--debug [--crafts] | --json | --dry-run] [--ui-debug] [--no-history] [--file PATH]
                  [--exclude-item ID[,ID...]]

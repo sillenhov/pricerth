@@ -55,6 +55,7 @@ pricerth help                  # flags, config path and cache path
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
+   | **F4**, **F5**, **F6** | Jump to Items, Watch or Opportunities while the popup has focus. Change these in Display. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
    | **E** / **C** / **D** | Show prices, listings and the plan in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Budget comparisons use divine. |
@@ -81,8 +82,15 @@ Linux supports StatusNotifier trays including Waybar. Without a tray use
 `pricerth applet home`, `workspace`, `hide`, `pause`, `resume`, `status` or
 `quit` as the applet subcommand. Use `pricerth applet open item.txt` to
 send a file to the applet. File-based `check`, text output and planning
-commands still run independently. To start on login, enable the optional
-startup line in the example. Quit and restart the applet after updating.
+commands still run independently.
+
+In **Display**, assign **F4–F6** to your most-used pages and optionally
+enable **Launch at sign-in**. Run `pricerth startup status`, `on` or `off`
+to manage the same setting from the command line. Linux uses [desktop
+autostart](https://specifications.freedesktop.org/autostart/latest/).
+If your Hyprland session skips it, use the optional login line in
+the example instead. On Windows, [install the app](docs/windows.md#installation)
+before enabling startup. Quit and restart the applet after updating.
 
 The shortcut requests one copy when the game has focus. On Wayland a
 temporary listener waits for a new selection, then reads the text once.

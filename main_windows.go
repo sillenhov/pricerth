@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"pricerth/config"
+	"pricerth/internal/launcher"
 	"pricerth/internal/release"
 	"pricerth/internal/ui"
 	"pricerth/internal/watch"
@@ -15,13 +16,33 @@ import (
 
 const (
 	platformName  = "Windows"
-	platformGuide = "  pricerth hotkey [KEYS]   listen for ui.windows_hotkey (default Ctrl+Shift+F) or KEYS, e.g. Ctrl+Shift+P\n  pricerth check           price the item already copied to the clipboard"
+	platformGuide = "  pricerth install | uninstall   manage this user’s Start Menu installation\n  pricerth hotkey [KEYS]   listen for ui.windows_hotkey (default Ctrl+Shift+F) or KEYS, e.g. Ctrl+Shift+P\n  pricerth check           price the item already copied to the clipboard"
 	setupDoc      = "docs/windows.md"
 )
 
 // Running the executable without arguments starts the same listener as
 // the hotkey command. Each check has an independent overlay lifetime.
 func platformCommand(args []string) (int, bool) {
+	if len(args) == 1 && (args[0] == "install" || args[0] == "uninstall") {
+		var err error
+		if args[0] == "install" {
+			var path string
+			path, err = launcher.Install()
+			if err == nil {
+				fmt.Println("Installed", path)
+			}
+		} else {
+			err = launcher.Uninstall()
+			if err == nil {
+				fmt.Println("Uninstalled. Settings and saved projects are unchanged.")
+			}
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "pricerth:", err)
+			return 1, true
+		}
+		return 0, true
+	}
 	if len(args) != 0 && args[0] != "hotkey" {
 		return 0, false
 	}

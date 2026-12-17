@@ -88,6 +88,7 @@ cp -R "$common" "$tmp/$windows"
 cp "$src"/hyprland.*.example "$tmp/$linux/"
 cp "$tmp/pricerth" "$tmp/$linux/"
 cp "$out/$win" "$tmp/$windows/pricerth.exe"
+cp "$src"/scripts/{Install,Uninstall}.cmd "$tmp/$windows/"
 
 cd "$tmp"
 for name in "$linux" "$base-source"; do
@@ -97,6 +98,9 @@ done
 find "$windows" -exec touch -d "@$epoch" {} +
 find "$windows" -type f | sort | zip -q -X "$out/$windows.zip" -@
 unzip -tq "$out/$windows.zip"
+for cmd in Install Uninstall; do
+    unzip -p "$out/$windows.zip" "$windows/$cmd.cmd" | cmp - "$src/scripts/$cmd.cmd"
+done
 unzip -p "$out/$windows.zip" "$windows/pricerth.exe" | cmp - "$out/$win"
 tar -xOzf "$out/$linux.tar.gz" "$linux/pricerth" | cmp - "$tmp/pricerth"
 (

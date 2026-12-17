@@ -6,9 +6,11 @@ import (
 	"context"
 	"fmt"
 	"pricerth/internal/project"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
@@ -24,17 +26,19 @@ type DesktopCommand struct {
 }
 
 type desktop struct {
-	reopen  Reopen
-	links   projectWindows
-	app     *gtk.Application
-	windows []*overlay
-	check   func(context.Context, string, func(Check))
-	capture func() (string, error)
-	copying sync.Mutex
-	pending context.CancelFunc
-	serial  uint64
-	paused  bool
-	stopped bool
+	reopen      Reopen
+	links       projectWindows
+	app         *gtk.Application
+	windows     []*overlay
+	check       func(context.Context, string, func(Check))
+	capture     func() (string, error)
+	copying     sync.Mutex
+	pending     context.CancelFunc
+	serial      uint64
+	paused      bool
+	stopped     bool
+	closedCount uint64
+	collecting  atomic.Bool
 }
 
 // RunDesktop holds the GTK loop even when the last window has closed.
@@ -233,6 +237,13 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 		o.vm.leave()
 		cancel()
 		d.windows = slices.DeleteFunc(d.windows, func(w *overlay) bool { return w == o })
+		// Nested GTK widgets release their C children across successive Go
+		// collections. Their native allocation size is invisible to Go's
+		// pacer, so run an occasional collection off the display thread.
+		d.closedCount++
+		if !d.stopped && d.closedCount%8 == 0 && d.collecting.CompareAndSwap(false, true) {
+			go func() { defer d.collecting.Store(false); runtime.GC() }()
+		}
 	}
 	d.windows = append(d.windows, o)
 	o.bindModel()

@@ -239,8 +239,15 @@ selected modifiers and route. The workspace holds the window open.
   and the chances of finishing, stopping or continuing on the right.
   Every roll is conditional on reaching that step. Backtracking changes
   only the preview. Use **Explore recovery** to model retries separately.
-- **Display** saves window size, text size and opacity in the local
-  project directory. The compact view keeps its own sizing.
+- **Display** saves window size, text size, opacity and page shortcuts
+  in the local project directory. The compact view keeps its own sizing.
+  Pick **F4**, **F5** or **F6** and choose a page or **Off**. Defaults
+  are Items, Watch and Opportunities. These keys work while Pricerth has
+  focus and skip pages unavailable on the current item. To change the
+  global price key, use Hyprland bindings or Windows tray Settings.
+- **Launch at sign-in** is optional. It starts the resident applet without
+  requesting item text. **Home** shows open windows, drafts, saved items,
+  watches and confirmed spending. Reopening an item requests a fresh price.
 
 ## Sell, improve or replace
 
