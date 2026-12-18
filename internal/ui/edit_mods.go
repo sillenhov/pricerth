@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"pricerth/internal/craft"
+	"pricerth/internal/parser"
 	"slices"
 	"strconv"
 	"strings"
@@ -120,7 +121,9 @@ func (vm *viewModel) editorRows() []formRow {
 					rows = append(rows, buttons(button(name, func() { vm.openModEditor(side, m.Header) })))
 				}
 			}
-			rows = append(rows, buttons(button("Add "+side, func() { vm.openModEditor(side, 0) })))
+			if used, limit := f.slots(side); used < limit {
+				rows = append(rows, buttons(button("Add "+side, func() { vm.openModEditor(side, 0) })))
+			}
 		}
 		return rows
 	}
@@ -168,5 +171,12 @@ func (vm *viewModel) editorRows() []formRow {
 		name := "Value " + count(j+1) + " · " + strconv.FormatFloat(lo, 'f', -1, 64) + " to " + strconv.FormatFloat(hi, 'f', -1, 64)
 		rows = append(rows, field(name, &e.values[j], "Roll"))
 	}
-	return append(rows, hint("Adding a second prefix or a second suffix makes a magic item rare."), primary("Apply edit · no currency", func() { vm.saveEdit(false) }))
+	if e.header == 0 && f.state.Item.Rarity != parser.RarityRare {
+		if used, _ := f.slots(e.side); used > 0 {
+			rows = append(rows, hint("Adding this "+e.side+" makes the copy rare."))
+		} else if f.state.Item.Rarity == parser.RarityNormal {
+			rows = append(rows, hint("Adding this "+e.side+" makes the copy magic."))
+		}
+	}
+	return append(rows, primary("Apply edit · no currency", func() { vm.saveEdit(false) }))
 }

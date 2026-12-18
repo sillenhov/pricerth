@@ -85,8 +85,14 @@ func (vm *viewModel) itemContext() string {
 	if !vm.desk.open || vm.companionOpen() {
 		return ""
 	}
-	parts := []string{vm.pageTitle(vm.renderPage())}
-	if !vm.home {
+	page := vm.renderPage()
+	parts := []string{vm.pageTitle(page)}
+	if page == "Sandbox" && vm.desk.sim.custom {
+		parts = append(parts, "Custom base")
+		if vm.practice {
+			parts = append(parts, "Fictional prices")
+		}
+	} else if !vm.home {
 		source := "Live check"
 		if vm.practice {
 			source = "Practice · fictional prices"
@@ -96,8 +102,8 @@ func (vm *viewModel) itemContext() string {
 		if vm.desk.items.preview {
 			source = "Saved copy"
 		}
-		if vm.desk.page == "Sandbox" && !vm.practice {
-			source = "Simulation"
+		if page == "Sandbox" && !vm.practice {
+			source = "Copy of checked item"
 		}
 		if vm.res != nil && !vm.res.EstimatedAt.IsZero() {
 			source += " · " + vm.res.EstimatedAt.Local().Format("2 Jan 15:04")

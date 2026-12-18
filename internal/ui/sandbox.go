@@ -23,6 +23,20 @@ type simulationFrame struct {
 	unknown          int
 	next             craft.TargetResult
 }
+
+func (f simulationFrame) slots(side string) (used, limit int) {
+	limit = f.state.Prefixes
+	if side == "suffix" {
+		limit = f.state.Suffixes
+	}
+	for _, m := range f.state.Affixes {
+		if m.Side == side {
+			used++
+		}
+	}
+	return used, limit
+}
+
 type sandboxView struct {
 	recommended                            *craft.CraftAction
 	finish                                 string
@@ -305,7 +319,13 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			r = append(r, hint(f.action), buttons(formButton{name, jump(i), s.current == i}))
 		}
 	}
+	editable := frame.planner != nil && len(frame.state.Pending) == 0
 	for _, side := range []string{"prefix", "suffix"} {
+		used, limit := frame.slots(side)
+		if used == 0 && limit > 0 && editable && !s.picker && s.edit == nil && s.finish == "" && s.selected == nil && !s.tree {
+			r = append(r, buttons(button("Add "+side+" · free", func() { vm.openModEditor(side, 0) })))
+			continue
+		}
 		title := "Prefixes"
 		if side == "suffix" {
 			title = "Suffixes"
@@ -365,7 +385,7 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		return vm.editorRows(), r
 	}
 	bar := []formButton{button("Change base", vm.pickBase)}
-	if frame.planner != nil && len(frame.state.Pending) == 0 {
+	if editable {
 		bar = append(bar, button("Edit mods", func() { vm.openModEditor("", 0) }))
 	}
 	bar = append(bar, formButton{"Options", func() { s.details = !s.details; vm.redraw() }, s.details})

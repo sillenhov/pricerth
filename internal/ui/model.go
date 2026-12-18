@@ -623,10 +623,18 @@ func (b bandView) text() string {
 
 func (vm *viewModel) band() bandView {
 	it := vm.item
-	if vm.home {
+	if s := &vm.desk.sim; vm.desk.open && vm.renderPage() == "Sandbox" && len(s.frames) > 0 {
+		f := s.frames[s.current]
+		if f.destroyed {
+			return bandView{Title: "Item destroyed · example", Plain: true, Facts: []string{vm.itemContext()}}
+		}
+		it = f.state.Item
+	} else if vm.home {
 		return bandView{Title: "pricerth", Plain: true, Facts: []string{vm.itemContext()}}
+	} else if vm.noItem {
+		it = nil
 	}
-	if it == nil || vm.noItem {
+	if it == nil {
 		return bandView{Title: "pricerth", Plain: true}
 	}
 	b := bandView{Title: it.DisplayName(), Rarity: rarityClass(it.Rarity)}

@@ -339,9 +339,10 @@ with special modifiers are outside this model.
 
 ### Set modifiers without spending currency
 
-Choose **Edit mods**. Select a current modifier to change its values,
-replace it or remove it. To fill a slot, add a prefix or suffix, search
-for a modifier and select its tier. Enter each value within the displayed
+When a side is empty, choose **Add prefix · free** or **Add suffix · free**
+on the item. For other changes choose **Edit mods**. Select a modifier
+to change its values, replace it or remove it. To fill a slot, add a
+prefix or suffix, search for a modifier and select its tier. Enter each value within the displayed
 range, then choose **Apply edit · no currency**. The editor checks the
 item level, modifier groups, slot limits and locks. It offers ordinary
 rollable tiers. A second prefix or second suffix makes a magic item rare.

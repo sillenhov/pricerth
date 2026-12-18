@@ -106,6 +106,7 @@ func TestSandboxBranchesAndSessionSeparation(t *testing.T) {
 
 func TestBenchCustomBaseAndReturnToChecked(t *testing.T) {
 	vm := simulationFixture(t)
+	vm.desk.open = true
 	vm.desk.page = "Sandbox"
 	wait := jobQueue(vm)
 	vm.target.keep = []string{"prefix|#% increased Energy Shield"}
@@ -129,6 +130,14 @@ func TestBenchCustomBaseAndReturnToChecked(t *testing.T) {
 	if !s.custom || s.frames[0].state.Item.BaseType != "Assassin Garb" || len(s.locks) > 0 || s.frames[0].state.Item.ItemLevel != 80 {
 		t.Fatal("wrong base or leaked locks")
 	}
+	if b := vm.band(); b.Title != "Assassin Garb" || !strings.Contains(b.text(), "level 80") || !strings.Contains(b.text(), "Custom base") {
+		t.Fatalf("wrong simulated header: %+v", b)
+	}
+	vm.desk.page = "Valuation"
+	if vm.band().Title != vm.item.DisplayName() {
+		t.Fatal("simulation replaced the price header")
+	}
+	vm.desk.page = "Sandbox"
 	var chosen bool
 	for _, row := range vm.stash() {
 		for _, slot := range row.tiles {
@@ -333,7 +342,14 @@ func TestBenchFreshBaseAtHome(t *testing.T) {
 	if !s.custom || s.frames[0].state.Item.Rarity != parser.RarityNormal {
 		t.Fatal("wrong base")
 	}
-	vm.openModEditor("prefix", 0)
+	if b := vm.band(); b.Title != "Ancestral Tiara" || !strings.Contains(b.text(), "Custom base") {
+		t.Fatalf("home header: %+v", b)
+	}
+	_, right := vm.deskRows()
+	pressForm(t, right, "Add prefix · free")
+	if s.edit == nil || s.edit.side != "prefix" {
+		t.Fatal("empty prefix shortcut did not start an edit")
+	}
 	for i, m := range s.edit.options {
 		if m.ID == "prefix|#% increased Energy Shield" && m.Tier == 1 {
 			s.edit.choose(i)
