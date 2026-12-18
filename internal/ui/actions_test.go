@@ -243,6 +243,10 @@ func TestCraftAdviceBesidePrice(t *testing.T) {
 	if title, body := vm.priceAdvice(); title != "View craft advice" || body != "Try a Regal Orb.  Expected profit +2 ex" {
 		t.Fatal(title, body)
 	}
+	vm.craft.advice.UpgradeOnly = true
+	if _, body := vm.priceAdvice(); body != "Try a Regal Orb. · resale value unknown" {
+		t.Fatal("implied resale gain", body)
+	}
 	vm.crafts = false
 	if title, body := vm.priceAdvice(); title != "" || body != "" {
 		t.Fatal(title, body)

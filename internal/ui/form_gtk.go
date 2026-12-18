@@ -40,7 +40,7 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 				title.SetXAlign(.5)
 				w.SetChild(title)
 				w.SetFocusable(true)
-				w.SetHExpand(true)
+				w.SetHExpand(r.kind != "sections" || primarySection(b.label))
 				if r.kind == "primary" {
 					w.AddCSSClass("desk-primary")
 				}

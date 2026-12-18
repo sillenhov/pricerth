@@ -206,8 +206,11 @@ func (vm *viewModel) changePage(name string) {
 	if name == "Crafts" && vm.startAdvice != nil {
 		vm.startAdvice()
 	}
-	if name == "Trends" {
+	if name == "Valuation" || name == "Trends" {
 		vm.desk.trend.loaded = false
+		if name == "Valuation" {
+			vm.desk.trend.selected = ""
+		}
 	}
 	if name == "Display" {
 		vm.desk.settings.loaded = false
@@ -264,7 +267,7 @@ func (vm *viewModel) planSummary() string {
 		if s.previewTab != "" {
 			return "Choose Edit goals to start a plan."
 		}
-		return "Pick a modifier on the right to see your next craft."
+		return "Choose a modifier to see your next craft."
 	}
 	r := s.routes()[0]
 	name := "Success per try"

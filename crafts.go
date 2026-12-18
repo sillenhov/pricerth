@@ -152,6 +152,7 @@ func (c *crafter) run(ctx context.Context, res *price.Result, report func(ui.Cra
 func renderAdvice(a *craft.Advice, res *price.Result) ui.CraftAdvice {
 	out := ui.CraftAdvice{Lines: uiLines(craft.Render(a, moneyFor(res)))}
 	if a != nil {
+		out.UpgradeOnly = a.Verdict.ID == craft.VBase && a.PriceBound != craft.BoundCeiling
 		for _, f := range a.Finishes {
 			q := ui.FinishPrice{Name: f.Name, Summary: f.Summary, Cost: f.Cost, Known: f.Known}
 			q.Limit = a.BudgetDivine

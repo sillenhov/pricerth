@@ -331,6 +331,7 @@ button.gear {padding: 10px 12px; border-color:#907746;}
 .overlay.large .target-caption, .overlay.large .target-text, .overlay.large .target-step-text, .overlay.large .target-amount,
 .overlay.large .target-button-label, .overlay.large .target-current, .overlay.large entry.target-search, .overlay.large .target-warning { font-size: 18px; }
 .overlay.large .target-head, .overlay.large .target-side, .overlay.large .target-title { font-size: 20px; }
+.workspace-pane.fixed-gear { padding-bottom: 0; }
 .target-panel { border-top: 1px solid SEAM; }
 .target-left { padding: 10px 0 0 18px; border-right: 1px solid SEAM; }
 .target-right { padding: 10px 12px 0 14px; }

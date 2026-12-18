@@ -63,7 +63,7 @@ func TestPracticeJourney(t *testing.T) {
 	if e != nil || len(result.Routes) == 0 || len(result.Routes[0].Steps) == 0 || !result.Routes[0].Known {
 		t.Fatal(result.Message, e)
 	}
-	if a := o.Crafts(t.Context(), r, nil); len(a.Lines) == 0 || a.Retry {
+	if a := o.Crafts(t.Context(), r, nil); len(a.Lines) == 0 || a.Retry || !a.UpgradeOnly {
 		t.Fatal(a)
 	}
 }

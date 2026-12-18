@@ -22,6 +22,8 @@ var deskSections = []deskSection{
 func (vm *viewModel) currentPanel() string { return vm.desk.page }
 func (vm *viewModel) goPanel(name string)  { vm.changePage(name) }
 
+func primarySection(s string) bool { return s == "Price" || s == "Craft" || s == "Saved" }
+
 func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 	pages := vm.deskPages()
 	var top, bar, extra []formButton
@@ -63,7 +65,7 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 					title = "Overview"
 				}
 				b := formButton{title, func() { vm.goPanel(name) }, vm.currentPanel() == name}
-				if g.name == "Craft" && (name == "Goals" || name == "Compare" || name == "Crafts" || name == "Progress" && vm.sessions.current == nil) {
+				if g.name == "Craft" && (name == "Goals" || name == "Compare" || name == "Crafts" || name == "Recreate" || name == "Progress" && vm.sessions.current == nil) {
 					if name == "Crafts" {
 						b.label = "Advice"
 					}
@@ -81,7 +83,7 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 		top = append(top, button("Back", vm.back))
 	}
 	top = append(top, button("F1  Find", vm.toggleCommands))
-	rows = append(rows, buttons(top...))
+	rows = append(rows, formRow{kind: "sections", buttons: top})
 	if len(extra) > 0 {
 		label := "More"
 		for _, b := range extra {
@@ -128,6 +130,7 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		right = append(right, heading("Try a craft"), hint("Choose Load Tiara example in Plan. Compare Current and Target, then try the first step in Simulate. Undo a roll or use Edit mods to set an exact value."), primary("Plan a craft", func() { vm.goPanel("Plan") }))
 		return left, right
 	}
+	right = append(right, vm.recentPrices()...)
 	for _, line := range a.Evidence {
 		right = append(right, hint(line))
 	}

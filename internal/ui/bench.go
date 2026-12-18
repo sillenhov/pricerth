@@ -17,11 +17,14 @@ type benchTile struct {
 	icon, title, caption, tip, rarity string
 	press                             func()
 	drop                              func()
-	active, gear                      bool
+	active, gear, small               bool
 }
 
 func (t benchTile) size() int {
 	if t.gear {
+		if t.small {
+			return 58
+		}
 		return 90
 	}
 	return 52
@@ -139,6 +142,7 @@ func (vm *viewModel) enterBench() {
 func (vm *viewModel) pickBase() {
 	s := &vm.desk.sim
 	vm.cancelJob()
+	s.itemOnly = false
 	s.picker = true
 	if s.level == "" {
 		s.level = "82"
@@ -319,7 +323,7 @@ func (vm *viewModel) useCurrency() {
 
 func (vm *viewModel) canDrop(a *craft.CraftAction) bool {
 	s := &vm.desk.sim
-	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.tree.route != nil || vm.desk.job != "" || s.finish != "" || s.edit != nil || s.picker || s.inspect || a.Step.OmenName != s.omen || s.group != benchGroup(*a) {
+	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.tree.route != nil || vm.desk.job != "" || s.finish != "" || s.edit != nil || s.picker || s.itemOnly || s.inspect || a.Step.OmenName != s.omen || s.group != benchGroup(*a) {
 		return false
 	}
 	for i := range s.actions {
@@ -335,6 +339,14 @@ func (vm *viewModel) benchKey(key int) bool {
 		return false
 	}
 	s := &vm.desk.sim
+	if s.itemOnly {
+		if key == 27 {
+			s.itemOnly = false
+			vm.redraw()
+			return true
+		}
+		return false
+	}
 	if key == 27 {
 		switch {
 		case s.finish != "":
@@ -386,4 +398,62 @@ func benchStats(it *parser.Item) string {
 		}
 	}
 	return strings.Join(parts, "   ·   ")
+}
+
+// Narrow workspaces share a single scroll area under the item. On wider
+// screens only the item card stays fixed above the cost and modifier list.
+type benchLayout struct {
+	header []formRow
+	side   int
+}
+
+func (vm *viewModel) narrowCraft(width int) bool {
+	return width < 800 || vm.desk.prefs.Large && width < 900
+}
+
+func (vm *viewModel) benchLayout(width int, right []formRow) benchLayout {
+	layout := benchLayout{side: -1}
+	if vm.renderPage() != "Sandbox" || vm.desk.tree.route != nil {
+		return layout
+	}
+	s := &vm.desk.sim
+	narrow := vm.narrowCraft(width)
+	if !narrow || s.picker || vm.desk.problem != "" || vm.desk.job != "" {
+		s.itemOnly = false
+	}
+	if narrow {
+		layout.side = 0
+	}
+	if len(right) == 0 || len(right[0].tiles) != 1 || !right[0].tiles[0].gear {
+		return layout
+	}
+	tile := right[0].tiles[0]
+	tile.small = narrow
+	if narrow {
+		tile.caption = strings.ReplaceAll(tile.caption, "\n", " · ")
+	}
+	layout.header = []formRow{{tiles: []benchTile{tile}}}
+	if !narrow || len(right) < 2 || s.picker {
+		return layout
+	}
+	if s.itemOnly {
+		layout.side = 1
+	}
+	pick := func(item bool) func() { return func() { s.itemOnly = item; vm.redraw() } }
+	title := "Currency & tools"
+	if s.edit != nil {
+		title = "Edit mods"
+	} else if s.inspect {
+		title = "Pick result"
+	}
+	copyLabel := "Item & costs"
+	if right[1].value != "" {
+		copyLabel += " · " + right[1].value
+	}
+	tabs := []formButton{{title, pick(false), !s.itemOnly}, {copyLabel, pick(true), s.itemOnly}}
+	if !s.itemOnly && len(s.frames) > 0 && s.frames[s.current].parent >= 0 {
+		tabs = append(tabs, button("Undo", vm.jumpFrame(s.frames[s.current].parent)))
+	}
+	layout.header = append(layout.header, buttons(tabs...))
+	return layout
 }

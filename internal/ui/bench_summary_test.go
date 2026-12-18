@@ -136,3 +136,40 @@ func TestBenchTilePricesSeparateArmedOmen(t *testing.T) {
 		t.Fatal("missing unit price presented as a quote")
 	}
 }
+
+func TestBenchNarrowPreservesItemAndSpend(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.desk.open, vm.desk.page = true, "Sandbox"
+	wait := jobQueue(vm)
+	vm.startSimulation()
+	wait(t)
+	s := &vm.desk.sim
+	_, right := vm.deskRows()
+	narrow := vm.benchLayout(690, right)
+	if narrow.side != 0 || len(narrow.header) != 2 || !narrow.header[0].tiles[0].small {
+		t.Fatal("no fixed item")
+	}
+	narrow.header[1].buttons[1].action()
+	if !s.itemOnly || vm.benchKey('1') || vm.benchLayout(690, right).side != 1 || vm.canDrop(&s.actions[0]) {
+		t.Fatal("hidden currency target")
+	}
+	if !vm.benchKey(27) || s.itemOnly || !vm.benchKey('1') || !vm.benchKey(13) {
+		t.Fatal("return to currency")
+	}
+	wait(t)
+	wait(t)
+	_, right = vm.deskRows()
+	narrow = vm.benchLayout(690, right)
+	if len(s.frames) != 2 || s.current != 1 {
+		t.Fatal("roll lost")
+	}
+	wide := vm.benchLayout(1024, right)
+	if len(wide.header) != 1 || wide.side != -1 || wide.header[0].tiles[0].small {
+		t.Fatal("wide layout")
+	}
+	pressForm(t, narrow.header, "Undo")
+	wait(t)
+	if s.current != 0 {
+		t.Fatal("undo")
+	}
+}

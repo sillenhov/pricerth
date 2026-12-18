@@ -1,8 +1,10 @@
 package ui
 
 import (
+	"pricerth/internal/price"
 	"pricerth/internal/project"
 	"testing"
+	"time"
 )
 
 func TestSectionsFindAndLayout(t *testing.T) {
@@ -71,5 +73,44 @@ func TestSectionsCancelAndBack(t *testing.T) {
 	vm.commandKey(27)
 	if vm.renderPage() != "Plan" || !vm.desk.open {
 		t.Fatal("lost workspace")
+	}
+}
+
+func TestRecentPricesUseCheckedItemAndOpenHistory(t *testing.T) {
+	vm := deskFixture(t)
+	vm.desk.open, vm.desk.page = true, "Valuation"
+	tr := &vm.desk.trend
+	tr.current = vm.res
+	tr.loaded = true
+	now := time.Now()
+	for i, div := range []float64{2, 4, 3, 1, 6} {
+		tr.data.Estimates = append(tr.data.Estimates, price.TrendPoint{At: now.Add(-time.Hour * time.Duration(i)), Divine: div})
+	}
+	rows := vm.recentPrices()
+	if len(rows) != 6 || rows[2].fraction != .5 || rows[3].fraction != 1 || rows[2].value != vm.estimateText(2) {
+		t.Fatal(rows)
+	}
+	vm.desk.noHistory = true
+	if len(vm.recentPrices()) != 0 {
+		t.Fatal("disabled history still visible")
+	}
+	vm.desk.noHistory = false
+	rows[2].buttons[0].action()
+	if vm.desk.page != "Trends" || tr.tab != "Estimate" || tr.loaded {
+		t.Fatal("did not open trend data")
+	}
+}
+
+func TestCraftMoreGroupsAdvancedPlanning(t *testing.T) {
+	vm := deskFixture(t)
+	vm.desk.open, vm.desk.page = true, "Plan"
+	rows := vm.deskNav()
+	if len(rows) < 2 || len(rows[1].buttons) != 3 {
+		t.Fatal(rows)
+	}
+	pressForm(t, rows, "More")
+	pressForm(t, vm.deskNav(), "Recreate")
+	if vm.desk.page != "Recreate" {
+		t.Fatal("missing advanced planner")
 	}
 }

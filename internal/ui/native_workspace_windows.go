@@ -125,13 +125,35 @@ func (c *canvas) workspace(bottom int) {
 			}
 			continue
 		}
-		cell := (c.width + 6) / len(row.buttons)
-		h := 36
-		for _, b := range row.buttons {
-			h = max(h, 10+c.text(rect{0, 0, cell - 14, 10000}, b.label, faceBold, colBone, wordBreak|calculate))
+		space := c.width + 6
+		cell := space / len(row.buttons)
+		// Let primary destinations use the space left by the utilities.
+		widths := make([]int, len(row.buttons))
+		count := 0
+		if row.kind == "sections" {
+			for i, b := range row.buttons {
+				if primarySection(b.label) {
+					count++
+					continue
+				}
+				widths[i] = min(cell, 120)
+				space -= widths[i]
+			}
+			if count > 0 {
+				cell = space / count
+			}
 		}
+		h := 36
 		for i, b := range row.buttons {
-			box := rect{c.x + i*cell, c.y, cell - 6, h}
+			if widths[i] == 0 {
+				widths[i] = cell
+			}
+			h = max(h, 10+c.text(rect{0, 0, widths[i] - 14, 10000}, b.label, faceBold, colBone, wordBreak|calculate))
+		}
+		x := c.x
+		for i, b := range row.buttons {
+			box := rect{x, c.y, widths[i] - 6, h}
+			x += widths[i]
 			if b.active {
 				c.fill(box, colBrass)
 				c.text(rect{box.X + 4, box.Y + 5, box.W - 8, box.H - 10}, b.label, faceBold, colSoot, wordBreak|alignCenter)
@@ -160,7 +182,9 @@ func (c *canvas) workspace(bottom int) {
 		})
 		return
 	case "Plan":
-		c.line(vm.planSummary(), faceBold, colBrass)
+		if !vm.narrowCraft(c.width+36) || bottom-c.y > 550 {
+			c.line(vm.planSummary(), faceBold, colBrass)
+		}
 		c.planner(bottom)
 		return
 	}
@@ -169,10 +193,33 @@ func (c *canvas) workspace(bottom int) {
 		c.scrollArea(0, rect{c.x, c.y, c.width, max(1, bottom-c.y)}, func(col *canvas) { col.form(left) })
 		return
 	}
+	layout := vm.benchLayout(c.width+36, right)
+	if len(layout.header) > 0 {
+		right = right[1:]
+	} else if layout.side == 0 {
+		left = append(left, right...)
+	}
+	if layout.side >= 0 {
+		c.column = -1
+		c.form(layout.header)
+		rows := left
+		if layout.side == 1 {
+			rows = right
+		}
+		c.scrollArea(layout.side, rect{c.x, c.y, c.width, max(1, bottom-c.y)}, func(col *canvas) { col.form(rows) })
+		return
+	}
 	width := (c.width - 28) / 2
 	h := max(1, bottom-c.y)
 	c.fill(rect{c.x + width + 12, c.y, 1, h}, colSeam)
 	for i, rows := range [][]formRow{left, right} {
-		c.scrollArea(i, rect{c.x + i*(width+28), c.y, width, h}, func(col *canvas) { col.form(rows) })
+		col := *c
+		col.x += i * (width + 28)
+		col.width = width
+		if i == 1 && len(layout.header) > 0 {
+			col.column = -1
+			col.form(layout.header)
+		}
+		c.scrollArea(i, rect{col.x, col.y, width, max(1, bottom-col.y)}, func(col *canvas) { col.form(rows) })
 	}
 }

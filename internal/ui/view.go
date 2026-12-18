@@ -190,6 +190,7 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	if b.text() != "" {
 		box.Append(facts)
 	}
+	stackControls := o.vm.res != nil && !o.vm.desk.open && (nw > room || fw > room)
 	o.pinButton = targetButton("", "pin-control", func() { o.command(keyPin, "") })
 	o.pinButton.SetVAlign(gtk.AlignCenter)
 	o.updatePin()
@@ -200,9 +201,18 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 		}
 		expand := targetButton(text, "target-grade", o.vm.toggleWorkspace)
 		expand.SetVAlign(gtk.AlignCenter)
-		header.Append(expand)
+		if stackControls {
+			// Reserve the title width even after pinning a long item name.
+			rail := gtk.NewBox(gtk.OrientationVertical, 4)
+			rail.SetVAlign(gtk.AlignCenter)
+			header.Append(rail)
+			rail.Append(expand)
+			rail.Append(o.pinButton)
+		} else {
+			header.Append(expand)
+		}
 	}
-	if !o.vm.desk.open {
+	if !o.vm.desk.open && !stackControls {
 		header.Append(o.pinButton)
 	}
 	if o.release != nil && o.vm.desk.open {

@@ -26,8 +26,8 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	if p.Dim {
 		root.AddCSSClass("dim")
 	}
-	layout := vm.panelSize()
-	width, h := layout.Width, layout.Height
+	size := vm.panelSize()
+	width, h := size.Width, size.Height
 	if vm.companionOpen() {
 		width, h = 500, 636
 	}
@@ -52,7 +52,7 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 		root.Append(o.craftsPanel(limit))
 		return width
 	case "Plan":
-		root.Append(o.targetsPanel(limit))
+		root.Append(o.planPanel(limit, vm.narrowCraft(width)))
 		return width
 	}
 	a, b := vm.deskRows()
@@ -72,9 +72,34 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 	grid := gtk.NewBox(gtk.OrientationHorizontal, 0)
 	grid.AddCSSClass("target-panel")
 	grid.SetHomogeneous(true)
+	layout := vm.benchLayout(width, b)
+	if len(layout.header) > 0 {
+		b = b[1:]
+	} else if layout.side == 0 {
+		a = append(a, b...)
+	}
 	for i, rs := range [][]formRow{a, b} {
 		if i == 1 && vm.companionOpen() {
 			break
+		}
+		if layout.side >= 0 && i != layout.side {
+			continue
+		}
+		col := gtk.NewBox(gtk.OrientationVertical, 0)
+		col.SetHExpand(true)
+		height := limit
+		if len(layout.header) > 0 && (i == 1 || layout.side >= 0) {
+			header := gtk.NewBox(gtk.OrientationVertical, 8)
+			header.AddCSSClass("workspace-pane")
+			header.AddCSSClass("fixed-gear")
+			o.form(header, layout.header)
+			w := width
+			if layout.side < 0 {
+				w /= 2
+			}
+			_, h, _, _ := header.Measure(gtk.OrientationVertical, w-2)
+			height = max(62, limit-h)
+			col.Append(header)
 		}
 		box := gtk.NewBox(gtk.OrientationVertical, 9)
 		box.AddCSSClass("workspace-pane")
@@ -82,10 +107,11 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 			box.AddCSSClass("target-left")
 		}
 		o.form(box, rs)
-		sw := targetScroll(limit)
+		sw := targetScroll(height)
 		sw.SetChild(box)
 		o.restoreScroll(sw, &o.deskScroll[i])
-		grid.Append(sw)
+		col.Append(sw)
+		grid.Append(col)
 	}
 	root.Append(grid)
 	return width

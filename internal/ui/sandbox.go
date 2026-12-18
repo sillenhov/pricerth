@@ -52,11 +52,13 @@ type sandboxView struct {
 	query, search, seed                    string
 	offset                                 int
 	tree, picker, custom, inspect, details bool
+	itemOnly                               bool
 	level, group, omen                     string
 }
 
 func (s *sandboxView) jump(index int) {
 	s.caution = ""
+	s.itemOnly = false
 	s.edit = nil
 	s.finish = ""
 	s.recommended = nil
@@ -230,6 +232,15 @@ func remainingGoals(p *craft.TargetPlanner, g craft.GoalSet) craft.GoalSet {
 	return g
 }
 
+func (vm *viewModel) jumpFrame(n int) func() {
+	return func() {
+		vm.cancelJob()
+		vm.desk.problem = ""
+		vm.desk.sim.jump(n)
+		vm.loadSimulationActions()
+		vm.redraw()
+	}
+}
 func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	s := &vm.desk.sim
 	var l, r []formRow
@@ -259,7 +270,7 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		spend += " + " + plural(frame.unknown, "unpriced step", "unpriced steps")
 	}
 	if frame.destroyed {
-		undo := func() { s.jump(frame.parent); vm.loadSimulationActions(); vm.redraw() }
+		undo := vm.jumpFrame(frame.parent)
 		if !s.picker {
 			l = []formRow{buttons(button("Change base", vm.pickBase), button("Undo", undo))}
 		}
@@ -296,18 +307,15 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			r = append(r, vm.stopRows(frame.low, frame.paid)...)
 		}
 	}
-	jump := func(n int) func() {
-		return func() { vm.cancelJob(); vm.desk.problem = ""; s.jump(n); vm.loadSimulationActions(); vm.redraw() }
-	}
 	var controls []formButton
 	if frame.parent >= 0 {
-		controls = append(controls, button("Undo", jump(frame.parent)))
+		controls = append(controls, button("Undo", vm.jumpFrame(frame.parent)))
 	}
 	if kids := s.children(s.current); len(kids) > 0 {
-		controls = append(controls, button("Redo", jump(kids[len(kids)-1])))
+		controls = append(controls, button("Redo", vm.jumpFrame(kids[len(kids)-1])))
 	}
 	if s.current > 0 {
-		controls = append(controls, button("Reset", jump(0)))
+		controls = append(controls, button("Reset", vm.jumpFrame(0)))
 	}
 	if len(s.frames) > 1 {
 		controls = append(controls, button("Branches", func() { s.tree = !s.tree; vm.redraw() }))
@@ -329,7 +337,7 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			if f.parent >= 0 {
 				name = fmt.Sprintf("%d → %d", f.parent, i)
 			}
-			r = append(r, hint(f.action), buttons(formButton{name, jump(i), s.current == i}))
+			r = append(r, hint(f.action), buttons(formButton{name, vm.jumpFrame(i), s.current == i}))
 		}
 	}
 	editable := frame.planner != nil && len(frame.state.Pending) == 0

@@ -79,6 +79,40 @@ func (vm *viewModel) readTrends() {
 
 }
 
+// Keep the price overview local and scoped to the current item. Reading
+// history is deferred until the full workspace is opened.
+func (vm *viewModel) recentPrices() []formRow {
+	t := &vm.desk.trend
+	if !vm.desk.open || vm.desk.page != "Valuation" || vm.res == nil || vm.practice || vm.home || vm.desk.noHistory || vm.sessions.store.Dir == "" {
+		return nil
+	}
+	if t.selected != "" || t.current != nil && t.current != vm.res {
+		t.selected = ""
+		t.loaded = false
+	}
+	vm.readTrends()
+	points := t.data.Estimates
+	if t.current != vm.res || t.off || t.problem != "" || len(points) < 2 {
+		return nil
+	}
+	points = points[:min(len(points), 4)]
+	var peak float64
+	for _, p := range points {
+		peak = max(peak, p.Divine)
+	}
+	if peak <= 0 {
+		return nil
+	}
+	rows := []formRow{heading("Recent estimates"), hint("This item · newest first · select a row for history")}
+	for _, p := range points {
+		stamp := p.At.Local().Format("2 Jan 15:04")
+		amount := vm.estimateText(p.Divine)
+		open := func() { t.tab = "Estimate"; t.chart = chartView{}; vm.changePage("Trends") }
+		rows = append(rows, formRow{kind: "chart", label: stamp, value: amount, fraction: p.Divine / peak, buttons: []formButton{button(stamp+" · "+amount, open)}})
+	}
+	return rows
+}
+
 func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 	t := &vm.desk.trend
 	vm.readTrends()

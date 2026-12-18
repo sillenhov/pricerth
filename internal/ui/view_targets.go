@@ -52,10 +52,18 @@ func targetScroll(height int) *gtk.ScrolledWindow {
 }
 
 func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
+	return o.planPanel(limit, false)
+}
+
+func (o *overlay) planPanel(limit int, narrow bool) gtk.Widgetter {
 	v := &targetWidgets{search: gtk.NewEntry()}
 	o.targetView = v
 	s := &o.vm.target
 	grid := gtk.NewBox(gtk.OrientationHorizontal, 0)
+	if narrow {
+		grid = gtk.NewBox(gtk.OrientationVertical, 2)
+		limit = (limit - 6) / 2
+	}
 	grid.AddCSSClass("target-panel")
 	grid.SetHomogeneous(true)
 	left := gtk.NewBox(gtk.OrientationVertical, 8)
@@ -69,23 +77,27 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 	}
 	left.Append(lhead)
 	offset := 50
-	if o.vm.desk.open {
+	if o.vm.desk.open && (!narrow || limit >= 260) {
 		v.summary = wrapped(o.vm.planSummary(), "target-head")
 		left.Append(v.summary)
 		offset += 36
 	}
 	v.routes = targetScroll(max(82, limit-offset))
 	left.Append(v.routes)
-	grid.Append(left)
-
 	right := gtk.NewBox(gtk.OrientationVertical, 7)
 	right.AddCSSClass("target-right")
+	if narrow {
+		grid.Append(right)
+		grid.Append(left)
+	} else {
+		grid.Append(left)
+		grid.Append(right)
+	}
 	if o.vm.desk.open {
 		o.form(right, []formRow{o.vm.planTabs()})
 		if s.previewTab != "" {
 			v.preview = targetScroll(max(82, limit-75))
 			right.Append(v.preview)
-			grid.Append(right)
 			o.refreshTargets(true)
 			if o.deskScroll != nil {
 				o.restoreScroll(v.routes, &o.deskScroll[0])
@@ -122,13 +134,25 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 		o.vm.redraw()
 	}))
 	right.Append(bar)
-	for i, name := range []string{"Prefixes", "Suffixes"} {
-		v.titles[i] = label(name, "target-side")
-		right.Append(v.titles[i])
-		v.sides[i] = targetScroll(max(30, (limit-130)/2))
-		right.Append(v.sides[i])
+	var sides *gtk.Box
+	if narrow {
+		sides = gtk.NewBox(gtk.OrientationHorizontal, 12)
+		sides.SetHomogeneous(true)
+		right.Append(sides)
 	}
-	grid.Append(right)
+	for i, name := range []string{"Prefixes", "Suffixes"} {
+		pane := right
+		size := max(30, (limit-130)/2)
+		if narrow {
+			pane = gtk.NewBox(gtk.OrientationVertical, 4)
+			sides.Append(pane)
+			size = max(32, limit-96)
+		}
+		v.titles[i] = label(name, "target-side")
+		pane.Append(v.titles[i])
+		v.sides[i] = targetScroll(size)
+		pane.Append(v.sides[i])
+	}
 	o.refreshTargets(true)
 	if o.vm.desk.open && o.deskScroll != nil {
 		for i, s := range []*gtk.ScrolledWindow{v.routes, v.sides[0], v.sides[1]} {

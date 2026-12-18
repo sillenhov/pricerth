@@ -76,7 +76,7 @@ start_example normal -workspace Valuation -slow 0.1
 assert_screen 'Workspace page ' 'Workspace page Valuation'
 snapshot price
 # Deliberately click the visible Settings tab. F1 could hide a misrouted click.
-click_control 755 78
+click_control 985 78
 assert_screen 'Workspace page ' 'Workspace page Settings'
 assert_screen 'Settings tab ' 'Settings tab Setup'
 xdotool type --delay 90 backup
@@ -156,6 +156,11 @@ kill "$pid"
 wait "$pid" || true
 unset pid
 start_example scaled-tiara -scenario targets -workspace Plan -slow 0.1
+snapshot scaled-plan
+geometry=$(xdotool getwindowgeometry --shell "$win")
+width=$(awk -F= '/^WIDTH=/{print $2}' <<<"$geometry")
+height=$(awk -F= '/^HEIGHT=/{print $2}' <<<"$geometry")
+(( width <= 1680 && height <= 1050 ))
 find_page simulate Simulate
 wait_bench 0
 snapshot scaled-bench
@@ -163,5 +168,8 @@ geometry=$(xdotool getwindowgeometry --shell "$win")
 width=$(awk -F= '/^WIDTH=/{print $2}' <<<"$geometry")
 height=$(awk -F= '/^HEIGHT=/{print $2}' <<<"$geometry")
 (( width <= 1680 && height <= 1050 ))
+xdotool key 1 Return
+wait_bench 1
+snapshot scaled-rolled
 echo "Desktop journeys passed"
 JOURNEY

@@ -59,9 +59,10 @@ type CraftLine struct {
 
 // CraftAdvice is what the craft advisor returns for the panel.
 type CraftAdvice struct {
-	Finishes []FinishPrice
-	Lines    []CraftLine
-	ByUnit   map[price.Unit][]CraftLine // same estimates, converted with the original rates
+	UpgradeOnly bool // a change of rarity has no supported resale estimate
+	Finishes    []FinishPrice
+	Lines       []CraftLine
+	ByUnit      map[price.Unit][]CraftLine // same estimates, converted with the original rates
 	// Retry runs the advisor again the next time the panel opens (the run
 	// ended without advice, e.g. cancelled).
 	Retry bool
@@ -157,6 +158,9 @@ func (vm *viewModel) priceAdvice() (action, verdict string) {
 				return "View craft advice", verdict
 			}
 			verdict = line.Text
+			if vm.craft.advice.UpgradeOnly {
+				return "View craft advice", verdict + " · resale value unknown"
+			}
 		case CraftFact:
 			if verdict != "" && line.Summary && line.Cost != "" {
 				return "View craft advice", verdict + "  " + line.Text + " " + line.Cost

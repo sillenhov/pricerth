@@ -54,6 +54,10 @@ your projects, history and spending untouched.
 
 ## Testing a stricter search
 
+**Price → Overview** shows up to four recent local estimates when at least
+two are available. Each bar starts at zero. Select one to open Trends for
+this item and league.
+
 **Price → Filters** shows a draft and the original evidence. **Preview search**
 runs one check on demand. Check the close asks, distinct sellers and exclusions.
 A higher estimate from fewer sellers can still be weak evidence. **Use this result**
@@ -212,7 +216,8 @@ as unreadable listings, search limits or failure to save the rate-limit state.
 Choose **Check craft value** under the price or press **S** to open Advice.
 This starts the calculation and may fetch more comparable listings. Returning
 to the price keeps the verdict visible until the active search changes.
-Read the verdict first. On a magic item with a low
+A suggestion to raise rarity only estimates the upgrade cost and roll odds.
+The sale value after that change is unknown. On a magic item with a low
 resale ceiling, saving currency may be sensible even when a cheap upgrade
 is available for personal use. **Cost per use** is the price of the materials.
 **Average net** is the average gain or loss in item value after paying for them.

@@ -495,7 +495,7 @@ func TestNativeSettingsClickAndSearch(t *testing.T) {
 				t.Fatal("no visible control at", x, y)
 			}
 			paint()
-			click(5*width/8, 18)
+			click(width-180, 18) // Settings, just before Find.
 			if vm.renderPage() != "Display" || vm.desk.find.active {
 				t.Fatal("Settings click landed in", vm.renderPage())
 			}
@@ -586,5 +586,47 @@ func TestNativeBenchDropAndSearch(t *testing.T) {
 	w.inputKey(13)
 	if vm.desk.sim.search != "Tiara" || w.input.edit != nil {
 		t.Fatal("base search not submitted")
+	}
+}
+
+func TestNativeNarrowCraftControls(t *testing.T) {
+	guiLock.Lock()
+	defer guiLock.Unlock()
+	dc, _, _ := createDC.Call(0)
+	if dc == 0 {
+		t.Fatal("no DC")
+	}
+	defer deleteDC.Call(dc)
+	brush, _, _ := getStock.Call(18)
+	w := nativeTestWindow(t)
+	vm := simulationFixture(t)
+	w.vm = vm
+	vm.desk.open, vm.desk.page = true, "Sandbox"
+	wait := jobQueue(vm)
+	vm.startSimulation()
+	wait(t)
+	w.openFonts()
+	defer w.closeFonts()
+	for _, width := range []int{708, 1100} {
+		w.currencyHits = nil
+		c := canvas{w: w, dc: dc, brush: brush, width: width, clip: rect{0, 0, width, 860}}
+		c.workspace(860)
+		if w.dropItem.H == 0 || len(w.currencyHits) == 0 {
+			t.Fatal("missing tiles", width)
+		}
+		h := w.currencyHits[0]
+		if width == 708 {
+			if h.Y < w.dropItem.Y+w.dropItem.H || w.scroll[0].rect.Y <= w.dropItem.Y {
+				t.Fatal("covered item", h, w.dropItem)
+			}
+		} else if h.X >= w.dropItem.X {
+			t.Fatal("no columns")
+		}
+	}
+	vm.desk.page = "Plan"
+	c := canvas{w: w, dc: dc, brush: brush, width: 708, clip: rect{0, 0, 708, 860}}
+	c.workspace(860)
+	if w.scroll[1].rect.Y >= w.scroll[0].rect.Y || w.scroll[1].rect.X >= w.scroll[2].rect.X {
+		t.Fatal("goals should appear above the steps")
 	}
 }

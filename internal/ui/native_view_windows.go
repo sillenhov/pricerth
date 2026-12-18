@@ -632,12 +632,21 @@ func (c *canvas) planner(bottom int) {
 	left := (c.width - 28) / 2
 	mid := x + left + 28
 	height := max(140, bottom-y)
-	c.fill(rect{x + left + 12, y, 1, height}, colSeam)
-	c.text(rect{x, y, left, 30}, "Craft steps and cost", faceTitle, colBone, singleLine)
-	if w.opts.TargetBudget > 0 && w.vm.sessions.current == nil {
-		c.text(rect{x + 218, y, left - 218, 30}, "Budget "+w.vm.targetCost(w.opts.TargetBudget), faceSmall, colBrass, alignRight|singleLine)
+	narrow := w.vm.desk.open && w.vm.narrowCraft(c.width+36)
+	routeY := y
+	if narrow {
+		mid, left = x, c.width
+		height = max(100, (height-8)/2)
+		routeY += height + 8
+		c.fill(rect{x, routeY - 5, left, 1}, colSeam)
+	} else {
+		c.fill(rect{x + left + 12, y, 1, height}, colSeam)
 	}
-	c.scrollArea(0, rect{x, y + 40, left, height - 40}, func(col *canvas) { col.routes() })
+	c.text(rect{x, routeY, left, 30}, "Craft steps and cost", faceTitle, colBone, singleLine)
+	if w.opts.TargetBudget > 0 && w.vm.sessions.current == nil {
+		c.text(rect{x + 218, routeY, left - 218, 30}, "Budget "+w.vm.targetCost(w.opts.TargetBudget), faceSmall, colBrass, alignRight|singleLine)
+	}
+	c.scrollArea(0, rect{x, routeY + 40, left, max(1, height-40)}, func(col *canvas) { col.routes() })
 	if w.vm.desk.open {
 		tabs := w.vm.planTabs().buttons
 		size := (left + 6) / len(tabs)
@@ -679,12 +688,20 @@ func (c *canvas) planner(bottom int) {
 	})
 	y += 44
 	h := (height - 44) / 2
+	if narrow {
+		left = (left - 12) / 2
+		h = height - 44
+	}
 	for i, side := range []string{"prefix", "suffix"} {
 		name := []string{"Prefixes", "Suffixes"}[i]
 		used, limit := s.slots(side)
 		c.text(rect{mid, y, left, 24}, fmt.Sprintf("%s   %d / %d target slots", name, used, limit), faceBold, colBrass, singleLine)
 		c.scrollArea(i+1, rect{mid, y + 29, left, max(1, h-36)}, func(col *canvas) { col.choices(side) })
-		y += h
+		if narrow {
+			mid += left + 12
+		} else {
+			y += h
+		}
 	}
 }
 func (c *canvas) choices(side string) {

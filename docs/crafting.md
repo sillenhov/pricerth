@@ -317,15 +317,19 @@ steps, branches and costs.
 
 ### Try currency
 
+On narrow displays the item stays above the controls. Open **Item & costs**
+to see its rolls, step history and budget. Choose **Currency & tools** or
+press **Esc** to return to the stash.
+
 1. Choose a group on the left. To use an omen, arm it in **Omens** first.
    The available currency changes to show compatible choices.
-2. Drag a currency tile onto the item card on the right. You can also
+2. Drag a currency tile onto the item card. You can also
    select the tile, then click the card or choose **Apply to copy**. With
    focus outside a text field, **1** through **9** select tiles in reading
    order and **Enter** applies the selection. **Esc** cancels a selection.
    **Pick result** lets you explore an outcome directly. **Requested**
    marks rolls that meet a target tier. The order never changes their odds.
-3. Check the changes and remaining budget on the right. **New** marks
+3. Check the changes and remaining budget. **New** marks
    additions. **Changed** marks rerolled values or tiers. A removed stat
    stays visible for the step that removed it.
 4. **Undo** returns to the previous copy. **Redo** takes the latest branch.
@@ -388,7 +392,7 @@ return to your simulated copy. Neither preview spends currency.
 
 ## Recreate an item
 
-**Craft → Recreate** uses either the checked modifiers or your Plan goals.
+**Craft → More → Recreate** uses either the checked modifiers or your Plan goals.
 It requests each affix at that tier or better. Numeric minimums in Goals
 still apply. Exact random rolls, fracture status, special sources, sockets,
 quality and rune effects can differ. Keep becomes a tier requirement for
