@@ -49,6 +49,10 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 			list = append(list, Offer{Listing: l, Seen: seen})
 		}
 	}
+	// Multi-search reads the league once. Candidate rules never constrain comparables.
+	if len(f.Others) > 0 {
+		f.Class, f.Base = "", ""
+	}
 	for _, l := range price.CachedOffers(ctx, p.Dir, p.League, f.Class, f.Base, p.Now, p.Rates) {
 		list = append(list, Offer{Listing: l, Seen: l.Observed})
 	}

@@ -41,7 +41,7 @@ func CachedOffers(ctx context.Context, dir, league, class, base string, now time
 			if q.Checked {
 				own[q.Seller] = true
 			}
-			if q.ID == "" || q.Item == nil || q.Stack > 1 || q.Seller == "" || !strings.EqualFold(q.Item.Class, class) || base != "" && !strings.EqualFold(base, q.Item.BaseType) || !r.Saved.After(by[q.ID].t) {
+			if q.ID == "" || q.Item == nil || q.Stack > 1 || q.Seller == "" || class != "" && !strings.EqualFold(q.Item.Class, class) || base != "" && !strings.EqualFold(base, q.Item.BaseType) || !r.Saved.After(by[q.ID].t) {
 				continue
 			}
 			v, ok := rates.ToDivine(Amount{Value: q.Amount, Unit: Unit(normalizeCurrency(q.Currency))})

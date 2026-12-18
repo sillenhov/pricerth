@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -23,10 +24,14 @@ type finderDraft struct {
 	filters                                                                                            profit.Filters
 }
 type finderView struct {
-	selected   *profit.Choice
-	normalized bool
-	sort       bool
-	provider   profit.Finder
+	initialized, editing bool
+	index                int
+	shortlist            []profit.Criteria
+	search               profit.Search
+	selected             *profit.Choice
+	normalized           bool
+	sort                 bool
+	provider             profit.Finder
 	finderDraft
 	input, ask, seller         string
 	imports                    profit.Snapshot
@@ -39,9 +44,14 @@ type finderView struct {
 
 func (vm *viewModel) initializeFinder() {
 	s := &vm.desk.finder
-	if s.filters.Preset != "" {
+	if s.initialized {
 		return
 	}
+	s.initialized = true
+	s.shortlist = slices.Clone(vm.desk.prefs.Shortlist)
+	s.editing = len(s.shortlist) == 0
+	s.index = -1
+	s.budget = vm.desk.prefs.ProfitBudget
 	s.filters = profit.Default()
 	s.minimum, s.roi = vm.desk.prefs.ProfitMin, vm.desk.prefs.ProfitROI
 	if s.minimum == "" {
@@ -53,20 +63,78 @@ func (vm *viewModel) initializeFinder() {
 	s.league = vm.leagueName()
 	s.group, s.order = profit.Recommended, "Profit"
 	if vm.item != nil && !vm.home {
+		s.editing = true
 		s.target = htc.BaseName(vm.item)
-		if s.target == "" {
+		if s.editing && s.target == "" {
 			s.target = vm.item.Class
 		}
 	}
 }
-func (s *finderView) preset(name string) {
-	s.filters.Preset = name
-	prep := name == profit.Easy || name == profit.Upside
-	s.filters.Quality, s.filters.Sockets, s.filters.Runes = prep, prep, prep
-	s.filters.Slams = name == profit.Slam || name == profit.Upside
-	if name == profit.Slam {
-		s.filters.Rarity = "Rare"
+func (s *finderView) edit(i int) {
+	c := profit.Criteria{}
+	if i >= 0 {
+		c = s.shortlist[i]
 	}
+	s.editing, s.index, s.choosing = true, i, false
+	s.target, s.mod = c.Label(), c.Mod
+	s.filters.Criteria = c
+	num := func(n int) string {
+		if n == 0 {
+			return ""
+		}
+		return count(n)
+	}
+	s.prefix, s.suffix, s.tier, s.level = num(c.Prefixes), num(c.Suffixes), num(c.Tier), num(c.Level)
+	var totals []string
+	for _, k := range price.TotalStats {
+		if v := c.Totals[k.ID]; v > 0 {
+			totals = append(totals, k.Label+"="+decimal(v))
+		}
+	}
+	s.totals = strings.Join(totals, ", ")
+	s.advanced = i >= 0
+}
+
+func (s *finderView) selectRules() (profit.Filters, error) {
+	d := s.finderDraft
+	if !s.editing && len(s.shortlist) > 0 {
+		d.target = s.shortlist[0].Label()
+	}
+	f, err := d.resolve()
+	if err != nil {
+		return f, err
+	}
+	list := slices.Clone(s.shortlist)
+	if s.editing {
+		if s.index >= 0 {
+			list = slices.Delete(list, s.index, s.index+1)
+		}
+		if !slices.ContainsFunc(list, func(v profit.Criteria) bool { return reflect.DeepEqual(v, f.Criteria) }) {
+			if s.index < 0 {
+				list = append(list, f.Criteria)
+			} else {
+				list = slices.Insert(list, s.index, f.Criteria)
+			}
+		}
+	}
+	if len(list) == 0 {
+		return f, fmt.Errorf("Add a base or class to the shortlist.")
+	}
+	f.Criteria, f.Others = list[0], list[1:]
+	return f, nil
+}
+
+func (vm *viewModel) rememberSearch(f profit.Filters) {
+	s := &vm.desk.finder
+	s.shortlist = f.Searches()
+	s.edit(-1)
+	s.editing = false
+	s.report = nil
+	vm.desk.problem = ""
+	prefs := &vm.desk.prefs
+	prefs.Shortlist = slices.Clone(s.shortlist)
+	prefs.ProfitMin, prefs.ProfitROI, prefs.ProfitBudget = decimal(f.MinProfit), decimal(f.MinROI*100), s.budget
+	vm.saveDisplay()
 }
 
 func equipment(input string) (string, string) {
@@ -105,9 +173,6 @@ func (s finderDraft) resolve() (profit.Filters, error) {
 			return f, fmt.Errorf("Use nonnegative amounts and percentages.")
 		}
 		*p.v = n
-	}
-	if f.Preset == profit.Slam && (!f.Slams || f.Rarity == "Magic") {
-		return f, fmt.Errorf("One slam away requires rare items and Slams. Choose Easy improvements to skip slams.")
 	}
 	if f.MinChance > 100 {
 		return f, fmt.Errorf("Success chance must be between 0 and 100.")
@@ -175,7 +240,9 @@ func (vm *viewModel) importOffer(peer bool) {
 }
 func (vm *viewModel) freshSearch(f profit.Filters) bool {
 	r := vm.res
-	return vm.refreshOffers != nil && r != nil && r.League == strings.TrimSpace(vm.desk.finder.league) && r.Item != nil && r.Item.Class == f.Class && (f.Base == "" || strings.EqualFold(htc.BaseName(r.Item), f.Base))
+	return vm.refreshOffers != nil && r != nil && r.League == strings.TrimSpace(vm.desk.finder.league) && r.Item != nil && slices.ContainsFunc(f.Searches(), func(c profit.Criteria) bool {
+		return r.Item.Class == c.Class && (c.Base == "" || strings.EqualFold(htc.BaseName(r.Item), c.Base))
+	})
 }
 func (vm *viewModel) refreshLabel() string {
 	if vm.freshSearch(vm.desk.finder.applied) {
@@ -185,14 +252,17 @@ func (vm *viewModel) refreshLabel() string {
 }
 func (vm *viewModel) scanProfit(refresh bool) {
 	s := &vm.desk.finder
-	f, err := s.resolve()
+	f, err := s.selectRules()
 	if err != nil {
 		vm.desk.problem = err.Error()
 		vm.redraw()
 		return
 	}
-	vm.desk.prefs.ProfitMin, vm.desk.prefs.ProfitROI = decimal(f.MinProfit), decimal(f.MinROI*100)
-	vm.saveDisplay()
+	if !refresh {
+		vm.rememberSearch(f)
+	} else {
+		f = s.applied
+	}
 	source := profit.Local{League: strings.TrimSpace(s.league), Check: vm.res, Imports: slices.Clone(s.imports), Dir: config.CacheDir()}
 	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
 	fresh := refresh && vm.freshSearch(f)
@@ -210,28 +280,53 @@ func (vm *viewModel) scanProfit(refresh bool) {
 				return nil, fmt.Errorf("The current search could not be refreshed. Check the listing on the trade site.")
 			}
 			source.Check = r
-			source.Dir = ""
+			if len(f.Others) == 0 {
+				source.Dir = ""
+			}
 		}
 		finder, e := profit.Load(ctx, source, f)
 		if e != nil {
 			return nil, e
 		}
-		report, e := finder.Scan(ctx, f)
+		search, e := finder.Begin(ctx, f)
+		if e != nil {
+			return nil, e
+		}
+		report, e := search.Next(ctx)
 		if e != nil {
 			return nil, e
 		}
 		return func() {
 			s.selected = nil
 			s.provider = finder
-			s.report = &report
+			s.search = search
 			s.applied = f
 			s.league = report.League
-			s.offset = 0
-			s.group = profit.Recommended
-			if !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == s.group }) && len(report.Results) > 0 {
-				s.group = report.Results[0].Group
-			}
+			s.show(report)
 		}, nil
+	})
+}
+
+func (s *finderView) show(report profit.Report) {
+	s.report = &report
+	s.offset = 0
+	s.group = profit.Recommended
+	if len(report.Results) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == s.group }) {
+		s.group = report.Results[0].Group
+	}
+}
+
+func (vm *viewModel) moreOffers() {
+	s := &vm.desk.finder
+	if expired(s.report) {
+		vm.desk.problem = "Refresh expired offers first."
+		vm.redraw()
+		return
+	}
+	search := s.search
+	vm.runJob("Checking more offers…", func(ctx context.Context) (func(), error) {
+		report, err := search.Next(ctx)
+		return func() { s.search = search; s.show(report) }, err
 	})
 }
 
@@ -247,62 +342,101 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	}
 	target := field("Equipment class or base", &s.target, "Body Armours or Assassin Garb")
 	target.submit = func() { s.choosing = true; redraw() }
-	left := []formRow{heading("Find items to improve"), target, buttons(button("Matches", target.submit), button("Any base in class", func() {
-		if class, _ := equipment(s.target); class != "" {
-			s.target = class
+	left := []formRow{heading("Your shortlist")}
+	for i, c := range s.shortlist {
+		label := c.Label()
+		if c.Mod != "" {
+			label += " · " + c.Mod
 		}
-		redraw()
-	}))}
-	if s.choosing {
-		var matches []formRow
-		seen := map[string]bool{}
-		for _, b := range htc.Bases() {
-			if gamedata.ClassCategory(b.Class) == "" {
-				continue
+		if c.Tier > 0 {
+			label += " · T" + count(c.Tier) + "+"
+		}
+		left = append(left, buttons(formButton{label, func() { s.edit(i); redraw() }, s.editing && s.index == i}, button("Remove", func() {
+			s.shortlist = slices.Delete(s.shortlist, i, i+1)
+			s.edit(-1)
+			s.editing = len(s.shortlist) == 0
+			s.report = nil
+			vm.desk.prefs.Shortlist = slices.Clone(s.shortlist)
+			vm.saveDisplay()
+		})))
+	}
+	if !s.editing {
+		left = append(left, buttons(button("+ Add search", func() { s.edit(-1); redraw() })))
+	} else {
+		left = append(left, target, buttons(button("Matches", target.submit), button("Any base in class", func() {
+			if class, _ := equipment(s.target); class != "" {
+				s.target = class
 			}
-			for _, name := range []string{b.Class, b.Name} {
-				if !seen[name] && strings.Contains(strings.ToLower(name), strings.ToLower(strings.TrimSpace(s.target))) && len(matches) < 8 {
-					seen[name] = true
-					matches = append(matches, buttons(button(name, func() { s.target = name; s.choosing = false; redraw() })))
+			redraw()
+		})))
+		if s.choosing {
+			var matches []formRow
+			seen := map[string]bool{}
+			for _, b := range htc.Bases() {
+				if gamedata.ClassCategory(b.Class) == "" {
+					continue
+				}
+				for _, name := range []string{b.Class, b.Name} {
+					if !seen[name] && strings.Contains(strings.ToLower(name), strings.ToLower(strings.TrimSpace(s.target))) && len(matches) < 8 {
+						seen[name] = true
+						matches = append(matches, buttons(button(name, func() { s.target = name; s.choosing = false; redraw() })))
+					}
 				}
 			}
+			if len(matches) == 0 {
+				matches = append(matches, hint("No matching base. Try a shorter name."))
+			}
+			left = append(left, matches...)
 		}
-		if len(matches) == 0 {
-			matches = append(matches, hint("No matching base. Try a shorter name."))
+		saveLabel := "Add to shortlist"
+		if s.index >= 0 {
+			saveLabel = "Update search"
 		}
-		left = append(left, matches...)
-	}
-	for _, pair := range [][2]string{{profit.Easy, profit.Slam}, {profit.Base, profit.Upside}} {
-		var bs []formButton
-		for _, name := range pair {
-			bs = append(bs, formButton{name, func() { s.preset(name); redraw() }, s.filters.Preset == name})
+		bs := []formButton{button(saveLabel, func() {
+			f, err := s.selectRules()
+			if err != nil {
+				vm.desk.problem = err.Error()
+				redraw()
+				return
+			}
+			vm.rememberSearch(f)
+		})}
+		if len(s.shortlist) > 0 {
+			bs = append(bs, button("Cancel edit", func() { s.edit(-1); s.editing = false; redraw() }))
 		}
 		left = append(left, buttons(bs...))
 	}
-	desc := map[string]string{profit.Easy: "Quality, sockets and compatible Iron Runes", profit.Slam: "One Exalted Orb, with or without a directional omen", profit.Base: "T1 or fractured modifiers with open slots", profit.Upside: "Preparation followed by one slam. Includes risky routes."}
-	left = append(left, hint(desc[s.filters.Preset]), field("Total budget · divine", &s.budget, "No limit"), field("Minimum net profit · divine", &s.minimum, "1"), field("Minimum return · %", &s.roi, "25"), primary("Find opportunities", func() { vm.scanProfit(false) }))
+	left = append(left, hint("Magic and rare items · 2–4 existing modifiers by default"), field("Budget per item · divine", &s.budget, "No limit"), field("Minimum net profit · divine", &s.minimum, "1"), field("Minimum return · %", &s.roi, "25"), primary("Scan opportunities", func() { vm.scanProfit(false) }))
 	toggle := func(label string, v *bool) formButton { return formButton{label, func() { *v = !*v; redraw() }, *v} }
 	left = append(left, buttons(toggle("Advanced filters", &s.advanced), toggle("Import offers", &s.adding)))
 	if s.advanced {
-		var rb []formButton
-		for _, name := range []string{"Rare", "Magic", "Any"} {
-			r := name
-			if r == "Any" {
-				r = ""
+		if s.editing {
+			left = append(left, heading("This search"), buttons(toggle("Include other modifier counts", &s.filters.AnyCount)))
+			var rb []formButton
+			for _, name := range []string{"Rare", "Magic", "Any"} {
+				r := name
+				if r == "Any" {
+					r = ""
+				}
+				rb = append(rb, formButton{name, func() { s.filters.Rarity = r; redraw() }, s.filters.Rarity == r})
 			}
-			rb = append(rb, formButton{name, func() { s.filters.Rarity = r; redraw() }, s.filters.Rarity == r})
+			left = append(left, buttons(rb...), field("Minimum open prefixes", &s.prefix, "0"), field("Minimum open suffixes", &s.suffix, "0"), field("Minimum item level", &s.level, "Any"), field("Modifier contains", &s.mod, "maximum Life"), field("Modifier tier or better", &s.tier, "1 is best"), field("Required totals", &s.totals, "Maximum life=80, Energy Shield=300"))
+		} else {
+			left = append(left, hint("Select a search above to edit its modifier requirements."))
 		}
-		left = append(left, heading("Eligible improvements"), buttons(toggle("Quality", &s.filters.Quality), toggle("Sockets", &s.filters.Sockets), toggle("Runes", &s.filters.Runes), toggle("Slams", &s.filters.Slams)), buttons(rb...), field("Minimum open prefixes", &s.prefix, "0"), field("Minimum open suffixes", &s.suffix, "0"), field("Minimum item level", &s.level, "Any"), field("Modifier contains", &s.mod, "maximum Life"), field("Modifier tier or better", &s.tier, "1 is best"), field("Required totals", &s.totals, "Maximum life=80, Energy Shield=300"), field("Maximum buy · divine", &s.buy, "No limit"), field("Maximum materials · divine", &s.craft, "No limit"), field("Minimum break-even chance · %", &s.chance, "0"), buttons(toggle("Require high confidence", &s.filters.HighOnly)), primary("Apply and search", func() { vm.scanProfit(false) }))
+		left = append(left, heading("All searches"), buttons(toggle("Quality", &s.filters.Quality), toggle("Sockets", &s.filters.Sockets), toggle("Runes", &s.filters.Runes), toggle("Rolls", &s.filters.Slams)), field("Maximum buy · divine", &s.buy, "No limit"), field("Maximum materials · divine", &s.craft, "No limit"), field("Minimum break-even chance · %", &s.chance, "0"), buttons(toggle("Require high confidence", &s.filters.HighOnly)), primary("Apply and search", func() { vm.scanProfit(false) }))
 	}
-	league := field("League", &s.league, "Auto-detect on search")
-	league.edit = func(v string) {
-		if s.league != v {
-			s.imports = nil
-			s.report = nil
+	if s.advanced || s.adding {
+		league := field("League", &s.league, "Auto-detect on search")
+		league.edit = func(v string) {
+			if s.league != v {
+				s.imports = nil
+				s.report = nil
+			}
+			s.league = v
 		}
-		s.league = v
+		left = append(left, league)
 	}
-	left = append(left, league)
 	if s.adding {
 		left = append(left, hint("Paste advanced item text or a local file. Use the same seller name for that seller's offers. Imports stay in memory for this league."), field("Item copy or file", &s.input, "Ctrl+Alt+C text or file path"), field("Ask · divine", &s.ask, "5"), field("Seller", &s.seller, "Required for comparable offers"), buttons(button("Add candidate", func() { vm.importOffer(false) }), button("Add comparable", func() { vm.importOffer(true) })))
 		for i, o := range s.imports {
@@ -313,7 +447,26 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			left = append(left, fact(label+" · "+o.Item.DisplayName(), decimal(o.Listing.Divine)+" div"), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.report = nil; redraw() })))
 		}
 	}
-	return left, vm.profitResults()
+	right := vm.profitResults()
+	if !s.editing && s.choosing {
+		choices := []formRow{heading("Open a trade search")}
+		for _, c := range s.shortlist {
+			choices = append(choices, buttons(button(c.Label(), func() {
+				f, e := s.selectRules()
+				if e != nil {
+					vm.desk.problem = e.Error()
+					redraw()
+					return
+				}
+				f.Criteria = c
+				s.choosing = false
+				vm.browseProfit(profit.TradeURL(s.league, f, nil))
+				redraw()
+			})))
+		}
+		right = append(choices, right...)
+	}
+	return left, right
 }
 
 func (vm *viewModel) profitResults() []formRow {
@@ -325,9 +478,16 @@ func (vm *viewModel) profitResults() []formRow {
 }
 func (vm *viewModel) openProfitSearch() {
 	s := &vm.desk.finder
-	f, err := s.resolve()
+	f, err := s.selectRules()
 	if err != nil {
 		vm.desk.problem = err.Error()
+		vm.redraw()
+		return
+	}
+	if s.editing {
+		f, _ = s.resolve()
+	} else if len(f.Others) > 0 {
+		s.choosing = !s.choosing
 		vm.redraw()
 		return
 	}

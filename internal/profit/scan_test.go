@@ -59,6 +59,7 @@ func market(t testing.TB, prepared float64) (Finder, Filters) {
 	t.Helper()
 	now := time.Now()
 	f := Default()
+	f.AnyCount = true // This preparation fixture starts with a single suffix.
 	f.Class = "Body Armours"
 	f.Sockets = false
 	f.Runes = false
@@ -206,5 +207,68 @@ func BenchmarkFinder(b *testing.B) {
 		if _, e := p.Scan(context.Background(), f); e != nil {
 			b.Fatal(e)
 		}
+	}
+}
+
+func TestShortlistPaging(t *testing.T) {
+	p, f := market(t, 10)
+	p.Engine = nil
+	f.Others = []Criteria{{Class: "Body Armours", Base: "Assassin Garb", AnyCount: true}, {Class: "Helmets", AnyCount: true}}
+	var data Snapshot
+	for i := range 40 {
+		o := p.Source.(Snapshot)[0]
+		o.Listing.ID = fmt.Sprint(i)
+		o.Listing.Seller = o.Listing.ID
+		o.Listing.Divine = 1 + float64(i)
+		it := *o.Item
+		if i == 39 {
+			it.Class, it.BaseType = "Helmets", "Ancestral Tiara"
+		}
+		o.Item = &it
+		data = append(data, o, o)
+	}
+	p.Source = data
+	s, err := p.Begin(t.Context(), f)
+	if err != nil || len(s.queue) != 40 || s.queue[1].Search != 2 {
+		t.Fatalf("queue %d %v", len(s.queue), err)
+	}
+	r, err := s.Next(t.Context())
+	if err != nil || r.Checked != 32 || r.Skipped != 8 {
+		t.Fatal(err, r.Checked, r.Skipped)
+	}
+	next, err := s.Next(t.Context())
+	if err != nil || next.Checked != 40 || next.Skipped != 0 || r.Checked != 32 {
+		t.Fatal(err, next.Checked, next.Skipped)
+	}
+}
+
+func TestDefaultOccupiedAffixes(t *testing.T) {
+	f := Default()
+	f.Class = "Helmets"
+	it := &parser.Item{Class: f.Class, Rarity: parser.RarityMagic, Advanced: true}
+	for _, m := range []parser.Mod{
+		{Type: parser.ModExplicit, Header: 1, Affix: parser.AffixPrefix, Text: "+20 to Armour"},
+		{Type: parser.ModExplicit, Header: 1, Affix: parser.AffixPrefix, Text: "+25 to maximum Life"},
+		{Type: parser.ModExplicit, Header: 2, Affix: parser.AffixSuffix, Text: "+15 to Dexterity"},
+	} {
+		it.Mods = append(it.Mods, m)
+		if f.Matches(price.CandidateSummary(it, price.Deps{})) != (m.Header == 2) {
+			t.Fatal("hybrid counted twice or magic rejected")
+		}
+	}
+	it.Rarity = parser.RarityRare
+	for n := 3; n <= 5; n++ {
+		side := parser.AffixPrefix
+		if n > 4 {
+			side = parser.AffixSuffix
+		}
+		it.Mods = append(it.Mods, parser.Mod{Type: parser.ModExplicit, Header: n, Affix: side, Text: "Example"})
+		if f.Matches(price.CandidateSummary(it, price.Deps{})) != (n <= 4) {
+			t.Fatal(n)
+		}
+	}
+	f.AnyCount = true
+	if !f.Matches(price.CandidateSummary(it, price.Deps{})) {
+		t.Fatal("five-mod advanced match rejected")
 	}
 }

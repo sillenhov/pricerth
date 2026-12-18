@@ -95,7 +95,6 @@ func slamMarket(t testing.TB) (Finder, Filters) {
 	}
 	f := Default()
 	f.Class = it.Class
-	f.Preset = Slam
 	f.Slams = true
 	f.Sockets = false
 	f.Quality = false

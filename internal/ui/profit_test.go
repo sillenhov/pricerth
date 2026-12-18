@@ -31,7 +31,7 @@ func TestProfitNavigation(t *testing.T) {
 		if e != nil || f.MinProfit != 1 || f.MinROI != .25 || f.Class != "Body Armours" || f.Base != s.target || f.Totals[trade.PseudoEleRes] != 60 || f.Totals["Energy Shield"] != 300 {
 			t.Fatal(f, e)
 		}
-		s.preset(profit.Slam)
+		s.filters.Runes = false
 		s.target = "Helmets"
 		s.roi = "50"
 		s.minimum = ".1"
@@ -101,5 +101,43 @@ func TestProfitNarrowResults(t *testing.T) {
 	}
 	if !checked || !strings.Contains(rows[len(rows)-1].label, "both targets") {
 		t.Fatal("missing controls or search feedback")
+	}
+}
+
+func TestProfitShortlist(t *testing.T) {
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.sessions.store.Dir = t.TempDir()
+	vm.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	vm.initializeFinder()
+	s := &vm.desk.finder
+	s.target, s.tier, s.mod, s.budget = "Helmets", "2", "Life", "12"
+	add := func() {
+		t.Helper()
+		f, e := s.selectRules()
+		if e != nil {
+			t.Fatal(e)
+		}
+		vm.rememberSearch(f)
+	}
+	add()
+	s.edit(-1)
+	s.target = "Assassin Garb"
+	s.totals = "Energy shield=310"
+	add()
+	s.edit(1)
+	add()
+	vm2 := newViewModel(nil, "League")
+	vm2.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	vm2.initializeFinder()
+	v, e := vm2.desk.finder.selectRules()
+	if e != nil || len(v.Others) != 1 || v.Class != "Helmets" || v.Tier != 2 || v.Mod != "Life" || v.Others[0].Totals["Energy Shield"] != 310 || v.Budget != 12 {
+		t.Fatal(v, e)
+	}
+	s.edit(0)
+	s.mod = "Mana"
+	add()
+	if s.shortlist[0].Mod != "Mana" || len(s.shortlist) != 2 {
+		t.Fatal(s.shortlist)
 	}
 }

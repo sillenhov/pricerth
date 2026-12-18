@@ -5,7 +5,6 @@ package profit
 import (
 	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -18,44 +17,49 @@ import (
 )
 
 const (
-	Easy        = "Easy improvements"
-	Slam        = "One slam away"
-	Base        = "Crafting bases"
-	Upside      = "High upside"
 	Recommended = "Recommended"
 	Risk        = "High upside"
 	Missing     = "Needs evidence"
 )
 
+// Criteria describe a starting item. Shared budgets and craft choices apply
+// to the entire shortlist, including items matching more than one entry.
+type Criteria struct {
+	Class, Base, Rarity, Mod        string
+	Prefixes, Suffixes, Level, Tier int
+	Totals                          price.ItemTotals
+	AnyCount                        bool
+}
+
+func (c Criteria) Label() string {
+	if c.Base != "" {
+		return c.Base
+	}
+	return c.Class
+}
+
 type Filters struct {
-	Class, Base, Rarity, Preset                            string
+	Criteria
+	Others                                                 []Criteria
 	Budget, MinProfit, MinROI, MaxBuy, MaxCraft, MinChance float64
 	Quality, Sockets, Runes, Slams, HighOnly               bool
-	Prefixes, Suffixes, Level, Tier                        int
-	Mod                                                    string
-	Totals                                                 price.ItemTotals
 }
 
 func Default() Filters {
-	return Filters{MinProfit: 1, MinROI: .25, Quality: true, Sockets: true, Runes: true, Preset: Easy, Rarity: "Rare"}
+	return Filters{MinProfit: 1, MinROI: .25, Quality: true, Sockets: true, Runes: true, Slams: true}
 }
-func (f Filters) Matches(s *price.ItemSummary) bool {
-	if s == nil || !strings.EqualFold(s.Class, f.Class) || f.Base != "" && !strings.EqualFold(s.BaseType, f.Base) || f.Rarity != "" && s.Rarity != f.Rarity || s.ItemLevel < f.Level {
+func (f Filters) Searches() []Criteria {
+	return append([]Criteria{f.Criteria}, f.Others...)
+}
+func (f Criteria) includes(s *price.ItemSummary) bool {
+	return s != nil && strings.EqualFold(s.Class, f.Class) && (f.Base == "" || strings.EqualFold(s.BaseType, f.Base))
+}
+func (f Criteria) Matches(s *price.ItemSummary) bool {
+	if !f.includes(s) || f.Rarity != "" && s.Rarity != f.Rarity || s.ItemLevel < f.Level || s.Rarity != "Rare" && s.Rarity != "Magic" {
 		return false
 	}
 	cap := price.Capacity(s)
-	if cap.Blocked != "" || f.Prefixes > 0 && (!cap.Known || cap.Prefixes < f.Prefixes) || f.Suffixes > 0 && (!cap.Known || cap.Suffixes < f.Suffixes) {
-		return false
-	}
-	if s.Rarity != "Rare" && s.Rarity != "Magic" {
-		return false
-	}
-	if f.Preset == Slam || f.Preset == Base {
-		if !cap.Known || cap.Prefixes+cap.Suffixes == 0 || f.Preset == Slam && s.Rarity != "Rare" {
-			return false
-		}
-	}
-	if f.Preset == Base && !slices.ContainsFunc(s.Mods, func(m price.ItemMod) bool { return m.Tier == "P1" || m.Tier == "S1" || m.Domain == "fractured" }) {
+	if cap.Blocked != "" || !cap.Known || cap.Prefixes < f.Prefixes || cap.Suffixes < f.Suffixes || !f.AnyCount && (cap.Used < 2 || cap.Used > 4) {
 		return false
 	}
 	if f.Mod != "" || f.Tier > 0 {
@@ -78,6 +82,7 @@ func (f Filters) Matches(s *price.ItemSummary) bool {
 }
 
 type Offer struct {
+	Search       int
 	Listing      price.Listing
 	Item         *parser.Item
 	EvidenceOnly bool
@@ -126,120 +131,6 @@ type Finder struct {
 	Summarize func(*parser.Item) *price.ItemSummary
 	Cost      func(context.Context, string) (float64, bool)
 	Now       time.Time
-}
-
-func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
-	if f.Now.IsZero() {
-		f.Now = time.Now()
-	}
-	report := Report{League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
-	if f.Source == nil || f.League == "" || filter.Class == "" {
-		return report, errors.New("Choose a league and an equipment class.")
-	}
-	offers, err := f.Source.Offers(ctx, filter)
-	if err != nil {
-		return report, err
-	}
-	if f.Summarize == nil {
-		f.Summarize = func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, price.Deps{}) }
-	}
-	pool := &price.Result{Item: &parser.Item{Class: filter.Class}, EstimatedAt: f.Now, Rates: f.Rates, League: f.League}
-	banned, excluded := map[string]bool{}, map[string]bool{}
-	for _, o := range offers {
-		l := o.Listing
-		if l.Status == price.ListingOwn && l.Seller != "" {
-			banned[strings.ToLower(l.Seller)] = true
-		}
-		if l.ID != "" && l.UnreliableAsk() {
-			excluded[l.ID] = true
-		}
-	}
-	seen := map[string]bool{}
-	var candidates []Offer
-	offers = slices.Clone(offers)
-	slices.SortStableFunc(offers, func(a, b Offer) int { return b.Seen.Compare(a.Seen) })
-	for _, o := range offers {
-		if ctx.Err() != nil {
-			return report, ctx.Err()
-		}
-		l := o.Listing
-		if l.Item == nil && o.Item != nil {
-			l.Item = f.Summarize(o.Item)
-			o.Listing = l
-		}
-		if l.Item == nil || !strings.EqualFold(l.Item.Class, filter.Class) || filter.Base != "" && !strings.EqualFold(filter.Base, l.Item.BaseType) {
-			continue
-		}
-		if o.Seen.IsZero() || o.Seen.After(f.Now) || f.Now.Sub(o.Seen) >= price.ResultTTL || !l.Indexed.IsZero() && (l.Indexed.After(f.Now.Add(time.Minute)) || f.Now.Sub(l.Indexed) > 24*time.Hour) {
-			report.Stale++
-			continue
-		}
-		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(l.Divine) || l.Stack > 1 || excluded[l.ID] {
-			continue
-		}
-		if l.ID != "" {
-			if seen[l.ID] {
-				continue
-			}
-			seen[l.ID] = true
-		}
-		if expiry := o.Seen.Add(price.ResultTTL); expiry.Before(report.Expires) {
-			report.Expires = expiry
-		}
-		if l.Seller != "" && !l.Item.Uncertain && !l.Item.Fixed && !l.Item.Corrupted {
-			pool.Compared = append(pool.Compared, l)
-		}
-		if o.EvidenceOnly || !filter.Matches(l.Item) || filter.MaxBuy > 0 && l.Divine > filter.MaxBuy || filter.Budget > 0 && l.Divine > filter.Budget {
-			continue
-		}
-		if o.Item == nil {
-			o.Item = l.Item.CraftCopy()
-		}
-		candidates = append(candidates, o)
-	}
-	report.Offered = len(pool.Compared)
-	// Evaluate the cheapest candidates first. A bounded page avoids a long
-	// interactive engine job on a large cache. All peers remain in evidence.
-	slices.SortStableFunc(candidates, func(a, b Offer) int {
-		if v := cmp.Compare(a.Listing.Divine, b.Listing.Divine); v != 0 {
-			return v
-		}
-		return cmp.Compare(a.Listing.ID, b.Listing.ID)
-	})
-	cost := f.Cost
-	quotes := map[string]craft.Use{}
-	f.Cost = func(ctx context.Context, name string) (float64, bool) {
-		if q, ok := quotes[name]; ok {
-			return q.Each, q.Known
-		}
-		if cost == nil {
-			return 0, false
-		}
-		v, ok := cost(ctx, name)
-		quotes[name] = craft.Use{Name: name, Each: v, Known: ok && valid(v)}
-		return v, ok && valid(v)
-	}
-	stages := pool.Stages()
-	for i, o := range candidates {
-		if i >= 32 {
-			report.Skipped = len(candidates) - i
-			break
-		}
-		if ctx.Err() != nil {
-			return report, ctx.Err()
-		}
-		report.Checked++
-		r, err := f.evaluate(ctx, stages, pool.Compared, o, filter)
-		if err != nil {
-			return report, err
-		}
-		if len(r) == 0 {
-			report.Below++
-		}
-		report.Results = append(report.Results, r...)
-	}
-	Sort(report.Results, "Profit")
-	return report, ctx.Err()
 }
 
 func Sort(list []Choice, order string) {
@@ -340,9 +231,7 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers [
 		classify(&c, filter)
 		list = append(list, c)
 	}
-	if filter.Preset != Slam {
-		record(nil, []Outcome{{1, o.Item, before}})
-	}
+	record(nil, []Outcome{{1, o.Item, before}})
 	cap := price.Capacity(base.Item)
 	if o.Item == nil || !cap.Known {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Missing advanced affix details. Import a full item copy."}}, nil
@@ -368,7 +257,7 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers [
 				continue
 			}
 		}
-		if len(m.steps) > 0 && filter.Preset != Slam {
+		if len(m.steps) > 0 {
 			b, err := market.Benchmark(ctx, base, stageSummary)
 			if err != nil {
 				return nil, err
@@ -454,20 +343,14 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers [
 		return []Choice{{Offer: o, Before: before, Group: Missing, Reason: "No eligible slam with three comparable finished items in budget."}}, nil
 	}
 	Sort(list, "Profit")
-	// One card per item in each group keeps different currencies from
-	// crowding other offers off the page.
-	var best []Choice
 	for _, g := range []string{Recommended, Risk, Missing} {
 		for _, v := range list {
 			if v.Group == g {
-				if g != Missing || len(best) == 0 {
-					best = append(best, v)
-				}
-				break
+				return []Choice{v}, ctx.Err()
 			}
 		}
 	}
-	return best, ctx.Err()
+	return nil, ctx.Err()
 }
 
 type stage struct {

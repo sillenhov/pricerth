@@ -6,13 +6,14 @@ import (
 	"strings"
 
 	"pricerth/internal/gamedata"
+	"pricerth/internal/modvalue"
 	"pricerth/internal/trade"
 )
 
 // Capacity is the cheap part of inspection. The planner fills the pool fields
 // from the engine when the user asks for an action on this exact item.
 type CraftCapacity struct {
-	Prefixes, Suffixes, Level             int
+	Used, Prefixes, Suffixes, Level       int
 	Known, Verified                       bool
 	Blocked                               string
 	QualityMaterial                       string
@@ -62,6 +63,18 @@ func Capacity(s *ItemSummary) CraftCapacity {
 		return c
 	}
 	c.Known, c.Prefixes, c.Suffixes, c.Level = s.SlotsKnown, s.OpenPrefixes, s.OpenSuffixes, s.ItemLevel
+	if c.Known {
+		p, suffix, ok := modvalue.MaxAffixes(s.Class, s.Rarity)
+		if s.Rarity == "Rare" && slices.ContainsFunc(s.Mods, func(m ItemMod) bool {
+			return m.Domain == "rune" && strings.EqualFold(m.Text, "+1 Suffix Modifier allowed")
+		}) {
+			suffix++
+		}
+		c.Used = p + suffix - c.Prefixes - c.Suffixes
+		if !ok || c.Used < 0 {
+			c.Known = false
+		}
+	}
 	n := trade.ClassMaxSockets(s.Class)
 	if n == 0 {
 		return c

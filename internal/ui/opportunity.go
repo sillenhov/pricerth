@@ -53,12 +53,17 @@ func (vm *viewModel) profitCards() []formRow {
 	if s.applied.Base != "" {
 		title = s.applied.Base
 	}
+	if len(s.applied.Others) > 0 {
+		title = count(1+len(s.applied.Others)) + " searches"
+	}
 	out := []formRow{heading(fmt.Sprintf("%s · %d checked", title, r.Checked)), hint(fmt.Sprintf("%s · %s · %d asks · min %s + %s%%", r.League, r.At.Local().Format("15:04"), r.Offered, profitDiv(s.applied.MinProfit), formatNum(s.applied.MinROI*100)))}
 	if r.Stale > 0 {
 		out = append(out, hint(plural(r.Stale, "outdated offer", "outdated offers")+" excluded."))
 	}
 	if r.Skipped > 0 {
-		out = append(out, hint("Checked the cheapest 32. Narrow your filters to include "+plural(r.Skipped, "other offer", "other offers")+"."))
+		if !expired(r) {
+			out = append(out, buttons(button("Scan more · "+count(r.Skipped)+" remaining", vm.moreOffers)))
+		}
 	}
 	if r.Below > 0 {
 		out = append(out, hint(plural(r.Below, "offer below your targets", "offers below your targets")))
@@ -162,6 +167,7 @@ func (vm *viewModel) openOfferSearch(c profit.Choice, finished bool) {
 		it = c.Projected
 	}
 	f := s.applied
+	f.Criteria = f.Searches()[c.Offer.Search]
 	if t := c.Offer.Listing.Item; t != nil {
 		f.Base = t.BaseType
 		f.Rarity = t.Rarity

@@ -11,12 +11,14 @@ import (
 	"strings"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/profit"
 )
 
 type deskPrefs struct {
-	ProfitMin, ProfitROI string
-	Version, Copies      int
-	Panels               map[string]panelLayout
+	ProfitMin, ProfitROI, ProfitBudget string
+	Shortlist                          []profit.Criteria
+	Version, Copies                    int
+	Panels                             map[string]panelLayout
 
 	Companion             string
 	Width, Height         int

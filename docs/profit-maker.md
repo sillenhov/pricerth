@@ -8,25 +8,25 @@ buyer at a comparable price.
 ## Find a candidate
 
 1. Enter a base such as **Assassin Garb** or a class such as **Body Armours**.
-   Use **Matches** for suggestions or **Any base in class** to broaden a search.
-2. Choose a preset and a total budget in divine orbs. A blank budget has no
+   Choose **Matches** for suggestions. Choose **Add to shortlist** to keep
+   a search and **+ Add search** for another. Select a row to edit it.
+2. Enter your budget per purchase in divine orbs. A blank budget has no
    limit. **Minimum net profit** and **Minimum return** both have to pass.
-   They start at **1 divine** and **25%**. Searching saves these two choices
-   locally.
-3. Choose **Find opportunities**. The first 32 eligible offers in order of
-   purchase price are checked against the entire available comparison pool.
-   Narrow the search if more offers are available.
+   They start at **1 divine** and **25%**.
+3. Choose **Scan opportunities**. The app remembers your searches and targets
+   locally. Each batch checks up to 32 different offers, alternating between
+   your searches. **Scan more** adds the next batch from the same snapshot.
+   The full comparison pool remains available at every step.
 4. Choose **Inspect**. Check the original asking price, the purchase ceiling,
    each material and the independent sellers behind the estimate. **Simulate**
    and **Plan** open separate copies. The price check and recorded spending
    stay unchanged.
 
-| Preset | What it checks |
-| --- | --- |
-| Easy improvements | Reselling unchanged, raising quality, adding sockets and fitting supported Iron Runes |
-| One slam away | A rare item with room for one Exalted Orb, including eligible grades and directional omens |
-| Crafting bases | An open prefix or suffix alongside a tier 1 or fractured modifier |
-| High upside | Preparation and an optional single slam, with speculative routes shown separately |
+The default scan checks magic and rare items with two to four existing
+explicit modifiers. A hybrid counts once. Select a search and enable
+**Include other modifier counts** in **Advanced filters** to consider
+items needing just one more roll or preparation. The count applies to
+purchases only. Finished items can still provide price evidence.
 
 **Advanced filters** let you set minimum open prefixes and suffixes, item
 level, rarity, purchase and material caps, confidence and the minimum chance

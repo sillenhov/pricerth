@@ -1,0 +1,191 @@
+package profit
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"pricerth/internal/craft"
+	"pricerth/internal/parser"
+	"pricerth/internal/price"
+)
+
+// A search owns a single price snapshot. A copy can advance independently
+// when a cancelled worker and its replacement briefly overlap.
+type Search struct {
+	Report  Report
+	finder  Finder
+	filters Filters
+	queue   []Offer
+	pools   map[string]*price.Result
+}
+
+func (f Finder) Scan(ctx context.Context, filters Filters) (Report, error) {
+	s, err := f.Begin(ctx, filters)
+	if err != nil {
+		return Report{}, err
+	}
+	return s.Next(ctx)
+}
+
+func poolKey(t *price.ItemSummary) string { return t.Class + "\x00" + t.BaseType }
+
+func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
+	if f.Now.IsZero() {
+		f.Now = time.Now()
+	}
+	if f.Source == nil || f.League == "" || filters.Class == "" {
+		return Search{}, errors.New("Choose a league and an equipment class.")
+	}
+	offers, err := f.Source.Offers(ctx, filters)
+	if err != nil {
+		return Search{}, err
+	}
+	if f.Summarize == nil {
+		f.Summarize = func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, price.Deps{}) }
+	}
+	search := Search{finder: f, filters: filters, pools: map[string]*price.Result{}}
+	r := &search.Report
+	*r = Report{League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
+	banned, excluded := map[string]bool{}, map[string]bool{}
+	for _, o := range offers {
+		l := o.Listing
+		if l.Status == price.ListingOwn && l.Seller != "" {
+			banned[strings.ToLower(l.Seller)] = true
+		}
+		if l.ID != "" && l.UnreliableAsk() {
+			excluded[l.ID] = true
+		}
+	}
+	rules := filters.Searches()
+	queues := make([][]Offer, len(rules))
+	offers = slices.Clone(offers)
+	slices.SortStableFunc(offers, func(a, b Offer) int { return b.Seen.Compare(a.Seen) })
+	seen := map[string]bool{}
+	for _, o := range offers {
+		if ctx.Err() != nil {
+			return Search{}, ctx.Err()
+		}
+		l := o.Listing
+		if l.Item == nil && o.Item != nil {
+			l.Item = f.Summarize(o.Item)
+			o.Listing = l
+		}
+		if !slices.ContainsFunc(rules, func(c Criteria) bool { return c.includes(l.Item) }) {
+			continue
+		}
+		if o.Seen.IsZero() || o.Seen.After(f.Now) || f.Now.Sub(o.Seen) >= price.ResultTTL || !l.Indexed.IsZero() && (l.Indexed.After(f.Now.Add(time.Minute)) || f.Now.Sub(l.Indexed) > 24*time.Hour) {
+			r.Stale++
+			continue
+		}
+		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(l.Divine) || l.Stack > 1 || excluded[l.ID] {
+			continue
+		}
+		key := l.ID
+		if key == "" {
+			// Repeated manual copies with no trade ID count as a single offer.
+			t := l.Item
+			key = fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods)
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		if until := o.Seen.Add(price.ResultTTL); until.Before(r.Expires) {
+			r.Expires = until
+		}
+		k := poolKey(l.Item)
+		p := search.pools[k]
+		if p == nil {
+			p = &price.Result{Item: &parser.Item{Class: l.Item.Class}, EstimatedAt: f.Now, Rates: f.Rates, League: f.League}
+			search.pools[k] = p
+		}
+		if l.Seller != "" && !l.Item.Uncertain && !l.Item.Fixed && !l.Item.Corrupted {
+			p.Compared = append(p.Compared, l)
+			r.Offered++
+		}
+		if o.EvidenceOnly || filters.MaxBuy > 0 && l.Divine > filters.MaxBuy || filters.Budget > 0 && l.Divine > filters.Budget {
+			continue
+		}
+		// Give a more specific base the first chance to claim a shared offer.
+		n := -1
+		for i, c := range rules {
+			if c.Matches(l.Item) && (n < 0 || c.Base != "" && rules[n].Base == "" || c.Base == rules[n].Base && len(queues[i]) < len(queues[n])) {
+				n = i
+			}
+		}
+		if n < 0 {
+			continue
+		}
+		if o.Item == nil {
+			o.Item = l.Item.CraftCopy()
+		}
+		o.Search = n
+		queues[n] = append(queues[n], o)
+	}
+	for _, q := range queues {
+		slices.SortStableFunc(q, func(a, b Offer) int {
+			return cmp.Or(cmp.Compare(a.Listing.Divine, b.Listing.Divine), cmp.Compare(a.Listing.ID, b.Listing.ID))
+		})
+	}
+	for i := 0; ; i++ {
+		start := len(search.queue)
+		for _, q := range queues {
+			if i < len(q) {
+				search.queue = append(search.queue, q[i])
+			}
+		}
+		if len(search.queue) == start {
+			break
+		}
+	}
+	r.Skipped = len(search.queue)
+	return search, ctx.Err()
+}
+
+// Next evaluates up to 32 new offers without discarding earlier matches.
+func (s *Search) Next(ctx context.Context) (Report, error) {
+	r, f := s.Report, s.finder
+	r.Results = slices.Clone(r.Results)
+	cost := f.Cost
+	quotes := map[string]craft.Use{}
+	f.Cost = func(ctx context.Context, name string) (float64, bool) {
+		if q, ok := quotes[name]; ok {
+			return q.Each, q.Known
+		}
+		if cost == nil {
+			return 0, false
+		}
+		v, ok := cost(ctx, name)
+		quotes[name] = craft.Use{Name: name, Each: v, Known: ok && valid(v)}
+		return v, ok && valid(v)
+	}
+	markets := map[string]*price.StageMarket{}
+	for _, o := range s.queue[r.Checked:min(len(s.queue), r.Checked+32)] {
+		if ctx.Err() != nil {
+			return r, ctx.Err()
+		}
+		key := poolKey(o.Listing.Item)
+		p := s.pools[key]
+		if markets[key] == nil {
+			markets[key] = p.Stages()
+		}
+		matches, err := f.evaluate(ctx, markets[key], p.Compared, o, s.filters)
+		if err != nil {
+			return r, err
+		}
+		if len(matches) == 0 {
+			r.Below++
+		}
+		r.Results = append(r.Results, matches...)
+		r.Checked++
+		r.Skipped--
+	}
+	Sort(r.Results, "Profit")
+	s.Report = r
+	return r, ctx.Err()
+}
