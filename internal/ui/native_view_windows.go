@@ -366,7 +366,7 @@ func (c *canvas) header() {
 			c.line(s, faceText, colAsh)
 		}
 		c.line(a.OwnListing, faceBold, colVerdigris)
-		if vm.Panel != panelCrafts && vm.Panel != panelTargets && vm.Panel != panelFilters {
+		if vm.Panel == panelListings {
 			for _, s := range a.Evidence {
 				c.line(s, faceText, colAsh)
 			}
@@ -380,14 +380,7 @@ func (c *canvas) header() {
 					c.pair(r.Label+"  ·  "+count(r.Count), r.Prices, faceText, colBone)
 				}
 			}
-			if vm.Panel == panelNone && vm.res != nil {
-				if guide := vm.res.Suggestions; guide != nil && vm.estimateText(guide.Quick) != vm.estimateText(guide.Patient) {
-					c.rule()
-					c.pair("Quick sale", vm.estimateText(guide.Quick), faceText, colBone)
-					c.pair("Fair market", vm.estimateText(guide.Fair), faceText, colBone)
-					c.pair("Patient sale", vm.estimateText(guide.Patient), faceText, colBone)
-				}
-			}
+
 		}
 		if a.Trust.Show {
 			c.rule()
@@ -412,7 +405,7 @@ func (c *canvas) header() {
 			c.line(vm.filters.summary(), faceBold, colBrass)
 		}
 	}
-	acts := vm.actions()
+	acts := vm.quickActions()
 	if len(acts) == 0 {
 		return
 	}

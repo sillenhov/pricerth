@@ -8,7 +8,7 @@ import (
 func TestSectionsFindAndLayout(t *testing.T) {
 	vm := deskFixture(t)
 	vm.toggleWorkspace()
-	for _, page := range []string{"Price", "Craft", "Market", "Library", "Character", "Settings"} {
+	for _, page := range []string{"Price", "Craft", "Saved", "Settings"} {
 		pressForm(t, vm.deskNav(), page)
 		vm.deskRows()
 	}

@@ -36,7 +36,7 @@ func TestWorkbenchRestoreExactDraft(t *testing.T) {
 	}
 }
 
-func TestProgressToWatchAndProject(t *testing.T) {
+func TestProgressShowsRouteMaterials(t *testing.T) {
 	vm := deskFixture(t)
 	s := project.CraftSession{League: "A", Current: vm.item, InitialEstimate: 1}
 	if e := vm.sessions.store.Save(&s); e != nil {
@@ -46,23 +46,10 @@ func TestProgressToWatchAndProject(t *testing.T) {
 	vm.desk.econ = craft.Economics{FinishedKnown: true, Finished: 5, Replacement: 1, ReplacementKnown: true}
 	r := craft.TargetRoute{Steps: []string{"Regal Orb"}, Supplies: []craft.Supply{{Currency: "Regal Orb"}}, Known: true, Chance: .5, Cost: 1, MaxCost: 1}
 	rows := vm.materialPlan(r)
-	if !rowHas(rows, "Average to craft", "3 div") {
+	if !rowHas(rows, "Regal Orb", "× 1") {
 		t.Fatal(rows)
 	}
-	pressForm(t, rows, "Alert when average craft cost beats buying")
-	list, e := vm.sessions.store.Watches()
-	if e != nil || len(list.Rules) != 1 || list.Rules[0].ProjectID != s.ID || vm.desk.page != "Watch" {
-		t.Fatal(e, list, vm.desk.problem)
-	}
-	home := HomeCheck()
-	home.Options.ProjectDir = vm.sessions.store.Dir
-	home.Options.AlertID = list.Sequence
-	h := home.model()
-	if h.desk.page != "Projects" || h.desk.projects.selected != s.ID {
-		t.Fatal(h.desk.page)
-	}
 }
-
 func TestHomeShowsLastItemAndUsesOpenWindow(t *testing.T) {
 	vm := deskFixture(t)
 	vm.desk.items.enabled = true

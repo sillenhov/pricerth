@@ -16,8 +16,6 @@ type projectsView struct {
 	loaded                                      bool
 	library                                     project.Library
 	page, notice, confirm, selected, name, code string
-	hours                                       string
-	ask, paid, received                         string
 }
 
 func (vm *viewModel) libraryResult(err error, note string) {
@@ -347,94 +345,6 @@ func (vm *viewModel) presetRows() ([]formRow, []formRow) {
 	}
 	return left, right
 }
-func (vm *viewModel) recordSale() {
-	d := &vm.desk.projects
-	var sale project.Sale
-	sale.Name, sale.Class, sale.League, sale.At = vm.item.DisplayName(), vm.item.Class, vm.leagueName(), time.Now().UTC()
-	for key, input := range map[*float64]string{&sale.Hours: d.hours, &sale.Asking: d.ask, &sale.Received: d.received, &sale.Spent: d.paid} {
-		if input == "" {
-			continue
-		}
-		n, err := readAmount(input)
-		if err != nil {
-			vm.libraryResult(err, "")
-			return
-		}
-		*key = n
-	}
-	if d.hours != "" && (sale.Hours <= 0 || sale.Hours > 8760) {
-		vm.libraryResult(fmt.Errorf("Enter hours from first listing until sale, up to 8,760."), "")
-		return
-	}
-	if sale.Received <= 0 {
-		vm.libraryResult(fmt.Errorf("Enter the actual sale amount in divine."), "")
-		return
-	}
-	sale.SpentKnown = d.paid != ""
-	if r := vm.res; r.BoundKind == price.BoundNone && r.Basis != price.BasisAbove && r.Basis != price.BasisBelow {
-		if r.Mine != nil {
-			sale.Base, sale.Rarity, sale.Corrupted = r.Mine.BaseType, r.Mine.Rarity, r.Mine.Corrupted
-		}
-		if n, ok := r.Rates.ToDivine(r.Headline); ok && n > 0 {
-			sale.Estimated = n
-			if p := r.Suggestions; p != nil && r.Basis == price.BasisSimilar {
-				sale.Estimated, sale.Quick, sale.Patient = p.Fair, p.Quick, p.Patient
-			}
-		}
-	}
-	lib := d.library
-	sale.CaptureEstimate(vm.res)
-	lib.Sales = append(slices.Clone(lib.Sales), sale)
-	vm.updateLibrary(lib, "Recorded a confirmed sale.")
-	if vm.desk.problem == "" {
-		d.ask, d.paid, d.received, d.hours = "", "", "", ""
-		vm.redraw()
-	}
-}
-func (vm *viewModel) salesRows() ([]formRow, []formRow) {
-	d := &vm.desk.projects
-	left := []formRow{heading("Record a completed sale"), hint("For the checked item only. All amounts in divine. Include the purchase price and materials in total cost."), field("Original asking price", &d.ask, "Optional"), field("Amount actually received", &d.received, "Required"), field("Total cost", &d.paid, "Leave blank if unknown"), field("Hours until sale", &d.hours, "Optional · 0.5 for 30 minutes"), buttons(button("Record sale", vm.recordSale))}
-	if s := vm.sessions.current; s != nil {
-		if paid, ok := s.Spent(); ok {
-			left = append(left, buttons(button("Use confirmed craft spend", func() { d.paid = decimal(paid); vm.redraw() })))
-		}
-	}
-	right := []formRow{heading("Confirmed sales · " + vm.leagueName()), buttons(button("Pricing diagnostics", func() { vm.openAudit("Category") }))}
-	var ratios []float64
-	for i := len(d.library.Sales) - 1; i >= 0; i-- {
-		sale := d.library.Sales[i]
-		if sale.League != vm.leagueName() {
-			continue
-		}
-		right = append(right, heading(sale.Name), fact(sale.At.Local().Format("2 Jan 15:04"), sessionAmount(sale.Received)))
-		if sale.Estimated > 0 {
-			right = append(right, fact("Estimate at check", sessionAmount(sale.Estimated)))
-			ratios = append(ratios, sale.Received/sale.Estimated)
-		}
-		if sale.Hours > 0 {
-			right = append(right, fact("Time to sell", saleTime(sale.Hours)))
-		}
-		if sale.Asking > 0 {
-			right = append(right, fact("Listed for", sessionAmount(sale.Asking)))
-		}
-		if sale.SpentKnown {
-			right = append(right, fact("After costs", fmt.Sprintf("%+.4g div", sale.Received-sale.Spent)))
-		}
-		index := i
-		right = append(right, vm.deleteRow("sale "+count(i), func() {
-			lib := d.library
-			lib.Sales = slices.Delete(slices.Clone(lib.Sales), index, index+1)
-			vm.updateLibrary(lib, "Sale removed.")
-		}))
-	}
-	if len(ratios) > 0 {
-		slices.Sort(ratios)
-		median := (ratios[len(ratios)/2] + ratios[(len(ratios)-1)/2]) / 2
-		left = append(left, heading("Your sales with price estimates"), fact("Median received vs estimate", fmt.Sprintf("%.0f%%", median*100)), hint(plural(len(ratios), "sale", "sales")+" · see Evidence for a personal ask after five comparable sales."))
-	}
-	left = append(left, accuracyRows(d.library.PersonalAsk(vm.leagueName(), vm.res, time.Now()))...)
-	return left, right
-}
 func (vm *viewModel) projectRows() ([]formRow, []formRow) {
 	d := &vm.desk.projects
 	if vm.sessions.store.Dir == "" {
@@ -444,7 +354,7 @@ func (vm *viewModel) projectRows() ([]formRow, []formRow) {
 		return []formRow{warning(err.Error())}, nil
 	}
 	var tabs []formButton
-	for _, name := range []string{"Sessions", "Presets", "Sales"} {
+	for _, name := range []string{"Sessions", "Presets"} {
 		tabs = append(tabs, formButton{name, func() { d.page = name; d.confirm, d.name, d.notice = "", "", ""; vm.desk.problem = ""; vm.redraw() }, d.page == name})
 	}
 	left := []formRow{buttons(tabs...), buttons(button("Import full project", vm.openTransfer)), buttons(button("Reload", func() { vm.readSessions(); d.loaded = false; vm.libraryResult(nil, "Reloaded.") }), button("Export league history", func() {
@@ -458,8 +368,6 @@ func (vm *viewModel) projectRows() ([]formRow, []formRow) {
 	switch d.page {
 	case "Presets":
 		a, b = vm.presetRows()
-	case "Sales":
-		a, b = vm.salesRows()
 	default:
 		a, b = vm.projectList()
 	}

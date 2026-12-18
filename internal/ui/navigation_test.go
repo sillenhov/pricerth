@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -28,7 +29,8 @@ func TestJourneyPageMemory(t *testing.T) {
 		t.Fatal("lost draft")
 	}
 	for _, tool := range []string{"Activity", "Layout"} {
-		press(tool)
+		vm.toggleCommands()
+		pressFormPrefix(t, vm.commands(), tool)
 		if vm.renderPage() != tool {
 			t.Fatal(vm.renderPage())
 		}
@@ -37,7 +39,7 @@ func TestJourneyPageMemory(t *testing.T) {
 			t.Fatal("lost place")
 		}
 	}
-	press("Market")
+	press("Saved")
 	press("Price")
 	if vm.renderPage() != "Filters" {
 		t.Fatal("section memory")
@@ -51,7 +53,7 @@ func TestJourneyScopedCalculation(t *testing.T) {
 	for _, stale := range []bool{false, true} {
 		vm := deskFixture(t)
 		vm.toggleWorkspace()
-		vm.goPanel("Build goals")
+		vm.goPanel("Compare")
 		q := make(chan func(), 1)
 		vm.post = func(f func()) { q <- f }
 		applied := false
@@ -70,4 +72,14 @@ func TestJourneyScopedCalculation(t *testing.T) {
 			t.Fatal("late calculation")
 		}
 	}
+}
+func pressFormPrefix(t *testing.T, bs []formButton, name string) {
+	t.Helper()
+	for _, b := range bs {
+		if strings.HasPrefix(b.label, name) {
+			b.action()
+			return
+		}
+	}
+	t.Fatal(name)
 }

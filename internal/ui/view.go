@@ -63,7 +63,7 @@ func (o *overlay) render() {
 		width = o.workspaceView(root)
 	} else {
 		root.Append(o.answerWidget())
-		acts := vm.actions()
+		acts := vm.quickActions()
 		if len(acts) > 0 {
 			root.Append(o.actionsWidget(acts))
 		}
@@ -288,7 +288,7 @@ func (o *overlay) answerWidget() gtk.Widgetter {
 		if a.OwnListing != "" {
 			box.Append(wrapped(a.OwnListing, "own-ask"))
 		}
-		if o.vm.Panel != panelFilters {
+		if o.vm.Panel != panelNone && o.vm.Panel != panelFilters {
 			for _, e := range a.Evidence {
 				box.Append(wrapped(e, "evidence"))
 			}
@@ -298,16 +298,11 @@ func (o *overlay) answerWidget() gtk.Widgetter {
 		}
 		// In Crafts, reserve the height of the comparison tables for the
 		// decision. Keep the current estimate, confidence and cautions.
-		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && o.vm.Panel != panelFilters && len(a.Defences) > 0 {
+		if o.vm.Panel == panelListings && len(a.Defences) > 0 {
 			box.Append(comparisonGrid(a.Defences))
 		}
-		if o.vm.Panel != panelCrafts && o.vm.Panel != panelTargets && o.vm.Panel != panelFilters && len(a.Asks.Rows) > 0 {
+		if o.vm.Panel == panelListings && len(a.Asks.Rows) > 0 {
 			box.Append(askWidget(a.Asks))
-		}
-		if o.vm.res != nil && o.vm.Panel == panelNone {
-			if p := o.vm.res.Suggestions; p != nil && o.vm.estimateText(p.Quick) != o.vm.estimateText(p.Patient) {
-				box.Append(o.priceGuide(p))
-			}
 		}
 		if a.Trust.Show {
 			box.Append(trustWidget(a.Trust))

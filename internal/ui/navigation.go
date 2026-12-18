@@ -53,7 +53,7 @@ func (vm *viewModel) back() {
 		i := len(n.previous) - 1
 		name := n.previous[i]
 		n.previous = n.previous[:i]
-		if name != vm.currentPanel() && (name == "Inventory" || slices.Contains(vm.deskPages(), name)) {
+		if name != vm.currentPanel() && (slices.Contains(vm.deskPages(), name)) {
 			n.returning = true
 			vm.goPanel(name)
 			n.returning = false
@@ -70,9 +70,6 @@ func (vm *viewModel) tools(name string) {
 	vm.cancelKeyTest()
 	vm.desk.find = commandSearch{active: true, tool: name}
 	vm.redraw()
-}
-func (vm *viewModel) headerActions() []formButton {
-	return []formButton{button("Back", vm.back), button("Activity", func() { vm.tools("Activity") }), button("Layout", func() { vm.tools("Layout") }), button("F1  Find", vm.toggleCommands)}
 }
 func (vm *viewModel) pageTitle(page string) string {
 	if vm.home && page == "Projects" {

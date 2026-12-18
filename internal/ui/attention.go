@@ -75,12 +75,8 @@ func (vm *viewModel) restoreWatchFilters() {
 
 func alertKind(w project.Watch) string {
 	switch {
-	case w.ProjectID != "":
-		return "Project budget"
 	case w.Offer != nil:
 		return "Matching offer"
-	case w.Upgrade:
-		return "Upgrade"
 	case w.SearchKey != "":
 		return "Search price"
 	default:
@@ -90,14 +86,10 @@ func alertKind(w project.Watch) string {
 
 func (vm *viewModel) openAlertButton(w project.Watch) formButton {
 	name := "Open watch"
-	if w.ProjectID != "" {
-		name = "Open project"
-	}
 	return button(name, func() { vm.focusAlert(w.ID); vm.redraw() })
 }
 
 func (vm *viewModel) attentionRows(groups [][]project.Watch) []formRow {
-	prefs := vm.desk.prefs.Dashboard
 	if vm.desk.noHistory || vm.sessions.store.Dir == "" {
 		return nil
 	}
@@ -107,7 +99,7 @@ func (vm *viewModel) attentionRows(groups [][]project.Watch) []formRow {
 			rows = append(rows, hint(label), buttons(button(action, fn)))
 		}
 	}
-	if !prefs.HideSteps {
+	{
 		for w := range vm.links {
 			if w == vm || w.sessions.store.Dir != vm.sessions.store.Dir || (!w.sessions.review && !w.sessions.editing) || w.item == nil {
 				continue
@@ -145,35 +137,9 @@ func (vm *viewModel) attentionRows(groups [][]project.Watch) []formRow {
 			break
 		}
 	}
-	if !prefs.HideWatch && len(groups) > 0 {
+	if len(groups) > 0 {
 		w := groups[0][0]
 		add(alertKind(w)+" · "+w.Name+" · "+sessionAmount(w.Alert.Price), fmt.Sprintf("Review alerts · %d", len(groups)), func() { vm.tools("Activity") })
-	}
-	if !prefs.HideWealth {
-		lib, err := vm.sessions.store.LoadLibrary()
-		if err == nil {
-			var oldest project.Holding
-			cutoff := time.Now().Add(-24 * time.Hour)
-			for _, h := range lib.Owned {
-				if h.Listing == nil || h.Quoted.After(cutoff) {
-					continue
-				}
-				changes := h.Listing.Changes
-				at := changes[len(changes)-1].At
-				if at.Before(cutoff) {
-					oldest, cutoff = h, at
-				}
-			}
-			if oldest.Listing != nil {
-				add("Stale listing · "+oldest.Name+" · "+oldest.League, "Review asking price", func() {
-					vm.openInventory(oldest)
-					if vm.desk.inventory.editing {
-						vm.desk.inventory.logEdit = true
-						vm.redraw()
-					}
-				})
-			}
-		}
 	}
 	if len(rows) > 0 {
 		rows = append([]formRow{heading("Needs attention")}, rows...)

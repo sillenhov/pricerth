@@ -47,8 +47,6 @@ func (vm *viewModel) toolRows(head []formRow) ([]formRow, []formRow) {
 		head = append(head, callout(v.notice))
 	}
 	switch v.tab {
-	case "Queue":
-		return append(head, vm.queueSettings()...), []formRow{heading("Review items quickly"), hint("Use F3 → Queue to compare items. Assign Queue to F4, F5 or F6 in Display. Tag keys work in the popup and Queue while Pricerth has focus."), hint("Tags and comparisons never perform game actions. Clear the queue separately from price history.")}
 	case "Notifications":
 		a := &v.rules
 		left := append(head, heading("Quiet hours"), vm.settingToggle("Silence notifications", &a.Enabled), field("From hour · local time", &v.from, "22"), field("Until hour · local time", &v.to, "7"), hint("Hours run from 0 to 23. An interval from 22 to 7 ends the next morning. Muted alerts remain unread in Watch."))
@@ -77,7 +75,7 @@ func (vm *viewModel) toolRows(head []formRow) ([]formRow, []formRow) {
 func (vm *viewModel) transferRows(head []formRow) ([]formRow, []formRow) {
 	v := &vm.desk.settings.tools
 	store, dir := vm.sessions.store, config.CacheDir()
-	left := append(head, heading("Local backup"), hint("Includes all leagues, projects, presets, appraisals, saved items, inventory, roadmaps, sales, profiles, watches and price history. Excludes credentials, raw trade results, PoB2 exports, display and application settings."), hint("Keep the file private. It contains equipment, strategy labels and trading history."), primary("Create backup", func() {
+	left := append(head, heading("Local backup"), hint("Includes all leagues, projects, presets, saved items, watches and price history. Excludes credentials and app settings."), hint("Retired records are archived in before-cleanup files under "+store.ArchivePath()+". Keep exports private."), primary("Create backup", func() {
 		v.preview = nil
 		vm.runJob("Saving local data…", func(ctx context.Context) (func(), error) {
 			path, e := store.Backup(dir)
@@ -133,10 +131,7 @@ func (vm *viewModel) transferRows(head []formRow) ([]formRow, []formRow) {
 			reset := func(w *viewModel) {
 				w.cancelJob()
 				w.desk.projects = projectsView{}
-				w.desk.inventory = inventoryView{}
-				w.desk.queue = appraisalView{}
 				w.desk.trend.loaded = false
-				w.desk.deals.road = roadView{}
 				w.desk.watches = watchView{}
 				w.desk.items.blocked = true
 				w.desk.items.problem = "Restored local data. Reopen this item before saving drafts."

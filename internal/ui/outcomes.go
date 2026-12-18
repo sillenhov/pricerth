@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"pricerth/internal/character"
 	"pricerth/internal/craft"
+	"pricerth/internal/itemstats"
 	"pricerth/internal/parser"
 )
 
@@ -23,7 +23,7 @@ type outcomeView struct {
 
 func (vm *viewModel) outcomeRequest() (craft.OutcomeRequest, error) {
 	v := &vm.desk.flex.outcome
-	req := craft.OutcomeRequest{Goals: vm.target.goalsCopy(), Minimum: character.Values{}}
+	req := craft.OutcomeRequest{Goals: vm.target.goalsCopy(), Minimum: itemstats.Values{}}
 	if v.quality {
 		req.Quality = 20
 	}

@@ -359,3 +359,15 @@ var craftClasses = map[CraftLineKind]string{
 	CraftFact:     "craft-fact",
 	craftStatus:   "craft-status",
 }
+
+type FinishPrice struct {
+	Name, Summary, Materials string
+	Cost                     float64
+	Known                    bool
+	Samples                  int
+	Low, High, Limit         float64
+	Second                   string
+	SecondCost               float64
+	SecondKnown              bool
+	Values                   []float64
+}

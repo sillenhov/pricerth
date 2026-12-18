@@ -22,7 +22,6 @@ type trendView struct {
 	current                               *price.Result
 	items                                 []project.WorkItem
 	data                                  price.Trends
-	sales                                 []price.TrendPoint
 }
 
 func (vm *viewModel) readTrends() {
@@ -30,7 +29,7 @@ func (vm *viewModel) readTrends() {
 	if t.loaded {
 		return
 	}
-	t.loaded, t.current, t.data, t.sales, t.items, t.problem = true, nil, price.Trends{}, nil, nil, ""
+	t.loaded, t.current, t.data, t.items, t.problem = true, nil, price.Trends{}, nil, ""
 	if t.days == 0 {
 		t.days = 7
 	}
@@ -71,31 +70,13 @@ func (vm *viewModel) readTrends() {
 	if t.retention == 0 {
 		t.retention = price.DefaultHistoryDays
 	}
-	if t.tab != "My sales" {
-		t.days = min(t.days, t.retention)
-	}
+	t.days = min(t.days, t.retention)
 	t.data, err = r.Trends(config.CacheDir(), now, min(t.days, t.retention))
 	if err != nil {
 		t.problem = err.Error()
 		return
 	}
-	library, err := vm.sessions.store.LoadLibrary()
-	if err != nil {
-		t.problem = err.Error()
-		return
-	}
-	since := now.Add(-time.Duration(t.days) * 24 * time.Hour)
-	base, rarity, corrupted := r.Item.BaseType, string(r.Item.Rarity), r.Item.Corrupted
-	if r.Mine != nil {
-		base, rarity, corrupted = r.Mine.BaseType, r.Mine.Rarity, r.Mine.Corrupted
-	}
-	for _, sale := range library.Sales {
-		if sale.At.Before(since) || sale.At.After(now) || sale.Received <= 0 || sale.League != r.League || sale.Class != r.Item.Class || base == "" || sale.Base != base || !strings.EqualFold(sale.Rarity, rarity) || sale.Corrupted != corrupted {
-			continue
-		}
-		t.sales = append(t.sales, price.TrendPoint{At: sale.At.Local(), Divine: sale.Received})
-	}
-	slices.SortStableFunc(t.sales, func(a, b price.TrendPoint) int { return b.At.Compare(a.At) })
+
 }
 
 func (vm *viewModel) trendRows() ([]formRow, []formRow) {
@@ -137,9 +118,6 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 	}
 	var periods []formButton
 	maxDays := t.retention
-	if t.tab == "My sales" {
-		maxDays = 365
-	}
 	for _, n := range []int{1, 7, 30, 90, 180, 365} {
 		n = min(n, maxDays)
 		label := fmt.Sprintf("%d days", n)
@@ -157,7 +135,7 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 	}
 	right = append(right, buttons(periods...))
 	var modes []formButton
-	for _, tab := range []string{"Estimate", "Search asks", "Same base", "My sales"} {
+	for _, tab := range []string{"Estimate", "Search asks", "Same base"} {
 		modes = append(modes, formButton{tab, func() { t.tab = tab; refresh() }, t.tab == tab})
 	}
 	right = append(right, buttons(modes...))
@@ -168,9 +146,6 @@ func (vm *viewModel) trendRows() ([]formRow, []formRow) {
 		right = append(right, hint("Median asking price for the same trade query. One ask per seller, at least two sellers. Reusing the same cached response adds no point."))
 	case "Same base":
 		return left, append(right, peerRows(t.data)...)
-	case "My sales":
-		points = t.sales
-		right = append(right, hint("Confirmed sales for this league, base, rarity and corruption state. The rolls can differ. These records are managed in Projects."))
 	default:
 		right = append(right, hint("Your estimate for this item and league, sampled at most once an hour. Bounds and uncertain checks with cautions are excluded."))
 	}

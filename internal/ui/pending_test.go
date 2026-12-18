@@ -38,7 +38,7 @@ func TestPendingWorkspace(t *testing.T) {
 }
 func TestPendingFind(t *testing.T) {
 	for _, tc := range []struct{ q, want string }{
-		{"build\r", "Build goals"}, {"trenz\b\r", "Trends"}, {"price\r", "Find"}, {"build", "Find"}, {"build\rX", "Find"}, {"detach\r", "Find"}, {"\x1b", ""},
+		{"detai\r", "Details"}, {"trenz\b\r", "Trends"}, {"price\r", "Find"}, {"build", "Find"}, {"build\rX", "Find"}, {"detach\r", "Find"}, {"\x1b", ""},
 	} {
 		t.Run(tc.q, func(t *testing.T) {
 			vm := waitingForPrice()

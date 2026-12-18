@@ -44,6 +44,8 @@ func TestWorkspaceRetainsPlan(t *testing.T) {
 		t.Fatal("opening")
 	}
 	pressForm(t, vm.deskNav(), "Settings")
+	l, _ := vm.deskRows()
+	pressForm(t, l, "Display")
 	_, r := vm.deskRows()
 	pressForm(t, r, "Large text")
 	opts := Options{ProjectDir: vm.sessions.store.Dir}
@@ -154,6 +156,7 @@ func TestWorkspaceShortcuts(t *testing.T) {
 	if other.workspaceKey(1) || other.workspaceKey(3) || other.workspaceKey(-1) {
 		t.Fatal("disabled shortcut still active")
 	}
+	other.desk.prefs.Pages[2] = "Plan"
 	other.home = true
 	if other.workspaceKey(2) {
 		t.Fatal("item-specific page was available at home")

@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -10,14 +9,13 @@ import (
 	"strings"
 	"time"
 
-	"pricerth/internal/character"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 )
 
 type candidate struct {
 	crafted bool
-	raw     string // session-only item text for the local PoB2 engine
+	raw     string
 	name    string
 	item    *parser.Item
 	cost    float64
@@ -106,13 +104,8 @@ func (vm *viewModel) addCandidate() {
 	vm.redraw()
 }
 func (vm *viewModel) invalidateCandidates() {
-	vm.desk.aim.result = nil
 	vm.cancelJob()
 	vm.desk.reverse.plans = nil
-	vm.desk.deals.report = nil
-	vm.desk.deals.flips = nil
-	vm.desk.decision.result = nil
-	vm.desk.hero.shopping = nil
 }
 func (vm *viewModel) candidateSource() *price.Result {
 	d := &vm.desk.library
@@ -184,31 +177,6 @@ func (vm *viewModel) findCandidates() {
 
 // Include only identified equipment the player deliberately kept open.
 // Use the original item text in memory and discard its listing note.
-func (vm *viewModel) openEquipment() []candidate {
-	var choices []candidate
-	seen := map[string]bool{}
-	for _, c := range vm.desk.library.manual {
-		seen[c.raw] = true
-	}
-	for other := range vm.links {
-		if other == vm || other.home || !(other.pinned || other.desk.open) || other.sessions.store.Dir != vm.sessions.store.Dir || other.leagueName() != vm.leagueName() || other.item == nil || other.item.Unidentified || len(character.Slots(other.item.Class)) == 0 || !strings.Contains(other.item.Raw, "\n") {
-			continue
-		}
-		it, raw, err := candidateCopy(other.item.Raw)
-		if err != nil || seen[raw] {
-			continue
-		}
-		seen[raw] = true
-		choices = append(choices, candidate{item: it, raw: raw, name: it.DisplayName()})
-	}
-	slices.SortFunc(choices, func(a, b candidate) int {
-		if diff := cmp.Compare(a.name, b.name); diff != 0 {
-			return diff
-		}
-		return cmp.Compare(a.raw, b.raw)
-	})
-	return choices
-}
 func (vm *viewModel) candidateRows() []formRow {
 	d := &vm.desk.library
 	rows := []formRow{heading("Starting items and offers"), hint("Use results from this check or paste an item you found. Imports stay in this window.")}
@@ -216,30 +184,6 @@ func (vm *viewModel) candidateRows() []formRow {
 		rows = append(rows, buttons(button("Search with current filters", vm.findCandidates)))
 	}
 	rows = append(rows, field("Advanced item text or local file", &d.input, "Ctrl+Alt+C item text or path"), field("Asking price in divine", &d.ask, "0 if already owned"), buttons(button("Add candidate", vm.addCandidate)))
-	if vm.desk.page == "Opportunities" || vm.desk.page == "Build goals" {
-		if items := vm.openEquipment(); len(items) > 0 {
-			rows = append(rows, heading("From other open windows"), hint("Use the asking price above, or leave it blank for an item you own. These copies stay in this window."))
-			for _, c := range items {
-				rows = append(rows, buttons(button("Add "+c.name, func() {
-					cost := 0.
-					if strings.TrimSpace(d.ask) != "" {
-						var e error
-						cost, e = readAmount(d.ask)
-						if e != nil {
-							vm.desk.problem = e.Error()
-							vm.redraw()
-							return
-						}
-					}
-					c.cost = cost
-					d.manual = append(d.manual, c)
-					vm.desk.problem, d.ask, d.notice = "", "", "Added "+c.name
-					vm.invalidateCandidates()
-					vm.redraw()
-				})))
-			}
-		}
-	}
 	if d.notice != "" {
 		rows = append(rows, hint(d.notice))
 	}

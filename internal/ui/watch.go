@@ -16,10 +16,8 @@ import (
 )
 
 type watchView struct {
-	draft                                          *price.OfferRule
 	chart                                          chartView
-	belowOthers                                    int
-	ready, gear, above, upgrade                    bool
+	ready, gear, above                             bool
 	league, kind, query, quantity, target, ceiling string
 	selected, removing                             uint64
 	choices                                        []watch.Quote
@@ -62,7 +60,7 @@ func (vm *viewModel) afterWatch(l project.Watchlist, err error) {
 func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 	s := vm.sessions.store
 	var origin *project.WatchOrigin
-	if r.Offer != nil && vm.desk.watches.draft == nil && vm.desk.items.enabled && vm.item != nil && !vm.desk.noHistory {
+	if r.Offer != nil && vm.desk.items.enabled && vm.item != nil && !vm.desk.noHistory {
 		origin = &project.WatchOrigin{WorkID: project.WorkKey(vm.leagueName(), vm.item)}
 		for _, f := range vm.filters.applied {
 			if customized(f) {
@@ -79,9 +77,6 @@ func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 			vm.desk.page = "Watch"
 			l, err = s.WatchOffers(r.League, vm.candidateSource(), "", nil, 0)
 			v.ceiling = ""
-			v.draft = nil
-		} else if len(r.Basket) > 0 {
-			vm.desk.page = "Watch"
 		} else if quote.ID == r.ExchangeID && time.Since(quote.At) <= watch.Interval {
 			l, err = s.UpdateWatches([]project.WatchUpdate{{ID: v.selected, At: now, Point: project.WatchPoint{Source: "poe.ninja", At: quote.At, Price: quote.Unit * float64(r.Quantity)}}})
 			v.target = ""
@@ -92,9 +87,6 @@ func (vm *viewModel) addWatch(r project.WatchRule, quote watch.Quote) {
 func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 	v, s := &vm.desk.watches, vm.sessions.store
 	gear := vm.res.OfferRule()
-	if v.draft != nil {
-		gear = v.draft
-	}
 	list, err := s.Watches()
 	if err != nil {
 		return []formRow{warning(err.Error())}, []formRow{hint("Check the watchlist file in your projects folder.")}
@@ -111,9 +103,6 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 		}
 	}
 	left := []formRow{heading("Create a price alert")}
-	if v.draft != nil {
-		left = append(left, hint("Draft from Build goals. Check the minimums and price before saving."), buttons(button("Discard watch draft", func() { v.draft = nil; v.ceiling = ""; vm.redraw() })))
-	}
 	if gear != nil {
 		left = append(left, buttons(formButton{"Gear", func() { vm.cancelJob(); v.gear = true; vm.desk.problem = ""; vm.redraw() }, v.gear}, formButton{"Materials", func() { v.gear = false; vm.desk.problem = ""; vm.redraw() }, !v.gear}))
 	}
@@ -128,33 +117,6 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 		if amount := gear.Lowest(vm.candidateSource()); amount > 0 {
 			left = append(left, fact("Lowest matching ask", sessionAmount(amount)))
 		}
-		if profile, err := s.LoadProfile(vm.leagueName()); err == nil && len(profile.Goals) > 0 && len(profile.Items) > 0 {
-			left = append(left, buttons(formButton{"All matches", func() { v.upgrade = false; vm.redraw() }, !v.upgrade}, formButton{"Upgrades only", func() { v.upgrade = true; vm.redraw() }, v.upgrade}))
-			if v.upgrade {
-				left = append(left, hint("Requires an equipped slot and progress toward your saved equipment goals. Already met goals must hold."))
-			}
-		} else {
-			v.upgrade = false
-		}
-		var discounts []formButton
-		for _, n := range []int{0, 10, 20, 30} {
-			label := count(n) + "%"
-			if n == 0 {
-				label = "Off"
-			}
-			discounts = append(discounts, formButton{label, func() { v.belowOthers = n; vm.redraw() }, v.belowOthers == n})
-		}
-		left = append(left, heading("Also require a discount"), buttons(discounts...))
-		if v.belowOthers > 0 {
-			left = append(left, hint("Compare with the median of at least three other matching sellers. Only a clear low offer within your budget can trigger this. Imports alone cannot qualify."))
-			if !v.upgrade {
-				if low, reference := gear.Deal(vm.candidateSource(), nil); reference > 0 {
-					left = append(left, fact("Other sellers’ median", sessionAmount(reference)), fact("Lowest ask vs median", fmt.Sprintf("%.1f%% below", 100*(1-low/reference))))
-				} else {
-					left = append(left, hint("Waiting for enough independent offers with a consistent price range."))
-				}
-			}
-		}
 		if vm.lookup != nil {
 			left = append(left, buttons(button("Check current search", vm.findCandidates)))
 		}
@@ -166,7 +128,7 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 					vm.redraw()
 					return
 				}
-				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, BelowOthers: v.belowOthers, Upgrade: v.upgrade, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
+				vm.addWatch(project.WatchRule{Name: gear.Base, Offer: gear, League: vm.leagueName(), Quantity: 1, Target: amount}, watch.Quote{})
 			}), hint("Gear is checked on demand. Applied minimums determine eligibility. Weights only affect ranking."))
 	} else {
 		left = append(left, vm.materialRows()...)
@@ -304,9 +266,6 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.Quantity > 1 {
 			label = fmt.Sprintf("%d × %s", w.Quantity, w.Name)
 		}
-		if w.BelowOthers > 0 {
-			label += " · " + count(w.BelowOthers) + "% off"
-		}
 		if w.DropFrom > 0 {
 			label += " · ↓ " + sessionAmount(w.Target)
 		}
@@ -331,36 +290,13 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.DropFrom > 0 {
 			rows = append(rows, fact("Saved reference", sessionAmount(w.DropFrom)))
 		}
-		if w.BelowOthers > 0 {
-			rows = append(rows, fact("Below other sellers", count(w.BelowOthers)+"% or more"))
-			if w.Alert.Reference > 0 && w.Unread {
-				rows = append(rows, fact("Other sellers at alert", sessionAmount(w.Alert.Reference)))
-			}
-		}
-		if w.ProjectID != "" {
-			rows = append(rows, buttons(button("Open linked project", func() { vm.openWatchProject(w) })))
-		}
-		if w.Upgrade {
-			rows = append(rows, callout("Upgrades only · saved equipment goals"))
-		}
 		if w.SearchKey != "" {
 			rows = append(rows, hint(w.League+" · Median of the same search. Run the same check and filters to refresh it. Requires search history."))
 		} else if w.Offer != nil {
 			scope := " · On check or import"
-			if w.BelowOthers > 0 {
-				scope = " · On check only"
-			}
 			rows = append(rows, hint(w.League+" · "+gearDescription(*w.Offer)+scope))
 			for _, m := range w.Offer.Required {
 				rows = append(rows, hint("Required · "+m.Label))
-			}
-		} else if len(w.Basket) > 0 {
-			rows = append(rows, hint(w.League+" · Hourly material prices"))
-			if c := w.Compare; c != nil {
-				rows = append(rows, fact("Success per try", targetOdds(c.Chance)), fact("First base", sessionAmount(c.Initial)), fact("Replacement", sessionAmount(c.Replacement)), hint("Alert compares mean spend per success with your fixed buy price."))
-			}
-			for _, m := range w.Basket {
-				rows = append(rows, fact(m.Name, "× "+count(m.Quantity)))
 			}
 		} else {
 			rows = append(rows, hint(w.League+" · "+w.Category+" · Hourly in the applet"))
@@ -425,20 +361,6 @@ func (vm *viewModel) priceChart(points []project.WatchPoint) []formRow {
 	return append(rows, vm.chartRows(&vm.desk.watches.chart, samples)...)
 }
 
-func (vm *viewModel) openWatchProject(w project.Watch) {
-	vm.readSessions()
-	if slices.ContainsFunc(vm.sessions.list, func(s project.CraftSession) bool {
-		return s.ID == w.ProjectID && (vm.home || vm.leagueName() == s.League)
-	}) {
-		vm.desk.projects.selected = w.ProjectID
-		vm.desk.projects.page = "Sessions"
-		vm.changePage("Projects")
-		return
-	}
-	vm.desk.problem = "Project unavailable in this league. Check Projects from Home."
-	vm.redraw()
-}
-
 func (vm *viewModel) focusAlert(id uint64) {
 	if id == 0 {
 		return
@@ -449,14 +371,4 @@ func (vm *viewModel) focusAlert(id uint64) {
 	defer func() { vm.remember(before, vm.currentPanel()) }()
 	vm.cancelJob()
 	vm.desk.page = "Watch"
-	if l, e := vm.sessions.store.Watches(); e == nil {
-		for _, w := range l.Rules {
-			if w.ID == id && w.ProjectID != "" && slices.ContainsFunc(vm.sessions.list, func(s project.CraftSession) bool { return s.ID == w.ProjectID }) {
-				vm.desk.projects.selected = w.ProjectID
-				vm.desk.projects.page = "Sessions"
-				vm.desk.page = "Projects"
-				break
-			}
-		}
-	}
 }

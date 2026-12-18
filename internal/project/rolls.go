@@ -2,7 +2,6 @@ package project
 
 import (
 	"errors"
-	"math"
 	"slices"
 	"strings"
 	"time"
@@ -46,56 +45,4 @@ func (l Library) checkRolls() error {
 		}
 	}
 	return nil
-}
-
-type RollStats struct {
-	Base, Method, Goal                        string
-	Hits, Misses, Blocked, Predicted, Matched int
-	Expected, Variance                        float64
-	Conflict                                  bool
-}
-
-func (s RollStats) Check() bool {
-	return s.Conflict || s.Blocked > 0 || s.Predicted >= 10 && math.Abs(float64(s.Matched)-s.Expected) > 2.58*math.Sqrt(s.Variance)+.5
-}
-func (l Library) RollStats(league, patch string) []RollStats {
-	type key struct{ base, method, goal string }
-	by := map[key]int{}
-	var rows []RollStats
-	for i := len(l.Rolls) - 1; i >= 0; i-- {
-		r := l.Rolls[i]
-		if r.League != league || r.Patch != patch {
-			continue
-		}
-		k := key{normalized(r.Base), normalized(r.Method), normalized(r.Goal)}
-		j, ok := by[k]
-		if !ok {
-			j = len(rows)
-			by[k] = j
-			rows = append(rows, RollStats{Base: r.Base, Method: r.Method, Goal: r.Goal})
-		}
-		x := &rows[j]
-		switch r.Result {
-		case "Blocked":
-			x.Blocked++
-			continue
-		case "Hit":
-			x.Hits++
-		default:
-			x.Misses++
-		}
-		if r.Expected != nil {
-			p := *r.Expected
-			x.Predicted++
-			x.Expected += p
-			x.Variance += p * (1 - p)
-			if r.Result == "Hit" {
-				x.Matched++
-				x.Conflict = x.Conflict || p == 0
-			} else {
-				x.Conflict = x.Conflict || p == 1
-			}
-		}
-	}
-	return rows
 }

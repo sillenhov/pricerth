@@ -509,7 +509,7 @@ func (vm *viewModel) targetCost(divine float64) string {
 	// plan or the compact popup restores the player's display unit.
 	if vm.desk.open {
 		switch vm.desk.page {
-		case "Goals", "Compare", "Recreate", "Opportunities", "Decide":
+		case "Goals", "Compare", "Recreate":
 			if n := fmtNum(divine, sigQuoted); n != "–" {
 				return n + " div"
 			}

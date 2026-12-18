@@ -39,7 +39,7 @@ func pageLabel(name string) string {
 	return name
 }
 
-var pageKeys = [3]string{"Items", "Watch", "Opportunities"}
+var pageKeys = [3]string{"Items", "Watch", "Projects"}
 
 func (d *workspace) shortcut(index int) string {
 	if name := d.prefs.Pages[index]; name != "" {

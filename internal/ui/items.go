@@ -135,7 +135,7 @@ func (vm *viewModel) itemsRows() ([]formRow, []formRow) {
 		}
 		v.compare = ""
 	}
-	l := []formRow{buttons(button("Inventory & wealth", func() { vm.openInventory(project.Holding{}) })), heading("Saved items"), hint("Pin with F2 or expand with F3 to keep a local copy. Draft goals and applied budgets return on the same rolls."),
+	l := []formRow{heading("Saved items"), hint("Pin with F2 or expand with F3 to keep a local copy. Draft goals and applied budgets return on the same rolls."),
 		field("Find items", &v.search, "Name, league, base or modifier"),
 		buttons(button("Search", func() { v.query = strings.ToLower(strings.TrimSpace(v.search)); vm.redraw() }),
 			formButton{"Favorites", func() { v.onlyStars = !v.onlyStars; vm.redraw() }, v.onlyStars},
@@ -213,7 +213,6 @@ func (vm *viewModel) itemsRows() ([]formRow, []formRow) {
 		if v.remove == x.ID {
 			right = append(right, warning("Delete this draft and item? Tracked projects stay saved."), buttons(button("Delete item", func() { change(true) }), button("Cancel", func() { v.remove = ""; vm.redraw() })))
 		}
-		right = append(right, buttons(button("Add to inventory", func() { vm.openInventory(holdingFor(x.League, x.Item)) })))
 		right = append(right, itemDetails(x, nil)...)
 	}
 	return l, right

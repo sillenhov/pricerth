@@ -111,9 +111,6 @@ func (vm *viewModel) answer() answerView {
 		}
 		a.Hint = next
 	}
-	if !vm.desk.open && a.Kind != answerChecking && a.Hint == "" {
-		a.Hint = vm.desk.queue.feedback
-	}
 	return a
 }
 
@@ -237,11 +234,6 @@ func (vm *viewModel) baseAnswer() answerView {
 		}
 	}
 	v.Cautions = foldCautions(vm.allCautions())
-	if vm.desk.prefs.Quick && !vm.desk.open {
-		v.Evidence = nil
-		v.Defences = nil
-		v.Asks = askTable{}
-	}
 	return v
 }
 

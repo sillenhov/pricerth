@@ -1,9 +1,7 @@
 package ui
 
 import (
-	"slices"
 	"testing"
-	"time"
 
 	"pricerth/internal/price"
 	"pricerth/internal/project"
@@ -50,30 +48,5 @@ func TestAttentionRestoreFiltersOnSavedItemOnly(t *testing.T) {
 		if s.problem == "" || s.dirty() {
 			t.Fatal("applied incomplete or wrong-league criteria")
 		}
-	}
-}
-
-func TestOwnershipHistoryNoInventedProfit(t *testing.T) {
-	vm := deskFixture(t)
-	now := time.Now()
-	h := project.Holding{Item: vm.item, Name: "Test", Quantity: 1, League: "A", Listing: &project.ListingLog{Changes: []project.AskChange{{At: now.Add(-40 * time.Hour), Unit: 5}, {At: now, Unit: 4}}}}
-	var opened project.WorkItem
-	vm.desk.items.open = func(y project.WorkItem) { opened = y }
-	rows := vm.holdingTimeline(h, now)
-	has := func(label string) bool {
-		return slices.ContainsFunc(rows, func(r formRow) bool { return r.label == label })
-	}
-	if !has("Estimated net unknown · missing cost") || has("Estimated net at ask per unit") {
-		t.Fatal(rows)
-	}
-	pressForm(t, rows, "Recheck saved item")
-	if opened.Asks != [2]float64{5, 4} || opened.Page != "Valuation" {
-		t.Fatal(opened)
-	}
-	h.PaidKnown = true
-	h.Paid = 2
-	rows = vm.holdingTimeline(h, now)
-	if !has("Estimated net at ask per unit") {
-		t.Fatal(rows)
 	}
 }

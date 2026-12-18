@@ -13,7 +13,7 @@ func TestWatchFormsAndHome(t *testing.T) {
 	vm.res.Mine = &price.ItemSummary{Rarity: "Rare", BaseType: vm.item.BaseType}
 	vm.res.Filters = []price.FilterRow{{ID: "test"}}
 	vm.res.Compared = []price.Listing{{Divine: 2, Item: vm.res.Mine}}
-	pressForm(t, vm.deskNav(), "Market")
+	pressForm(t, vm.deskNav(), "Saved")
 	pressForm(t, vm.deskNav(), "Watch")
 	left, _ := vm.deskRows()
 	v := &vm.desk.watches
@@ -48,28 +48,5 @@ func TestWatchFormsAndHome(t *testing.T) {
 	l, e = h.sessions.store.Watches()
 	if e != nil || len(l.Rules) != 1 || l.Rules[0].Offer == nil {
 		t.Fatal("did not remove only exchange rule")
-	}
-}
-
-func TestGearDiscountControlsAndFollowup(t *testing.T) {
-	vm := deskFixture(t)
-	vm.res.Mine = &price.ItemSummary{Rarity: "Rare", BaseType: vm.item.BaseType}
-	vm.res.Filters = []price.FilterRow{{ID: "test"}}
-	for _, name := range []string{"a", "b", "c", "d"} {
-		vm.res.Compared = append(vm.res.Compared, price.Listing{Item: vm.res.Mine, Seller: name, Divine: 5})
-	}
-	vm.res.Compared[0].Divine = 2
-	pressForm(t, vm.deskNav(), "Market")
-	pressForm(t, vm.deskNav(), "Watch")
-	l, _ := vm.deskRows()
-	pressForm(t, l, "20%")
-	vm.desk.watches.ceiling = "4"
-	l, _ = vm.deskRows()
-	pressForm(t, l, "Watch matching gear")
-	_, r := vm.deskRows()
-	pressForm(t, r, "20% · 1.6 div")
-	list, e := vm.sessions.store.Watches()
-	if e != nil || len(list.Rules) != 2 || !list.Rules[0].Unread || list.Rules[1].Unread || list.Rules[1].Target != 1.6 || list.Rules[1].BelowOthers != 20 {
-		t.Fatal(list, e)
 	}
 }

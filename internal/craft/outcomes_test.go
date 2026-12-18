@@ -2,7 +2,7 @@ package craft
 
 import (
 	"context"
-	"pricerth/internal/character"
+	"pricerth/internal/itemstats"
 	"pricerth/internal/htc"
 	"reflect"
 	"testing"
@@ -14,7 +14,7 @@ func TestOutcomesBramble(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := OutcomeRequest{Minimum: character.Values{"Evasion Rating": 1400, "Energy Shield": 450, ElementalTotal: 33}, Budget: 30}
+	req := OutcomeRequest{Minimum: itemstats.Values{"Evasion Rating": 1400, "Energy Shield": 450, ElementalTotal: 33}, Budget: 30}
 	a, err := p.Outcomes(ctx, req)
 	if err != nil || len(a.Plans) == 0 || !a.Plans[0].Complete || len(a.Plans[0].Goals.Keep) != 4 {
 		t.Fatalf("checked item %+v %v", a, err)
@@ -56,7 +56,7 @@ func TestOutcomesWithoutPrices(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := OutcomeRequest{Minimum: character.Values{"Evasion Rating": 1400, "Energy Shield": 450, ElementalTotal: 80}, Budget: 30}
+	req := OutcomeRequest{Minimum: itemstats.Values{"Evasion Rating": 1400, "Energy Shield": 450, ElementalTotal: 80}, Budget: 30}
 	req.Goals.Rules.FreeSuffixes = 1
 	for pass := 0; pass < 2; pass++ {
 		report, err := p.Outcomes(ctx, req)

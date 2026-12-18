@@ -19,8 +19,6 @@ var settingsTopics = []settingsTopic{
 	{"Privacy, storage & history", "data cache database local prune clear delete remove retention days saved items drafts searches", "Data", ""},
 	{"Quiet hours & notifications", "watch alert mute silence", "Data", "Notifications"},
 	{"Backups & restore preview", "import export recovery file copies retention automatic local", "Data", "Backup"},
-	{"Appraisal queue", "tags keyboard shortcuts", "Data", "Queue"},
-	{"Home & pinned pages", "dashboard favorites navigation tabs compact hide layout", "Dashboard", ""},
 	{"Diagnostics", "data health issues problems errors", "Data", "Health"},
 	{"Price shortcut & startup", "test key hotkey keybind binding applet tray background sign in launch login autostart setup", "Setup", ""},
 	{"Offline practice", "learn tutorial example item demo tiara first check", "Setup", "Practice"},

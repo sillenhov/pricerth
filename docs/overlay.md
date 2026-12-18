@@ -80,19 +80,6 @@ condition. The ledger stays unchanged. An unpriced example is illustrative.
 **Find a cheaper tier** checks smaller changes before broader compromises
 and leaves locks in place. Apply any change explicitly.
 
-## Buying or crafting for a build
-
-**Character → Build goals** uses the offers and imports shared with Opportunities.
-Enter goals, protect slots and set a budget. Equipment mode measures gear alone.
-PoB2 mode checks shortlisted combinations against local builds, including
-protected totals. Missing metrics and partial calculations cannot qualify.
-
-**Buy + craft** compares verified additions and a bounded example from the
-selected multi-step plan. The exact tier sequence has its own chance and
-spend, separate from the chance of any successful branch. A sample miss is
-checked separately for recovery. Sandbox outcomes with unknown odds are
-illustrative. Review any new Plan goal or watch minimums before accepting.
-
 ## Reading a tablet
 
 Suppose your tablet has 10 uses left. The estimate reads **about 1.5 divine**.
@@ -148,12 +135,8 @@ If more apply, press **I** to see all of them at the top of Details.
 
 ## Setting an asking price
 
-When enough sellers agree, read the three amounts below the comparison table.
-**Quick sale** is the low end of the range. **Fair market** is the headline.
-**Patient sale** is the upper end. The same price can suit two strategies.
-Press **I** for the seller count and your previous local estimates. Press
-**E**, **C** or **D** to convert the guide and history together. All three
-prices come from asks. There is no guarantee of a sale time.
+When enough sellers agree, **Price → Overview** shows quick and patient
+asking prices. These use listings. Neither predicts how long a sale will take.
 
 ## Controls
 
@@ -301,22 +284,15 @@ leaves the current calculation running. The right pane lists active
 workspace and planner calculations across open windows, with cancellation
 controls, unread alerts and notification settings.
 
-| Section | Pages |
+| Section | Tasks |
 | --- | --- |
-| Price | Valuation, Listings, Filters, Evidence, Details, Trends and Decide. |
-| Craft | Plan, Crafts, Progress, Goals, Compare, Potential, Sandbox and Recreate on craftable items. |
-| Character | Equipment, build calculations, Build goals and upgrade planning. |
-| Market | Opportunities, Watch and Inventory. |
-| Library | Projects, Items, Queue and Roll log. |
+| Price | Overview, Listings, Filters, Details and Trends |
+| Craft | Choose modifiers, plan steps, simulate on a copy or track progress |
+| Saved | Items, Projects and Watch |
 
-Use **F1** to find a page by name. Home retains its shortcuts.
-**Settings** is in the top row. Use **Settings → Dashboard** to show
-just your favourite pages. **Layout** adjusts the current page size,
-position and text size. Layouts are remembered per
-page on Windows and Hyprland. Other compositors may choose the position.
-The companion has its own fixed size. **Detach copy** in the resident
-applet rechecks an item in a separate pinned preview. Its controls and
-unsaved edits are independent. Confirm spending on a fresh game check.
+Press **F1** and type `layout` to adjust the page size or position. Search
+`activity` for current jobs and alerts. Settings is always available on a
+regular check or Home. Practice runs in isolation.
 
 In **Settings → Data → Backup**, choose three or seven daily copies.
 The first window opened each active day makes a snapshot. Older daily
@@ -333,7 +309,7 @@ selected modifiers and route. The workspace holds the window open.
 
 - **Plan** keeps the odds, reserve for one try and maximum step count
   visible as you scroll. Follow the branch for the roll you actually saw.
-- **Compare**, **Goals**, **Decide**, **Recreate** and **Opportunities**
+- **Compare**, **Goals** and **Recreate**
   use divine for both budgets and results. The compact popup and **Plan**
   use your selected display currency.
 - In **Compare**, select a ranking to apply your
@@ -352,23 +328,17 @@ selected modifiers and route. The workspace holds the window open.
   only the preview. Use **Explore recovery** to model retries separately.
 - **[Trends](pricing.md#local-estimate-history)** shows dated prices for the
   current check or a saved item, with separate tabs for comparable asks
-  and confirmed sales.
-- **Settings → Dashboard** shows or hides Home sections for inventory,
-  saved items, watches, step history and shortcut tips. **Compact** keeps
-  up to five chosen item pages plus Settings and the active page. Pick
-  **Trade**, **Craft** or **My gear** to start, then remove a numbered
-  page and select its replacement. **More pages** opens the full list.
-  Changes save locally and leave stored records and F4–F6 intact.
+  and related checks.
 - **Settings → Data** controls history, saved drafts and retention. Use
   **Prune** for an immediate age cutoff, **Clear history** to start over
   or **Clear cache** to discard saved trade responses. Review the counts
-  and confirm. These actions keep projects, sales, watches and pinned items.
+  and confirm. These actions keep projects, watches and pinned items.
 - **Settings → Pricing & crafts** sets defaults for new checks. Choose a
   currency, optional sources, a budget in divine and craft market checks.
 - **Settings → Display** saves window size, text size, opacity and page shortcuts
   in the local project directory. The compact view keeps its own sizing.
   Pick **F4**, **F5** or **F6** and choose a page or **Off**. Defaults
-  are Items, Watch and Opportunities. These keys work while Pricerth has
+  are Items, Watch and Projects. These keys work while Pricerth has
   focus and skip pages unavailable on the current item. To change the
   global price key, use Hyprland bindings or Windows tray Settings.
 - **Settings → Setup & search** finds settings by keyword. Press Enter to
@@ -379,193 +349,9 @@ selected modifiers and route. The workspace holds the window open.
   requesting item text. **Home** shows open windows, drafts, saved items,
   watches and confirmed spending. Reopening an item requests a fresh price.
 
-## Sell, improve or replace
-
-**F3 → Decide** compares an independent market estimate with the
-[one- and two-step craft scan](pricing.md). Enter an assumed sale amount
-to try a scenario when the price is uncertain. Only materials count
-against the budget for an item you already own. The remaining project
-budget still applies. Zero means no additional limit.
-
-**Compare my options** prioritizes the chance of beating the sale value
-after materials, then the expected gain. This is a resale comparison.
-Adding a modifier can use a slot needed for your own goals. Check Plan
-before spending on an item you intend to use.
-
-On the right, compare ready matches and verified rebuilds using up to
-six affordable offers on the same base plus an optional clean base.
-The purchase counts toward the limit. No sale proceeds or replacement
-copies are assumed. Use **View rebuild steps** to inspect the recipe
-and save a project in Recreate.
-
-### Risk calculator
-
-Choose **Decide → Risk calculator** for separate scenarios. **Load
-finishing costs** runs the same on-demand check as Crafts. If Crafts has
-already run, its quotes are reused. The checked item determines eligibility.
-For example, double corruption needs the already corrupted copy.
-
-Enter the expected selling price of a successful result and the average
-value of a miss, including the possibility of total loss. The required
-success probability equals (current value + materials − miss value) divided
-by (success value − miss value). Change the values for each different
-outcome you want to test. No resale price or unknown odds are filled in for
-you. Enter an optional chance for the whole outcome, including survival,
-to see the expected net gain or loss per attempt. Compare it with the loss
-on a single miss before risking your item. The estimated probabilities for selected marks and retries refer to
-Plan goals. Treat reported interactions separately. This page never
-changes locks, recommends permanent actions or records spending.
-
-### Compare finishes
-
-Open **F3 → Decide → Compare finishes** and load finishing costs.
-Check the sale value in divine. The default comes from the current
-estimate only when it is a full price. Use the same price basis for
-every outcome. The preview does not spend, save or change a plan.
-
-- **Sanctification** uses the complete sample from Crafts if available.
-  Try a resale discount to see the adjusted median, average gain and
-  share of outcomes ahead of selling now after paying for materials.
-- **First corruption** accepts the good and average miss values plus your
-  chance of getting a good roll. Changing to an Omen of Corruption clears
-  those inputs. Leave the corruption fields blank for sanctification alone.
-- **Double only on a miss** assumes a good result is kept. Enter the
-  second attempt's survival chance and average value of a surviving item.
-  The material is [Architect's Orb](https://poe2db.tw/us/Architects_Orb)
-  for equipment or [Crystallised Corruption](https://poe2db.tw/us/Crystallised_Corruption)
-  for skill gems. Recheck eligibility on the actual corrupted item.
-  Destruction returns zero. A 40% first miss chance and 75% survival on
-  that branch give a 10% overall loss chance. Only that branch pays the
-  second material cost. The reserve still covers both steps.
-
-Compare average gain against selling now. The highlighted result excludes
-unpriced choices and over-budget branches. Active Keep locks or a paused
-project suppress the highlight. Unknown corruption odds are always yours
-to enter. This preview never promotes a permanent step to the safe route.
-
-## Character
-
-Open **F3 → Character** and equip an identified item, paste another item,
-or import a local Path of Building 2 XML file or export code. Pick the ring
-slot before comparing rings. Import replaces equipped items and retains
-your targets. **Save profile** stores the equipment names, supported
-bonuses, original summary stats and goals locally for this league. The raw
-build stays in memory for comparisons until **Forget build data**,
-reload or close. Saving never writes the export, links or notes.
-
-Choose a stat and enter the total contribution you want from gear.
-Comparisons show the sum of supported direct bonuses and displayed
-defences before and after the swap. They exclude passive skills, buffs,
-conditions, conversions and caps. The separate PoB2 totals are the original
-snapshot. **Emphasize missing stats in Filters** raises matching draft
-weights. Review them in the popup before running a search.
-
-### Find upgrades by goal
-
-Choose **Character → Build goals** or type `build goals` in Find. Set a
-budget, protect slots and add offers from local files, checked items or
-a search. Leave the budget blank or enter zero for no limit.
-
-- **Equipment** uses the direct contributions and targets set in Character.
-- **PoB2 totals** uses a local build and engine. Choose a metric and apply
-  a final target, a percentage increase or Keep. For example, choose
-  Energy shield at least 8000, Combined DPS increase 20% and Keep the
-  movement multiplier. Set your individual resistance requirements.
-  Complete sets are recalculated together. Existing limits, met goals and
-  protected slots must hold. An alternate build must also pass. Results
-  use whichever build closed less of its goal gap.
-- **Buy + craft** adds priced, single-action additions to your checked
-  base, using Keep locks from Plan. It considers at most two tier outcomes
-  per action and shortlists up to 18 outcomes. Inspect an example in
-  Sandbox. The probability is for that tier outcome. Actual values can
-  vary within its ranges.
-
-Search considers up to four slots at once. Equipment contributions help
-shortlist up to 18 combinations for the local engine. The shortlist
-can miss especially useful interactions. Missing metrics, incomplete
-parses and failed checks cannot pass the full-build test. A goal's gap
-is the distance from your starting stat to its target. Progress averages
-the fraction closed for each unmet goal. An overfulfilled goal contributes
-at most 100%. A regression reduces the score.
-
-For a craft, the expected benefit counts only the shown branch. It assumes
-zero progress on any other roll. Reserve enough to cover the full set.
-Average spend charges the craft once and any subsequent purchases only
-on the selected outcome. The calculation excludes retries and the value
-of your base. Confirm the real result and requirements before buying.
-The roadmap can retain the plan for follow-up.
-
-### Calculate a character swap
-
-After import choose **Calculate swap** to equip the checked item in
-a temporary copy of the active set using the local
-[PoB2 headless engine](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/01b8050f86f9bb5ec4680b0e27106b343ed95b48/src/HeadlessWrapper.lua).
-Pricerth recalculates both sides with the imported skills, passives,
-buffs and configuration. It reports changed supported metrics including
-DPS, effective hit pool, maximum hits and resistances. A swap that also
-unequips another slot is rejected. Manual edits here are separate.
-Check missing modifiers, item requirements and configuration in PoB2.
-
-On Linux, **just pob2** installs tested revisions of PoB2 and
-[luautf8](https://github.com/starwing/luautf8/tree/1bb70d45208d4033dcc75efee968be70534dd3ab)
-under the local data directory. It needs Git, Go, a C compiler, pkg-config
-and LuaJIT with headers. It runs a synthetic tiara swap before installation.
-On either platform you can set `PRICERTH_POB2` to an absolute, trusted
-PoB2 source `src` directory with the runtime modules and lua-utf8 available,
-and put `luajit` on PATH. The engine executes local code as your user.
-Only run trusted software and builds. No build is sent to a service.
-
-### Shop with your build
-
-Import a build, then use **Rank offers by gain per divine** or
-**F3 → Opportunities → PoB2**. Add priced items on the left or use the
-existing search results. **Calculate swaps in PoB2** tests up to six
-affordable items, cheapest first. Each calculation starts from the same
-imported character. Changing the metric reorders those results without
-running PoB2 again. Choose **Gain per divine** for efficiency or **Largest
-increase** for the most improvement within budget.
-
-Choose **Protect build stats** after a calculation. Select a metric such
-as fire resistance or maximum physical hit. Keep the pre-swap number or
-enter a minimum and press **Set minimum**. Repeat to set several limits.
-The ranking explains which offers fell below your limits or lacked the
-necessary totals. Limits apply in this window until you forget or replace
-the import. They measure complete PoB2 totals. The separate equipment
-targets in Character measure contributions from gear alone.
-
-The shortlist excludes partial calculations, unpriced offers and listings
-that cannot be reconstructed. Reconstructed offers use actual quality and
-modifier lines. For special modifiers, use an advanced item copy.
-
-For up to four replacements, set equipment targets in **Character**.
-Open **Opportunities → Gear upgrades**, protect the slots you want to
-keep and choose **Analyze these offers**. Choose **Test this setup in
-PoB2** under one set or test the next batch of up to four sets.
-Each set is equipped on a fresh copy of the imported build before
-PoB2 recalculates it. An unintended change to any other slot or an
-unreadable modifier stops that comparison.
-
-**Passing checks only** shows tested sets that meet the build limits
-and known Strength, Dexterity and Intelligence requirements. The order
-shown protects gear targets only. Check level, skill settings and item
-requirements in game before buying. Forgetting the build clears the results.
-
-**Compare exports** works without the engine. Export after changing
-just the selected slot in PoB2. Use the same class, level, passives, skills
-and configuration. Pricerth checks other supported equipment names and
-direct stats, then compares shared exported numbers. It cannot verify
-all settings or that the second export contains the checked item.
-
-The importer follows PoB2's [equipment set selection](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ItemsTab.lua),
-[build XML](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/Build.lua)
-and [compressed export format](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ImportTab.lua).
-It reads only the active equipment and weapon set. Unsupported lines,
-variants, jewels and charms do not contribute. The local input and expanded
-XML are each limited to 8 MiB.
-
 ## Projects
 
-Open **F3 → Projects**. Your projects and sales are grouped by league.
+Open **F3 → Projects**. Your projects are grouped by league.
 Use **Reload** if another window saved changes.
 
 ### Sessions
@@ -595,74 +381,6 @@ Paste the code or its local filename into **Import preset**. Importing
 adds it to the library for review. It does not apply the preset or run a
 trade search.
 
-### Sales and exports
-
-Use **Sales** on the checked item to record the amount actually received
-in divine. Asking price and total cost are optional. Include the purchase
-price and materials in the cost. Blank means unknown. A zero cost means
-you obtained the item for free. When an estimate was available, the
-summary compares actual sales to estimates using the median ratio.
-
-**F3 → Evidence** shows a personal asking price when at least five
-sales in the last 30 days match the league, class, base, rarity,
-corruption state and approximate value (half to twice the current price).
-It uses the median received divided by the original estimate, with five
-neutral observations of weight, a 15% adjustment limit and the existing
-market range as hard limits. Wide variation blocks the adjustment.
-Evidence and Sales replay up to eight recent sales in chronological order.
-Each prediction uses only earlier comparable sales. After three testable
-sales, adjustment pauses if its median absolute percentage error is at least
-the market estimate's error. Older records lack the original listing
-range, so only the 15% cap applies to their replay. Older records without
-base information remain in Sales. The public
-market estimate stays independent of this local history.
-
-**What stands out** uses one offer per seller on the same base. A stat
-must beat at least 90% of eight or more offers with that stat. A rare
-pair needs at least three offers near each stat separately and at most
-one reaching 90% of both. These counts describe the search you ran.
-
-The same page compares strong pairs of stats on a single base and the
-checked base against alternatives. Each group needs at least three
-different sellers with close items. A median premium of at least 20%
-and separated middle halves are required. Pairs relevant to Character
-goals appear first. A feature-specific asking price uses the lower
-quartile of matched asks, capped at the patient price. Treat these as
-alternative listing strategies. Price differences alone cannot establish
-build popularity, a sale or which feature caused the difference.
-
-**Export league history** saves a JSON report in `projects/exports` under
-the configuration directory. It contains project names, steps, changes,
-costs and sales. It omits item snapshots, raw clipboard data and listing
-IDs. Preset exports use the same directory. Check your own names and
-notes before sharing files. Pricerth makes no uploads from this page.
-
-## Inventory and wealth
-
-Choose **Home → Inventory & wealth** or **F3 → Market → Inventory**.
-Checking or pinning an item alone never adds it to your holdings. A saved
-item can be added from its details. Choose **Add or update checked item**
-to review its price and quantity. Enter the total you own for that exact
-roll or currency. **Add currency or material** takes the exact name from
-your shopping list. Cost and value are per unit in divine. Blank cost
-means unknown, zero means free. A blank value leaves the row unpriced.
-
-**Use local prices** applies newer standard item checks from the last day
-at medium or high confidence and matching watched material prices from
-the last hour. It sends no requests. **Save value snapshot** records
-the current subtotal for this league and counts unpriced holdings. Keep
-up to 720 snapshots across leagues. Clear them per league in Inventory.
-Changes in quantities affect portfolio totals.
-
-Select a holding to change stock, remove it or **Record sale**. Enter the
-quantity sold and the full amount received. Confirming reduces stock and
-records the sale together. Do this once, either here or through Projects.
-Only Inventory changes quantities. Deleting a sale from Projects does
-not add the items back. Gains exclude unknown costs and realized profit
-uses only confirmed sales. Manual valuations do not train personal asking
-prices. Holdings, snapshots and sales are explicit records in the local
-project library, separate from automatic price history.
-
 ## Resume a draft
 
 Open **Items** in the tray's project window or in an expanded workspace.
@@ -691,139 +409,20 @@ text, sale notes and listing IDs are excluded. Set `remember_items` to false or
 use `--no-history` to disable automatic saving. Projects and watches are
 separate. Unsaved text fields and hypothetical rolls close with the window.
 
-## Craft scenarios and upgrade roadmaps
+## Upgrading and restoring
 
-After importing a local PoB2 build in Character, use **Sandbox → Test this craft in
-PoB2** on a resolved branch. Supply a second export in Character and choose **Use
-second export as craft scenario** to see how that same item performs in another
-build. Both imports live in the current window. Compare the changes in available
-combat stats, resources and attributes. Set minimums with **Protect build stats**.
-The comparison uses the imported gear before any manual profile edits. Unknown
-modifiers and missing stat totals can prevent complete checks.
+On the first use of a profile with retired records, Pricerth validates the
+saved data and creates a verified `before-cleanup-*.json` backup under
+`projects/exports`. Keep that file private. The archive retains the previous
+version's holdings, sales, appraisals, character profiles, roadmaps, roll
+logs and advanced watches. These records are no longer active. Settings →
+Data → Backup and restore shows the location. Archive files are separate
+from daily backups. An invalid archive or failed write stops the upgrade.
 
-**Compare with purchases** adds one simulated result to Gear upgrades and PoB2.
-It replaces any earlier candidate from the sandbox. The cost is the spend on
-this branch of an owned base. A miss can cost more. Unresolved marks and missing
-material prices prevent adding a priced candidate. These simulations do not enter
-market price comparisons. Select **Analyze these offers** to recalculate the best
-combinations using your budget, equipment goals and protected slots.
-
-Use **Save upgrade roadmap** to review and confirm a plan for the league.
-The roadmap keeps item labels, gear contributions, equip order and costs.
-Completing a step counts the cost as spent. Update Character with the actual
-item first. Remaining gains and lost goals are recalculated on the current
-profile. Repeat the offer analysis after changing equipment to rank alternatives.
-
-Open **Upgrade roadmap** in Character or Opportunities. On a purchase step with
-recognized stats, **Watch at this price** adds a gear alert for the displayed
-base and minimums. Check imports or initiate a price check to look for matches.
-Reload the roadmap for the latest observation. A recent matching price can be
-applied manually. Price changes leave the watch target and gear assumptions intact.
-Check the new item's actual modifiers before buying. Watches are managed separately
-in Watch and stay active when a plan is removed or replaced.
-
-## Appraisal queue and local data
-
-Go to **Settings → Data → Appraisal queue**. Turn on **Save recent checks** to
-keep the latest 100 distinct item copies across leagues. Price history and
-saved items must be enabled. An incomplete copy, a reopened draft or a
-check with history disabled does not enter the queue. Rechecking identical
-rolls refreshes the quote and retains the tag. Compact price mode hides
-secondary tables and keeps the price, confidence and cautions.
-
-With Pricerth focused, F7 marks Sell, F8 Craft, F9 Keep and F10 Discard.
-Change the assignments in queue settings or disable each key. These are
-notes only. In Queue the keys apply to the selected row. Choose up to four
-items for comparison. Property differences are relative to the first.
-Clearing the queue removes all its entries across leagues after confirmation.
-Price history and pinned drafts have separate controls.
-
-### Moving between computers
-
-1. **Settings → Data → Backup and restore → Create backup** writes a private
-   JSON file in the local projects export folder. It includes projects, presets,
-   inventory, listing history, sales, roadmaps, saved profiles, watches, appraisals,
-   drafts, the recovery checkpoint and price observations. Keep this file private.
-   Credentials, raw trade cache files, PoB2 exports and desktop preferences stay
-   on the original computer. Use the same app version to restore.
-2. On the destination choose **Preview file**, check the league data and counts,
-   and confirm the replacement. This replaces all managed project data and price
-   history. A separate recovery file is created first. A changed local store
-   invalidates the preview. Reopen other windows after a restore to refresh drafts.
-3. For just one project use **Projects → Sessions → Export full project**.
-   Preview it using **Import full project**. Import adds a paused copy with a
-   fresh ID and its original goals, confirmed steps, costs and saved advice.
-   The checksum detects changes to file contents. Only import files you trust.
-
-**Notifications** has local quiet hours that can cross midnight, plus separate
-mute controls for gear, exchange prices, saved searches and crafting supplies.
-Silenced alerts still appear in the Watch inbox. **Diagnostics** reports price
-timestamps, incomplete cache entries and the source and material inputs to
-check when a valuation or craft price is missing.
-
-## From purchase to sale
-
-1. In **Market → Opportunities → Crafts**, choose **Record purchase…**
-   after you actually buy a base. Confirm the price you paid and save
-   the holding. You can also start in Progress with a new purchase.
-2. On the real item, track your plan. Open **Craft → Progress → Link
-   purchase and track profit**. Select the matching single item and
-   review its rolls, or record the original base price. A blank price is
-   unknown. Zero means free. A strategy defaults to the first confirmed
-   action if you leave it blank.
-3. Recheck and confirm each craft. Only confirmed expenses count.
-   Repeated checks replace the same project's ledger, so the cost is
-   counted once. Fill any missing step price in Progress. A different
-   roll clears the old valuation and closes its previous local listing.
-   If a sync fails, the project keeps its confirmed step. Resolve any
-   duplicate holding and use **Sync confirmed steps**.
-4. Choose **Value, list or sell**. Save the new value and use **Manage
-   listing** to log your asking price and reductions. These are local
-   records. Change the actual price in game yourself. **Record sale…**
-   takes the total received, removes that holding and finishes the
-   linked project. The sale retains the purchase, expense breakdown and
-   listing history. A missing cost excludes it from realized profit.
-
-### Ranking buy-and-craft opportunities
-
-Select the comparison you care about. Each ranking first chooses an
-eligible route per base, so the suggested route may also change.
-
-- **Margin** uses weighted low asking prices less purchase and materials.
-  **Profit / div** divides that estimate by total capital at risk.
-- **Lower risk** counts outcomes below cost and unpriced outcomes as
-  downside. This is a roll comparison. It cannot predict a sale.
-- **48 h sales** compares the historical two-day sale rate with at least
-  five observations. **Less tied up** uses known costs of current
-  inventory, including linked projects still in progress.
-- **My sales** discounts the projected value by the median sale-to-first-ask
-  ratio for the same strategy and league, capped at 100%. This needs
-  five equipment sales in 90 days. Otherwise the market estimate stands.
-  **Price → Decide** flags cases where your sale discounts would erase
-  the gain from continuing, your recorded net is negative, or open
-  listings and slow sales suggest pausing.
-
-### From an alert to a confirmed sale
-
-Home highlights pending craft confirmations, budget problems, unread alerts
-and old listings with no fresh valuation. Dashboard switches also hide the
-corresponding prompts. Activity groups thresholds crossed by the same
-observation. Snooze hides the group for an hour. Dismiss clears those
-notifications and leaves the watches running. Quiet hours mute desktop
-notifications while preserving unread activity.
-
-When item history is enabled, a gear alert can open the remembered item
-in a separate window. Its weights and required modifiers are a draft.
-Review and preview them before applying. Deleting the saved item removes
-this path. A watch stores its ID, not another copy of the item.
-
-Use Inventory → Manage listing to review the purchase, confirmed steps,
-unspent route reserve, latest valuation and each recorded asking price.
-Recheck saved item compares the original and current asks with a new check.
-Change the price in game yourself. Sale history shows confirmed proceeds
-and actual net only when all costs are known. A confirmed single-item sale
-can contribute to personal calibration with a direct comparable estimate
-from the past day. Manual marks and estimates for earlier rolls are excluded.
+Saved items, craft projects, confirmed costs, presets, history and simple
+price alerts remain available. Restoring a legacy backup previews the
+number of retired records, saves them separately and restores the supported
+records. A project import opens paused. Recheck the item before continuing.
 
 ### Practice and desktop checks
 

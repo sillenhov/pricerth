@@ -81,38 +81,3 @@ func (s Store) queue(edit func([]Appraisal) ([]Appraisal, error)) ([]Appraisal, 
 	return list, e
 }
 func (s Store) Appraisals() ([]Appraisal, error) { return s.queue(nil) }
-func (s Store) Appraise(q Appraisal) ([]Appraisal, error) {
-	if q.Item == nil || len(q.Item.Dropped) > 0 {
-		return nil, errors.New("incomplete item copy")
-	}
-	q.Item = snapshot(q.Item)
-	q.ID = WorkKey(q.League, q.Item)
-	if !q.valid() {
-		return nil, errors.New("unsupported item")
-	}
-	return s.queue(func(list []Appraisal) ([]Appraisal, error) {
-		i := slices.IndexFunc(list, func(old Appraisal) bool { return old.ID == q.ID })
-		if i >= 0 {
-			if q.Checked.Before(list[i].Checked) {
-				return list, nil
-			}
-			q.Tag = list[i].Tag
-			list = slices.Delete(list, i, i+1)
-		}
-		return append([]Appraisal{q}, list[:min(len(list), QueueLimit-1)]...), nil
-	})
-}
-func (s Store) TagAppraisal(id, tag string) ([]Appraisal, error) {
-	return s.queue(func(list []Appraisal) ([]Appraisal, error) {
-		i := slices.IndexFunc(list, func(q Appraisal) bool { return q.ID == id })
-		if i < 0 || tag != "" && !slices.Contains(Tags[:], tag) {
-			return nil, errors.New("reload the queue and choose a tag")
-		}
-		list[i].Tag = tag
-		return list, nil
-	})
-}
-func (s Store) ClearAppraisals() error {
-	_, e := s.queue(func(_ []Appraisal) ([]Appraisal, error) { return []Appraisal{}, nil })
-	return e
-}

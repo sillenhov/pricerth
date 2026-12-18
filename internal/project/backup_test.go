@@ -4,7 +4,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"pricerth/internal/character"
 	"pricerth/internal/price"
 	"strings"
 	"testing"
@@ -20,12 +19,6 @@ func TestBackupAndRestore(t *testing.T) {
 	}
 	if err := s.Save(&x); err != nil {
 		t.Fatal(err)
-	}
-	if e := s.SaveProfile("A", character.Empty()); e != nil {
-		t.Fatal(e)
-	}
-	if _, e := s.Appraise(Appraisal{Item: x.Start, League: "A", Checked: time.Now()}); e != nil {
-		t.Fatal(e)
 	}
 	if _, e := s.SaveItem(WorkItem{Item: x.Start, League: "A"}); e != nil {
 		t.Fatal(e)
@@ -91,7 +84,7 @@ func TestBackupAndRestore(t *testing.T) {
 	if rows, err := price.HistorySamples(dir); err != nil || len(rows) != 1 {
 		t.Fatal(rows, err)
 	}
-	if q, e := s.Appraisals(); e != nil || len(q) != 1 {
+	if q, e := s.Appraisals(); e != nil || len(q) != 0 {
 		t.Fatal(q, e)
 	}
 	other := Store{Dir: t.TempDir()}
@@ -115,30 +108,6 @@ func TestBackupAndRestore(t *testing.T) {
 	}
 	if _, e = other.PreviewTransfer(path, dir); e == nil {
 		t.Fatal("altered backup accepted")
-	}
-}
-func TestQueueTagAndRefresh(t *testing.T) {
-	s := Store{Dir: t.TempDir()}
-	it := snapshot(sample().Start)
-	q := Appraisal{League: "A", Item: it, Checked: time.Now()}
-	list, e := s.Appraise(q)
-	if e != nil {
-		t.Fatal(e)
-	}
-	if _, e = s.TagAppraisal(list[0].ID, "Sell"); e != nil {
-		t.Fatal(e)
-	}
-	q.Checked = q.Checked.Add(time.Hour)
-	list, e = s.Appraise(q)
-	if e != nil || len(list) != 1 || list[0].Tag != "Sell" {
-		t.Fatal(list, e)
-	}
-	if err := s.ClearAppraisals(); err != nil {
-		t.Fatal(err)
-	}
-	list, e = s.Appraisals()
-	if e != nil || len(list) != 0 {
-		t.Fatal(e)
 	}
 }
 func TestAlertHours(t *testing.T) {

@@ -15,7 +15,7 @@ func TestBudgetPagesAlwaysUseInputCurrency(t *testing.T) {
 	vm.Unit = price.UnitExalted
 	vm.Rates.ExaltedPerDivine = 200
 	vm.toggleWorkspace()
-	for _, page := range []string{"Goals", "Compare", "Recreate", "Opportunities", "Decide"} {
+	for _, page := range []string{"Goals", "Compare", "Recreate"} {
 		vm.changePage(page)
 		if got := vm.targetCost(1.25); got != "1.25 div" {
 			t.Fatalf("%s showed %s", page, got)

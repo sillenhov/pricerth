@@ -86,7 +86,7 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		s.tab = "Display"
 	}
 	var tabs []formButton
-	for _, name := range []string{"Setup", "Display", "Dashboard", "Pricing & crafts", "Data"} {
+	for _, name := range []string{"Setup", "Display", "Pricing & crafts", "Data"} {
 		label := name
 		if name == "Setup" {
 			label = "Setup & search"
@@ -102,9 +102,6 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 	head := []formRow{buttons(tabs[:3]...), buttons(tabs[3:]...)}
 	if s.tab == "Setup" {
 		return vm.setupRows(head)
-	}
-	if s.tab == "Dashboard" {
-		return vm.dashboardRows(head)
 	}
 	if s.tab == "Display" {
 		return append(head, left...), right
@@ -144,7 +141,7 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		})}
 		return left, right
 	}
-	left = append(head, buttons(button("Backup and restore", vm.openTransfer), button("Diagnostics", func() { s.tools.tab = "Health"; s.refresh(); vm.redraw() })), buttons(button("Appraisal queue", func() { s.tools.tab = "Queue"; vm.redraw() }), button("Notifications", vm.openNotificationRules)))
+	left = append(head, buttons(button("Backup and restore", vm.openTransfer), button("Diagnostics", func() { s.tools.tab = "Health"; s.refresh(); vm.redraw() })), buttons(button("Notifications", vm.openNotificationRules)))
 	left = append(left, heading("Local history"), vm.settingToggle("Record price history", &s.history), vm.settingToggle("Include trade searches", &s.searches), vm.settingToggle("Save pinned items and drafts", &s.drafts), hint("Turning off price history also stops automatic draft saves. Existing projects and saved items stay available."))
 	left = append(left, heading("Keep history for "+plural(s.days, "day", "days")))
 	left = append(left, vm.settingDays(&s.days)...)
@@ -175,14 +172,14 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		if action == "Clear cache" {
 			msg = "Remove cached trade responses? Future checks may need a new search."
 		}
-		return left, append(right, warning(msg), hint("Keeps saved items, the queue, projects, inventory, sales, watches, backups, settings and rate limits."), buttons(button("Cancel", func() { s.confirm = ""; vm.redraw() }), button("Confirm "+action, func() { vm.cleanData(action) })))
+		return left, append(right, warning(msg), hint("Keeps saved items, projects, watches, backups, settings and rate limits."), buttons(button("Cancel", func() { s.confirm = ""; vm.redraw() }), button("Confirm "+action, func() { vm.cleanData(action) })))
 	}
 	choose := func(action string) formButton {
 		return button(action+"…", func() { s.notice = ""; s.confirm = action; vm.redraw() })
 	}
 	right = append(right, heading("Prune older than "+plural(s.pruneDays, "day", "days")))
 	right = append(right, vm.settingDays(&s.pruneDays)...)
-	right = append(right, buttons(choose("Prune"), choose("Clear history")), hint("Pruning frees space for reuse inside the database. Clearing history removes the price database. Your items, projects, watches, sales, backups and settings stay saved."), heading("Trade result cache"), fact(plural(s.cacheCount, "file", "files"), fmt.Sprintf("%.1f KiB", float64(s.cacheBytes)/1024)), buttons(choose("Clear cache")))
+	right = append(right, buttons(choose("Prune"), choose("Clear history")), hint("Pruning frees space for reuse inside the database. Clearing history removes the price database. Your items, projects, watches, backups and settings stay saved."), heading("Trade result cache"), fact(plural(s.cacheCount, "file", "files"), fmt.Sprintf("%.1f KiB", float64(s.cacheBytes)/1024)), buttons(choose("Clear cache")))
 	return left, right
 }
 

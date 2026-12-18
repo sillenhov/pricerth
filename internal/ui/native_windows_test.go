@@ -442,12 +442,12 @@ func TestPendingNativeKeys(t *testing.T) {
 		t.Fatal("F3 ignored")
 	}
 	w.handleKey(vkF2 - 1)
-	for _, k := range "BUILD" {
+	for _, k := range "TREN" {
 		w.handleKey(uintptr(k))
 	}
 	w.handleKey(13)
 	w.vm.applyFinal(similarResult())
-	if w.vm.renderPage() != "Build goals" || !w.vm.desk.open {
+	if w.vm.renderPage() != "Trends" || !w.vm.desk.open {
 		t.Fatal(w.vm.renderPage())
 	}
 }
@@ -495,7 +495,7 @@ func TestNativeSettingsClickAndSearch(t *testing.T) {
 				t.Fatal("no visible control at", x, y)
 			}
 			paint()
-			click(width/10, 58)
+			click(width/2, 18)
 			if vm.renderPage() != "Display" || vm.desk.find.active {
 				t.Fatal("Settings click landed in", vm.renderPage())
 			}

@@ -126,7 +126,7 @@ func (vm *viewModel) craftDecision(s project.CraftSession, a nextAction) []formR
 			return []formRow{callout("Consider selling now"), fact("Low asking estimate", sessionAmount(low)), hint("Your " + sessionAmount(s.SellAt) + " target is covered. A sale is uncertain. Continue only if you still want the remaining goals.")}
 		}
 		if e := vm.desk.econ; e.FinishedKnown && e.Finished > 0 && low > 0 && low+a.price >= e.Finished {
-			return []formRow{warning("Consider stopping here"), hint("The low ask plus the next step reaches the finished item's price. Check Decide before spending.")}
+			return []formRow{warning("Consider stopping here"), hint("The low ask plus the next step reaches the finished item's price. Check your budget before spending.")}
 		}
 	}
 	if n := len(s.History); n > 0 && s.History[n-1].Action != a.name {

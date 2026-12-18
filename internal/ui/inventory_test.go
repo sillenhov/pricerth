@@ -9,58 +9,6 @@ import (
 	"pricerth/internal/price"
 )
 
-func TestInventoryFormsAcrossRestartAndStockWatch(t *testing.T) {
-	vm := deskFixture(t)
-	pressForm(t, vm.deskNav(), "Library")
-	pressForm(t, vm.deskNav(), "Items")
-	left, _ := vm.deskRows()
-	pressForm(t, left, "Inventory & wealth")
-	press := func(name string) { t.Helper(); left, _ := vm.deskRows(); pressForm(t, left, name) }
-	press("Add currency or material")
-	v := &vm.desk.inventory
-	v.name, v.qty, v.unit, v.cost = "Exalted Orb", "1000", "0.1", "0.02"
-	press("Save holding")
-	if vm.desk.problem != "" {
-		t.Fatal(vm.desk.problem)
-	}
-	r := craft.TargetRoute{Known: true, Chance: 1, Steps: []string{"Add a suffix"}, Supplies: []craft.Supply{{Currency: "Exalted Orb", Omen: "Omen of Test"}}}
-	rows := vm.materialPlan(r)
-	if !strings.Contains(fmt.Sprint(rows), "need 0 more") {
-		t.Fatal(rows)
-	}
-	vm.desk.bench.shortfall = "1"
-	pressForm(t, rows, "Watch missing materials")
-	list, err := vm.sessions.store.Watches()
-	if err != nil || len(list.Rules) != 1 || len(list.Rules[0].Basket) != 1 || list.Rules[0].Basket[0].Name != "Omen of Test" {
-		t.Fatal(list, err)
-	}
-	home := HomeCheck()
-	home.Options.ProjectDir = vm.sessions.store.Dir
-	vm = home.model()
-	vm.redraw = func() {}
-	press("Inventory & wealth")
-	v = &vm.desk.inventory
-	v.edit(vm.desk.projects.library, vm.desk.projects.library.Owned[0])
-	if v.qty != "1000" {
-		t.Fatal(v.qty)
-	}
-	press("Cancel")
-	right := func(label string) { t.Helper(); _, r := vm.deskRows(); pressForm(t, r, label) }
-	right("Save value snapshot")
-	right("Clear value snapshots…")
-	right("Confirm removal")
-	if len(vm.desk.projects.library.Wealth) > 0 || len(vm.desk.projects.library.Owned) != 1 {
-		t.Fatal("cleanup scope")
-	}
-	v.edit(vm.desk.projects.library, vm.desk.projects.library.Owned[0])
-	press("Record sale…")
-	v.sold, v.received = "10", "1"
-	press("Confirm sale")
-	if vm.desk.projects.library.Stock("A", "Exalted Orb") != 990 {
-		t.Fatal(vm.desk.problem)
-	}
-}
-
 func TestCopilotSavesAndInvalidatesBranches(t *testing.T) {
 	vm := deskFixture(t)
 	vm.target.keep = []string{"es"}

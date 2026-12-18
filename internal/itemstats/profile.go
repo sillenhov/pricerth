@@ -1,11 +1,8 @@
-// Package character compares equipment contributions to user goals.
-// Build summary totals are kept separately because they include passive
-// skills, conversions, buffs and caps the item text does not describe.
-package character
+// Package itemstats extracts item contributions for crafting and validates legacy backup values.
+package itemstats
 
 import (
 	"fmt"
-	"maps"
 	"pricerth/internal/parser"
 	"regexp"
 	"slices"
@@ -26,52 +23,6 @@ type Profile struct {
 	Goals, Build Values
 }
 
-func Empty() Profile { return Profile{Items: map[string]Gear{}, Goals: Values{}, Build: Values{}} }
-func (p Profile) Clone() Profile {
-	p.Goals, p.Build, p.Items = maps.Clone(p.Goals), maps.Clone(p.Build), maps.Clone(p.Items)
-	return p
-}
-func (p Profile) Totals() Values {
-	v := Values{}
-	for _, g := range p.Items {
-		for k, x := range g.Stats {
-			v[k] += x
-		}
-	}
-	return v
-}
-func (p Profile) Swap(slot string, g Gear) Profile { q := p.Clone(); q.Items[slot] = g; return q }
-func (p Profile) Score() float64 {
-	v := p.Totals()
-	sum := 0.
-	for _, k := range Stats {
-		if n := p.Goals[k]; n > 0 {
-			sum += min(1, v[k]/n)
-		}
-	}
-	return sum
-}
-func Slots(class string) []string {
-	switch class {
-	case "Rings":
-		return []string{"Ring 1", "Ring 2"}
-	case "Body Armours":
-		return []string{"Body Armour"}
-	case "Helmets":
-		return []string{"Helmet"}
-	case "Boots", "Gloves":
-		return []string{class}
-	case "Belts":
-		return []string{"Belt"}
-	case "Amulets":
-		return []string{"Amulet"}
-	case "Shields", "Quivers", "Foci", "Bucklers":
-		return []string{"Weapon 2"}
-	case "Wands", "Sceptres", "Bows", "Crossbows", "Staves", "Quarterstaves", "One Hand Maces", "Two Hand Maces", "Spears", "Daggers", "Claws", "One Hand Swords", "Two Hand Swords", "Flails":
-		return []string{"Weapon 1"}
-	}
-	return nil
-}
 func ValidSlot(slot string) bool {
 	return slices.Contains([]string{"Helmet", "Body Armour", "Gloves", "Boots", "Ring 1", "Ring 2", "Ring 3", "Amulet", "Belt", "Weapon 1", "Weapon 2"}, slot)
 }

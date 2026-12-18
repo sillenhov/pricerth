@@ -76,9 +76,8 @@ start_example normal -workspace Valuation -slow 0.1
 assert_screen 'Workspace page ' 'Workspace page Valuation'
 snapshot price
 # Deliberately click the visible Settings tab. F1 could hide a misrouted click.
-click_control 560 78
+click_control 755 78
 assert_screen 'Workspace page ' 'Workspace page Settings'
-click_control 85 134
 assert_screen 'Settings tab ' 'Settings tab Setup'
 xdotool type --delay 90 backup
 assert_screen 'Settings tab ' 'search length 6'

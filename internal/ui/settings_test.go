@@ -51,8 +51,7 @@ func TestSettingsPruneClearAndCancel(t *testing.T) {
 	if strings.Contains(fmt.Sprint(rows), "30 days") || !strings.Contains(fmt.Sprint(rows), "7 days") {
 		t.Fatal(rows)
 	}
-	press("right", "My sales")
-	press("right", "365 days")
+	press("right", "Search asks")
 	press("right", "Estimate")
 	vm.deskRows()
 	if vm.desk.trend.days != 7 {

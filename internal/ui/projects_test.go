@@ -81,15 +81,12 @@ func TestProjectHistoryAndPrivacy(t *testing.T) {
 	}
 	_, r = vm.deskRows()
 	pressForm(t, r, "Finish")
-	vm.desk.projects.paid = "2"
-	vm.desk.projects.received = "3"
-	vm.recordSale()
 	path, err := vm.sessions.store.ExportHistory(vm.leagueName())
 	if err != nil {
 		t.Fatal(err)
 	}
 	b, err := os.ReadFile(path)
-	if err != nil || strings.Contains(string(b), "PRIVATE") || !strings.Contains(string(b), "Named") || !strings.Contains(string(b), `"Received": 3`) {
+	if err != nil || strings.Contains(string(b), "PRIVATE") || !strings.Contains(string(b), "Named") {
 		t.Fatal(err, string(b))
 	}
 	_, r = vm.deskRows()

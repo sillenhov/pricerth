@@ -18,9 +18,6 @@ type deskPrefs struct {
 	Panels          map[string]panelLayout
 
 	Companion     string
-	Queue, Quick  bool
-	Tags          [4]string
-	Dashboard     dashboardPrefs
 	Width, Height int
 	Large, Dim    bool
 	Pages         [3]string
@@ -29,15 +26,10 @@ type workspace struct {
 	nav           navigation
 	jobPage       string
 	readOnly      bool
-	aim           aimView
-	roll          rollView
 	find          commandSearch
 	pendingOpen   bool
 	futureDisplay bool
 
-	queue                                        appraisalView
-	allPages                                     bool
-	inventory                                    inventoryView
 	hideHistory                                  bool
 	settings                                     settingsView
 	trend                                        trendView
@@ -46,17 +38,12 @@ type workspace struct {
 	items                                        workbench
 	bench                                        progressView
 	watches                                      watchView
-	risk                                         finishView
-	decision                                     decisionView
 	tree                                         branchView
 	retries                                      retryView
 	projects                                     projectsView
-	deals                                        opportunities
-	hero                                         characterView
 	library                                      candidateLibrary
 	reverse                                      reverseView
 	sim                                          sandboxView
-	market                                       marketView
 	flex                                         flexibleState
 	open, wasPinned                              bool
 	page                                         string
@@ -74,7 +61,6 @@ func (vm *viewModel) setupWorkspace(o Options) {
 	vm.summarize = o.Summarize
 	vm.lookup = o.Reprice
 	vm.valuer = o.Valuer
-	vm.desk.risk.load = o.Crafts
 	d := &vm.desk
 	d.noHistory = o.NoHistory
 	d.prefs = deskPrefs{Version: 1, Width: 1120, Height: 780}
@@ -94,6 +80,12 @@ func (vm *viewModel) setupWorkspace(o Options) {
 			}
 			if validSize(p.Width, p.Height) {
 				p.Version = 1
+				for i, key := range p.Pages {
+					switch key {
+					case "Queue", "Opportunities", "Character", "Build goals", "Potential", "Evidence", "Decide", "Roll log", "Inventory":
+						p.Pages[i] = ""
+					}
+				}
 				d.prefs = p
 				if !d.noHistory && (p.Copies == 3 || p.Copies == 7) {
 					startRotation(o.ProjectDir, p.Copies)
@@ -128,7 +120,7 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Items", "Queue", "Watch", "Trends", "Display"}
+		return []string{"Projects", "Items", "Watch", "Trends", "Display"}
 	}
 	pages := itemPages(vm.targets && vm.canCraft())
 	if vm.practice {
@@ -149,11 +141,11 @@ func itemPages(craft bool) []string {
 	if craft {
 		pages = append(pages, "Plan", "Progress", "Goals", "Compare")
 	}
-	pages = append(pages, "Valuation", "Decide", "Evidence")
+	pages = append(pages, "Valuation")
 	if craft {
-		pages = append(pages, "Potential", "Sandbox", "Recreate")
+		pages = append(pages, "Sandbox", "Recreate")
 	}
-	return append(pages, "Character", "Build goals", "Opportunities", "Items", "Queue", "Projects", "Watch", "Trends", "Roll log", "Display")
+	return append(pages, "Items", "Projects", "Watch", "Trends", "Display")
 }
 func (vm *viewModel) toggleWorkspace() {
 	vm.cancelKeyTest()
@@ -197,12 +189,6 @@ func (vm *viewModel) changePage(name string) {
 	vm.cancelKeyTest()
 	vm.desk.find = commandSearch{}
 	vm.remember(vm.currentPanel(), name)
-	if name == "Inventory" {
-		name = "Items"
-		vm.desk.inventory.open = true
-	} else if name == "Items" {
-		vm.desk.inventory.open = false
-	}
 	if vm.desk.page != name {
 		if !vm.desk.readOnly {
 			vm.cancelJob()
@@ -213,10 +199,6 @@ func (vm *viewModel) changePage(name string) {
 	if name == "Crafts" && vm.startAdvice != nil {
 		vm.startAdvice()
 	}
-	if name == "Queue" {
-		vm.desk.queue.loaded = false
-	}
-	vm.desk.settings.confirm = ""
 	if name == "Trends" {
 		vm.desk.trend.loaded = false
 	}
@@ -235,10 +217,6 @@ func (vm *viewModel) deskNav() []formRow {
 	if vm.companionOpen() {
 		return []formRow{buttons(button("Full workspace", func() { vm.changePage("Progress") }), button("Stop following", func() { vm.desk.prefs.Companion = ""; vm.desk.page = "Progress"; vm.saveDisplay() }))}
 	}
-	tabs := vm.workspaceTabs()
-	if vm.practice {
-		return []formRow{buttons(tabs[:min(len(tabs), 5)]...), buttons(append(tabs[min(len(tabs), 5):], button("Back", vm.back), button("F1  Find", vm.toggleCommands))...)}
-	}
 	var rows []formRow
 	if vm.desk.items.preview {
 		rows = append(rows, warning("Saved copy · check the actual item before crafting or recording a step."))
@@ -246,18 +224,7 @@ func (vm *viewModel) deskNav() []formRow {
 	if v := vm.desk.items.problem; v != "" {
 		rows = append(rows, warning(v))
 	}
-	if !vm.home && !vm.desk.prefs.Dashboard.Compact {
-		return vm.sectionNav(rows)
-	}
-	tabs = append(tabs, vm.headerActions()...)
-	per := len(tabs)
-	if per > 8 || per > 5 && (vm.desk.prefs.Large || vm.desk.prefs.Width < 1050) {
-		per = min(7, (per+1)/2)
-	}
-	for group := range slices.Chunk(tabs, per) {
-		rows = append(rows, buttons(group...))
-	}
-	return rows
+	return vm.sectionNav(rows)
 }
 func (vm *viewModel) planSummary() string {
 	s := &vm.target
@@ -326,8 +293,6 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		return vm.commandRows()
 	}
 	switch d.page {
-	case "Roll log":
-		left, right = vm.rollRows()
 	case "Filters":
 		left, right = vm.filterRows()
 	case "Valuation":
@@ -336,14 +301,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		left = vm.companionRows()
 	case "Trends":
 		left, right = vm.trendRows()
-	case "Queue":
-		left, right = vm.queueRows()
 	case "Items":
-		if d.inventory.open {
-			left, right = vm.inventoryRows()
-		} else {
-			left, right = vm.itemsRows()
-		}
+		left, right = vm.itemsRows()
 	case "Progress":
 		left, right = vm.progressRows()
 	case "Watch":
@@ -353,22 +312,10 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 			return vm.homeRows()
 		}
 		left, right = vm.projectRows()
-	case "Opportunities":
-		left, right = vm.opportunityRows()
-	case "Build goals":
-		left, right = vm.aimRows()
-	case "Character":
-		left, right = vm.characterRows()
 	case "Recreate":
 		left, right = vm.reverseRows()
 	case "Sandbox":
 		left, right = vm.sandboxRows()
-	case "Decide":
-		left, right = vm.decisionRows()
-	case "Evidence":
-		left, right = vm.evidenceRows()
-	case "Potential":
-		left, right = vm.potentialRows()
 	case "Goals":
 		left, right = vm.goalsRows()
 	case "Compare":
@@ -501,9 +448,9 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		}
 		return append(left, hint("This search uses one item. The budget includes buying it. No replacement costs or resale proceeds are assumed.")), rows
 	}
-	left = append(left, field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), field("Expected resale value", &d.finished, "Unknown"), hint("Protect tiers excludes estimates and matched tier loss. Other rankings can include risks."))
+	left = append(left, field("Replacement item cost", &d.replacement, "Leave blank for one item only"), field("Recovery value after a miss", &d.salvage, "0"), hint("Protect tiers excludes estimates and matched tier loss. Other rankings can include risks."))
 	var opts []formButton
-	for _, obj := range []craft.Objective{craft.Safe, craft.Cheapest, craft.Fastest, craft.Budget, craft.Profit, craft.Potential} {
+	for _, obj := range []craft.Objective{craft.Safe, craft.Cheapest, craft.Fastest, craft.Budget} {
 		opts = append(opts, formButton{rankName(obj), func() {
 			e := craft.Economics{ReplacementKnown: d.replacement != "", FinishedKnown: d.finished != ""}
 			for val, raw := range map[*float64]string{&e.Initial: d.base, &e.Replacement: d.replacement, &e.Budget: d.budget, &e.Salvage: d.salvage, &e.Finished: d.finished} {
@@ -552,7 +499,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 	}
 	ps := vm.target.result.Policies(d.objective, effective)
 	if len(ps) == 0 {
-		return left, append(right, hint("Select goals in Plan first. Complete, priced routes must fit your budget. Profit also needs a resale price and any replacement cost."))
+		return left, append(right, hint("Select goals in Plan first. Complete, priced routes must fit your budget."))
 	}
 	for i, p := range ps[:min(len(ps), 8)] {
 		r, risk := p.Route, p.Risk
@@ -587,9 +534,6 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		}
 		if d.objective == craft.Fastest {
 			right = append(right, fact("Actions per success across copies", fmt.Sprintf("%.2f", risk.ExpectedActions)))
-		}
-		if risk.ProfitKnown {
-			right = append(right, fact("Expected margin", fmt.Sprintf("%+.4g div", risk.Profit)))
 		}
 		right = append(right, buttons(button("View these steps", func() {
 			s := &vm.target

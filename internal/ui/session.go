@@ -273,7 +273,6 @@ func (vm *viewModel) confirmStep() {
 	action := d.action
 	if vm.storeSession(s) {
 		d.notice = "Confirmed · " + action
-		vm.syncProjectCost()
 		vm.solve()
 	}
 }

@@ -58,8 +58,7 @@ pricerth help                  # flags, config path and cache path
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
    | **F1** | Find a page or action. Type a few words, use ↑ or ↓ and press Enter. Manage layout, background calculations and unread alerts on the right. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
-   | **F7** – **F10** | Tag a check Sell, Craft, Keep or Discard. Enable the [appraisal queue](docs/overlay.md#appraisal-queue-and-local-data) first. |
-   | **F4**, **F5**, **F6** | Jump to Items, Watch or Opportunities while the popup has focus. Change these in Settings → Display. |
+   | **F4**, **F5**, **F6** | Jump to Items, Watch or Projects while the popup has focus. Change these in Settings → Display. |
    | **O** | Opens the same search on the trade site. |
    | **I** | Details: what buyers pay for on your item, each source's price or error, every search tried, the exchange rates, and every caution when the answer had to fold some. |
    | **E** / **C** / **D** | Show prices, listings and the plan in exalted, chaos or divine when rates are available. The listed-item note keeps the original ask. Budget comparisons use divine. |
@@ -111,34 +110,19 @@ on demand. A newer quick check cancels an unfinished one.
 
 ## Desktop workspace
 
-After checking an item, press **F3** to expand the popup. **F3** returns
-to the price while keeping your choices. Open **Settings** here or from applet Home.
-**Settings → Dashboard** lets you hide Home sections or switch the workspace
-to five favorite pages with **More pages** for everything else.
-**Display** previews text size, window size and opacity. **Setup & search**
-finds settings by keyword. Type "restore" and press Enter to open backup
-tools, or "quiet" for notification hours.
-**Pricing & crafts** sets the price unit, optional sources, budget and craft
-price checks. **Data** controls recording, retention and cleanup. Available
-workspace pages depend on the item.
+Use **Super+F** or the Windows price shortcut for a quick check. **F2**
+pins the result. **F3** expands or returns to the compact price. **F1**
+finds pages and controls, including window layout and running jobs.
 
-| What you want to decide | Where to start |
-|---|---|
-| Can I trust the price? | **[Evidence](docs/pricing.md#evidence-and-crafting-potential)** shows the sellers supporting the estimate and how it changes without the main seller. Check the same-base range and **Pricing diagnostics** for past sale errors. |
-| Has this price moved? | **[Trends](docs/pricing.md#local-estimate-history)** compares your estimates, prices on the same base, search asks and confirmed sales. Select a bar to inspect a check or daily median, confidence and seller counts. |
-| Has a price reached my target? | **[Watch](docs/pricing.md#price-alerts)** tracks material costs and gear. Add price-drop alerts, require a discount to other sellers or track the median of a saved search. |
-| What should I craft first? | **[Plan](docs/crafting.md#make-a-plan)** lets you lock rolls, mark removals and search for additions. Use **[Goals](docs/crafting.md#flexible-goals-and-savings)** for alternatives and open slots, then **Compare** for a budget and route costs. |
-| Sell, improve, buy or rebuild? | **[Decide](docs/overlay.md#sell-improve-or-replace)** compares the current sale value, one or two additions, ready offers and verified rebuilds within budget. |
-| What if a roll misses? | **Compare → Roll tree** shows the chance and running cost of each path. **[Simulate budget](docs/crafting.md#simulate-a-budget)** runs 10,000 trials. Add an expected resale to compare profit, loss risk and capital. **Recover from misses** explores retries on the same item. |
-| Is the risk worth it? | **[Risk calculator](docs/overlay.md#risk-calculator)** in Decide shows the break-even chance for permanent crafts. **[Compare finishes](docs/overlay.md#compare-finishes)** models one or two corruptions and a sanctification discount. **Potential** compares a craft with selling now. **[Sandbox](docs/crafting.md#practice-on-a-copy)** lets you try outcomes on a copy and undo them. |
-| Can I make this from a cheaper base? | **[Recreate](docs/crafting.md#recreate-an-item)** compares buying the item with crafting it from other starting items. |
-| Is it an upgrade? | **[Character](docs/overlay.md#character)** accepts gear and local PoB2 imports. **[Opportunities](docs/pricing.md#find-opportunities)** checks price gaps, upgrades and craft margins. **[PoB2](docs/overlay.md#shop-with-your-build)** tests sets of up to four items. Rank purchases by total gain, gain per divine or slot. [Compare simulated crafts and save an upgrade roadmap](docs/overlay.md#craft-scenarios-and-upgrade-roadmaps). |
-| How do I move my work to another computer? | **[Settings → Data](docs/overlay.md#appraisal-queue-and-local-data)** creates and previews a local backup. To transfer one craft, use **Projects → Sessions → Export full project**. |
-| What do I own? | **[Items → Inventory & wealth](docs/overlay.md#inventory-and-wealth)** tracks gear, currency, material shortages, portfolio snapshots and realized profit. **[Listings and sales](docs/crafting.md#compare-profit-and-actual-sales)** tracks price changes and 48-hour sales by strategy. |
-| Where did I leave off? | **[Projects](docs/overlay.md#projects)** keeps confirmed craft steps, reusable presets and sales on this device. |
+| Destination | What to do |
+| --- | --- |
+| Price | Review comparable listings, [preview another search](docs/overlay.md#testing-a-stricter-search), inspect details or see your local history. |
+| Craft | [Set goals](docs/crafting.md), explore a simulated copy, compare starting bases with Recreate or follow a saved craft. |
+| Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
-Try a sample helmet offline with `just workspace`. To inspect the calculation
-without opening a window, use the [offline planner](docs/crafting.md#offline-planner-and-json-output).
+Settings includes display, shortcuts, pricing, storage, notifications and
+backup controls. [Upgrading an existing profile](docs/overlay.md#upgrading-and-restoring)
+keeps projects and archives retired records locally.
 
 ## How the price is found
 

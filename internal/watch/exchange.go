@@ -179,24 +179,8 @@ func observation(w project.Watch, lookup func(category) ([]Quote, error)) (proje
 		p.Price += qty * found.Unit
 		return ""
 	}
-	if len(w.Basket) == 0 {
-		if e := add(w.Category, w.Name, w.ExchangeID, float64(w.Quantity)); e != "" {
-			return project.WatchPoint{}, e
-		}
-	} else {
-		for _, m := range w.Basket {
-			qty := float64(m.Quantity)
-			if w.Compare != nil {
-				qty = m.Mean
-			}
-			if e := add(sources.MaterialCategory(m.Name), m.Name, "", qty); e != "" {
-				return project.WatchPoint{}, e
-			}
-		}
-		if c := w.Compare; c != nil {
-			p.Source = "Avg. craft"
-			p.Price = c.Initial + (p.Price+(1-c.Chance)*c.Replacement)/c.Chance
-		}
+	if e := add(w.Category, w.Name, w.ExchangeID, float64(w.Quantity)); e != "" {
+		return project.WatchPoint{}, e
 	}
 	return p, ""
 }
@@ -230,27 +214,22 @@ func alerts(s project.Store, notify func(Notice)) {
 	}
 	first := groups[0][0]
 	msg := fmt.Sprintf("%d × %s · %.5g div · %s", first.Quantity, first.Name, first.Alert.Price, first.League)
-	if first.BelowOthers > 0 && first.Alert.Reference > 0 {
-		msg += fmt.Sprintf(" · %.0f%% below other sellers", 100*(1-first.Alert.Price/first.Alert.Reference))
-	} else if first.DropFrom > 0 {
+	if first.DropFrom > 0 {
 		msg += fmt.Sprintf(" · down %.0f%%", 100*(1-first.Alert.Price/first.DropFrom))
-	} else if first.Upgrade {
-		msg += " · upgrade"
 	}
 	if len(groups) > 1 {
 		msg += fmt.Sprintf(" and %d more", len(groups)-1)
 	}
-	action := "Open Watch"
-	if first.ProjectID != "" {
-		action = "Open project"
-	}
-	notify(Notice{first.ID, msg + " · " + action})
+	notify(Notice{first.ID, msg + " · Open Watch"})
 }
 
 // Run is owned by the resident app. Checking for due rules does no network
 // work until an active exchange watch exists.
 func Run(ctx context.Context, notify func(Notice)) {
 	s := project.Store{Dir: filepath.Join(filepath.Dir(config.Path()), "projects")}
+	if err := s.Upgrade(config.CacheDir()); err != nil {
+		return
+	}
 	timer := time.NewTicker(time.Minute)
 	defer timer.Stop()
 	for {

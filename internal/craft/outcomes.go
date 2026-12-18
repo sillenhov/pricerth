@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"math"
-	"pricerth/internal/character"
+	"pricerth/internal/itemstats"
 	"pricerth/internal/htc"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
@@ -20,7 +20,7 @@ const ElementalTotal = "Combined elemental resistance"
 var OutcomeStats = []string{"Energy Shield", "Evasion Rating", "Armour", ElementalTotal, "Life", "Mana", "Chaos Resistance", price.PropTotalDPS, "Strength", "Dexterity", "Intelligence", "Movement Speed", "Spirit", "Fire Resistance", "Cold Resistance", "Lightning Resistance"}
 
 type OutcomeRequest struct {
-	Minimum character.Values
+	Minimum itemstats.Values
 	Goals   GoalSet
 	Budget  float64
 	Quality int
@@ -37,7 +37,7 @@ type OutcomePlan struct {
 	Example                          *OutcomeExample
 	HasThresholds                    bool
 	Goals                            GoalSet
-	Floor, High                      character.Values
+	Floor, High                      itemstats.Values
 	Complete, Conditional, Estimated bool
 	First                            string
 	Chance, Reserve, Average         float64
@@ -149,7 +149,7 @@ func (p *TargetPlanner) outcomeBase() ([]parser.Mod, map[string]outcomeRoll) {
 	return base, current
 }
 
-func (p *TargetPlanner) outcomeTotals(base []parser.Mod, rolls []outcomeRoll, q int, high bool) character.Values {
+func (p *TargetPlanner) outcomeTotals(base []parser.Mod, rolls []outcomeRoll, q int, high bool) itemstats.Values {
 	h := *p.in.Item
 	h.Mods = slices.Clone(base)
 	for _, r := range rolls {
@@ -163,12 +163,12 @@ func (p *TargetPlanner) outcomeTotals(base []parser.Mod, rolls []outcomeRoll, q 
 		h.Quality = q
 	}
 	h.Properties, _ = price.ProjectProperties(p.in.Item, &h)
-	v := character.Equipped(&h).Stats
+	v := itemstats.Equipped(&h).Stats
 	v[ElementalTotal] = v["Fire Resistance"] + v["Cold Resistance"] + v["Lightning Resistance"]
 	v[price.PropTotalDPS] = h.Properties[price.PropTotalDPS]
 	return v
 }
-func meets(v, want character.Values) bool {
+func meets(v, want itemstats.Values) bool {
 	for k, x := range want {
 		if v[k]+eps < x {
 			return false

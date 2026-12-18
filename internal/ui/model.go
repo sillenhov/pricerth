@@ -55,7 +55,7 @@ type viewModel struct {
 	priceKey                                   func() (string, bool)
 	windows                                    func() []formRow
 	recent                                     RecentQuote
-	summarize                                  summarizeItem
+	summarize                                  func(*parser.Item) *price.ItemSummary
 	lookup                                     func(context.Context, []price.FilterChoice) *price.Result
 	valuer                                     ValuerFunc
 	desk                                       workspace
@@ -268,7 +268,6 @@ func (vm *viewModel) applyFinal(res *price.Result) {
 		vm.Rates = res.Rates
 		if first && vm.item != nil {
 			vm.recordOffers(res, "", nil, 0)
-			vm.queueCheck(res)
 			if vm.desk.items.preview {
 				vm.readDraft()
 			}

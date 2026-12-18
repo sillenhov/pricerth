@@ -1,14 +1,12 @@
 package project
 
 import (
-	"context"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"pricerth/internal/character"
 	"pricerth/internal/craft"
 	"reflect"
 	"slices"
@@ -232,6 +230,9 @@ func (s Store) AddWatch(r WatchRule) (Watchlist, error) {
 	return s.AddWatchFor(r, nil)
 }
 func (s Store) AddWatchFor(r WatchRule, origin *WatchOrigin) (Watchlist, error) {
+	if r.archived() {
+		return Watchlist{}, errors.New("retired watch type")
+	}
 	if !origin.valid() {
 		return Watchlist{}, errors.New("invalid saved watch filters")
 	}
@@ -337,9 +338,8 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 	}
 	now := time.Now().UTC()
 	var updates []WatchUpdate
-	var profile *character.Profile
 	for _, w := range l.Rules {
-		if w.Paused || w.League != league || w.UsesExchange() {
+		if w.archived() || w.Paused || w.League != league || w.UsesExchange() {
 			continue
 		}
 		if w.SearchKey != "" {
@@ -348,40 +348,14 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 			}
 			continue
 		}
-		var eligible func(*price.ItemSummary) bool
-		if w.Upgrade {
-			if profile == nil {
-				saved, err := s.LoadProfile(league)
-				if err != nil {
-					return l, err
-				}
-				profile = &saved
-			}
-			eligible = func(item *price.ItemSummary) bool {
-				var slots []string
-				for _, slot := range character.Slots(w.Offer.Class) {
-					if _, ok := profile.Items[slot]; ok {
-						slots = append(slots, slot)
-					}
-				}
-				options := []character.Option{{Slots: slots, Gear: SummaryGear(item)}}
-				gains, _ := profile.Upgrades(context.Background(), options, 0)
-				return len(gains) > 0
-			}
-		}
 		p := WatchPoint{At: now, Source: "Trade check"}
 		if result != nil && result.League == league && (result.EstimatedAt.IsZero() || !result.EstimatedAt.After(now) && now.Sub(result.EstimatedAt) < price.ResultTTL) {
 			if !result.EstimatedAt.IsZero() {
 				p.At = result.EstimatedAt.UTC()
 			}
-			if w.BelowOthers > 0 {
-				p.Price, p.Reference = w.Offer.Deal(result, eligible)
-				p.Source = "Compared sellers"
-			} else {
-				p.Price = w.Offer.LowestEligible(result, eligible)
-			}
+			p.Price = w.Offer.Lowest(result)
 		}
-		if w.BelowOthers == 0 && w.Offer.Matches(class, manual) && (eligible == nil || eligible(manual)) && ask > 0 && (p.Price == 0 || ask < p.Price) {
+		if w.Offer.Matches(class, manual) && ask > 0 && (p.Price == 0 || ask < p.Price) {
 			p.Price, p.Source, p.At = ask, "Import", now
 		}
 		if p.Price > 0 {
@@ -395,20 +369,6 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 }
 
 // SummaryGear uses only visible equipment contributions for manual goals.
-func SummaryGear(item *price.ItemSummary) character.Gear {
-	props := map[string]float64{}
-	for _, p := range item.Props {
-		props[p.Name] = p.Value
-	}
-	var lines []string
-	for _, m := range item.Mods {
-		lines = append(lines, m.Text)
-	}
-	return character.ReadGear(item.BaseType, lines, props)
-}
-
-// Drain one batch per desktop notification. The unread alert stays visible
-// until acknowledged even when the OS suppresses a notification.
 func (s Store) TakeAlerts() ([]Watch, error) {
 	var batch []Watch
 	_, err := s.watches(func(l *Watchlist) (bool, error) {

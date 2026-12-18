@@ -41,7 +41,7 @@ Run the game and Pricerth at the same privilege level. [Windows can block simula
 | **F** | Open [Filters](pricing.md#adjust-the-search-for-one-item). Set weights, require particular rolls, then click **Apply & reprice**. Reset restores the first check. |
 | **F2** | Pin or unpin this popup. A pinned popup survives a new check, mouse movement, timeout, right-click and opening Trade. |
 | **F3** | Open the [desktop workspace](overlay.md#desktop-workspace) or return to the popup. Use Settings → Display for large text and Projects for saved crafts. |
-| **F4**, **F5**, **F6** | Open Items, Watch or Opportunities. Choose different pages in Settings → Display. |
+| **F4**, **F5**, **F6** | Open Items, Watch or Projects. Choose different pages in Settings → Display. |
 | **O** | Open the item's trade search in the default browser. |
 | **Esc**, **Q**, **×** | Close a compact popup. Right-click also closes it when unpinned. Esc in a workspace returns to the popup. Use × to close a workspace. In Plan, Esc backs out of the tier menu, search and Plan in turn. Letter keys enter search text while Plan is open. |
 

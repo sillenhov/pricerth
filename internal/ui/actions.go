@@ -106,3 +106,30 @@ func panelFor(cmd keyCommand) panelKind {
 	}
 	return panelNone
 }
+
+// Keep shortcuts available even when their secondary panels are folded.
+func (vm *viewModel) quickActions() []actionView {
+	all := vm.actions()
+	if vm.Panel != panelNone || vm.state() != stateFinal {
+		return all
+	}
+	var out []actionView
+	for _, cmd := range []keyCommand{keyListings, keyFilters, keyTargets, keyCrafts, keyDetails} {
+		for _, a := range all {
+			if a.Cmd != cmd {
+				continue
+			}
+			if a.Cmd == keyCrafts && vm.targets {
+				continue
+			}
+			if a.Cmd == keyTargets || a.Cmd == keyCrafts {
+				a.Label = "Craft"
+			}
+			if a.Cmd == keyDetails && len(out) >= 3 {
+				continue
+			}
+			out = append(out, a)
+		}
+	}
+	return out
+}

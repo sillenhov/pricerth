@@ -254,7 +254,7 @@ in watch histories and inventory value snapshots.
 - **What changed?** shows confidence and close sellers at the beginning
   and end. When both checks used the same primary search, it also compares
   the two observed ask medians and seller counts. Opposite movements or a
-  change in seller coverage are reasons to inspect Evidence. They cannot
+  change in seller coverage are reasons to inspect Details. They cannot
   establish why a seller changed their price. Typical movement is the median
   absolute percentage change between consecutive observations. Intervals
   can differ. Old estimates keep their original values with unknown support.
@@ -269,17 +269,13 @@ in watch histories and inventory value snapshots.
   listing and seller. Reusing the cached response keeps its original
   time and adds no duplicate. Older cache files alone cannot reconstruct
   past estimates. Search tracking starts with qualifying checks.
-- **My sales** uses amounts you confirmed for the same league, item class,
-  base, rarity and corruption state. The rolls can differ. These records
-  live in Projects and stay separate from the price database.
-
 **Settings → Data** shows storage use. Choose how long to keep samples
 and save. The next recorded check expires old samples. **Prune** applies
 a one-time cutoff immediately and frees database pages for reuse.
 **Clear history** removes the database and any previous history file.
 **Clear cache** separately removes cached trade results for this version.
 Each action asks for confirmation and keeps drafts, pinned items, projects,
-sales, watches and rate limits. Remove a saved item from **Items**.
+watches and rate limits. Remove a saved item from **Items**.
 
 The local database is `history-v2.db` under `~/.cache/pricerth` on Linux
 or `%LOCALAPPDATA%\pricerth` on Windows. The previous `history-v1.json`
@@ -333,227 +329,14 @@ estimate normally takes priority at three usable listings. With fewer, market
 sources take priority if available. An extra socket changes that order as described
 above. Currency and other stackables prefer market prices to bulk-exchange asks.
 
-## Evidence and crafting potential
-
-**F3 → Evidence** groups comparable asks and distinct known sellers. A close
-match uses the estimator's distance threshold. The hybrid armour count
-requires both evasion and Energy Shield to reach 90% of yours. A price
-check supported by one close match can move sharply when it disappears.
-The sensitivity check removes the main listing and other offers from its
-known seller, then runs the same comparison model on the remaining pool.
-Evidence flags a change of 25% or more in either direction and identifies
-multiple close offers with fewer than two confirmed independent sellers.
-Earlier checks show up to six recent estimates from local history.
-These figures describe asking prices. Listing age and disappearance alone
-cannot establish that an item sold.
-
-**Potential** prices the outcomes of a single selected craft against this
-check. Keep locks apply. The 10th and 90th percentiles and the mean use the
-priced outcomes only, weighted by the engine's probabilities. Missing price
-mass stays visible. Gain and loss chances then show lower bounds and there
-is no overall profit figure. Choice-based outcomes require a selection rule
-and are left unpriced. No extra trade search runs for these projections.
-
 ## Price alerts
 
-Open **Watch** from the tray's project window or from **F3** on a checked
-item. Watches are optional and specific to a league.
+Use **Saved → Watch** for a material threshold or an alert on gear matching
+the applied filters. Material alerts use the configured exchange source
+about once per hour in the resident app. Gear alerts only update from
+matching checks or manual imports. They never run automatic trade searches.
+A search median alert in **Trends** uses repeated observations of that query.
 
-- **Materials** tracks the total for a quantity. Choose the league and
-  category, type part of the name and select **Find prices**. Choose the
-  exact item, quantity, direction and target in divine. For example, watch
-  100 Exalted Orbs at or below 0.5 divine to hear when all 100 together
-  cost at most 0.5 divine. The rate is a market reference. It does not
-  guarantee that quantity is available.
-- **Gear from this check** uses the checked base, item class, rarity,
-  corruption state and any required rolls applied with **F**. Without
-  requirements, any rolls on the matching base qualify. Weights only
-  affect ranking. The lowest eligible ask in each checked pool and
-  individual priced imports can trigger an alert. Known own listings,
-  bait and duplicates are excluded. Gear watches never run background
-  trade searches. Use **Opportunities → Search with current filters** to
-  request another search.
-- **Also require a discount** sets a second condition on gear alerts.
-  Choose 10%, 20% or 30% below the median of at least three other matching
-  sellers. One cheapest offer per known seller counts. Ties at the bottom,
-  incomparable offers, imports alone and a middle range wider than twofold
-  cannot establish a deal. Use **Check current search** to refresh on demand.
-  Apply the rolls you care about first. A lower price can reflect weaker gear.
-- **Trends → Search asks** can alert on a lower median for that exact
-  search, including custom filters. Three observations at least an hour
-  apart establish a fixed reference for the selected period. Reusing the
-  same response cannot trigger a second alert. Run a matching check with
-  history and search recording enabled to update this watch.
-- **New drop alert** under an existing watch creates a separate threshold
-  10%, 20% or 30% below its last observed value. It preserves any upgrade,
-  discount, basket or craft requirements. The original watch stays active.
-- **Upgrades only** uses your saved equipment goals. A candidate needs an
-  equipped slot, a positive gain and continued coverage of every goal you
-  already meet. This checks visible gear contributions. Verify build
-  interactions in Character.
-- **Progress → Watch the shopping list** prices all the stock needed to
-  follow any one branch of a planned attempt. It includes omens. A missing
-  or ambiguous material blocks the whole quote.
-- **Craft or buy?** uses the buy price and base costs applied in Compare.
-  A watch here compares the average cost per success with the fixed buy
-  threshold. Each material's mean consumption accounts for early stops and
-  branching. Divide mean currency cost by success probability, then add
-  the first base and the expected cost of replacement bases. No resale
-  credit is assumed. The calculation requires a complete, verified route.
-  Save another rule if you change the plan, prices or goals.
-
-The applet checks active materials about once an hour through the
-[poe.ninja economy API](https://poe.ninja/docs/api). Items in the same
-league and category share a request. Only the league and category go
-in the query. **Refresh materials** respects the same HTTP cache and
-source setting as pricing. Set `sources.poe_ninja` to false to disable
-this source. **Reload** reads local results without requesting prices.
-
-The first qualifying price raises an alert. Another alert requires a
-price outside the target followed by one that meets it again. A missing
-or stale quote cannot trigger or reset an alert. **Mark read** clears the
-unread indicator. **Mute notifications** keeps the alerts in Watch.
-**Pause** stops one rule. Pausing the hotkey leaves watches running.
-Quit the applet to stop background updates.
-
-The local `projects/watchlist.json` holds up to 48 rules, their latest
-alerts and up to 12 observations each. The chart shows each amount and time,
-newest first. Its bars share a zero baseline and the longest bar is the
-highest price in view. Click an alert to open the linked project or watch
-when your desktop supports notification actions.
-Rules omit raw item text, account names and trade listing IDs. They
-remain separate from automatic price history. Use **Remove** to delete
-a rule and its observations.
-
-## Find opportunities
-
-Choose **F3 → Opportunities**. The first pool is the current check.
-**Search with current filters** makes one user-requested search with the
-existing cache and rate limits. Add other items manually by pasting text
-or choosing a local file and entering the purchase price in divine.
-Pinned items in the same league appear under **From other open windows**.
-Enter a price before adding one, or leave it blank for an owned item.
-The copy stays in this window even if you close the original.
-**Analyze these offers** compares the current pool locally. Results are
-a snapshot. Analyze again after changing the budget, filters or equipment.
-
-**Price gaps** removes the candidate, its seller and your listing before
-estimating the candidate from other sellers. It requires three close
-independent sellers with the same base, rarity and corruption state,
-medium or high confidence, and a sufficiently narrow range. The gap is
-the low estimate minus the asking price. A positive gap is a reason to
-inspect a listing, with no assurance of a sale or profit.
-
-In **Gear upgrades**, choose **Keep equipped** on slots to leave alone
-and enter one budget for the whole purchase. Add other item classes via
-local item copies or pinned checks. **Analyze these offers** compares
-sets of up to four replacements, including both ring positions. Each
-listing and slot can appear only once in a set. Every gear target earns
-up to 100 points. A set must improve the score and preserve targets you
-already meet. The planner checks smaller sets first and warns if it
-reaches the 500,000 search node limit.
-
-- **Total gain** shows the strongest set first and keeps cheaper options
-  with different tradeoffs. Check the equip order. An **Equip together**
-  warning means every order temporarily drops a met gear goal.
-- **Gain per divine** prioritizes progress for the money. Free
-  improvements appear first. **Best per slot** gives one independent
-  option per slot. The same ring may fit either position.
-- **Keep, buy or craft** compares equipped gear, the checked item and
-  the selected Sandbox result. The simulation shows the cost of that
-  specific outcome, excluding the starting item and retries.
-
-Trade defences use comparison quality. Imported items use displayed
-values. Check requirements and special equipment restrictions in game.
-Use a [local PoB2 build](overlay.md#shop-with-your-build) to test the
-combined setup, known attributes and build limits.
-
-**Find profitable crafts** checks the cheapest eight eligible bases
-and looks up material costs on demand. The budget includes both purchase
-and materials. Each step must preserve every existing modifier. The
-first pass checks up to 384 rolls per base, smaller tables first. The
-three guaranteed additions with the highest weighted low asks after cost
-can lead to a second step. Each gets a new modifier catalogue and up to
-256 more rolls. Oversized tables are skipped whole. Both steps must have
-verified odds and known costs. Multiple-choice actions are excluded.
-
-The scan uses a representative roll for each tier. Each supported roll
-needs a price from at least three other close sellers of the finished
-base, rarity and corruption state. A missing property, unmatched addition
-or thin market may prevent a valuation. Unpriced outcomes contribute zero.
-The best route per item must beat the minimum after costs, have price
-coverage of 80% or more and beat total cost on at least 50% of the roll
-weight. When the unchanged item has an independent low estimate, crafting
-also has to improve on selling it unchanged after paying for materials.
-The estimated margin is the weighted sum of low asks less the purchase
-and craft costs. This excludes selling time and any subsequent crafting.
-Check the item and market again before spending.
-
-## Roll combinations and sale timing
-
-In **Evidence**, compare the asking prices for one to three exact minimum
-rolls with similar items missing one minimum. Only close, same-base items
-from identified independent sellers count. Each seller contributes their
-cheapest eligible listing. The comparison needs at least six sellers, at
-least three in each group for a supported difference, a 20% median gap
-and separated middle ranges. A scarce combination by itself cannot raise
-the estimate. A suggested listing to test stays within the patient price.
-
-**Review these required rolls** adds the base and minimums to the search
-draft. Choose **Apply & reprice** to request prices. Existing requirements
-stay selected. With few close sellers, a hybrid armour check also offers
-to require both evasion and energy shield. The five cheapest lower asks
-show how each compares or why it was excluded.
-
-**Opportunities → Price gaps** ranks gaps by amount or per divine spent.
-**Require gap without main seller** repeats the estimate without its
-price-setting seller and still requires three close independent sellers
-and a supported price range. A gap to a low asking price can disappear
-before a sale.
-
-In **Projects → Sales**, record the original ask and time from listing to
-sale in hours. Fractional hours work. **Evidence** shows the median and
-middle half after five timed sales with asks within 10% of their original
-estimates. It uses the same class, base, rarity, corruption, league, price
-band and 30-day window as personal price calibration. Completed sales
-exclude unsold stock. Disappearing listings never supply a sale time.
-
-## Independent price range and diagnostics
-
-Open **Evidence** after a gear check. The second comparison uses the cheapest eligible
-offer per known seller on the same base with matching rarity and corruption. It requires
-both defining stats when available, retaining a third top-tier roll where identified.
-Hybrid defences and DPS take priority. Weapons with at least 65% of damage in one
-component check that component too. Tablets must match uses remaining.
-
-Close listings must retain at least 90% of each selected amount and 96% of total DPS.
-An offer over 10% stronger on any selected stat is considered for a separate upgrade
-comparison if its overall deficit is small. The middle half of close asks is shown from
-three sellers. An isolated cheapest offer below 60% of the next price is set aside when
-the following three cluster within a factor of 1.6. Wide spreads, isolation and major
-disagreements outside the matching prices reduce confidence and withhold automatic
-listing suggestions and the item trend point. The original estimate remains visible. On an unfiltered check with no other caution,
-a sharp disagreement may revise the headline to the lower quartile of matching asks.
-This requires two searchable defining stats, at least five independent sellers within
-a 1.5× spread, no isolated low ask and at least three offers meeting all defining values
-with little deficit elsewhere. A cheaper eligible equivalent can block an increase.
-The original price and rationale appear in Evidence. **Review a stricter search** stages
-the defining minimums for you to check before repricing. Individual median differences
-hold the other defining minimums fixed and need at least three sellers per group.
-The reference range describes asking prices. A thin sample cannot establish resale value.
-
-**Rune replacement costs** lets you select exact augments using enabled exchange quotes.
-Adding the same rune twice uses two sockets. This is a separate shopping total.
-**Pricing diagnostics** groups league sales by category, estimate bracket or the
-defining stats saved when recording a checked item. Positive bias means overpricing.
-The median absolute error uses the amount received as denominator. Sales with missing
-estimates are excluded. Results describe the sales you entered and can be biased toward
-items that sold quickly.
-
-**Pricing diagnostics → Your market** tests a separate category suggestion on recent
-sales within half to twice the current price in this league. Each prediction uses
-only earlier sales. At least four held-out predictions must improve median absolute
-percentage error by over one percentage point after the first six examples. Three
-listings open at least two days at the current ask or three cuts over 10% block
-increases. Unsold offers never count as completed sales. Adjustments stay within
-12% and the supported asking range.
+The applet groups alerts for the same observation. Use **F1 → Activity** to
+open a watch, snooze it for an hour or dismiss its notification. Adjust
+quiet hours from the notification settings.

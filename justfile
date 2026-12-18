@@ -67,10 +67,6 @@ plan:
 workspace:
     go run ./cmd/uidemo -scenario targets -workspace Plan -goals "es;-light res;energy shield life@1;maximum energy shield@1"
 
-# Install and test the optional local character calculation engine.
-[linux]
-pob2:
-    sh scripts/pob2.sh
 
 # Prepare the standalone executable for an immutable GitHub release.
 [unix]

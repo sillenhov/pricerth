@@ -14,34 +14,24 @@ type deskSection struct {
 }
 
 var deskSections = []deskSection{
-	{"Price", []string{"Valuation", "Listings", "Filters", "Evidence", "Details", "Trends", "Decide"}},
-	{"Craft", []string{"Plan", "Crafts", "Progress", "Goals", "Compare", "Potential", "Sandbox", "Recreate"}},
-	{"Character", []string{"Character", "Build goals"}},
-	{"Market", []string{"Opportunities", "Watch", "Inventory"}},
-	{"Library", []string{"Projects", "Items", "Queue", "Roll log"}},
+	{"Price", []string{"Valuation", "Listings", "Filters", "Details", "Trends"}},
+	{"Craft", []string{"Plan", "Sandbox", "Goals", "Compare", "Recreate", "Progress", "Crafts"}},
+	{"Saved", []string{"Items", "Projects", "Watch"}},
 }
 
-func (vm *viewModel) currentPanel() string {
-	if vm.desk.page == "Items" && vm.desk.inventory.open {
-		return "Inventory"
-	}
-	return vm.desk.page
-}
-func (vm *viewModel) goPanel(name string) {
-	vm.desk.find = commandSearch{}
-	if name == "Inventory" && vm.desk.inventory.league == "" {
-		vm.openInventory(project.Holding{})
-		return
-	}
-	vm.changePage(name)
-}
+func (vm *viewModel) currentPanel() string { return vm.desk.page }
+func (vm *viewModel) goPanel(name string)  { vm.changePage(name) }
+
 func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 	pages := vm.deskPages()
 	var top, bar []formButton
 	for _, g := range deskSections {
+		if vm.home && g.name != "Saved" {
+			continue
+		}
 		var shown []string
 		for _, name := range g.pages {
-			if name == "Inventory" || slices.Contains(pages, name) {
+			if slices.Contains(pages, name) {
 				shown = append(shown, name)
 			}
 		}
@@ -49,6 +39,10 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 			continue
 		}
 		active := slices.Contains(shown, vm.currentPanel())
+		if vm.home && vm.currentPanel() == "Trends" {
+			active = true
+			shown = append(shown, "Trends")
+		}
 		dest := vm.desk.nav.last[g.name]
 		if active {
 			dest = vm.currentPanel()
@@ -56,18 +50,31 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 			dest = shown[0]
 		}
 		top = append(top, formButton{g.name, func() { vm.goPanel(dest) }, active})
-		if active && len(shown) > 1 {
+		if active {
 			for _, name := range shown {
-				if name != "Display" {
-					bar = append(bar, formButton{pageLabel(name), func() { vm.goPanel(name) }, vm.currentPanel() == name})
+				if name == "Trends" && vm.home {
+					continue
 				}
+				title := vm.pageTitle(name)
+				if name == "Sandbox" {
+					title = "Simulate"
+				}
+				if name == "Valuation" {
+					title = "Overview"
+				}
+				bar = append(bar, formButton{title, func() { vm.goPanel(name) }, vm.currentPanel() == name})
 			}
 		}
 	}
-	top = append(top, formButton{"Settings", func() { vm.goPanel("Display") }, vm.desk.page == "Display"})
-	top = append(top, vm.headerActions()...)
+	if !vm.practice {
+		top = append(top, formButton{"Settings", vm.openSetup, vm.desk.page == "Display"})
+	}
+	if len(vm.desk.nav.previous) > 0 {
+		top = append(top, button("Back", vm.back))
+	}
+	top = append(top, button("F1  Find", vm.toggleCommands))
 	rows = append(rows, buttons(top...))
-	if len(bar) > 0 {
+	if len(bar) > 1 {
 		rows = append(rows, buttons(bar...))
 	}
 	return rows
@@ -75,9 +82,6 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 	a := vm.answer()
 	left := []formRow{heading("Estimated value")}
-	if asks := vm.desk.items.asks; asks[0] > 0 {
-		left = append(left, fact("Original ask", sessionAmount(asks[0])), fact("Last recorded ask", sessionAmount(asks[1])), hint("Compare this check with your listing. Record any change manually in Inventory."))
-	}
 	if a.Kind == answerPrice {
 		left = append(left, callout(strings.TrimSpace(a.Qualifier+" "+a.Numeral+" "+a.UnitWord)))
 	}
@@ -100,10 +104,6 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 	}
 	for _, line := range a.Evidence {
 		right = append(right, hint(line))
-	}
-	right = append(right, buttons(button("Review evidence", func() { vm.goPanel("Evidence") }), button("Price history", func() { vm.goPanel("Trends") })))
-	if vm.item != nil && len(vm.candidates()) > 0 {
-		left = append(left, buttons(button("Compare offers in Build goals", func() { vm.goPanel("Build goals") })))
 	}
 	if vm.filters.original != nil {
 		left = append(left, primary("Compare searches", func() { vm.goPanel("Filters") }))
@@ -219,11 +219,10 @@ func (vm *viewModel) commands() []formButton {
 		list = append(list, button("Offline practice · Tiara", func() { vm.desk.find = commandSearch{}; vm.redraw(); vm.practiceButton().action() }))
 	}
 	list = append(list, button("Activity · jobs and alerts", func() { vm.tools("Activity") }), button("Layout · size and position", func() { vm.tools("Layout") }), button("Back", vm.back))
-	list = append(list, button("Inventory and sales", func() { vm.goPanel("Inventory") }))
 	if !d.noHistory && vm.sessions.store.Dir != "" {
 		list = append(list, button("Backup and restore", func() { vm.openTransfer() }), button("Notification rules and quiet hours", func() { d.settings = settingsView{tab: "Data"}; vm.goPanel("Display"); vm.openNotificationRules() }))
 	}
-	if !vm.home && d.items.open != nil && vm.item != nil && d.page != "Companion" && vm.currentPanel() != "Inventory" {
+	if !vm.home && d.items.open != nil && vm.item != nil && d.page != "Companion" {
 		list = append(list, button("Detach "+pageLabel(d.page)+" in a pinned copy", vm.detachPanel))
 	}
 	return vm.filterCommands(list)

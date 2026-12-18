@@ -151,7 +151,7 @@ func TestFloorWithUncertainOffers(t *testing.T) {
 			modify(r)
 			vm := final(r)
 			for _, quick := range []bool{false, true} {
-				vm.desk.prefs.Quick = quick
+				vm.desk.open = !quick
 				a := vm.answer()
 				if a.Qualifier != "under" || a.Numeral != "1" || a.Meaning != textReviewFloor || len(a.Cautions) != len(r.Cautions) {
 					t.Fatalf("quick %v: %+v", quick, a)

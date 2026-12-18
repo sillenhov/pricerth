@@ -6,59 +6,6 @@ import (
 	"time"
 )
 
-func TestDashboardPreferencesAndNavigation(t *testing.T) {
-	vm := deskFixture(t)
-	vm.toggleWorkspace()
-	pressForm(t, vm.deskNav(), "Settings")
-	left, _ := vm.deskRows()
-	pressForm(t, left, "Dashboard")
-	left, right := vm.deskRows()
-	pressForm(t, left, "Inventory totals · Shown")
-	pressForm(t, right, "Craft")
-	has := func(s string) bool {
-		return slices.ContainsFunc(vm.workspaceTabs(), func(b formButton) bool { return b.label == s })
-	}
-	if has("Watch") || !has("Sandbox") || !has("Settings") {
-		t.Fatal(vm.workspaceTabs())
-	}
-	if !vm.workspaceKey(1) || vm.desk.page != "Watch" || !has("Watch") {
-		t.Fatal("hidden shortcut unavailable")
-	}
-	pressForm(t, vm.deskNav(), "More pages")
-	if !has("Evidence") {
-		t.Fatal("can't recover other pages")
-	}
-	pressForm(t, vm.deskNav(), "Fewer pages")
-	pressForm(t, vm.deskNav(), "Settings")
-	_, right = vm.deskRows()
-	pressForm(t, right, "5 · Sandbox")
-	_, right = vm.deskRows()
-	pressForm(t, right, "Character")
-	other := deskFixture(t)
-	other.setupSessions(Options{ProjectDir: vm.sessions.store.Dir})
-	p := other.desk.prefs.Dashboard
-	if !p.HideWealth || !p.Compact || p.Pins[4] != "Character" {
-		t.Fatal(p)
-	}
-	other.home = true
-	tabs := other.workspaceTabs()
-	want := []string{"Home", "Items", "Queue", "Watch", "Trends", "Settings"}
-	if len(tabs) != len(want) {
-		t.Fatal("lost Home tabs")
-	}
-	for i, b := range tabs {
-		if b.label != want[i] {
-			t.Fatalf("Home tab %d: %s", i, b.label)
-		}
-	}
-	other.home, other.crafts = false, false
-	for _, b := range other.workspaceTabs() {
-		if b.label == "Plan" {
-			t.Fatal("unsupported page")
-		}
-	}
-}
-
 func TestChartSamplesDailyBucketsAndNavigation(t *testing.T) {
 	vm := deskFixture(t)
 	now := time.Date(2026, 1, 18, 12, 30, 0, 0, time.Local)

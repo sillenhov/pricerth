@@ -478,10 +478,6 @@ func (w *nativeWindow) handleKey(k uintptr) {
 		w.action(keyPin, "")
 		return
 	}
-	if k >= vkF3+4 && k <= vkF3+7 {
-		w.vm.appraisalKey(int(k - vkF3 - 4))
-		return
-	}
 	if k > vkF3 && k <= vkF3+3 {
 		if w.vm.workspaceKey(int(k - vkF3 - 1)) {
 			w.input = nativeInput{}

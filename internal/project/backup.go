@@ -13,7 +13,7 @@ import (
 	"slices"
 	"time"
 
-	"pricerth/internal/character"
+	"pricerth/internal/itemstats"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 )
@@ -33,7 +33,7 @@ type portableData struct {
 	Library    Library
 	Queue      []Appraisal
 	Watches    Watchlist
-	Profiles   map[string]character.Profile
+	Profiles   map[string]itemstats.Profile
 	Checkpoint *Checkpoint
 	History    []price.HistorySample
 }
@@ -56,7 +56,7 @@ func (t Transfer) Summary() []string {
 	if b == nil {
 		return nil
 	}
-	return []string{b.At.Local().Format("2 Jan 2006 · 15:04"), fmt.Sprintf("%d projects · %d saved items · %d appraisals", len(b.Projects), len(b.Items), len(b.Queue)), fmt.Sprintf("%d holdings · %d sales · %d roadmaps · %d rolls", len(b.Library.Owned), len(b.Library.Sales), len(b.Library.Roadmaps), len(b.Library.Rolls)), fmt.Sprintf("%d profiles · %d watches · %d price observations", len(b.Profiles), len(b.Watches.Rules), len(b.History))}
+	return []string{b.At.Local().Format("2 Jan 2006 · 15:04"), fmt.Sprintf("%d projects · %d saved items · %d presets", len(b.Projects), len(b.Items), len(b.Library.Presets)), fmt.Sprintf("%d watches · %d price observations", len(b.essentials().Watches.Rules), len(b.History)), fmt.Sprintf("Archived separately · %d retired records", b.archivedCount())}
 }
 func (s Store) lockedStores(f func() error) error {
 	if s.Dir == "" {
@@ -186,10 +186,10 @@ func decodeStores(data localFiles) (portableData, error) {
 	defer os.RemoveAll(tmp)
 	s := Store{Dir: tmp}
 	b.Version = 1
-	b.Profiles = map[string]character.Profile{}
+	b.Profiles = map[string]itemstats.Profile{}
 	for k, v := range data {
 		if profileName.MatchString(k) {
-			var p character.Profile
+			var p itemstats.Profile
 			if !strictJSON(v, &p) || p.Validate() != nil {
 				return b, errors.New("invalid profile")
 			}
@@ -378,7 +378,12 @@ func (s Store) Restore(t Transfer, dir string) (path string, err error) {
 		if e != nil {
 			return e
 		}
-		next := *t.content.Backup
+		if t.content.Backup.archivedCount() > 0 {
+			if _, e = s.archive(*t.content.Backup); e != nil {
+				return e
+			}
+		}
+		next := t.content.Backup.essentials()
 		// Invalidate outstanding item and session revisions in other windows.
 		next.Library.Revision = max(cur.Library.Revision, next.Library.Revision) + 1
 		if next.Library.Revision == 0 {
