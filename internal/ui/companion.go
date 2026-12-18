@@ -31,6 +31,9 @@ func (vm *viewModel) companionRows() []formRow {
 		return vm.sessionRows()
 	}
 	rows := []formRow{heading(fmt.Sprintf("%s · %d confirmed", s.Name, len(s.History)))}
+	if s.Current != nil {
+		rows = append(rows, itemTile(s.Current, "Tracked item", nil))
+	}
 	if !d.history {
 		rows = append(rows, latestConfirmed(s)...)
 	}

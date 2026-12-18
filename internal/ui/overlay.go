@@ -463,6 +463,11 @@ func (o *overlay) build() {
 	palette.SetPropagationPhase(gtk.PhaseCapture)
 	palette.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
 		if state&chordMods == 0 {
+			if keyval == gdk.KEY_Escape && o.vm.desk.open && o.vm.renderPage() == "Plan" && o.vm.target.previewTab != "" {
+				o.vm.target.previewTab = ""
+				o.vm.redraw()
+				return true
+			}
 			if keyval == gdk.KEY_Escape && o.cancelDrag != nil {
 				o.cancelDrag()
 				return true
@@ -969,6 +974,9 @@ func (o *overlay) command(cmd keyCommand, unit price.Unit) bool {
 		}
 		return true
 	case keyListings, keyDetails, keyCrafts, keyTargets, keyFilters:
+		if cmd == keyTargets && o.vm.openPlan() {
+			return true
+		}
 		o.togglePanel(panelFor(cmd))
 		return true
 	case keyTradeSite:

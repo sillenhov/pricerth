@@ -626,6 +626,19 @@ func (c *canvas) planner(bottom int) {
 		c.text(rect{x + 218, y, left - 218, 30}, "Budget "+w.vm.targetCost(w.opts.TargetBudget), faceSmall, colBrass, alignRight|singleLine)
 	}
 	c.scrollArea(0, rect{x, y + 40, left, height - 40}, func(col *canvas) { col.routes() })
+	if w.vm.desk.open {
+		tabs := w.vm.planTabs().buttons
+		size := (left + 6) / len(tabs)
+		for i, t := range tabs {
+			c.filterButton(rect{mid + i*size, y, size - 6, 34}, t.label, t.active, true, t.action)
+		}
+		y += 42
+		height -= 42
+		if s.previewTab != "" {
+			c.scrollArea(1, rect{mid, y, left, max(1, height)}, func(col *canvas) { col.form(w.vm.previewRows()) })
+			return
+		}
+	}
 	box := rect{mid, y, left - 76, 34}
 	c.fill(box, colSlate)
 	query := "Search mods · type fire res, es, dex…"
@@ -843,11 +856,7 @@ func (c *canvas) routes() {
 		return
 	}
 	if s.selectedCount() == 0 {
-		c.line("Choose what should change.", faceBold, colBone)
-		c.line("Keep locks an exact modifier. Remove asks to get rid of it. Fractured modifiers are locked automatically.", faceText, colAsh)
-		c.line("Type to search. Choose Add for any roll, or Min tier to see roll ranges and set a minimum.", faceText, colAsh)
-		c.line("Unmarked modifiers can change. Recheck the item after a failed roll.", faceText, colBrass)
-		c.line("Scroll each list with the wheel. Esc clears the search or closes the planner.", faceSmall, colAsh)
+		c.form(vm.planStartRows())
 		return
 	}
 	c.button(rect{c.x, c.y, 94, 31}, "Reset", false, func() {

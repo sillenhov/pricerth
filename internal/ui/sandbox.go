@@ -24,6 +24,7 @@ type simulationFrame struct {
 	next             craft.TargetResult
 }
 type sandboxView struct {
+	recommended                            *craft.CraftAction
 	finish                                 string
 	edit                                   *modEditor
 	frames                                 []simulationFrame
@@ -40,6 +41,7 @@ type sandboxView struct {
 func (s *sandboxView) jump(index int) {
 	s.edit = nil
 	s.finish = ""
+	s.recommended = nil
 	s.current = index
 	s.actions = nil
 	s.omen = ""
@@ -151,7 +153,7 @@ func (vm *viewModel) loadSimulationActions() {
 			return nil, err
 		}
 		actions = append(actions, marks...)
-		return func() { s.actions = append([]craft.CraftAction{}, actions...); s.offset = 0 }, nil
+		return func() { s.actions = append([]craft.CraftAction{}, actions...); s.offset = 0; vm.prepareSuggestion() }, nil
 	})
 }
 func (vm *viewModel) simulatedPlan() {
@@ -159,6 +161,9 @@ func (vm *viewModel) simulatedPlan() {
 	idx := s.current
 	p := s.frames[idx].planner
 	budget := vm.desk.econ.Budget
+	if vm.target.outcomeBudget > 0 {
+		budget = vm.target.outcomeBudget
+	}
 	if project := vm.sessions.current; project != nil && project.Budget > 0 {
 		paid, known := project.Spent()
 		if !known || paid >= project.Budget {
@@ -188,7 +193,12 @@ func (vm *viewModel) simulatedPlan() {
 			return func() { s.frames[idx].next = craft.TargetResult{Complete: true} }, nil
 		}
 		r, err := p.SolveGoals(ctx, g)
-		return func() { s.frames[idx].next = r }, err
+		return func() {
+			s.frames[idx].next = r
+			if choices := r.Policies(craft.Safe, craft.Economics{}); len(choices) > 0 && !r.Partial {
+				s.recommend(choices[0].Route)
+			}
+		}, err
 	})
 }
 func remainingGoals(p *craft.TargetPlanner, g craft.GoalSet) craft.GoalSet {
@@ -360,6 +370,9 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	}
 	bar = append(bar, formButton{"Options", func() { s.details = !s.details; vm.redraw() }, s.details})
 	l = []formRow{buttons(bar...)}
+	if !s.custom && !slices.Equal(s.locks, vm.target.keep) {
+		l = append(l, warning("Keep locks changed. This copy still uses the original locks."), buttons(button("Restart with current locks", vm.startSimulation)))
+	}
 	if s.details {
 		l = append(l, hint("Currency is unlimited. Your saved item and spending stay unchanged."), field("Random seed", &s.seed, "Whole number"))
 		if vm.plannerForItem() != nil {
@@ -407,7 +420,16 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			}
 			return l, r
 		}
-		l = append(l, callout(a.Name+" · "+a.Evidence))
+		label := a.Name + " · " + a.Evidence
+		if a == s.recommended {
+			label = "Plan suggests " + a.Name
+		}
+		if a.Known {
+			label += " · " + vm.targetCost(a.Cost)
+		} else {
+			label += " · Cost unknown"
+		}
+		l = append(l, callout(label))
 		controls := []formButton{button("Apply to copy", vm.useCurrency), button("Cancel", back)}
 		if len(a.Outcomes) > 0 && a.Offers == 1 && a.Step.Currency != "desecrate" {
 			controls = append(controls, button("Pick result", func() { s.inspect = true; vm.redraw() }))

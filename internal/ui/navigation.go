@@ -18,6 +18,7 @@ var itemPanels = []struct {
 }
 
 type navigation struct {
+	more      bool
 	previous  []string
 	last      map[string]string
 	returning bool

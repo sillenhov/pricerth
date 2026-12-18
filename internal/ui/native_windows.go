@@ -326,7 +326,7 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 				w.inputChar(wp)
 				return 0
 			}
-			if w.inPlanner() && wp >= 32 && wp < 127 && len(w.vm.target.query) < 64 {
+			if w.inPlanner() && w.vm.target.previewTab == "" && wp >= 32 && wp < 127 && len(w.vm.target.query) < 64 {
 				w.setPlanQuery(w.vm.target.query + string(rune(wp)))
 			}
 			return 0
@@ -526,6 +526,13 @@ func (w *nativeWindow) handleKey(k uintptr) {
 		return
 	}
 	if w.vm.desk.open {
+		if w.vm.renderPage() == "Plan" && w.vm.target.previewTab != "" {
+			if k == 27 {
+				w.vm.target.previewTab = ""
+				w.redraw()
+			}
+			return
+		}
 		if k == 27 {
 			if w.vm.home {
 				if w.owner != nil && w.owner.tray {
@@ -595,6 +602,9 @@ func (w *nativeWindow) action(cmd keyCommand, u price.Unit) {
 			}
 		}
 	case keyCrafts, keyTargets, keyListings, keyDetails, keyFilters:
+		if cmd == keyTargets && vm.openPlan() {
+			return
+		}
 		if !vm.togglePanel(panelFor(cmd)) {
 			return
 		}

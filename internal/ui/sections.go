@@ -24,7 +24,7 @@ func (vm *viewModel) goPanel(name string)  { vm.changePage(name) }
 
 func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 	pages := vm.deskPages()
-	var top, bar []formButton
+	var top, bar, extra []formButton
 	for _, g := range deskSections {
 		if vm.home && g.name == "Price" {
 			continue
@@ -62,7 +62,15 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 				if name == "Valuation" {
 					title = "Overview"
 				}
-				bar = append(bar, formButton{title, func() { vm.goPanel(name) }, vm.currentPanel() == name})
+				b := formButton{title, func() { vm.goPanel(name) }, vm.currentPanel() == name}
+				if g.name == "Craft" && (name == "Goals" || name == "Compare" || name == "Crafts" || name == "Progress" && vm.sessions.current == nil) {
+					if name == "Crafts" {
+						b.label = "Advice"
+					}
+					extra = append(extra, b)
+					continue
+				}
+				bar = append(bar, b)
 			}
 		}
 	}
@@ -74,8 +82,20 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 	}
 	top = append(top, button("F1  Find", vm.toggleCommands))
 	rows = append(rows, buttons(top...))
+	if len(extra) > 0 {
+		label := "More"
+		for _, b := range extra {
+			if b.active {
+				label = b.label + " ▾"
+			}
+		}
+		bar = append(bar, formButton{label, func() { vm.desk.nav.more = !vm.desk.nav.more; vm.redraw() }, vm.desk.nav.more || label != "More"})
+	}
 	if len(bar) > 1 {
 		rows = append(rows, buttons(bar...))
+	}
+	if len(extra) > 0 && vm.desk.nav.more {
+		rows = append(rows, buttons(extra...))
 	}
 	return rows
 }

@@ -13,6 +13,7 @@ import (
 // Keep the editable widget alive across searches, selections and async
 // completions so the cursor and input method stay with the player.
 type targetWidgets struct {
+	preview   *gtk.ScrolledWindow
 	showMarks bool
 	summary   *gtk.Label
 	search    *gtk.Entry
@@ -79,6 +80,20 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 
 	right := gtk.NewBox(gtk.OrientationVertical, 7)
 	right.AddCSSClass("target-right")
+	if o.vm.desk.open {
+		o.form(right, []formRow{o.vm.planTabs()})
+		if s.previewTab != "" {
+			v.preview = targetScroll(max(82, limit-75))
+			right.Append(v.preview)
+			grid.Append(right)
+			o.refreshTargets(true)
+			if o.deskScroll != nil {
+				o.restoreScroll(v.routes, &o.deskScroll[0])
+			}
+			return grid
+		}
+		limit -= 40
+	}
 	bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
 	v.search.SetPlaceholderText("Search modifiers · fire res, es, dex")
 	v.search.SetMaxLength(100)
@@ -130,7 +145,12 @@ func (o *overlay) refreshTargets(lists bool) {
 	if v.summary != nil {
 		v.summary.SetText(o.vm.planSummary())
 	}
-	if lists {
+	if v.preview != nil {
+		out := gtk.NewBox(gtk.OrientationVertical, 10)
+		out.AddCSSClass("workspace-pane")
+		o.form(out, o.vm.previewRows())
+		v.preview.SetChild(out)
+	} else if lists {
 		o.refreshGoalLists()
 	}
 	v.routes.SetChild(o.routeList(0))
@@ -140,6 +160,9 @@ func (o *overlay) refreshTargets(lists bool) {
 func (o *overlay) refreshGoalLists() {
 	v := o.targetView
 	if v == nil {
+		return
+	}
+	if v.preview != nil {
 		return
 	}
 	s := &o.vm.target
@@ -435,16 +458,7 @@ func (o *overlay) routeList(focusStep int) gtk.Widgetter {
 		}
 		return out
 	case s.selectedCount() == 0:
-		heading("Choose what should change")
-		note("Keep   Protect this exact modifier on every step.")
-		note("Remove   Require this modifier to be gone at the end.")
-		note("Add   Accept any roll, or choose Min tier beside a modifier to see its roll ranges.")
-		note(tierHelp)
-		note("Unmarked modifiers can change. Fractured modifiers are locked automatically.")
-		note("Scroll each list for more. Esc clears the search.")
-		heading("What the plan compares")
-		note("Plan starts with the best verified odds for one item. Compare other costs and estimated rolls separately.")
-		note("A failed roll can change the item. Recheck it before trying again.")
+		o.form(out, vm.planStartRows())
 		return out
 	case s.solving:
 		heading("Comparing routes…")

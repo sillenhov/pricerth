@@ -25,6 +25,7 @@ type TargetBackend interface {
 }
 
 type targetState struct {
+	previewTab                 string
 	outcomeBudget              float64
 	rules                      craft.Constraints
 	chosenRoute                *craft.TargetRoute

@@ -118,7 +118,7 @@ func (o *overlay) render() {
 		e.GrabFocusWithoutSelecting()
 		e.SetPosition(-1)
 	}
-	if v := o.targetView; v != nil {
+	if v := o.targetView; v != nil && v.preview == nil {
 		v.search.GrabFocusWithoutSelecting()
 	}
 }

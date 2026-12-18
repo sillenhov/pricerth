@@ -198,8 +198,12 @@ func (vm *viewModel) changePage(name string) {
 		}
 		vm.desk.problem = ""
 	}
+	vm.desk.nav.more = false
 	vm.desk.page = name
 	if name == "Sandbox" {
+		if vm.desk.sim.actions != nil {
+			vm.refreshBenchPlan()
+		}
 		vm.enterBench()
 	}
 	if name == "Crafts" && vm.startAdvice != nil {
@@ -260,6 +264,9 @@ func (vm *viewModel) planSummary() string {
 	case len(s.routes()) == 0 && s.selectedCount() > 0:
 		return vm.blockedReason()
 	case len(s.routes()) == 0:
+		if s.previewTab != "" {
+			return "Choose Edit goals to start a plan."
+		}
 		return "Pick a modifier on the right to see your next craft."
 	}
 	r := s.routes()[0]

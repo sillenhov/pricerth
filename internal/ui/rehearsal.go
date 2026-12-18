@@ -148,15 +148,22 @@ func (vm *viewModel) rehearseEnd(outcome string, spent float64, known bool) []fo
 	if outcome == "Hit" {
 		rows = append(rows, callout("All goals met. Stop here."))
 	} else {
-		rows = append(rows, warning("Stop and recheck the actual item. The next action depends on the new rolls."), hint("Explore recovery starts from the checked item. Use Sandbox to try a specific changed roll."))
-		rows = append(rows, buttons(button("Try in Sandbox", func() { vm.goPanel("Sandbox") }), button("Explore recovery", vm.openRecovery)))
+		rows = append(rows, warning("Stop and recheck the actual item. The next action depends on the new rolls."), hint("Explore recovery starts from the checked item. Use Simulate to try a specific changed roll."))
+		rows = append(rows, buttons(button("Try in Simulate", func() { vm.goPanel("Sandbox") }), button("Explore recovery", vm.openRecovery)))
 	}
 	return append(rows, primary("Try a different outcome", func() { v.end = ""; vm.redraw() }))
 }
 
 func (vm *viewModel) guideStep(s project.CraftSession, a nextAction) []formRow {
 	rows := vm.craftDecision(s, a)
-	rows = append(rows, heading(fmt.Sprintf("Next · step %d", len(s.History)+1)), callout(a.name), fact("Cost now", sessionAmount(a.price)), fact("Chance to finish on this item", targetOdds(a.chance)), fact("Maximum route cost", sessionAmount(a.reserve)))
+	rows = append(rows, heading(fmt.Sprintf("Next · step %d", len(s.History)+1)))
+	if a.route != nil && len(a.route.Supplies) > 0 {
+		use := a.route.Supplies[0]
+		rows = append(rows, formRow{tiles: []benchTile{{gear: true, icon: use.Currency, title: a.name, caption: "Recheck after this step", tip: a.name}}})
+	} else {
+		rows = append(rows, callout(a.name))
+	}
+	rows = append(rows, fact("Cost now", sessionAmount(a.price)), fact("Chance to finish on this item", targetOdds(a.chance)), fact("Maximum route cost", sessionAmount(a.reserve)))
 	if a.detail != "" {
 		rows = append(rows, hint(a.detail))
 	}
