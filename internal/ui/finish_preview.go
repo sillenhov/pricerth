@@ -51,11 +51,7 @@ func (vm *viewModel) previewFinish(name string, destroy bool) {
 			return nil, err
 		}
 		next := simulationFrame{state: change.State, action: name, parent: parent, depth: f.depth + 1, paid: f.paid, unknown: f.unknown, destroyed: change.Destroyed}
-		if change.Known {
-			next.paid += change.Cost
-		} else {
-			next.unknown++
-		}
+		next.charge(change.Uses)
 		if name == "Omen of Sanctification" {
 			next.action += " + Divine Orb"
 		}

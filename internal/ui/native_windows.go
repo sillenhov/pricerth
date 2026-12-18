@@ -93,6 +93,10 @@ type scrollRegion struct {
 
 type nativeWindow struct {
 	currencyHits      []currencyHit
+	benchTips         []currencyHit
+	tipHover          string
+	tipSince          time.Time
+	slotTip           string
 	dropItem          rect
 	drag              *currencyHit
 	dock              int
@@ -438,6 +442,12 @@ func (w *nativeWindow) tick() {
 		dirty = true
 	}
 done:
+	if len(w.benchTips) > 0 || w.tipHover != "" {
+		x, y := cursor()
+		if w.updateSlotTip(time.Now(), x-w.bounds.X, y-w.bounds.Y) && w.handle != 0 {
+			invalidate.Call(w.handle, 0, 0)
+		}
+	}
 	if dirty {
 		w.refresh()
 	}

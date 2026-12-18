@@ -19,6 +19,7 @@ type CraftAction struct {
 	Known          bool
 	Cost           float64
 	Outcomes       []htc.Outcome
+	Uses           []Use
 }
 
 func (p *TargetPlanner) State() CraftState { return Inspect(p.in.Item, p.it) }
@@ -52,7 +53,7 @@ func (p *TargetPlanner) Actions(ctx context.Context, keep []string) ([]CraftActi
 		if a.assumed || offers > 1 {
 			level = "Estimated"
 		}
-		result = append(result, CraftAction{Name: a.instruction(), Step: a.step, Offers: offers, Evidence: level, Cost: v.cost, Known: v.costKnown, Outcomes: a.outcomes})
+		result = append(result, CraftAction{Name: a.instruction(), Step: a.step, Offers: offers, Evidence: level, Cost: v.cost, Known: v.costKnown, Uses: v.uses, Outcomes: a.outcomes})
 	}
 	for _, a := range p.choices {
 		if ctx.Err() != nil {

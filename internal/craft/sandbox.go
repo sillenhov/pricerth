@@ -98,7 +98,7 @@ func (p *TargetPlanner) MarkActions(ctx context.Context, s CraftState, keep []st
 			}
 			step := htc.Step{Currency: "forgemark", Variant: strconv.Itoa(m.Header), Name: grade.Name}
 			name := fmt.Sprintf("Mark %s #%d · %s · %s", m.Side, m.Header, strings.Join(m.Lines, " / "), grade.Name)
-			actions = append(actions, CraftAction{Name: name, Step: step, Known: u.Known, Cost: u.Each, Evidence: "Verified", Offers: 1})
+			actions = append(actions, CraftAction{Name: name, Step: step, Known: u.Known, Cost: u.Each, Uses: []Use{u}, Evidence: "Verified", Offers: 1})
 		}
 	}
 	p.quotes = ad.costs
@@ -110,7 +110,7 @@ func (p *TargetPlanner) MarkActions(ctx context.Context, s CraftState, keep []st
 func (p *TargetPlanner) SimulationActions(ctx context.Context, keep []string) ([]CraftAction, error) {
 	a, e := p.Actions(ctx, keep)
 	if e == nil && len(keep) == 0 && slices.ContainsFunc(p.in.Item.Mods, rerolled) {
-		a = append(a, CraftAction{Name: "Divine Orb", Evidence: "Reroll values within tiers", Step: htc.Step{Currency: "divine", Name: "Divine Orb"}, Known: true, Offers: 1, Cost: 1})
+		a = append(a, CraftAction{Name: "Divine Orb", Evidence: "Reroll values within tiers", Step: htc.Step{Currency: "divine", Name: "Divine Orb"}, Known: true, Offers: 1, Cost: 1, Uses: []Use{{Name: "Divine Orb", Each: 1, Known: true}}})
 	}
 	return a, e
 }

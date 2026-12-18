@@ -1,6 +1,9 @@
 package ui
 
-import "unsafe"
+import (
+	"time"
+	"unsafe"
+)
 
 var stretchDIBits = gdi.NewProc("StretchDIBits")
 
@@ -38,6 +41,9 @@ func (c *canvas) tileRow(tiles []benchTile) {
 			if c.w.drag != nil && c.w.dropItem.contains(c.w.mouseX, c.w.mouseY) {
 				border = colVerdigris
 			}
+		}
+		if !gear && t.tip != "" {
+			c.w.benchTips = append(c.w.benchTips, currencyHit{rect: c.visibleSlot(r), tile: t})
 		}
 		if t.drop != nil {
 			c.w.currencyHits = append(c.w.currencyHits, currencyHit{rect: c.visibleSlot(r), tile: t})
@@ -132,4 +138,46 @@ func (c *canvas) drawIcon(t benchTile, x, y int) {
 	}
 	header := [10]uint32{40, uint32(n), uint32(-n), 1 | 32<<16}
 	stretchDIBits.Call(c.dc, uintptr(x), uintptr(y), uintptr(n), uintptr(n), 0, 0, uintptr(n), uintptr(n), uintptr(unsafe.Pointer(&pixels[0])), uintptr(unsafe.Pointer(&header[0])), 0, 0xcc0020)
+}
+
+func (w *nativeWindow) updateSlotTip(now time.Time, x, y int) bool {
+	text := ""
+	if w.drag == nil {
+		for _, h := range w.benchTips {
+			if h.contains(x, y) {
+				text = h.tile.tip
+				break
+			}
+		}
+	}
+	if text != w.tipHover {
+		w.tipHover, w.tipSince = text, now
+	}
+	if now.Sub(w.tipSince) < 400*time.Millisecond {
+		text = ""
+	}
+	if text == w.slotTip {
+		return false
+	}
+	w.slotTip = text
+	return true
+}
+func (c *canvas) drawSlotTip(width, height int) {
+	w := c.w
+	for _, h := range w.benchTips {
+		if h.tile.tip != w.slotTip || !h.contains(w.mouseX, w.mouseY) {
+			continue
+		}
+		tw := min(width-48, 360)
+		th := c.text(rect{0, 0, tw, 10000}, w.slotTip, faceText, colBone, wordBreak|calculate)
+		x := min(h.X, width-tw-32)
+		y := h.Y + h.H + 6
+		if y+th+26 > height {
+			y = max(4, h.Y-th-26)
+		}
+		c.fill(rect{x, y, tw + 22, th + 20}, colBrass)
+		c.fill(rect{x + 1, y + 1, tw + 20, th + 18}, colSoot)
+		c.text(rect{x + 11, y + 10, tw, th}, w.slotTip, faceText, colBone, wordBreak)
+		return
+	}
 }

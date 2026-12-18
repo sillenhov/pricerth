@@ -131,7 +131,13 @@ func (vm *viewModel) tryPlanButton() formRow {
 }
 func (vm *viewModel) prepareSuggestion() {
 	s := &vm.desk.sim
-	if s.custom || s.current != 0 || s.selected != nil || !slices.Equal(s.locks, vm.target.keep) {
+	if s.custom || s.selected != nil || !slices.Equal(s.locks, vm.target.keep) {
+		return
+	}
+	if s.current != 0 || s.limit != nil {
+		if vm.target.selectedCount() > len(vm.target.keep) {
+			vm.simulatedPlan()
+		}
 		return
 	}
 	r := vm.currentRoute()
@@ -140,21 +146,24 @@ func (vm *viewModel) prepareSuggestion() {
 	}
 }
 func (s *sandboxView) recommend(r craft.TargetRoute) {
-	if len(r.Supplies) == 0 || r.Estimated || r.Loss > 0 {
+	if len(r.Supplies) == 0 || !r.Safe() {
+		s.caution = "Only priced, verified steps that protect your rolls can be preselected."
 		return
 	}
 	use := r.Supplies[0]
 	for i := range s.actions {
 		a := &s.actions[i]
-		if a.Step.Name != use.Currency || a.Step.OmenName != use.Omen || a.Evidence != "Verified" || a.Step.Currency == "forgemark" || a.Step.Currency == "reforge" {
+		if !a.Known || a.Step.Name != use.Currency || a.Step.OmenName != use.Omen || a.Evidence != "Verified" || a.Step.Currency == "forgemark" || a.Step.Currency == "reforge" {
 			continue
 		}
 		s.group = benchGroup(*a)
 		s.selected = a
 		s.omen = a.Step.OmenName
 		s.recommended = a
+		s.caution = ""
 		return
 	}
+	s.caution = "The recommended step is unavailable for this copy. Replan or choose a legal step."
 }
 
 func (vm *viewModel) openPlan() bool {
@@ -199,6 +208,7 @@ func (vm *viewModel) refreshBenchPlan() {
 		s.omen = ""
 	}
 	s.recommended = nil
+	s.caution = ""
 	for i := range s.frames {
 		s.frames[i].next = craft.TargetResult{}
 	}

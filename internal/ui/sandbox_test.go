@@ -33,6 +33,8 @@ Item Level: 82
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The race detector can exceed the production interpreter deadline on a full rare pool.
+	eng.SetBudget(5 * time.Minute)
 	p, err := craft.NewTargetPlanner(context.Background(), craft.Inputs{Engine: eng, Item: it, CurrencyCost: func(context.Context, string) (float64, bool) { return 1, true }})
 	if err != nil {
 		t.Fatal(err)

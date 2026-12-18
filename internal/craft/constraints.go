@@ -123,6 +123,18 @@ func (p *TargetPlanner) flexibleLabel(g Goal, min map[string]float64) string {
 	return label
 }
 
+// GoalsMet checks a copy without requesting prices or solving a new route.
+// This also recognizes success on the roll that exhausted a budget.
+func (p *TargetPlanner) GoalsMet(g GoalSet) bool {
+	for id, roll := range g.LockedRolls {
+		if roll != "" && (!slices.Contains(g.Keep, id) || p.mods[id].CurrentText != roll) {
+			return false
+		}
+	}
+	set, _, _, msg := p.requirements(g)
+	return msg == "" && set.finished(set.item(p.it.Rarity, p.it.Mods))
+}
+
 func (p *TargetPlanner) solveFlexible(ctx context.Context, g GoalSet) (TargetResult, error) {
 	if err := ctx.Err(); err != nil {
 		return TargetResult{}, err

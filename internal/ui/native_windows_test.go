@@ -543,7 +543,7 @@ func TestNativeBenchDropAndSearch(t *testing.T) {
 	w.openFonts()
 	defer w.closeFonts()
 	selected, dropped := 0, 0
-	slot := benchTile{icon: "Regal Orb", title: "Regal Orb", caption: "2 ex", press: func() { selected++ }, drop: func() { dropped++ }}
+	slot := benchTile{icon: "Regal Orb", title: "Regal Orb", caption: "2 ex", tip: "Adds a modifier · 2 ex", press: func() { selected++ }, drop: func() { dropped++ }}
 	canvas := canvas{w: w, dc: dc, brush: brush, width: 448, clip: rect{0, 14, 940, 500}}
 	canvas.tileRow([]benchTile{slot})
 	canvas.x = 480
@@ -556,6 +556,14 @@ func TestNativeBenchDropAndSearch(t *testing.T) {
 		t.Fatal("offscreen input")
 	}
 	w.mouseY = 48
+	now := time.Now()
+	if w.updateSlotTip(now, 30, 48) || !w.updateSlotTip(now.Add(time.Second), 30, 48) || w.slotTip != slot.tip {
+		t.Fatal("missing delayed currency tooltip")
+	}
+	canvas.drawSlotTip(940, 500)
+	if !w.updateSlotTip(now.Add(2*time.Second), 399, 48) || w.slotTip != "" {
+		t.Fatal("left stale tooltip visible")
+	}
 	drop := func(x, y int) {
 		t.Helper()
 		if !w.grabCurrency() {

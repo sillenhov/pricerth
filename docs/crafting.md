@@ -321,10 +321,20 @@ steps, branches and costs.
    select the tile, then click the card or choose **Apply to copy**. With
    focus outside a text field, **1** through **9** select tiles in reading
    order and **Enter** applies the selection. **Esc** cancels a selection.
-3. Check the highlighted change, tier and cumulative cost on the right.
-   Currency is unlimited. A missing quote leaves part of the cost unknown.
-   **Undo** returns to the previous copy. **Redo** takes the latest branch.
+3. Check the changes and remaining budget on the right. **New** marks
+   additions. **Changed** marks rerolled values or tiers. A removed stat
+   stays visible for the step that removed it.
+4. **Undo** returns to the previous copy. **Redo** takes the latest branch.
    Use **Branches** to revisit another result or **Reset** to start over.
+   Every branch has its own costs and material counts.
+
+Hover a tile to see the effect and price. An armed omen is included in the
+price of the next compatible tile. **Options** shows how many of each
+material you used, why some currency is unavailable and the practice
+budget in divine. The budget starts at the available project or plan limit
+for checked copies. Set it to zero for unlimited practice. You can continue
+past a warning without spending real currency or changing a saved budget.
+An unpriced material leaves the total uncertain. Known costs still count.
 
 A random roll uses the modeled modifier weights and rolls numeric values
 within the tier. **Options → Random seed** lets you repeat a roll from the
@@ -356,9 +366,11 @@ shows survival and destruction examples. Sanctification rolls are
 estimates. These examples do not predict the odds of each outcome or
 the finished item's market value.
 
-On a checked copy, **Replan from this copy** uses your goals and subtracts
-simulated spend from a limited budget. A missing required quote blocks
-a budgeted replan. Restart after changing Keep locks. Simulated steps
+With active goals on a checked copy, Simulate checks your goals after
+each change and looks for the next safe step within the remaining budget.
+**Replan from this copy** retries that calculation. A missing required
+quote pauses budgeted recommendations. Restart after changing Keep locks.
+Simulated steps
 stay in this window and never enter your project or affect the game.
 
 In **Settings → Display**, choose **Load on demand** for game icons or

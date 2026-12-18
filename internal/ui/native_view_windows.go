@@ -111,6 +111,7 @@ func (w *nativeWindow) paint() {
 	w.hits = w.hits[:0]
 	w.dropItem = rect{}
 	w.currencyHits = w.currencyHits[:0]
+	w.benchTips = w.benchTips[:0]
 	for i := range w.scroll {
 		w.scroll[i].rect = rect{}
 	}
@@ -166,6 +167,8 @@ func (w *nativeWindow) paint() {
 	}
 	if drag := w.drag; drag != nil {
 		c.drawIcon(drag.tile, w.mouseX-26, w.mouseY-26)
+	} else if w.slotTip != "" {
+		c.drawSlotTip(width, height)
 	}
 	bitBlt.Call(screen, 0, 0, uintptr(width), uintptr(height), dc, 0, 0, 0xCC0020)
 }

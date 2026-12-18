@@ -243,7 +243,7 @@ func (vm *viewModel) stash() []formRow {
 		groups = append(groups, "Omens")
 	}
 	if len(groups) == 0 {
-		return []formRow{hint("No available currency for this item and its locks.")}
+		return []formRow{hint("No legal currency for this rarity, open slots and Keep locks. Undo or change your goals to try a different path.")}
 	}
 	if !slices.Contains(groups, s.group) {
 		s.group = groups[0]
@@ -260,7 +260,7 @@ func (vm *viewModel) stash() []formRow {
 	if s.group == "Omens" {
 		rows = append(rows, hint("Arm one omen, then choose a compatible currency."))
 		for _, o := range omens {
-			tiles = append(tiles, benchTile{icon: o, title: strings.TrimPrefix(o, "Omen of "), tip: o, active: s.omen == o, press: func() { s.omen = o; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() }})
+			tiles = append(tiles, vm.omenTile(o))
 		}
 	} else {
 		seen := map[string]bool{}
@@ -273,6 +273,8 @@ func (vm *viewModel) stash() []formRow {
 			cost := "Unpriced"
 			if a.Known {
 				cost = vm.targetCost(a.Cost)
+			} else if a.Cost > 0 {
+				cost = vm.targetCost(a.Cost) + " + unpriced"
 			}
 			if a.Step.Currency == "reforge" {
 				cost = "Marks paid"
@@ -280,7 +282,7 @@ func (vm *viewModel) stash() []formRow {
 			title := strings.Replace(a.Step.Name, "Essence of ", "", 1)
 			active := s.selected != nil && s.selected.Step.Name == a.Step.Name
 			selectTile := func() { s.clearSearch(); s.selected = a; vm.redraw() }
-			tiles = append(tiles, benchTile{icon: a.Step.Name, title: title, caption: cost, tip: a.Name + " · " + a.Evidence, active: active, press: selectTile, drop: func() {
+			tiles = append(tiles, benchTile{icon: a.Step.Name, title: title, caption: cost, tip: vm.currencyTip(*a, cost), active: active, press: selectTile, drop: func() {
 				if vm.canDrop(a) {
 					s.selected = a
 					vm.useCurrency()
@@ -292,7 +294,7 @@ func (vm *viewModel) stash() []formRow {
 		rows = append(rows, vm.benchSearch("Filter currency")...)
 		if s.search != "" {
 			terms := targetTerms(s.search)
-			tiles = slices.DeleteFunc(tiles, func(t benchTile) bool { return targetScore(craft.TargetMod{Text: t.icon + " " + t.tip}, terms) == 0 })
+			tiles = slices.DeleteFunc(tiles, func(t benchTile) bool { return targetScore(craft.TargetMod{Text: t.icon + " " + t.title}, terms) == 0 })
 			if len(tiles) == 0 {
 				return append(rows, hint("No matching currency. Clear the search to see this group."))
 			}
@@ -383,7 +385,7 @@ func (vm *viewModel) benchKey(key int) bool {
 
 func benchStats(it *parser.Item) string {
 	var parts []string
-	for _, k := range []string{"Armour", "Evasion Rating", "Energy Shield", "Spirit", "Total DPS"} {
+	for _, k := range []string{"Armour", "Evasion Rating", "Energy Shield", "Total DPS"} {
 		if n := it.Properties[k]; n > 0 {
 			parts = append(parts, fmt.Sprintf("%s %.0f", k, n))
 		}

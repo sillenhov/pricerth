@@ -14,6 +14,7 @@ import (
 // survival, destruction, corruption effects, or the choice of branch.
 type FinishPreview struct {
 	State            CraftState
+	Uses             []Use
 	Cost             float64
 	Known, Destroyed bool
 }
@@ -63,6 +64,7 @@ func (p *TargetPlanner) PreviewFinish(ctx context.Context, s CraftState, locks [
 	f := FinishPreview{State: s, Known: true, Destroyed: destroy}
 	for _, name := range use {
 		u := ad.use(name)
+		f.Uses = append(f.Uses, u)
 		f.Known = f.Known && u.Known
 		f.Cost += u.Each
 	}
