@@ -385,7 +385,7 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 		if auto {
 			amount := price.Amount{Value: f.Budget, Unit: f.Units.Default}
 			s.quick.budget, s.quick.unit = decimal(amount.Value), amount.Unit
-			s.quick.index, s.quick.compare, s.applied = 0, false, f
+			s.quick.index, s.quick.other, s.applied = 0, false, f
 			if vm.desk.prefs.ProfitBudget != amount {
 				vm.desk.prefs.ProfitBudget = amount
 				vm.saveDisplay()

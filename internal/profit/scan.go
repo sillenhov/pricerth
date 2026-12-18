@@ -271,6 +271,7 @@ func stepSummary(steps []Step) string {
 }
 
 type Report struct {
+	recipeStock                             []price.Listing
 	Markets                                 MarketReview
 	Presets                                 []PresetResult
 	Coverage                                Coverage

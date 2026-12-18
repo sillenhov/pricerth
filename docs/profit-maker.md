@@ -12,11 +12,16 @@ One scan compares built-in ideas, your saved presets and shortlist, recent
 offers, unique recipes and currency trades. Your saved presets keep their
 own stricter limits. Manual search drafts and price bands stay separate.
 
-The first result shows what to buy, the steps and the **highest estimated
-net profit** found. Equal gains favor the cheaper deal. **Compare deals**
-shows the other qualifying options in profit order. If nothing clears
-costs, keep your currency. An early estimate can change as offers arrive.
-Partial scans only cover the sample read. Changing your budget hides
+**Items to buy** ranks qualifying instant buyouts by estimated net profit.
+The best item is selected. Each card shows the asking price and the estimated
+profit after costs. Equal gains favor the lower maximum spend. Select another
+card to see its steps and travel button. Selecting a card never triggers
+travel. Check the original currency, stack size and gold fee before buying.
+
+**Other deals** ranks exchange orders, imports and estimates without a
+specific merchant listing separately. If no item qualifies, the scan
+shows any alternatives here. Early estimates can change as offers arrive.
+Partial scans only cover the sample read. Changing your budget hides the
 old results until you scan again.
 
 - Gear must pass the [recommendation checks](#read-the-result). Profit
@@ -32,9 +37,46 @@ old results until you scan again.
   and finished item. A completed check with fewer than three independent
   eligible sellers rules out that recipe. If a check fails or is skipped,
   an index estimate can still appear with a warning to verify availability.
+  For a checked Runeforging recipe each eligible base at or below the
+  modeled purchase price gets its own rank using its actual ask. For
+  The Taming the plan includes one listing for each of the three rings.
 
 Check prices and gold costs in game. Orders may never fill, and listing
 prices depend on finding a buyer. Pricerth never places orders.
+
+## Travel to Hideout
+
+**Open on trade** opens the official Instant Buyout page in your default
+browser. The search uses the original currency and total asking price,
+base, level and applicable item details. Several similar items can match.
+Sign in, verify the listing and press **Travel to Hideout** on the trade
+page. You complete the purchase in game.
+
+To travel directly from Pricerth, set up the optional Chrome helper once.
+
+1. In **Settings → Pricing & crafts**, select **Prepare Chrome helper**.
+2. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose
+   **Load unpacked** and select the **pricerth-travel** folder shown in
+   Settings. [Chrome's installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+   shows these controls.
+3. Use that Chrome profile as your default browser. Sign in to the
+   [English trade site](https://www.pathofexile.com/trade2) and log into
+   the game. Select a result in Profit Maker and press **Travel to Hideout**.
+
+The helper looks for the selected listing on the opened page and presses
+its visible travel button once. Keep the tab active while it loads.
+Switching tabs, pressing a key or clicking the page cancels the request.
+If the item is gone, the site asks for confirmation or the page has
+changed, check the page yourself. The helper never confirms a purchase,
+tries another listing or monitors future listings.
+
+Each request is signed locally and expires within 15 seconds or sooner
+if the report expires. The helper only runs on the official PoE2 trade
+search pages. It needs no cookie access. Keep the private pairing key
+in the Pricerth config directory. Only the public key goes in the
+extension. To refresh after an update, choose **Update helper files**,
+then reload the extension in Chrome. **Turn off one-click travel**
+removes the pairing key. You can also remove the extension in Chrome.
 
 ## Manual search
 

@@ -15,7 +15,7 @@ type settingsTopic struct {
 var settingsTopics = []settingsTopic{
 	{"Text size, contrast & window size", "appearance font readability zoom transparency scale position opacity large", "Display", ""},
 	{"Workspace keys F4 to F6", "binding shortcut hotkey shortcuts", "Display", ""},
-	{"Currency, sources & craft budget", "prices divine exalted chaos cost ninja scout default market pricing crafts", "Pricing & crafts", ""},
+	{"Currency, sources & craft budget", "prices divine exalted chaos cost ninja scout default market pricing crafts hideout chrome helper travel", "Pricing & crafts", ""},
 	{"Privacy, storage & history", "data cache database local prune clear delete remove retention days saved items drafts searches", "Data", ""},
 	{"Quiet hours & notifications", "watch alert mute silence", "Data", "Notifications"},
 	{"Backups & restore preview", "import export recovery file copies retention automatic local", "Data", "Backup"},

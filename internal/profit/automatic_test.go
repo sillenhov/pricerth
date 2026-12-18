@@ -160,6 +160,15 @@ func TestAutomaticRecipeEvidence(t *testing.T) {
 				t.Fatal(err, report.Markets, report.Checked)
 			}
 			if tc.want > 0 {
+				deals := report.Ranked(price.Amount{Value: 12, Unit: price.UnitExalted})
+				if len(deals) != 10 {
+					t.Fatal("missing individual bases", len(deals))
+				}
+				for _, d := range deals {
+					if len(d.Buy) != 1 || d.Buy[0].Item.BaseType != r.Base || !strings.HasPrefix(d.Buy[0].ID, "b") || math.Abs(d.Gain-.23) > 1e-8 {
+						t.Fatal(d)
+					}
+				}
 				v := report.Markets.Leads[0]
 				if !v.CheckedAsks || math.Abs(v.Profit-.23) > 1e-8 || math.Abs(v.Cost-.12) > 1e-8 || math.Abs(v.Proceeds-.35) > 1e-8 {
 					t.Fatal(v)

@@ -11,8 +11,11 @@ import (
 // Opportunity compares one purchase across the two sources. Prices use
 // divines. Spend is the maximum cash required, including every branch.
 type Opportunity struct {
-	Listing     *Choice
-	Market      *MarketLead
+	Listing *Choice
+	Market  *MarketLead
+	// Buy contains the individual instant buyouts for this route, in order.
+	// An exchange quote or an unverified price index has no merchant.
+	Buy         []price.Listing
 	Name        string
 	Spend, Gain float64
 }
@@ -38,20 +41,88 @@ func (r *Report) Ranked(budget price.Amount) []Opportunity {
 			continue
 		}
 		name := strings.TrimSpace(l.Item.Name + " " + l.Item.BaseType)
-		add(Opportunity{Listing: c, Name: name, Spend: l.Divine + q.MaxCost, Gain: q.Conservative})
+		o := Opportunity{Listing: c, Name: name, Spend: l.Divine + q.MaxCost, Gain: q.Conservative}
+		if c.Offer.InstantBuyout() && !c.Offer.EvidenceOnly {
+			o.Buy = []price.Listing{l}
+		}
+		add(o)
 	}
 	for i := range r.Markets.Leads {
 		v := &r.Markets.Leads[i]
-		name := v.Sell
-		if v.Forge != nil {
-			name = v.Buy
+		if buys := r.recipeBuys(*v); len(buys) != 0 {
+			for _, o := range buys {
+				add(o)
+			}
+			continue
+		}
+		name := v.Buy
+		if name == "" {
+			name = v.Sell
 		}
 		add(Opportunity{Market: v, Name: name, Spend: v.Cost, Gain: v.Profit})
 	}
 	slices.SortStableFunc(ranked, func(a, b Opportunity) int {
 		return cmp.Or(cmp.Compare(b.Gain, a.Gain), cmp.Compare(a.Spend, b.Spend), cmp.Compare(a.Name, b.Name))
 	})
-	return ranked
+	// A base may also pass an equipment preset. Show its best route once.
+	seen := map[string]bool{}
+	return slices.DeleteFunc(ranked, func(o Opportunity) bool {
+		if len(o.Buy) != 1 {
+			return false
+		}
+		id := o.Buy[0].ID
+		dup := seen[id]
+		seen[id] = true
+		return dup
+	})
+}
+
+// Keep the conservative index and the original seller tests intact. Only
+// use stock from the completed recipe searches, capped at the modeled ask.
+func (r *Report) recipeBuys(v MarketLead) []Opportunity {
+	if !v.CheckedAsks {
+		return nil
+	}
+	var out []Opportunity
+	add := func(lead MarketLead, buy []price.Listing) {
+		lead.Profit = lead.Proceeds - lead.Cost
+		lead.ROI = lead.Profit / lead.Cost
+		out = append(out, Opportunity{Market: &lead, Name: lead.Buy, Buy: buy, Spend: lead.Cost, Gain: lead.Profit})
+	}
+	if v.Forge != nil {
+		for _, l := range r.recipeStock {
+			p := *v.Forge
+			if l.Item.Name != p.Name || l.Item.BaseType != p.Base || l.Divine > p.Start+1e-9 {
+				continue
+			}
+			p.Start = l.Divine
+			lead := v
+			lead.Forge, lead.Cost = &p, p.Start+p.Ore+p.Crest
+			add(lead, []price.Listing{l})
+		}
+	} else if v.Rings != nil {
+		p := *v.Rings
+		var buy []price.Listing
+		v.Cost = 0
+		for i := range 3 {
+			var best price.Listing
+			c := p.Item(i)
+			for _, l := range r.recipeStock {
+				if l.Item.Name == c.Name && l.Item.BaseType == c.Base && l.Divine <= p.Prices[i]+1e-9 && (best.ID == "" || l.Divine < best.Divine) {
+					best = l
+				}
+			}
+			if best.ID == "" {
+				return nil
+			}
+			buy = append(buy, best)
+			p.Prices[i] = best.Divine
+			v.Cost += best.Divine
+		}
+		v.Rings = &p
+		add(v, buy)
+	}
+	return out
 }
 
 const minRecipeSellers = 3

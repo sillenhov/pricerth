@@ -175,6 +175,9 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		}
 		if relevant {
 			recipes.add(part, l)
+			if _, checked := source.recipeIDs[part]; checked && o.Origin == "Trade" && o.InstantBuyout() {
+				r.recipeStock = append(r.recipeStock, l)
+			}
 		}
 		if !matched {
 			continue

@@ -234,13 +234,7 @@ func (vm *viewModel) profitCards() []formRow {
 	}
 	for i, c := range offers[s.offset:min(len(offers), s.offset+per)] {
 		l, q := c.Offer.Listing, c.Quote
-		inspect := func() {
-			s.selected = &c
-			s.normalized = false
-			s.research = false
-			s.compareRoutes = false
-			vm.redraw()
-		}
+		inspect := func() { vm.inspectProfitChoice(&c) }
 		description := c.Action()
 		if c.Conditional() {
 			description = "First · " + description
@@ -283,7 +277,11 @@ func (vm *viewModel) profitCards() []formRow {
 		if c.Offer.Item != nil && !c.Offer.PreparationOnly {
 			bs = append(bs, button("Simulate", func() { vm.transferOffer(c, "Sandbox") }))
 		}
-		bs = append(bs, button("Trade site", func() { vm.openOfferSearch(c, false) }))
+		if c.Offer.InstantBuyout() && !c.Offer.EvidenceOnly && !expired(r) && c.Group == profit.Recommended {
+			bs = append(bs, vm.buyButton(r, l, ""))
+		} else {
+			bs = append(bs, button("Trade site", func() { vm.openOfferSearch(c, false) }))
+		}
 		out = append(out, buttons(bs...))
 	}
 	return out
@@ -367,6 +365,9 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	if expired(check) {
 		left = append(left, warning("Prices expired. Refresh for current opportunities."))
 		return left, []formRow{heading("Comparison expired"), hint("Choose Refresh asks or Recheck cache. For imports, confirm the new asking price and paste the item again.")}
+	}
+	if c.Offer.InstantBuyout() && !c.Offer.EvidenceOnly && c.Group == profit.Recommended {
+		left = append(left, buttons(vm.buyButton(check, l, originalAsk(l, money))), travelHint())
 	}
 	if l.Stock > 0 {
 		left = append(left, fact("Available · minimum trade", fmt.Sprintf("%d in stock · %d per lot", l.Stock, l.Stack)), hint("Profit assumes one complete lot. Check the exchange before trading."))

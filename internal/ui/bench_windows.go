@@ -33,7 +33,7 @@ func (c *canvas) tileRow(tiles []benchTile) {
 	for i, t := range tiles {
 		r := rect{c.x + i*cell, c.y, width, h}
 		border := colSeam
-		if t.active || gear {
+		if t.active || gear && t.press == nil {
 			border = colBrass
 		}
 		if t.gear && c.w.vm.renderPage() == "Sandbox" {

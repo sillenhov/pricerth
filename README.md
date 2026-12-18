@@ -131,11 +131,13 @@ finds pages and controls, including window layout and running jobs.
 Open **[Price → Profit Maker](docs/profit-maker.md)** and press **I want to
 make money**. The first scan uses your saved budget or 10 exalts. You can
 change it in exalts, chaos or divines. One scan compares listings, crafting
-recipes and exchange orders, including your own presets. It shows the
-highest estimated net profit within budget and the steps to try. Check
-prices in game before spending. The app never places orders.
-**Compare deals** shows the alternatives. **Manual search** opens the
-preset editor, filters, imports and detailed results.
+recipes and exchange orders, including your own presets. **Items to buy**
+ranks instant buyouts by estimated profit after costs. Select an item to
+see its asking price and the steps to take. **Open on trade** narrows the
+search to that offer. The optional [Chrome helper](docs/profit-maker.md#travel-to-hideout)
+lets you press **Travel to Hideout** in Pricerth. Verify the price and buy
+in game. **Other deals** includes exchange estimates and unconfirmed
+recipes. **Manual search** opens the preset editor, filters and imports.
 
 Settings includes display, shortcuts, pricing, storage, notifications and
 backup controls. [Restore](docs/overlay.md#backups) accepts current-format backups.
@@ -599,6 +601,10 @@ go test -race -timeout 40m ./...  # the craft and htc packages need more than th
 go run ./cmd/uidemo               # overlay with fake data at the cursor
 go run ./cmd/uidemo -scenario unique -x 300 -y 300 -close-after 8s
 ```
+
+For the optional browser replay, make Playwright available to Node and
+run `PRICERTH_CHROMIUM=/path/to/chromium go test -count=1 ./internal/travel`.
+It uses a temporary browser profile and synthetic trade pages.
 
 `PRICERTH_DUMP_POOL=pool.json pricerth check …` writes the check's trade pool (the item and the listings it
 was compared with, no seller data) in the format of `internal/price/testdata/pools/`, for a test to load.

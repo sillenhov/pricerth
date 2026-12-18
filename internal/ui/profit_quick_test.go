@@ -113,17 +113,15 @@ func TestQuickProfitRecommendation(t *testing.T) {
 	}
 	vm.desk.job = ""
 	vm.showOffers(r)
-	if text := draw(); strings.Count(text, "+6 ex") != 1 || !strings.Contains(text, "First") || strings.Contains(text, "Second") || !strings.Contains(text, "At most 5 ex total") {
+	if text := draw(); strings.Count(text, "+6 ex") != 2 || !strings.Contains(text, "First") || !strings.Contains(text, "Second") || !strings.Contains(text, "At most 5 ex total") {
 		t.Fatal(text)
 	}
-	clickProfit(t, vm, "Compare 5 deals")
-	clickProfit(t, vm, "More deals ›")
-	if text := draw(); !strings.Contains(text, "Fifth") || !strings.Contains(text, "Deal 5 of 5") {
+	clickProfit(t, vm, "Next 2 ›")
+	if text := draw(); !strings.Contains(text, "Fifth") || !strings.Contains(text, "Est. profit · #4 of 5") {
 		t.Fatal(text)
 	}
 	clickProfit(t, vm, "‹ Previous")
-	clickProfit(t, vm, "Back to best deal")
-	if s.quick.index != 0 || s.quick.compare {
+	if s.quick.index != 0 || s.quick.other {
 		t.Fatal(s.quick)
 	}
 	left, _ := vm.profitRows()
@@ -158,5 +156,77 @@ func TestQuickProfitRecommendation(t *testing.T) {
 	clickProfit(t, vm, "Inspect")
 	if s.selected != &s.report.Results[0] {
 		t.Fatal("wrong listing")
+	}
+}
+
+func TestProfitBuyActionFollowsSelection(t *testing.T) {
+	dir := t.TempDir()
+	for _, key := range []string{"XDG_CONFIG_HOME", "APPDATA"} {
+		t.Setenv(key, dir)
+	}
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.initializeFinder()
+	s := &vm.desk.finder
+	s.quick.scanned = true
+	s.applied, _ = s.quick.rules(nil)
+	r := profit.Report{League: "League", At: time.Now(), Rates: price.Rates{ExaltedPerDivine: 100}}
+	r.Markets.Leads = []profit.MarketLead{{Buy: "Coin", Sell: "Coin", Profit: 1, Cost: .05}}
+	for i, name := range []string{"Second", "First"} {
+		l := price.Listing{Item: &price.ItemSummary{Class: "Helmets", Name: name, BaseType: "Tiara", Rarity: "Rare", ItemLevel: 80 + i}, Currency: "exalted", Amount: float64(2 + i), Divine: .02 + float64(i)/100, Seller: "private", ID: "item-" + name}
+		r.Results = append(r.Results, profit.Choice{Offer: profit.Offer{Listing: l, Origin: "Trade", Seen: r.At}, Group: profit.Recommended, Quote: profit.Quote{Complete: true, Known: true, Conservative: .1 + float64(i)/100}})
+	}
+	vm.showOffers(r)
+	left, _ := vm.profitRows()
+	var tiles []benchTile
+	for _, row := range left {
+		tiles = append(tiles, row.tiles...)
+	}
+	if len(tiles) != 2 || !tiles[0].active || !strings.Contains(tiles[0].title, "First") || !strings.Contains(tiles[0].caption, "Buy 3 ex") || !strings.Contains(tiles[0].caption, "+11 ex") {
+		t.Fatal(tiles)
+	}
+	var opened string
+	vm.browse = func(u string) { opened = u }
+	clickProfit(t, vm, "Open on trade · 3 ex ↗")
+	if !strings.HasPrefix(opened, "https://www.pathofexile.com/trade2/search/poe2/League?q=") || strings.Contains(opened, "#") {
+		t.Fatal(opened)
+	}
+	pressForm(t, vm.travelSettings(), "Prepare Chrome helper")
+	tiles[1].press()
+	opened = ""
+	clickProfit(t, vm, "Travel to Hideout · 2 ex ↗")
+	if !strings.Contains(opened, "#pricerth=") || strings.Contains(opened, "private") || strings.Contains(opened, "item-Second") {
+		t.Fatal(opened)
+	}
+	now := time.Now()
+	buy := vm.buyButton(s.report, r.Results[0].Offer.Listing, "")
+	opened = ""
+	s.quick.budget = "1"
+	buy.action()
+	s.quick.budget = "10"
+	s.report.Expires = now.Add(-time.Second)
+	buy.action()
+	vm.showOffers(r)
+	buy.action()
+	if opened != "" {
+		t.Fatal("expired, changed budget or old snapshot was actionable")
+	}
+	clickProfit(t, vm, "Other deals · 1")
+	_, right := vm.profitRows()
+	for _, row := range right {
+		for _, b := range row.buttons {
+			if strings.Contains(b.label, "Hideout") {
+				t.Fatal("travel on an exchange estimate")
+			}
+		}
+	}
+	clickProfit(t, vm, "Items to buy · 2")
+	clickProfit(t, vm, "Inspect")
+	if s.selected != &s.report.Results[1] {
+		t.Fatal("wrong listing after returning to list")
+	}
+	pressForm(t, vm.travelSettings(), "Turn off one-click travel")
+	if travelHelper().Ready() {
+		t.Fatal("travel still enabled")
 	}
 }

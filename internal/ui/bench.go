@@ -35,7 +35,12 @@ func (t benchTile) size() int {
 // cannot move a control out from under the pointer.
 func (t benchTile) initials() string {
 	var letters []rune
-	for _, word := range strings.Fields(t.title) {
+	title := t.title
+	if strings.HasPrefix(title, "#") {
+		_, title, _ = strings.Cut(title, " ")
+		title, _, _ = strings.Cut(title, " · ")
+	}
+	for _, word := range strings.Fields(title) {
 		if word == "of" || word == "the" || word == "·" {
 			continue
 		}

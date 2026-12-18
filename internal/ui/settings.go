@@ -144,7 +144,7 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 			}
 			vm.redraw()
 		})}
-		return left, right
+		return left, append(right, vm.travelSettings()...)
 	}
 	left = append(head, buttons(button("Backup and restore", vm.openTransfer), button("Diagnostics", func() { s.tools.tab = "Health"; s.refresh(); vm.redraw() })), buttons(button("Notifications", vm.openNotificationRules)))
 	left = append(left, heading("Local history"), vm.settingToggle("Record price history", &s.history), vm.settingToggle("Include trade searches", &s.searches), vm.settingToggle("Save pinned items and drafts", &s.drafts), hint("Turning off price history also stops automatic draft saves. Existing projects and saved items stay available."))

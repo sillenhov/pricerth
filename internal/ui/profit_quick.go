@@ -11,10 +11,10 @@ import (
 // Keep the one-click budget independent of the manual editor, saved
 // strategy limits and any active shortlist watch.
 type quickProfit struct {
-	manual, scanned, compare bool
-	budget                   string
-	unit                     price.Unit
-	index                    int
+	manual, scanned, other bool
+	budget                 string
+	unit                   price.Unit
+	index                  int
 }
 
 func (q *quickProfit) init(p deskPrefs) {
@@ -97,7 +97,7 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 				q.manual = true
 				vm.desk.problem = ""
 				vm.redraw()
-			})), hint("You decide what to buy. No orders are placed.")}
+			}))}
 	}
 
 	r := s.report
@@ -108,8 +108,8 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 		if busy {
 			return left, []formRow{heading("Looking for opportunities…"), hint("The best estimate will appear here as prices come in.")}
 		}
-		return left, []formRow{heading("Find the best deal"), hint("One scan compares gear, crafting recipes and currency trades, including your saved searches."),
-			hint("You’ll see what to buy, how much to pay and how much you could make after costs.")}
+		return append(left, hint("Scanning never travels or spends currency.")), []formRow{heading("Find the best deal"), hint("Scan for items to buy and upgrade. Your saved searches are included."),
+			hint("Items are ranked by estimated profit after costs. Exchange orders and price estimates appear separately. You decide what to buy.")}
 	}
 	if !busy {
 		if current, e := q.amount(); e != nil || current != budget {
@@ -124,7 +124,7 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 	if !busy {
 		if r.Coverage.Problem != "" {
 			left = append(left, warning(r.Coverage.Problem))
-		} else if r.Partial || r.Coverage.Incomplete() {
+		} else if (r.Partial || r.Coverage.Incomplete()) && len(options) == 0 {
 			left = append(left, hint("Partial scan. Only the offers read so far were compared."))
 		}
 	}
@@ -138,48 +138,44 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 		}
 		return left, right
 	}
-	if q.index < 0 || q.index >= len(options) || busy {
+	if busy {
 		q.index = 0
-	}
-	if !busy && len(options) > 1 {
-		label := fmt.Sprintf("Compare %d deals", len(options))
-		if q.compare {
-			label = "Back to best deal"
-		}
-		left = append(left, buttons(button(label, func() {
-			q.compare, q.index = !q.compare, 0
-			vm.redraw()
-		})))
-	}
-	if !busy && q.compare && len(options) > 1 {
-		const page = 4
-		start := q.index / page * page
-		for i := start; i < min(start+page, len(options)); i++ {
-			o := options[i]
-			left = append(left, buttons(formButton{fmt.Sprintf("%d. %s · %s", i+1, o.Name, money.gain(o.Gain)), func() { q.index = i; vm.redraw() }, q.index == i}))
-		}
-		if len(options) > page {
-			var nav []formButton
-			if start > 0 {
-				nav = append(nav, button("‹ Previous", func() { q.index = start - page; vm.redraw() }))
-			}
-			if start+page < len(options) {
-				nav = append(nav, button("More deals ›", func() { q.index = start + page; vm.redraw() }))
-			}
-			left = append(left, buttons(nav...))
-		}
+	} else {
+		rows, chosen := vm.profitRanking(options, money)
+		left, options = append(left, rows...), chosen
 	}
 	label := "Best estimated profit"
 	if busy {
 		label = "Early estimate · still checking"
 	} else if q.index > 0 {
-		label = fmt.Sprintf("Deal %d of %d", q.index+1, len(options))
+		label = fmt.Sprintf("Est. profit · #%d of %d", q.index+1, len(options))
 	}
 	o := options[q.index]
 	var right []formRow
 	gain := label + " · " + money.gain(o.Gain)
 	if lead := o.Market; lead != nil {
-		right = vm.marketPlan(*lead, r, money, !busy, callout(gain+" · "+profitROI(lead.ROI)))
+		right = vm.marketPlan(*lead, r, money, !busy && len(o.Buy) == 0, callout(gain+" · "+profitROI(lead.ROI)))
+		if !busy && len(o.Buy) > 0 {
+			var actions []formRow
+			if len(o.Buy) == 1 {
+				if info := listingDetails(o.Buy[0]); info != "" {
+					actions = append(actions, hint(info))
+				}
+			}
+			for _, l := range o.Buy {
+				label := originalAsk(l, money)
+				if len(o.Buy) > 1 {
+					label = l.Item.Name + " · " + label
+				}
+				action := buttons(vm.buyButton(r, l, label))
+				if len(o.Buy) == 1 {
+					action.kind = "primary"
+				}
+				actions = append(actions, action)
+			}
+			actions = append(actions, travelHint())
+			right = slices.Insert(right, 2, actions...)
+		}
 		switch {
 		case lead.CheckedAsks:
 			right = append(right, hint("Checked against at least three sellers per item. Allow for gold and access costs."))
@@ -192,7 +188,11 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 		right = append([]formRow{callout(gain)}, vm.quickListing(o.Listing, money, !busy)...)
 	}
 	if !busy {
-		right = append(right, hint(fmt.Sprintf("%s · %s · %s budget", r.League, r.At.Local().Format("15:04"), amountText(budget.Value, budget.Unit))))
+		status := r.League + " · " + r.At.Local().Format("15:04")
+		if r.Partial || r.Coverage.Incomplete() {
+			status += " · Partial scan"
+		}
+		right = append(right, hint(status))
 	}
 	return left, right
 }
@@ -214,6 +214,13 @@ func (vm *viewModel) quickListing(c *profit.Choice, money profitMoney, interacti
 		label = "Buy all " + count(l.Stack)
 	}
 	out = append(out, fact(label, ask))
+	if interactive && c.Offer.InstantBuyout() && !c.Offer.EvidenceOnly {
+		if info := listingDetails(l); info != "" {
+			out = append(out, hint(info))
+		}
+		buy := vm.buyButton(s.report, l, originalAsk(l, money))
+		out = append(out, primary(buy.label, buy.action), travelHint(), buttons(button("Inspect", func() { vm.inspectProfitChoice(c) })))
+	}
 	out = money.appendSteps(out, c.Steps)
 	if c.Conditional() {
 		out = append(out, hint("Recheck after the first steps. Further materials depend on the roll."), fact("Average spend", money.amount(q.Investment)))
@@ -223,12 +230,15 @@ func (vm *viewModel) quickListing(c *profit.Choice, money profitMoney, interacti
 		out = append(out, warning(fmt.Sprintf("Random craft · %s chance of a loss. Estimates average the possible outcomes. Inspect the steps before crafting.", targetChance(q.Loss))))
 	}
 	out = append(out, hint(fmt.Sprintf("Based on %d or more close sellers. Check the listing and competing rolls.", q.Sellers)))
-	if interactive {
-		out = append(out, buttons(button("Inspect", func() {
-			s.selected = c
-			s.normalized, s.research, s.compareRoutes = false, false, false
-			vm.redraw()
-		}), button("Trade site ↗", func() { vm.openOfferSearch(*c, false) })))
+	if interactive && !c.Offer.InstantBuyout() {
+		out = append(out, buttons(button("Inspect", func() { vm.inspectProfitChoice(c) }), button("Trade site ↗", func() { vm.openOfferSearch(*c, false) })))
 	}
 	return out
+}
+
+func (vm *viewModel) inspectProfitChoice(c *profit.Choice) {
+	s := &vm.desk.finder
+	s.selected = c
+	s.normalized, s.research, s.compareRoutes = false, false, false
+	vm.redraw()
 }
