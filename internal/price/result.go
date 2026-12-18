@@ -526,6 +526,7 @@ type Driver struct {
 
 // Options configures Run.
 type Options struct {
+	FreshOffers    bool           // User requested a new check before purchase
 	Filters        []FilterChoice // stat preferences for this check only
 	RecordHistory  bool
 	RecordSearches bool

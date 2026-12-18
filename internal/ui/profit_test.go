@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"pricerth/internal/parser"
+	"pricerth/internal/price"
 	"pricerth/internal/profit"
 	"pricerth/internal/trade"
 	"slices"
@@ -39,6 +41,34 @@ func TestProfitNavigation(t *testing.T) {
 		s.minimum = "NaN"
 		if _, e = s.resolve(); e == nil {
 			t.Fatal("bad threshold")
+		}
+	}
+}
+
+func TestProfitTransfer(t *testing.T) {
+	original := &parser.Item{Name: "Original"}
+	vm := newViewModel(original, "Test")
+	vm.desk.finder.report = &profit.Report{League: "Test"}
+	it := &parser.Item{Class: "Helmets", Name: "Listed", Raw: "Private", Properties: map[string]float64{"Energy Shield": 214}, Mods: []parser.Mod{{Text: "Example", Values: []float64{10}}}}
+	choice := profit.Choice{Offer: profit.Offer{Item: it, Listing: price.Listing{Divine: 4, Item: price.CandidateSummary(it, price.Deps{})}}}
+	for _, page := range []string{"Sandbox", "Plan"} {
+		var c Check
+		vm.openOffer = func(v Check) { c = v }
+		vm.transferOffer(choice, page)
+		o := c.Options
+		if c.Item == nil || c.Item == it || c.Item.Raw != "" || c.Item.Name != "Listed" || o.Workspace != page || !o.NoHistory || !o.Opportunity || !o.Stored || o.ProjectDir != "" || o.Targets == nil || o.RefreshOffers != nil {
+			t.Fatal("listing preview should be isolated", page)
+		}
+		child := c.model()
+		child.applyFinal(<-c.Final)
+		if !child.pinned || !slices.Equal(child.deskPages(), []string{"Valuation", "Plan", "Sandbox"}) {
+			t.Fatal("unexpected preview navigation", child.deskPages())
+		}
+		c.Item.Mods[0].Text = "New modifier"
+		c.Item.Mods[0].Values[0] = 20
+		c.Item.Properties["Energy Shield"] = 18
+		if it.Mods[0].Values[0] != 10 || it.Mods[0].Text != "Example" || it.Properties["Energy Shield"] != 214 || it.Raw != "Private" || original.Name != "Original" {
+			t.Fatal("modified original")
 		}
 	}
 }

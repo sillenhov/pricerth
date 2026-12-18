@@ -107,6 +107,9 @@ func (vm *viewModel) itemContext() string {
 		if page == "Sandbox" && !vm.practice {
 			source = "Copy of checked item"
 		}
+		if vm.offerCopy {
+			source = "Listing preview"
+		}
 		if vm.res != nil && !vm.res.EstimatedAt.IsZero() {
 			source += " · " + vm.res.EstimatedAt.Local().Format("2 Jan 15:04")
 		}

@@ -223,6 +223,14 @@ func runUI(vm *viewModel, updates <-chan price.Update, final <-chan *price.Resul
 }
 
 func (set *WindowSet) open(vm *viewModel, ctx context.Context, cancel context.CancelFunc, updates <-chan price.Update, final <-chan *price.Result, opts Options, game windows.HWND) (*nativeWindow, error) {
+	vm.openOffer = func(c Check) {
+		child, stop := context.WithCancel(context.Background())
+		if _, err := set.open(c.model(), child, stop, c.Updates, c.Final, c.Options, 0); err != nil {
+			stop()
+			vm.desk.problem = err.Error()
+			vm.redraw()
+		}
+	}
 	if set.Reopen != nil && !opts.Practice {
 		vm.priceKey = set.PriceShortcut
 		vm.desk.items.open = func(entry project.WorkItem) {

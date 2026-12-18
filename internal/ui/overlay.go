@@ -1072,6 +1072,20 @@ func (o *overlay) bindModel() {
 		}
 	}
 	vm.browse = o.openCheckedURL
+	if vm.openOffer == nil {
+		vm.openOffer = func(c Check) {
+			child := newOverlay(c.model(), c.Options)
+			child.app = o.app
+			child.title = fmt.Sprintf("%s · offer %d", windowTitle, time.Now().UnixNano())
+			if child.hypr != nil {
+				child.hypr.title = child.title
+			}
+			child.release = func() {}
+			child.bindModel()
+			child.build()
+			go child.consume(c.Updates, c.Final)
+		}
+	}
 	vm.post = func(f func()) {
 		glib.IdleAdd(func() {
 			if !o.closed.Load() {

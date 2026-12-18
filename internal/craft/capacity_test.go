@@ -30,3 +30,43 @@ func TestCapacityPreparation(t *testing.T) {
 		}
 	}
 }
+
+func TestPreparationSimulation(t *testing.T) {
+	p := recipeTiara(t)
+	it := *p.in.Item
+	it.Properties = map[string]float64{"Energy Shield": 214}
+	p, err := p.ForItem(t.Context(), &it)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Artificer's Orb", "Greater Iron Rune", "Armourer's Scrap"} {
+		a, e := p.SimulationActions(t.Context(), nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		var use CraftAction
+		for _, act := range a {
+			if act.Step.Currency == "prepare" && act.Step.Name == name {
+				use = act
+			}
+		}
+		if use.Step.Name != name {
+			t.Fatal("missing", name, p.Capacity())
+		}
+		next, e := p.Simulate(t.Context(), p.State(), nil, use, -1, 1)
+		if e != nil || len(next.Affixes) != 2 {
+			t.Fatal(name, e)
+		}
+		if name == "Artificer's Orb" && next.Item.EmptyRuneSockets != 1 {
+			t.Fatal("socket not available for rune")
+		}
+		p, e = p.ForItem(t.Context(), next.Item)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	out := p.State().Item
+	if it.Quality != 0 || it.RuneSockets != 0 || it.Properties["Energy Shield"] != 214 || out.Quality != 20 || out.RuneSockets != 1 || out.EmptyRuneSockets != 0 || out.Properties["Energy Shield"] <= 257 {
+		t.Fatal(out.Quality, out.RuneSockets, out.EmptyRuneSockets, out.Properties)
+	}
+}

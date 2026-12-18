@@ -59,8 +59,9 @@ type queryResult struct {
 // resultCache keeps queryResults for ResultTTL under <CacheDir>/results/,
 // keyed by the query JSON, and shares in-flight queries within the process.
 type resultCache struct {
-	dir string // "" = memory only
-	now func() time.Time
+	after time.Time
+	dir   string // "" = memory only
+	now   func() time.Time
 
 	mu       sync.Mutex
 	mem      map[string]*queryResult
@@ -161,7 +162,7 @@ func (c *resultCache) do(ctx context.Context, key string, fetch func(context.Con
 
 func (c *resultCache) fresh(r *queryResult) bool {
 	age := c.now().Sub(r.Saved)
-	return age >= 0 && age < ResultTTL
+	return !r.Saved.Before(c.after) && age >= 0 && age < ResultTTL
 }
 
 func (c *resultCache) get(key string) *queryResult {

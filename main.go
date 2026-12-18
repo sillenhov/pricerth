@@ -415,12 +415,13 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 		runDebug(ctx, item, opts, prepare, c)
 		return
 	}
-	uiOpts.Reprice = func(ctx context.Context, choices []price.FilterChoice) *price.Result {
+	reprice := func(ctx context.Context, choices []price.FilterChoice, fresh bool) *price.Result {
 		depsMu.Lock()
 		deps, own := checkDeps, checkNotes
 		depsMu.Unlock()
 		custom := opts
 		custom.Filters = choices
+		custom.FreshOffers = fresh
 		// Respect privacy changes made in another open workspace.
 		custom.RecordHistory = false
 		if latest, err := config.Load(); err == nil && !flags.noHistory {
@@ -428,9 +429,19 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 			custom.RecordSearches = config.Enabled(latest.SearchHistory)
 			custom.HistoryDays = latest.HistoryDays
 		}
+		if fresh {
+			custom.RecordHistory = false
+			custom.RecordSearches = false
+		}
 		res := price.Run(ctx, item, custom, deps, nil)
 		own.addTo(res)
 		return res
+	}
+	uiOpts.Reprice = func(ctx context.Context, choices []price.FilterChoice) *price.Result {
+		return reprice(ctx, choices, false)
+	}
+	uiOpts.RefreshOffers = func(ctx context.Context, choices []price.FilterChoice) *price.Result {
+		return reprice(ctx, choices, true)
 	}
 	uiOpts.Crafts = craftsFor(item, crafts)
 	uiOpts.Summarize = func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, crafts.deps()) }

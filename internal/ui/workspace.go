@@ -64,6 +64,7 @@ type workspace struct {
 func (vm *viewModel) setupWorkspace(o Options) {
 	vm.summarize = o.Summarize
 	vm.lookup = o.Reprice
+	vm.refreshOffers = o.RefreshOffers
 	vm.valuer = o.Valuer
 	d := &vm.desk
 	d.noHistory = o.NoHistory
@@ -117,6 +118,9 @@ func (vm *viewModel) saveDisplay() {
 	vm.redraw()
 }
 func (vm *viewModel) deskPages() []string {
+	if vm.offerCopy {
+		return []string{"Valuation", "Plan", "Sandbox"}
+	}
 	if vm.home {
 		return []string{"Projects", "Items", "Watch", "Trends", "Display", "Sandbox", profitPage}
 	}
@@ -178,7 +182,7 @@ func (vm *viewModel) toggleWorkspace() {
 			d.page = pages[0]
 		}
 	}
-	if vm.openTargets != nil && vm.targets && vm.canCraft() {
+	if vm.openTargets != nil && vm.targets && (vm.canCraft() || vm.offerCopy) {
 		vm.openTargets()
 	}
 	vm.redraw()
@@ -233,7 +237,9 @@ func (vm *viewModel) deskNav() []formRow {
 		return []formRow{buttons(button("Full workspace", func() { vm.changePage("Progress") }), button("Stop following", func() { vm.desk.prefs.Companion = ""; vm.desk.page = "Progress"; vm.saveDisplay() }))}
 	}
 	var rows []formRow
-	if vm.desk.items.preview {
+	if vm.offerCopy {
+		rows = append(rows, warning("Listing copy · simulation only. Check the real item before spending."))
+	} else if vm.desk.items.preview {
 		rows = append(rows, warning("Saved copy · check the actual item before crafting or recording a step."))
 	}
 	if v := vm.desk.items.problem; v != "" {

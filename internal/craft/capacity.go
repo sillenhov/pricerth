@@ -17,6 +17,10 @@ func (p *TargetPlanner) Capacity() price.CraftCapacity {
 		return c
 	}
 	c.Known, c.Verified = true, true
+	if n := p.in.Item.EmptyRuneSockets; n > 0 && n <= p.in.Item.RuneSockets {
+		c.EmptyKnown = true
+		c.EmptySockets = n
+	}
 	c.Prefixes, c.Suffixes = p.Limits()
 	if p.in.Item.Rarity == parser.RarityMagic {
 		c.Prefixes, c.Suffixes = 1, 1
@@ -81,6 +85,7 @@ func Preparations(it *parser.Item, c price.CraftCapacity) []Preparation {
 	if c.SocketRoom > 0 {
 		q := copyItem()
 		q.RuneSockets++
+		q.EmptyRuneSockets++
 		out = append(out, Preparation{"Add a socket", "Artificer's Orb", 1, q, false})
 	}
 	if c.EmptySockets > 0 && c.EmptyKnown && c.QualityMaterial != "" {
@@ -97,6 +102,7 @@ func Preparations(it *parser.Item, c price.CraftCapacity) []Preparation {
 				effect = "Physical Damage"
 			}
 			text := fmt.Sprintf("%d%% increased %s", r.value, effect)
+			q.EmptyRuneSockets = max(0, q.EmptyRuneSockets-1)
 			q.Mods = append(q.Mods, parser.Mod{Type: parser.ModRune, Text: text, ItemClass: q.Class, Values: []float64{float64(r.value)}})
 			if props, ok := price.ProjectProperties(it, q); ok {
 				q.Properties = props

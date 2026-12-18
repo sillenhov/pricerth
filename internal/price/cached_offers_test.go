@@ -23,3 +23,21 @@ func TestProfitCacheIsolation(t *testing.T) {
 		t.Fatal("unexpected offers", len(got))
 	}
 }
+
+func TestProfitRefresh(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Now()
+	c := newResultCache(dir, nil)
+	c.put("query", &queryResult{Saved: now.Add(-time.Second)})
+	if c.get("query") == nil {
+		t.Fatal("missing ordinary cache hit")
+	}
+	c.after = now
+	if c.get("query") != nil {
+		t.Fatal("old result reused for purchase check")
+	}
+	c.put("query", &queryResult{Saved: time.Now()})
+	if c.get("query") == nil {
+		t.Fatal("refresh should share newer requests")
+	}
+}

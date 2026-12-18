@@ -49,6 +49,9 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
+	refreshOffers                              func(context.Context, []price.FilterChoice) *price.Result
+	offerCopy                                  bool
+	openOffer                                  func(Check)
 	browse                                     func(string)
 	art                                        benchArt
 	retireCompanion                            func()

@@ -250,6 +250,9 @@ func (r *runner) connect(deps Deps) {
 	r.ninja = &sources.Ninja{Fetcher: fetcher}
 	r.scout = &sources.Scout{Fetcher: fetcher}
 	r.cache = newResultCache(deps.CacheDir, nil)
+	if r.opts.FreshOffers {
+		r.cache.after = time.Now()
+	}
 	r.rates = &rateResolver{chain: r.rateChain()}
 }
 

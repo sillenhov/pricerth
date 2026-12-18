@@ -112,6 +112,19 @@ func (p *TargetPlanner) SimulationActions(ctx context.Context, keep []string) ([
 	if e == nil && len(keep) == 0 && slices.ContainsFunc(p.in.Item.Mods, rerolled) {
 		a = append(a, CraftAction{Name: "Divine Orb", Evidence: "Reroll values within tiers", Step: htc.Step{Currency: "divine", Name: "Divine Orb"}, Known: true, Offers: 1, Cost: 1, Uses: []Use{{Name: "Divine Orb", Each: 1, Known: true}}})
 	}
+	if e == nil {
+		for _, step := range Preparations(p.in.Item, p.Capacity()) {
+			u := Use{Name: step.Material}
+			if p.in.CurrencyCost != nil {
+				u.Each, u.Known = p.in.CurrencyCost(ctx, u.Name)
+			}
+			label := step.Action
+			if step.UpperBound {
+				label += fmt.Sprintf(" · up to %d × %s", step.Count, step.Material)
+			}
+			a = append(a, CraftAction{Name: label, Evidence: "Preparation", Step: htc.Step{Currency: "prepare", Name: step.Material}, Offers: 1, Cost: float64(step.Count) * u.Each, Known: u.Known, Uses: slices.Repeat([]Use{u}, step.Count)})
+		}
+	}
 	return a, e
 }
 
@@ -169,6 +182,18 @@ func (p *TargetPlanner) Simulate(ctx context.Context, s CraftState, keep []strin
 	values := rand.New(rand.NewPCG(^seed, seed))
 	draw := func(lo, hi float64) float64 { return uniform(parser.Range{Min: lo, Max: hi}, 0, values) }
 	switch a.Step.Currency {
+	case "prepare":
+		for _, step := range Preparations(p.in.Item, p.Capacity()) {
+			if step.Material != a.Step.Name {
+				continue
+			}
+			read, e := p.in.Engine.Read(step.Item)
+			if e != nil || read == nil || read.Craftable() != nil || len(read.Mods) != len(s.Affixes) {
+				return s, errors.New("cannot verify the prepared item")
+			}
+			return Inspect(step.Item, read), ctx.Err()
+		}
+		return s, errors.New("this preparation is unavailable")
 	case "forgemark":
 		header, err := strconv.Atoi(a.Step.Variant)
 		if err != nil {

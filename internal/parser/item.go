@@ -112,15 +112,16 @@ type Item struct {
 	Name     string // rare/unique name; empty for normal/magic/currency
 	BaseType string // base type, e.g. "Archon Crown"; for magic items the full magic name as shown
 
-	ItemLevel    int
-	Quality      int
-	StackSize    int
-	MaxStackSize int
-	GemLevel     int
-	AreaLevel    int
-	WaystoneTier int // from "Waystone (Tier 6)" names
-	RuneSockets  int // count of "S" in "Sockets: S S"
-	GemSockets   int // count of "G" in "Sockets: G G" (gems)
+	ItemLevel        int
+	Quality          int
+	StackSize        int
+	MaxStackSize     int
+	GemLevel         int
+	AreaLevel        int
+	WaystoneTier     int // from "Waystone (Tier 6)" names
+	EmptyRuneSockets int // confirmed empty from market data or simulated additions
+	RuneSockets      int // count of "S" in "Sockets: S S"
+	GemSockets       int // count of "G" in "Sockets: G G" (gems)
 
 	// CatalystQuality and CatalystType are a catalyst's quality line, "Quality (Lightning Modifiers):
 	// +20%": 20 and "Lightning", the type as printed (zero values when the item has none). Quality is

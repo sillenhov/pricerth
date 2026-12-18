@@ -225,7 +225,7 @@ func benchGroup(a craft.CraftAction) string {
 	switch a.Step.Currency {
 	case "essence", "perfect-essence":
 		return "Essences"
-	case "desecrate", "forgemark", "reforge":
+	case "prepare", "desecrate", "forgemark", "reforge":
 		return "Bench"
 	}
 	return "Orbs"

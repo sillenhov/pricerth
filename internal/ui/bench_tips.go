@@ -7,6 +7,8 @@ import (
 
 func currencyEffect(a craft.CraftAction) string {
 	switch a.Step.Currency {
+	case "prepare":
+		return a.Name
 	case "transmute":
 		return "Turns a normal item magic and rolls its first modifier."
 	case "augment":

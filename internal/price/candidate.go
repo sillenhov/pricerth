@@ -20,6 +20,9 @@ func listingCraftCopy(d trade.ItemDetails, s *ItemSummary, class string) *parser
 		return nil
 	}
 	it := &parser.Item{Class: class, Rarity: parser.Rarity(d.Rarity), Name: s.Name, BaseType: s.BaseType, Quality: s.Quality, ItemLevel: d.ItemLevel, Advanced: true, RuneSockets: s.Sockets}
+	if s.SocketContentsKnown {
+		it.EmptyRuneSockets = s.Sockets - s.OccupiedSockets
+	}
 	it.Properties = map[string]float64{}
 	for _, p := range s.Printed {
 		switch p.Name {

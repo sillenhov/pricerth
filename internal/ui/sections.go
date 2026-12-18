@@ -126,6 +126,9 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		left = append(left, primary(title, func() { vm.goPanel("Crafts") }))
 	}
 	right := vm.priceBrief(a)
+	if vm.offerCopy {
+		return append(left, buttons(button("Simulate", func() { vm.goPanel("Sandbox") }), button("Plan", func() { vm.goPanel("Plan") }))), right
+	}
 	if vm.practice {
 		left = append(left, heading("Try a price check"), hint("Require 37% Lightning Resistance in Filters. Preview the change, then use the new result or return to the original."), primary("Compare searches", func() { vm.goPanel("Filters") }))
 		right = append(right, heading("Try a craft"), hint("Choose Load Tiara example in Plan. Compare Current and Target, then try the first step in Simulate. Undo a roll or use Edit mods to set an exact value."), primary("Plan a craft", func() { vm.goPanel("Plan") }))

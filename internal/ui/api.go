@@ -33,6 +33,8 @@ type Check struct {
 type Reopen func(context.Context, project.WorkItem) Check
 
 type Options struct {
+	RefreshOffers    func(context.Context, []price.FilterChoice) *price.Result
+	Opportunity      bool
 	Icons            *gamedata.Icons
 	Practice         bool
 	Review           *project.WatchOrigin
@@ -139,6 +141,7 @@ func (c Check) model() *viewModel {
 	vm := newViewModel(c.Item, opts.League)
 	vm.art.icons = opts.Icons
 	vm.practice = opts.Practice
+	vm.offerCopy = opts.Opportunity
 	vm.pinned = opts.Practice
 	vm.recent = opts.Recent
 	vm.desk.items.review = opts.Review

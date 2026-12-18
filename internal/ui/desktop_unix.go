@@ -204,6 +204,7 @@ func (d *desktop) request(c DesktopCommand) {
 func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 	o := newOverlay(c.model(), c.Options)
 	o.app = d.app
+	o.vm.openOffer = func(copy Check) { d.present(uint64(time.Now().UnixNano()), copy, func() {}) }
 	if d.reopen != nil && !c.Options.Practice {
 		o.vm.priceKey = func() (string, bool) { return "Hyprland binding", d.paused }
 		o.vm.desk.items.open = func(w project.WorkItem) {

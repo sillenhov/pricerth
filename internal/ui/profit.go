@@ -23,6 +23,10 @@ type finderDraft struct {
 	filters                                                                                            profit.Filters
 }
 type finderView struct {
+	selected   *profit.Choice
+	normalized bool
+	sort       bool
+	provider   profit.Finder
 	finderDraft
 	input, ask, seller         string
 	imports                    profit.Snapshot
@@ -176,7 +180,7 @@ func (vm *viewModel) scanProfit(refresh bool) {
 	vm.desk.prefs.ProfitMin, vm.desk.prefs.ProfitROI = decimal(f.MinProfit), decimal(f.MinROI*100)
 	vm.saveDisplay()
 	source := profit.Local{League: strings.TrimSpace(s.league), Check: vm.res, Imports: slices.Clone(s.imports), Dir: config.CacheDir()}
-	lookup, choices := vm.lookup, slices.Clone(vm.filters.applied)
+	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
 	vm.runJob("Comparing independent asks and material costs…", func(ctx context.Context) (func(), error) {
 		if refresh && lookup != nil && source.Check != nil && source.Check.League == source.League && source.Check.Item != nil && source.Check.Item.Class == f.Class {
 			r := lookup(ctx, choices)
@@ -184,6 +188,7 @@ func (vm *viewModel) scanProfit(refresh bool) {
 				return nil, fmt.Errorf("The current search could not be refreshed. Check the listing on the trade site.")
 			}
 			source.Check = r
+			source.Dir = ""
 		}
 		finder, e := profit.Load(ctx, source, f)
 		if e != nil {
@@ -194,6 +199,8 @@ func (vm *viewModel) scanProfit(refresh bool) {
 			return nil, e
 		}
 		return func() {
+			s.selected = nil
+			s.provider = finder
 			s.report = &report
 			s.applied = f
 			s.league = report.League
@@ -209,6 +216,9 @@ func (vm *viewModel) scanProfit(refresh bool) {
 func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	vm.initializeFinder()
 	s := &vm.desk.finder
+	if s.selected != nil && s.report != nil && vm.desk.job == "" {
+		return vm.opportunityRows(*s.selected)
+	}
 	redraw := vm.redraw
 	if vm.desk.job != "" {
 		return []formRow{hint("The price check stays open. Cancel to change filters.")}, []formRow{heading("Profit Maker"), hint("Checking only current results, fresh cached searches and your imports.")}
@@ -289,24 +299,7 @@ func (vm *viewModel) profitResults() []formRow {
 	if s.report == nil {
 		return []formRow{heading("Profit Maker"), hint("Start with a price check or import an asking price. Add independent comparable items before and after the craft."), hint("Searches use the current check and local offers cached in the last five minutes. All values are asking prices. Nothing is purchased."), buttons(button("Find candidates on trade site", vm.openProfitSearch))}
 	}
-	r := s.report
-	out := []formRow{heading(fmt.Sprintf("%d checked · %d market offers", r.Checked, r.Offered)), hint(r.League + " · " + r.At.Local().Format("15:04:05") + " · asking prices in divine"), buttons(button("Trade site", vm.openProfitSearch), button("Refresh", func() { vm.scanProfit(true) }))}
-	if r.Skipped > 0 || r.Stale > 0 {
-		out = append(out, hint(fmt.Sprintf("%d stale offers excluded · %d beyond the cheapest 32. Narrow your filters.", r.Stale, r.Skipped)))
-	}
-	for _, c := range r.Results {
-		if c.Group != s.group {
-			continue
-		}
-		out = append(out, heading(c.Group), summaryTile(c.Offer.Listing.Item, c.Action()), hint(c.Reason))
-		if c.Quote.Complete {
-			out = append(out, fact("Buy · materials", fmt.Sprintf("%.2f · %.2f", c.Offer.Listing.Divine, c.Quote.Cost)), fact("Conservative profit", fmt.Sprintf("%.2f div", c.Quote.Conservative)))
-		}
-	}
-	if len(r.Results) == 0 {
-		out = append(out, hint("No matches. Check another item, broaden filters or import a candidate."))
-	}
-	return out
+	return vm.profitCards()
 }
 func (vm *viewModel) openProfitSearch() {
 	s := &vm.desk.finder
