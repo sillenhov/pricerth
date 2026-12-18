@@ -49,6 +49,7 @@ const (
 
 // viewModel is everything the overlay shows.
 type viewModel struct {
+	art                                        benchArt
 	retireCompanion                            func()
 	links                                      projectWindows
 	home, practice                             bool

@@ -650,6 +650,7 @@ func (w *nativeWindow) startTargets() {
 			s.backend = b
 			s.mods = b.Mods()
 			w.vm.restoreSession()
+			w.vm.enterBench()
 			if w.opts.StartTargets {
 				s.preview(w.opts.DemoGoals)
 				s.query = w.opts.DemoQuery

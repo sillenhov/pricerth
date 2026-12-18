@@ -5,13 +5,14 @@ import (
 	"time"
 
 	"pricerth/config"
+	"pricerth/internal/gamedata"
 	"pricerth/internal/project"
 )
 
 // HomeCheck opens the local project library without touching the game,
 // clipboard or market. A checked item is required to resume spending.
 func HomeCheck() Check {
-	return Check{Home: true, Options: Options{ProjectDir: filepath.Join(filepath.Dir(config.Path()), "projects")}}
+	return Check{Home: true, Options: Options{Icons: gamedata.NewIcons(config.CacheDir()), ProjectDir: filepath.Join(filepath.Dir(config.Path()), "projects")}}
 }
 
 func (vm *viewModel) homeRows() ([]formRow, []formRow) {

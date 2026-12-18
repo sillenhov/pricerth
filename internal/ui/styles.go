@@ -306,6 +306,15 @@ const targetCSS = `
 .workspace-nav button:focus-visible, .workspace-pane button:focus-visible, .workspace-pane entry:focus-within { outline: 2px solid BONE; outline-offset: 1px; }
 .workspace-pane .target-warning, .workspace-pane .target-text { line-height: 1.32; }
 .workspace-pane .target-head { font-weight: 650; }
+button.slot {border-radius: 4px; background: SLATE; padding: 5px 3px; border: 1px solid #49515b;}
+button.slot:hover, button.slot.active, button.slot:focus-visible {border-color: BRASS;box-shadow:inset 0 0 0 1px BRASS;}
+button.slot .target-caption {color: BRASS;}
+button.gear {padding: 10px 12px; border-color:#907746;}
+.gear .item-magic {color:#b4bdff;}
+.gear .item-rare {color:#ffff91;}
+.slot .target-button-label {font-size:16px; font-weight:600;}
+.gear .target-button-label {font-size:19px;}
+.overlay.large .slot .target-button-label {font-size:19px;}
 .workspace-nav button.target-grade.active { background: BRASS; border-color: BRASS; }
 .workspace-nav button.target-grade.active .target-button-label { color: SOOT; font-weight: 600; }
 .workspace-pane .target-caption { color: BONE; line-height: 1.32; }

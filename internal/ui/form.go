@@ -1,6 +1,7 @@
 package ui
 
 type formRow struct {
+	tiles              []benchTile
 	label, value, kind string
 	fraction           float64
 	buttons            []formButton

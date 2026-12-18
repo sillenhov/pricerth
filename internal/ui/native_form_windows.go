@@ -175,6 +175,9 @@ func (c *canvas) form(rows []formRow) {
 	found := false
 	for _, row := range rows {
 		switch {
+		case len(row.tiles) > 0:
+			c.tileRow(row.tiles)
+			continue
 		case row.kind == "chart":
 			b := row.buttons[0]
 			box := rect{c.x, c.y, c.width, 34}

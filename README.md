@@ -465,6 +465,7 @@ A pattern whose text contains `: ` before any `#` or `*` is read as a class pref
 | pathofexile.com trade2 search + fetch | rares, gear, uniques, gems, waystones |
 | pathofexile.com trade2 bulk exchange | currency and other stackables |
 | pathofexile.com trade2 data (`/api/trade2/data/…`) | leagues, stat ids, currency ids, item categories (cached on disk) |
+| [RePoE PoE2](https://repoe-fork.github.io/poe2/) and web.poecdn.com | Equipment and currency images for Craft, cached on demand. Only public file paths are requested. |
 | [poe.ninja](https://poe.ninja/poe2) | currency, uniques, divine/exalted/chaos rates |
 | [poe2scout](https://poe2scout.com) | fallback for currency and uniques |
 

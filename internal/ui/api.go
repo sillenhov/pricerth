@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/gamedata"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 	"pricerth/internal/project"
@@ -32,6 +33,7 @@ type Check struct {
 type Reopen func(context.Context, project.WorkItem) Check
 
 type Options struct {
+	Icons            *gamedata.Icons
 	Practice         bool
 	Review           *project.WatchOrigin
 	Asks             [2]float64
@@ -135,6 +137,7 @@ func (c Check) model() *viewModel {
 		return errorViewModel(c.Err, opts.League)
 	}
 	vm := newViewModel(c.Item, opts.League)
+	vm.art.icons = opts.Icons
 	vm.practice = opts.Practice
 	vm.pinned = opts.Practice
 	vm.recent = opts.Recent

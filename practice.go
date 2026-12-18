@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"pricerth/config"
+	"pricerth/internal/gamedata"
 
 	"pricerth/internal/craft"
 	"pricerth/internal/htc"
@@ -11,7 +13,7 @@ import (
 	"pricerth/internal/ui"
 )
 
-// No configuration, project directory, cache, game capture or trade client
+// No configuration, project directory, game capture or trade client
 // is involved. Both crafting tools use the normal embedded modifier pool.
 func practiceCheck() ui.Check {
 	it, err := practice.Tiara()
@@ -42,7 +44,7 @@ func practiceCheck() ui.Check {
 		r.Headline = price.Amount{Value: r.Compared[0].Amount, Unit: price.UnitExalted}
 		return r
 	}
-	opts := ui.Options{League: league, Practice: true, NoHistory: true, Workspace: "Valuation", TargetBudget: 1}
+	opts := ui.Options{Icons: gamedata.CachedIcons(config.CacheDir()), League: league, Practice: true, NoHistory: true, Workspace: "Valuation", TargetBudget: 1}
 	opts.Reprice = func(ctx context.Context, choices []price.FilterChoice) *price.Result {
 		if ctx.Err() != nil {
 			return nil

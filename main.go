@@ -364,6 +364,7 @@ func (r *checkRuntime) start(parent context.Context, flags checkFlags, text stri
 		league, detected = l, l
 	}
 	uiOpts.League = league
+	uiOpts.Icons = gamedata.NewIcons(cacheDir)
 
 	opts := price.Options{
 		RecordHistory:  !flags.noHistory && config.Enabled(cfg.History),

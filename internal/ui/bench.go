@@ -1,0 +1,263 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"pricerth/internal/craft"
+	"pricerth/internal/gamedata"
+	"pricerth/internal/htc"
+	"pricerth/internal/parser"
+)
+
+type benchTile struct {
+	icon, title, caption, tip, rarity string
+	press                             func()
+	drop                              func()
+	active, gear                      bool
+}
+
+func (t benchTile) size() int {
+	if t.gear {
+		return 90
+	}
+	return 52
+}
+
+type benchImage struct {
+	pixels  []byte
+	ready   func([]byte)
+	loading bool
+}
+type benchArt struct {
+	icons  *gamedata.Icons
+	images map[string]*benchImage
+}
+
+// Only the UI thread touches the cache or the latest visible widget.
+func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
+	a := &vm.art
+	if a.icons == nil || t.icon == "" || vm.post == nil {
+		return
+	}
+	n := t.size()
+	key := fmt.Sprint(n, "/", t.icon)
+	if entry := a.images[key]; entry != nil {
+		if entry.loading {
+			entry.ready = ready
+		} else if entry.pixels != nil {
+			ready(entry.pixels)
+		}
+		return
+	}
+	if a.images == nil {
+		a.images = map[string]*benchImage{}
+	}
+	im := &benchImage{loading: true, ready: ready}
+	a.images[key] = im
+	ctx, post, icons := vm.workCtx, vm.post, a.icons
+	go func() {
+		b := icons.Icon(ctx, t.icon, n)
+		if ctx.Err() != nil {
+			return
+		}
+		post(func() {
+			im.pixels, im.loading = b, false
+			if len(b) > 0 {
+				im.ready(b)
+			}
+			im.ready = nil
+		})
+	}()
+}
+
+func itemTile(it *parser.Item, detail string, press func()) formRow {
+	name := htc.BaseName(it)
+	title := name
+	if it.Name != "" {
+		title = it.Name + " · " + name
+	}
+	caption := fmt.Sprintf("%s · Item level %d", it.Rarity, it.ItemLevel)
+	if it.Quality > 0 {
+		caption += fmt.Sprintf(" · +%d%% quality", it.Quality)
+	}
+	if it.RuneSockets > 0 {
+		caption += " · " + plural(it.RuneSockets, "socket", "sockets")
+	}
+	if detail != "" {
+		caption += "\n" + detail
+	}
+	return formRow{tiles: []benchTile{{gear: true, icon: name, title: title, caption: caption, rarity: strings.ToLower(string(it.Rarity)), press: press, tip: it.DisplayName()}}}
+}
+
+func (vm *viewModel) enterBench() {
+	if vm.desk.page != "Sandbox" || vm.desk.job != "" {
+		return
+	}
+	s := &vm.desk.sim
+	if len(s.frames) == 0 && !s.picker {
+		if vm.plannerForItem() != nil {
+			vm.startSimulation()
+		} else if !vm.targets || vm.target.problem != "" {
+			vm.pickBase()
+		}
+	} else if len(s.frames) > 0 && s.actions == nil && !s.picker {
+		vm.loadSimulationActions()
+	}
+}
+
+func (vm *viewModel) pickBase() {
+	s := &vm.desk.sim
+	vm.cancelJob()
+	s.picker = true
+	if s.level == "" {
+		s.level = "82"
+		if vm.item != nil && vm.item.ItemLevel > 0 {
+			s.level = count(vm.item.ItemLevel)
+		}
+	}
+	s.query, s.search, s.offset = "", "", 0
+	vm.redraw()
+}
+func (vm *viewModel) baseRows() []formRow {
+	s := &vm.desk.sim
+	var opts []simulationOption
+	for _, b := range htc.Bases() {
+		opts = append(opts, simulationOption{b.Name + " · " + b.Class, "Start", func() {
+			level, err := strconv.Atoi(strings.TrimSpace(s.level))
+			if err != nil || level < 1 || level > 100 {
+				vm.desk.problem = "Choose an item level from 1 to 100."
+				vm.redraw()
+				return
+			}
+			it := &parser.Item{BaseType: b.Name, ItemLevel: level, Class: b.Class, Rarity: parser.RarityNormal, Advanced: true}
+			origin := vm.plannerForItem()
+			vm.runJob("Preparing "+b.Name+"…", func(ctx context.Context) (func(), error) {
+				var p *craft.TargetPlanner
+				var e error
+				if origin != nil {
+					p, e = origin.ForItem(ctx, it)
+				} else {
+					eng, err := htc.New()
+					if err != nil {
+						return nil, err
+					}
+					p, e = craft.NewTargetPlanner(ctx, craft.Inputs{Engine: eng, Item: it})
+				}
+				if e != nil {
+					return nil, e
+				}
+				return func() { vm.beginBench(p, true) }, nil
+			})
+		}})
+	}
+	rows := []formRow{heading("Choose a base"), field("Item level", &s.level, "1–100")}
+	var controls []formButton
+	if len(s.frames) > 0 {
+		controls = append(controls, button("Cancel", func() { s.picker = false; s.clearSearch(); vm.desk.problem = ""; vm.enterBench(); vm.redraw() }))
+	}
+	if vm.plannerForItem() != nil {
+		controls = append(controls, button("Use checked item", vm.startSimulation))
+	}
+	if len(controls) > 0 {
+		rows = append(rows, buttons(controls...))
+	}
+	if len(s.frames) > 1 {
+		rows = append(rows, warning("Starting over clears this simulation and its branches."))
+	}
+	return append(rows, vm.simulationOptions(opts, "Search by base or class")...)
+}
+func (s *sandboxView) clearSearch() { s.query = ""; s.search = ""; s.offset = 0 }
+
+func benchGroup(a craft.CraftAction) string {
+	switch a.Step.Currency {
+	case "essence", "perfect-essence":
+		return "Essences"
+	case "desecrate", "forgemark", "reforge":
+		return "Bench"
+	}
+	return "Orbs"
+}
+func (vm *viewModel) stash() []formRow {
+	s := &vm.desk.sim
+	var groups, omens []string
+	for _, a := range s.actions {
+		if a.Step.Omen != "" && !slices.Contains(omens, a.Step.OmenName) {
+			omens = append(omens, a.Step.OmenName)
+		}
+		if a.Step.OmenName != s.omen {
+			continue
+		}
+		group := benchGroup(a)
+		if !slices.Contains(groups, group) {
+			groups = append(groups, group)
+		}
+	}
+	if len(omens) > 0 {
+		groups = append(groups, "Omens")
+	}
+	if len(groups) == 0 {
+		return []formRow{hint("No available currency for this item and its locks.")}
+	}
+	if !slices.Contains(groups, s.group) {
+		s.group = groups[0]
+	}
+	var tabs []formButton
+	for _, g := range groups {
+		tabs = append(tabs, formButton{g, func() { s.group = g; s.selected = nil; s.clearSearch(); vm.redraw() }, s.group == g})
+	}
+	rows := []formRow{buttons(tabs...)}
+	if s.omen != "" {
+		rows = append(rows, buttons(button("Disarm · "+s.omen, func() { s.omen = ""; s.group = "Orbs"; s.selected = nil; vm.redraw() })))
+	}
+	var tiles []benchTile
+	if s.group == "Omens" {
+		rows = append(rows, hint("Arm one omen, then choose a compatible currency."))
+		for _, o := range omens {
+			tiles = append(tiles, benchTile{icon: o, title: strings.TrimPrefix(o, "Omen of "), tip: o, active: s.omen == o, press: func() { s.omen = o; s.group = "Orbs"; s.selected = nil; vm.redraw() }})
+		}
+	} else {
+		seen := map[string]bool{}
+		for i := range s.actions {
+			a := &s.actions[i]
+			if benchGroup(*a) != s.group || a.Step.OmenName != s.omen || seen[a.Step.Name] {
+				continue
+			}
+			seen[a.Step.Name] = true
+			cost := "Unpriced"
+			if a.Known {
+				cost = vm.targetCost(a.Cost)
+			}
+			if a.Step.Currency == "reforge" {
+				cost = "Marks paid"
+			}
+			title := strings.Replace(a.Step.Name, "Essence of ", "", 1)
+			active := s.selected != nil && s.selected.Step.Name == a.Step.Name
+			selectTile := func() { s.clearSearch(); s.selected = a; vm.redraw() }
+			tiles = append(tiles, benchTile{icon: a.Step.Name, title: title, caption: cost, tip: a.Name + " · " + a.Evidence, active: active, press: selectTile, drop: func() { s.selected = a; vm.useCurrency() }})
+		}
+	}
+	for len(tiles) > 0 {
+		n := min(len(tiles), 3)
+		rows = append(rows, formRow{tiles: tiles[:n]})
+		tiles = tiles[n:]
+	}
+	return rows
+}
+func (vm *viewModel) useCurrency() {
+	s := &vm.desk.sim
+	a := s.selected
+	if vm.desk.job != "" || a == nil {
+		return
+	}
+	if a.Step.Currency == "forgemark" || a.Step.Currency == "reforge" || a.Step.Currency == "desecrate" || a.Offers > 1 {
+		s.inspect = true
+		s.clearSearch()
+		vm.redraw()
+		return
+	}
+	vm.simulate(*a, -1)
+}

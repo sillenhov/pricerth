@@ -22,19 +22,22 @@ type simulationFrame struct {
 	next             craft.TargetResult
 }
 type sandboxView struct {
-	frames              []simulationFrame
-	current             int
-	locks               []string
-	actions             []craft.CraftAction
-	selected            *craft.CraftAction
-	query, search, seed string
-	offset              int
-	tree                bool
+	frames                                 []simulationFrame
+	current                                int
+	locks                                  []string
+	actions                                []craft.CraftAction
+	selected                               *craft.CraftAction
+	query, search, seed                    string
+	offset                                 int
+	tree, picker, custom, inspect, details bool
+	level, group, omen                     string
 }
 
 func (s *sandboxView) jump(index int) {
 	s.current = index
 	s.actions = nil
+	s.omen = ""
+	s.inspect = false
 	s.selected = nil
 	s.query, s.search = "", ""
 	s.offset = 0
@@ -57,10 +60,16 @@ func (vm *viewModel) startSimulation() {
 	if p == nil {
 		return
 	}
+	vm.beginBench(p, false)
+}
+func (vm *viewModel) beginBench(p *craft.TargetPlanner, custom bool) {
 	s := &vm.desk.sim
-	*s = sandboxView{seed: "1", locks: slices.Clone(vm.target.keep)}
+	*s = sandboxView{seed: "1", custom: custom, group: "Orbs"}
+	if !custom {
+		s.locks = slices.Clone(vm.target.keep)
+	}
 	s.add(simulationFrame{planner: p, state: p.State(), parent: -1, action: "Original item"})
-	vm.redraw()
+	vm.loadSimulationActions()
 }
 func (vm *viewModel) simulate(a craft.CraftAction, choice int) {
 	s := &vm.desk.sim
@@ -73,6 +82,9 @@ func (vm *viewModel) simulate(a craft.CraftAction, choice int) {
 	parent := s.current
 	frame := s.frames[parent]
 	locks, check, val := slices.Clone(s.locks), vm.res, vm.valuer
+	if s.custom {
+		val = nil
+	}
 	vm.runJob("Simulating this step…", func(ctx context.Context) (func(), error) {
 		ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 		defer cancel()
@@ -109,12 +121,15 @@ func (vm *viewModel) simulate(a craft.CraftAction, choice int) {
 				}
 			}
 		}
-		return func() { s.add(f); s.seed = strconv.FormatUint(seed+1, 10) }, ctx.Err()
+		return func() { s.add(f); s.seed = strconv.FormatUint(seed+1, 10); vm.loadSimulationActions() }, ctx.Err()
 	})
 }
 func (vm *viewModel) loadSimulationActions() {
 	s := &vm.desk.sim
 	f := s.frames[s.current]
+	if f.planner == nil {
+		return
+	}
 	locks := slices.Clone(s.locks)
 	vm.runJob("Checking legal steps…", func(ctx context.Context) (func(), error) {
 		var actions []craft.CraftAction
@@ -130,10 +145,7 @@ func (vm *viewModel) loadSimulationActions() {
 			return nil, err
 		}
 		actions = append(actions, marks...)
-		if len(actions) == 0 {
-			return nil, fmt.Errorf("No modeled steps are available with these locks.")
-		}
-		return func() { s.actions = actions; s.offset = 0 }, nil
+		return func() { s.actions = append([]craft.CraftAction{}, actions...); s.offset = 0 }, nil
 	})
 }
 func (vm *viewModel) simulatedPlan() {
@@ -183,26 +195,51 @@ func remainingGoals(p *craft.TargetPlanner, g craft.GoalSet) craft.GoalSet {
 }
 func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	s := &vm.desk.sim
-	l := []formRow{heading("Craft on a copy"), hint("Simulated steps spend no currency and never change your tracked project. Keep locks are copied at the start.")}
+	var l, r []formRow
+	if s.picker {
+		l = vm.baseRows()
+	}
 	if len(s.frames) == 0 {
-		if vm.plannerForItem() == nil {
-			return append(l, hint("Waiting for a supported item and modifier data."), warning(vm.target.problem)), nil
+		if !s.picker {
+			if vm.plannerForItem() != nil {
+				l = append(l, primary("Start simulation", vm.startSimulation))
+			} else if vm.target.problem != "" {
+				l = append(l, warning(vm.target.problem))
+			} else {
+				l = append(l, hint("Preparing the checked item…"))
+			}
+			l = append(l, buttons(button("Choose a base", vm.pickBase)))
 		}
-		return append(l, buttons(button("Start simulation", vm.startSimulation))), []formRow{heading("Starting item"), hint(vm.item.DisplayName()), hint("Choose a roll to inspect it, or use a seed to draw a repeatable result. New modifiers use representative values within their tier.")}
+		r = append(r, heading("Practice on a copy"), hint("Choose a base and item level, or start with a checked item. Currency is unlimited. Your project stays unchanged."))
+		if vm.item != nil {
+			r = append(r, itemTile(vm.item, "Checked item", nil))
+		}
+		return l, r
 	}
 	frame := s.frames[s.current]
 	spend := vm.targetCost(frame.paid)
 	if frame.unknown > 0 {
-		spend += " + unknown"
+		spend += " + " + plural(frame.unknown, "unpriced step", "unpriced steps")
 	}
-	r := []formRow{heading("Simulation · " + plural(frame.depth, "step", "steps")), fact("Simulated spend", spend)}
+	detail := "Simulated copy"
+	var press func()
+	if a := s.selected; a != nil && !s.picker {
+		detail = "Apply " + a.Step.Name
+		if a.Step.Currency == "forgemark" || a.Offers > 1 || a.Step.Currency == "desecrate" || a.Step.Currency == "reforge" {
+			detail = "Choose outcome · " + a.Step.Name
+		}
+		press = vm.useCurrency
+	}
+	r = []formRow{itemTile(frame.state.Item, detail, press), fact("Spent · "+plural(frame.depth, "step", "steps"), spend)}
 	if frame.price > 0 {
 		r = append(r, fact("Projected asking price", vm.targetCost(frame.price)))
 		if frame.unknown == 0 && frame.low > 0 {
 			r = append(r, vm.stopRows(frame.low, frame.paid)...)
 		}
 	}
-	jump := func(n int) func() { return func() { vm.cancelJob(); vm.desk.problem = ""; s.jump(n); vm.redraw() } }
+	jump := func(n int) func() {
+		return func() { vm.cancelJob(); vm.desk.problem = ""; s.jump(n); vm.loadSimulationActions(); vm.redraw() }
+	}
 	var controls []formButton
 	if frame.parent >= 0 {
 		controls = append(controls, button("Undo", jump(frame.parent)))
@@ -210,9 +247,19 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	if kids := s.children(s.current); len(kids) > 0 {
 		controls = append(controls, button("Redo", jump(kids[len(kids)-1])))
 	}
-	controls = append(controls, button("Branches", func() { s.tree = !s.tree; vm.redraw() }))
-	r = append(r, buttons(controls...), hint(frame.action))
-	if frame.note != "" {
+	if s.current > 0 {
+		controls = append(controls, button("Reset", jump(0)))
+	}
+	if len(s.frames) > 1 {
+		controls = append(controls, button("Branches", func() { s.tree = !s.tree; vm.redraw() }))
+	}
+	if len(controls) > 0 {
+		r = append(r, buttons(controls...))
+	}
+	if frame.parent >= 0 {
+		r = append(r, callout(frame.action))
+	}
+	if s.tree && frame.note != "" {
 		r = append(r, hint(frame.note))
 	}
 	if s.tree {
@@ -255,7 +302,7 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			}
 		}
 	}
-	if frame.planner != nil && len(frame.state.Pending) == 0 && vm.target.selectedCount() > 0 {
+	if !s.custom && frame.planner != nil && len(frame.state.Pending) == 0 && vm.target.selectedCount() > 0 {
 		r = append(r, buttons(button("Replan from this copy", vm.simulatedPlan)))
 		if frame.next.Complete {
 			r = append(r, heading("All goals met"))
@@ -269,52 +316,64 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			r = append(r, hint(frame.next.Message))
 		}
 	}
+	if s.picker {
+		return l, r
+	}
+	l = []formRow{buttons(button("Change base", vm.pickBase), formButton{"Options", func() { s.details = !s.details; vm.redraw() }, s.details})}
+	if s.details {
+		l = append(l, hint("Currency is unlimited. Your saved item and spending stay unchanged."), field("Random seed", &s.seed, "Whole number"))
+		if vm.plannerForItem() != nil {
+			l = append(l, buttons(button("Restart from checked item", vm.startSimulation)))
+		}
+	}
 	if frame.planner == nil {
 		return append(l, warning("No further modeled steps. Undo to try a different outcome.")), r
 	}
-	l = append(l, field("Random seed", &s.seed, "Whole number"))
-	if len(s.actions) == 0 {
-		return append(l, buttons(button("Show available steps", vm.loadSimulationActions), button("Restart", func() { vm.cancelJob(); vm.startSimulation() }))), r
-	}
-	if a := s.selected; a != nil {
-		l = append(l, heading(a.Name), hint(a.Evidence+" · simulated"))
-		l = append(l, buttons(button("Back to steps", func() { s.selected = nil; s.search = ""; s.query = ""; s.offset = 0; vm.redraw() })))
-		if a.Offers <= 1 && a.Step.Currency != "desecrate" {
-			label := "Draw a roll"
-			if a.Step.Currency == "forgemark" {
-				label = "Place this simulated mark"
-			}
-			if a.Step.Currency == "reforge" {
-				label = "Simulate all replacements"
-				l = append(l, warning("Estimated bench weights. The real craft would fracture these slots."))
-			}
-			l = append(l, buttons(button(label, func() { vm.simulate(*a, -1) })))
-		} else {
-			l = append(l, hint("Select a possible offer manually. Listed chances are per draw."))
-		}
-		if len(a.Outcomes) > 0 {
-			l = append(l, heading("Choose an outcome"), hint("These selections let you test a branch regardless of its odds."))
-			var offers []simulationOption
-			for i, o := range a.Outcomes {
-				if o.P <= 0 {
-					continue
-				}
-				offers = append(offers, simulationOption{frame.planner.OutcomeLabel(*a, i), targetChance(o.P), func() { vm.simulate(*a, i) }})
-			}
-			l = append(l, vm.simulationOptions(offers, "Search outcomes")...)
+	if s.actions == nil {
+		if vm.desk.job == "" {
+			l = append(l, buttons(button("Load currency", vm.loadSimulationActions)))
 		}
 		return l, r
 	}
-	var opts []simulationOption
-	for _, a := range s.actions {
-		cost := "Unknown"
-		if a.Known {
-			cost = vm.targetCost(a.Cost)
+	if a := s.selected; a != nil {
+		back := func() { s.selected = nil; s.inspect = false; s.clearSearch(); vm.redraw() }
+		if s.inspect {
+			l = append(l, heading(a.Step.Name), buttons(button("Back to currency", back)))
+			if a.Step.Currency == "forgemark" {
+				l = append(l, hint("Choose the exact modifier to mark. Locked modifiers are excluded."))
+				for _, m := range s.actions {
+					if m.Step.Name == a.Step.Name && m.Step.Currency == "forgemark" {
+						l = append(l, buttons(button(strings.TrimSuffix(m.Name, " · "+m.Step.Name), func() { vm.simulate(m, -1) })))
+					}
+				}
+				return l, r
+			}
+			if a.Step.Currency == "reforge" {
+				return append(l, warning("Estimated weights. A real reforge would permanently fracture these slots."), primary("Simulate reforge", func() { vm.simulate(*a, -1) })), r
+			}
+			if len(a.Outcomes) > 0 {
+				l = append(l, heading("Choose an outcome"), hint("These selections let you test a branch regardless of its odds."))
+				var offers []simulationOption
+				for i, o := range a.Outcomes {
+					if o.P <= 0 {
+						continue
+					}
+					offers = append(offers, simulationOption{frame.planner.OutcomeLabel(*a, i), targetChance(o.P), func() { vm.simulate(*a, i) }})
+				}
+				l = append(l, vm.simulationOptions(offers, "Search outcomes")...)
+			}
+			return l, r
 		}
-		opts = append(opts, simulationOption{a.Name, a.Evidence + " · " + cost, func() { s.selected = &a; s.offset = 0; s.search = ""; s.query = ""; vm.redraw() }})
+		l = append(l, callout(a.Name+" · "+a.Evidence))
+		controls := []formButton{button("Apply to copy", vm.useCurrency), button("Cancel", back)}
+		if len(a.Outcomes) > 0 && a.Offers == 1 && a.Step.Currency != "desecrate" {
+			controls = append(controls, button("Pick result", func() { s.inspect = true; vm.redraw() }))
+		}
+		l = append(l, buttons(controls...))
+	} else {
+		l = append(l, hint("Select a currency, then click the item. Unlimited uses."))
 	}
-	l = append(l, vm.simulationOptions(opts, "Search steps")...)
-	return l, r
+	return append(l, vm.stash()...), r
 }
 
 type simulationOption struct {
@@ -348,7 +407,7 @@ func (vm *viewModel) simulationOptions(opts []simulationOption, title string) []
 		rows = append(rows, buttons(nav...))
 	}
 	for _, o := range opts[start:end] {
-		rows = append(rows, hint(o.label), buttons(button("Select · "+o.caption, o.selectOption)))
+		rows = append(rows, buttons(button(o.label+" · "+o.caption, o.selectOption)))
 	}
 	return rows
 }

@@ -576,6 +576,11 @@ function htcRead(inputJSON) {
 
   // The base, and upstream's reasons not to craft an item (src/lib/pasteItem.ts:146-164).
   const match = inp.rarity === 'magic' ? HTC.findBaseInName(BASE_INDEX, inp.baseType) : HTC.findBase(BASE_INDEX, inp.baseType);
+  // Printed names such as Energy Blade can exist in two weapon classes.
+  if (match.id === undefined && match.ids.length > 1) {
+    const ids = match.ids.filter(id => DATA.bases.get(id)?.class === inp.class);
+    if (ids.length === 1) { match.id = ids[0]; match.ids = ids; }
+  }
   const found = match.id === undefined ? undefined : DATA.bases.get(match.id);
   const tablet = found !== undefined && found.category === HTC.TABLET_CATEGORY;
   const base = tablet ? undefined : found;

@@ -495,7 +495,7 @@ func TestNativeSettingsClickAndSearch(t *testing.T) {
 				t.Fatal("no visible control at", x, y)
 			}
 			paint()
-			click(width/2, 18)
+			click(5*width/8, 18)
 			if vm.renderPage() != "Display" || vm.desk.find.active {
 				t.Fatal("Settings click landed in", vm.renderPage())
 			}

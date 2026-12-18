@@ -72,6 +72,9 @@ func (vm *viewModel) tools(name string) {
 	vm.redraw()
 }
 func (vm *viewModel) pageTitle(page string) string {
+	if page == "Sandbox" {
+		return "Simulate"
+	}
 	if vm.home && page == "Projects" {
 		return "Home"
 	}

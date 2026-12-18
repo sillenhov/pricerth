@@ -31,6 +31,7 @@ func (o *overlay) startTargets() {
 				s.backend = p
 				s.mods = p.Mods()
 				o.vm.restoreSession()
+				o.vm.enterBench()
 				if o.opts.StartTargets {
 					s.preview(o.opts.DemoGoals)
 					s.query = o.opts.DemoQuery

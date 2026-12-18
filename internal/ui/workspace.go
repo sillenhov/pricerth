@@ -120,9 +120,12 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Items", "Watch", "Trends", "Display"}
+		return []string{"Projects", "Items", "Watch", "Trends", "Display", "Sandbox"}
 	}
 	pages := itemPages(vm.targets && vm.canCraft())
+	if !slices.Contains(pages, "Sandbox") {
+		pages = append(pages, "Sandbox")
+	}
 	if vm.practice {
 		pages = []string{"Valuation"}
 	}
@@ -196,6 +199,9 @@ func (vm *viewModel) changePage(name string) {
 		vm.desk.problem = ""
 	}
 	vm.desk.page = name
+	if name == "Sandbox" {
+		vm.enterBench()
+	}
 	if name == "Crafts" && vm.startAdvice != nil {
 		vm.startAdvice()
 	}

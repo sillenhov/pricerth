@@ -26,7 +26,7 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 	pages := vm.deskPages()
 	var top, bar []formButton
 	for _, g := range deskSections {
-		if vm.home && g.name != "Saved" {
+		if vm.home && g.name == "Price" {
 			continue
 		}
 		var shown []string
@@ -39,7 +39,7 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 			continue
 		}
 		active := slices.Contains(shown, vm.currentPanel())
-		if vm.home && vm.currentPanel() == "Trends" {
+		if vm.home && g.name == "Saved" && vm.currentPanel() == "Trends" {
 			active = true
 			shown = append(shown, "Trends")
 		}
@@ -192,6 +192,9 @@ func (vm *viewModel) pageCommands() []formButton {
 	var list []formButton
 	for _, name := range vm.deskPages() {
 		label := vm.pageTitle(name)
+		if name == "Sandbox" {
+			label += " · Sandbox"
+		}
 		for _, p := range itemPanels {
 			if name == p.page {
 				label += " · " + p.title
@@ -313,7 +316,7 @@ func (vm *viewModel) commandRows() ([]formRow, []formRow) {
 		left = append(left, hint(fmt.Sprintf("%d–%d of %d", start+1, min(start+7, len(list)), len(list))), buttons(button("Previous", func() { f.index = max(0, start-7); vm.redraw() }), button("Next", func() { f.index = (start + 7) % len(list); vm.redraw() })))
 	}
 	if vm.practice {
-		return left, []formRow{heading("Offline practice"), hint("Choose a page with the arrow keys and press Enter. Press Esc to go back."), fact("See example prices", "Valuation"), fact("Require a roll", "Filters"), fact("Choose a new modifier", "Plan"), fact("Simulate a step", "Sandbox")}
+		return left, []formRow{heading("Offline practice"), hint("Choose a page with the arrow keys and press Enter. Press Esc to go back."), fact("See example prices", "Valuation"), fact("Require a roll", "Filters"), fact("Choose a new modifier", "Plan"), fact("Simulate a step", "Simulate")}
 	}
 	return left, vm.activityRows()
 }

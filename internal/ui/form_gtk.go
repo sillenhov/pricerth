@@ -7,6 +7,8 @@ import "github.com/diamondburned/gotk4/pkg/gtk/v4"
 func (o *overlay) form(box *gtk.Box, rows []formRow) {
 	for _, r := range rows {
 		switch {
+		case len(r.tiles) > 0:
+			box.Append(o.tileRow(r.tiles))
 		case r.kind == "chart":
 			b := r.buttons[0]
 			w := targetButton(b.label, "target-grade", b.action)
