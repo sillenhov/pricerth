@@ -390,7 +390,10 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 		Quality: it.Quality, Corrupted: it.Corrupted || it.TwiceCorrupted, Sockets: it.RuneSockets, Uses: trade.TabletUses(it)}
 	s.Fixed = it.Mirrored || it.Sanctified || it.Unmodifiable
 	s.Uncertain = it.Unidentified || len(it.Dropped) > 0
-	s.SocketContentsKnown = it.RuneSockets == 0
+	s.SocketContentsKnown = it.RuneSockets == 0 || it.EmptyRuneSockets > 0 && it.EmptyRuneSockets <= it.RuneSockets
+	if s.SocketContentsKnown {
+		s.OccupiedSockets = max(0, it.RuneSockets-it.EmptyRuneSockets)
+	}
 	if it.IsGem() {
 		s.Sockets = it.GemSockets // its support sockets, as a gem listing counts them
 	}
@@ -401,7 +404,8 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 		s.Name = it.Name
 	}
 	for name, v := range it.Properties {
-		if name != "Quality" && name != "Item Level" {
+		// Derived DPS must be recomputed after normalizing a simulated weapon.
+		if name != "Quality" && name != "Item Level" && name != PropTotalDPS && name != PropPhysicalDPS && name != PropElementalDPS {
 			s.Props = append(s.Props, ItemProp{name, v})
 		}
 	}

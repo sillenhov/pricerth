@@ -483,13 +483,23 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		label := a.Name + " · " + a.Evidence
 		if a == s.recommended {
 			label = "Plan suggests " + a.Name
+			if vm.offerGuide != nil && vm.target.selectedCount() == 0 {
+				label = "Profit Maker · " + a.Name
+			}
 		}
 		label += " · "
 		if a.Step.OmenName != "" {
 			label += "Total "
 		}
 		label += vm.stepCaption(*a)
-		l = append(l, callout(label), hint(currencyEffect(*a)))
+		l = append(l, callout(label))
+		if a.Step.Currency == "prepare" {
+			if len(a.Uses) > 1 && a.Known {
+				l = append(l, hint("Each costs "+vm.unitCaption(*a, a.Step.Name)+". The estimate allows one per quality point."))
+			}
+		} else {
+			l = append(l, hint(currencyEffect(*a)))
+		}
 		controls := []formButton{button("Apply to copy", vm.useCurrency), button("Cancel", back)}
 		if len(a.Outcomes) > 0 && a.Offers == 1 && a.Step.Currency != "desecrate" {
 			controls = append(controls, button("Pick result", func() { s.inspect = true; vm.redraw() }))

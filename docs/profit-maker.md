@@ -1,0 +1,133 @@
+# Profit Maker
+
+Use **F3 → Price → Overview → Find similar flips** on a checked item. From Home,
+choose **Price → Profit Maker** to start with a different class. The
+search compares asking prices. A suggested margin depends on finding a
+buyer at a comparable price.
+
+## Find a candidate
+
+1. Enter a base such as **Assassin Garb** or a class such as **Body Armours**.
+   Use **Matches** for suggestions or **Any base in class** to broaden a search.
+2. Choose a preset and a total budget in divine orbs. A blank budget has no
+   limit. **Minimum net profit** and **Minimum return** both have to pass.
+   They start at **1 divine** and **25%**. Searching saves these two choices
+   locally.
+3. Choose **Find opportunities**. The first 32 eligible offers in order of
+   purchase price are checked against the entire available comparison pool.
+   Narrow the search if more offers are available.
+4. Choose **Inspect**. Check the original asking price, the purchase ceiling,
+   each material and the independent sellers behind the estimate. **Simulate**
+   and **Plan** open separate copies. The price check and recorded spending
+   stay unchanged.
+
+| Preset | What it checks |
+| --- | --- |
+| Easy improvements | Reselling unchanged, raising quality, adding sockets and fitting supported Iron Runes |
+| One slam away | A rare item with room for one Exalted Orb, including eligible grades and directional omens |
+| Crafting bases | An open prefix or suffix alongside a tier 1 or fractured modifier |
+| High upside | Preparation and an optional single slam, with speculative routes shown separately |
+
+**Advanced filters** let you set minimum open prefixes and suffixes, item
+level, rarity, purchase and material caps, confidence and the minimum chance
+of covering costs. Enter part of a modifier and a tier. A minimum of 3
+accepts tiers 1, 2 and 3. **Required totals** accepts comma-separated
+minimums like `Energy Shield=300, Elemental resistance=60`. It uses the
+printed item. For example, an item whose energy shield could reach 300 at
+20% quality still needs 300 today to pass this filter.
+
+## Where the offers come from
+
+The search uses your current check, complete local queries from the same
+league saved within five minutes and your imports. It skips offers last
+indexed more than a day ago. Reopening cached results keeps their original
+age. A new search can use the enabled price feeds for conversion rates and
+materials. Missing material prices stay unknown.
+
+**Find candidates on trade site**, **Starting offers** and **Finished offers**
+open a prefilled search in your browser. A finished search uses the projected
+item, or an example roll for a random craft. Some constraints, including
+open slots, modifier tiers and material budgets, are checked locally.
+These links use the game's trade site. The
+[developer documentation](https://www.pathofexile.com/developer/docs) and
+[API reference](https://www.pathofexile.com/developer/docs/reference)
+describe the available integrations. Opening the site does not import the
+results. Check an item with your usual
+shortcut or use **Import offers** to add it. There is no background polling
+of equipment listings, seller contact or automatic purchase.
+
+To import an item, paste its advanced item text or a local file path and
+enter the asking price in divine orbs. **Add candidate** makes the item
+eligible for inspection. **Add comparable** supplies evidence only. Use
+the same seller name for that seller's offers. A seller is required for a
+comparable. Imports stay in memory and changing league clears them.
+
+## Read the result
+
+- **Recommended** (**Top picks** in a narrow window) requires at least three close independent sellers and
+  medium or high confidence for the starting item. Priced outcomes must
+  meet the same standard. They must cover at least 90% of the probability.
+  At most half the outcomes can lose money at estimated asks. Your stricter
+  settings also apply.
+- **High upside** (**Riskier**) shows a possible gain with a weaker downside or too many
+  losing outcomes. These routes can lose money even when the average is
+  positive.
+- **Needs evidence** (**Unproven**) explains missing prices, doubtful offers, incomplete
+  item details or too few independent sellers. Fully priced offers below
+  the targets are counted separately.
+
+The comparison removes the candidate, its known seller, recognized own
+listings, duplicates and suspicious prices. It groups by base, rarity,
+actual quality, sockets, rune effects and known open slots on each side.
+A higher printed defence after adding quality is not evidence that buyers
+will pay more. To recommend crafting, the lower estimate after the craft
+must beat the upper unchanged estimate plus materials. Average profit
+must also improve over reselling unchanged.
+
+Results start in descending order of conservative profit, then return and
+seller support. **Sort** can also prioritize return, lowest investment,
+expected profit, chance of covering costs or smallest modeled loss.
+
+## What the numbers mean
+
+- **Investment** is the purchase price plus all materials, including omens.
+- **Expected resale** is the sum of each outcome's estimated resale times
+  its probability. Expected profit subtracts investment.
+- **Conservative profit** uses the lower end of each supported asking range.
+  Return is conservative profit divided by investment.
+- **Buy at most** takes the smaller of lower resale minus your minimum
+  profit and lower resale divided by one plus your minimum return. It then
+  subtracts materials and applies your purchase and total budget limits.
+- **Rolls covering costs** counts the probability of outcomes whose central
+  estimate covers investment. **Worst modeled loss** uses the lowest
+  modeled recovery. An unpriced outcome keeps its probability and assumes
+  zero recovery. These calculations cannot tell whether the item will sell.
+
+For example, suppose an item costs 4 divine, preparation costs up to 0.2
+and comparable finished offers start at 10. Conservative profit is
+`10 − 4 − 0.2 = 5.8` divine and return is about 138%. With the default
+targets the purchase ceiling is `min(10 − 1, 10 / 1.25) − 0.2 = 7.8`
+divine. This example uses fictional prices.
+
+## Verify the craft and the price
+
+**Simulate** selects the first supported step on a recommended copy.
+Apply each step yourself. A different craft, price change or manual edit
+stops the suggestion. Undo returns to the preceding branch. Quality uses
+an upper bound of one material per point to reach 20%. [Artificer’s Orb](https://poe2db.tw/us/Artificers_Orb) additions
+stop at the ordinary class limit. Only confirmed empty sockets are used.
+Rune projections cover Lesser, ordinary and [Greater Iron Runes](https://www.poe2wiki.net/wiki/Greater_Iron_Rune) on compatible
+equipment with enough information to recalculate local properties.
+
+A slam uses the available verified modifier and tier weights. Each tier
+uses its midpoint roll. The example in Inspect illustrates one outcome.
+The estimate uses the complete distribution. The search stops after one
+slam and excludes irreversible finishes and unverified interactions.
+Use the [craft workspace](crafting.md#practice-on-a-copy) for longer
+experiments.
+
+**Refresh asks** repeats the compatible price check and bypasses the old
+result cache. **Recheck cache** reads recent local offers when that live
+check is unavailable. Reimport manual comparisons if prices have changed.
+Confirm the seller's current price, item level, exact modifiers and socket
+contents on the trade site before spending.

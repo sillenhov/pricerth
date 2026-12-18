@@ -351,6 +351,14 @@ same state. Use **Pick result** when offered to explore a specific outcome.
 For multi-offer choices, pick manually. The displayed probability then
 describes one draw.
 
+In **Bench**, eligible copies can also reach 20% quality, gain sockets or
+take an Iron Rune in a confirmed empty socket. Quality is a single practice
+step with an upper bound on the number of scraps or whetstones. Each tile
+shows a unit price. The selected action and **Spent** use the whole step.
+The card updates the printed defence or damage numbers when the starting
+properties are known. Check [Profit Maker](profit-maker.md) for a comparison
+against independently listed finished items.
+
 **Bench** lets you select an eligible ordinary modifier to mark. Mark
 additional slots or reforge all pending marks together. Reforge weights
 are estimates. Bloodmarks, upgrading marks and reported interactions

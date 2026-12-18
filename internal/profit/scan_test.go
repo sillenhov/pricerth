@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -78,8 +79,17 @@ func TestProfitQuality(t *testing.T) {
 	for _, v := range []float64{5, 10} {
 		p, f := market(t, v)
 		r, e := p.Scan(context.Background(), f)
-		if e != nil || len(r.Results) == 0 {
+		if e != nil {
 			t.Fatal(e)
+		}
+		if v == 5 {
+			if len(r.Results) != 0 || r.Below != 1 {
+				t.Fatal("no verified improvement", len(r.Results), r.Below)
+			}
+			continue
+		}
+		if len(r.Results) == 0 {
+			t.Fatal("missing verified opportunity")
 		}
 		c := r.Results[0]
 		if (v > 5) != (c.Group == Recommended) {
@@ -102,9 +112,19 @@ func TestProfitSockets(t *testing.T) {
 		}
 		f.Quality = false
 		f.Sockets = true
+		f.MaxCraft = .06
 		r, e := p.Scan(context.Background(), f)
-		if e != nil || len(r.Results) == 0 {
+		if e != nil {
 			t.Fatal(e)
+		}
+		if v == 5 {
+			if len(r.Results) != 0 || r.Below != 1 {
+				t.Fatal("no verified improvement", len(r.Results), r.Below)
+			}
+			continue
+		}
+		if len(r.Results) == 0 {
+			t.Fatal("missing verified opportunity")
 		}
 		c := r.Results[0]
 		if (v > 5) != (c.Group == Recommended) {
@@ -147,6 +167,11 @@ func TestProfitSlamCatalogue(t *testing.T) {
 	cap := p.Capacity()
 	if !cap.Verified || len(cap.Families) == 0 || cap.Suffixes != 3 {
 		t.Fatal("missing eligible families", cap)
+	}
+	fast, err := craft.CheckSlams(t.Context(), craft.Inputs{Engine: eng, Item: it, CurrencyCost: func(context.Context, string) (float64, bool) { return 1, true }})
+	full := p.Slams(t.Context())
+	if err != nil || !reflect.DeepEqual(fast.Actions, full) || cap.Prefixes != fast.Capacity.Prefixes || cap.Suffixes != fast.Capacity.Suffixes {
+		t.Fatalf("catalogue mismatch, %d quick vs %d full, %v", len(fast.Actions), len(full), err)
 	}
 	var directional, ordinary bool
 	for _, a := range p.Slams(context.Background()) {

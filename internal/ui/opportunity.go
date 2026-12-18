@@ -4,19 +4,44 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/gamedata"
 	"pricerth/internal/htc"
+	"pricerth/internal/numfmt"
 	"pricerth/internal/price"
 	"pricerth/internal/profit"
 )
 
-func profitDiv(v float64) string  { return fmt.Sprintf("%.4g div", v) }
-func profitGain(v float64) string { return fmt.Sprintf("%+.4g div", v) }
-func profitROI(v float64) string  { return fmt.Sprintf("%+.1f%%", v*100) }
+func profitDiv(v float64) string { return numfmt.Num(v, 4) + " div" }
+func profitGain(v float64) string {
+	if v < 0 {
+		return "−" + profitDiv(-v)
+	}
+	return "+" + profitDiv(v)
+}
+func profitROI(v float64) string { return fmt.Sprintf("%+.1f%%", v*100) }
+
+func purchaseLimit(v float64) string {
+	if v <= 0 {
+		return "No room to buy"
+	}
+	// A displayed ceiling must still meet the chosen ROI and net profit.
+	scale := math.Pow10(3 - int(math.Floor(math.Log10(v))))
+	limited := math.Floor(v*scale) / scale
+	if limited > v {
+		limited -= 1 / scale
+	}
+	return profitDiv(limited)
+}
+
+func expired(r *profit.Report) bool {
+	return r == nil || !r.Expires.IsZero() && !time.Now().Before(r.Expires) || time.Since(r.At) >= price.ResultTTL
+}
 
 func (vm *viewModel) profitCards() []formRow {
 	s := &vm.desk.finder
@@ -28,14 +53,20 @@ func (vm *viewModel) profitCards() []formRow {
 	if s.applied.Base != "" {
 		title = s.applied.Base
 	}
-	out := []formRow{heading(fmt.Sprintf("%s · %d checked", title, r.Checked)), hint(fmt.Sprintf("%s · %s · %d asks · min %s and %.1f%%", r.League, r.At.Local().Format("15:04:05"), r.Offered, profitDiv(s.applied.MinProfit), s.applied.MinROI*100))}
-	if r.Skipped > 0 || r.Stale > 0 {
-		out = append(out, hint(fmt.Sprintf("%d stale offers excluded · %d beyond the cheapest 32. Narrow your filters.", r.Stale, r.Skipped)))
+	out := []formRow{heading(fmt.Sprintf("%s · %d checked", title, r.Checked)), hint(fmt.Sprintf("%s · %s · %d asks · min %s + %s%%", r.League, r.At.Local().Format("15:04"), r.Offered, profitDiv(s.applied.MinProfit), formatNum(s.applied.MinROI*100)))}
+	if r.Stale > 0 {
+		out = append(out, hint(plural(r.Stale, "outdated offer", "outdated offers")+" excluded."))
 	}
-	if time.Since(r.At) >= price.ResultTTL {
+	if r.Skipped > 0 {
+		out = append(out, hint("Checked the cheapest 32. Narrow your filters to include "+plural(r.Skipped, "other offer", "other offers")+"."))
+	}
+	if r.Below > 0 {
+		out = append(out, hint(plural(r.Below, "offer below your targets", "offers below your targets")))
+	}
+	if expired(r) {
 		out = append(out, warning("Snapshot expired. Refresh before relying on these prices."))
 	}
-	controls := []formButton{button("Trade site", vm.openProfitSearch), button("Refresh", func() { vm.scanProfit(true) }), button("Sort · "+s.order, func() { s.sort = !s.sort; vm.redraw() })}
+	controls := []formButton{button("Trade site", vm.openProfitSearch), button(vm.refreshLabel(), func() { vm.scanProfit(true) }), button("Sort · "+s.order, func() { s.sort = !s.sort; vm.redraw() })}
 	out = append(out, buttons(controls...))
 	if s.sort {
 		for _, names := range [][3]string{{"Profit", "ROI", "Capital"}, {"Expected", "Chance", "Downside"}} {
@@ -58,10 +89,27 @@ func (vm *viewModel) profitCards() []formRow {
 				}
 			}
 		}
-		groups = append(groups, formButton{g + " " + count(n), func() { s.group = g; s.offset = 0; vm.redraw() }, s.group == g})
+		label := g
+		if vm.desk.prefs.Large || vm.desk.prefs.Width > 0 && vm.desk.prefs.Width < 1050 {
+			switch g {
+			case profit.Recommended:
+				label = "Top picks"
+			case profit.Risk:
+				label = "Riskier"
+			case profit.Missing:
+				label = "Unproven"
+			}
+		}
+		groups = append(groups, formButton{label + " " + count(n), func() { s.group = g; s.offset = 0; vm.redraw() }, s.group == g})
 	}
 	out = append(out, buttons(groups...))
 	if len(offers) == 0 {
+		if r.Offered == 0 && r.Checked == 0 {
+			return append(out, hint("No recent offers for this search. Check a matching item or add a candidate and comparable listings with Import offers."))
+		}
+		if r.Below > 0 && len(r.Results) == 0 {
+			return append(out, hint("No offer meets both targets. Try a different base or adjust the minimums."))
+		}
 		return append(out, hint("No matches here. Check another item, broaden filters or import more comparable offers."))
 	}
 	profit.Sort(offers, s.order)
@@ -87,7 +135,7 @@ func (vm *viewModel) profitCards() []formRow {
 			if len(c.Outcomes) > 1 {
 				evidence = fmt.Sprintf("%d+ close sellers · %.1f%% of rolls cover costs at estimated asks", q.Sellers, 100*q.BreakEven)
 			}
-			out = append(out, fact("Buy · materials · average resale", profitDiv(l.Divine)+" · "+profitDiv(q.Cost)+" · "+profitDiv(q.Expected)), fact("Conservative profit · ROI", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), hint(evidence))
+			out = append(out, fact("Buy + materials", profitDiv(l.Divine)+" + "+profitDiv(q.Cost)), fact("Average resale", profitDiv(q.Expected)), fact("Conservative profit · ROI", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), hint(evidence))
 		} else {
 			out = append(out, fact("Asking price", profitDiv(l.Divine)))
 		}
@@ -128,17 +176,17 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	if len(c.Steps) == 0 && !q.Complete {
 		action = "Check eligibility"
 	}
-	left := []formRow{buttons(button("‹ Results", func() { s.selected = nil; vm.redraw() }), button("Refresh search", func() { vm.scanProfit(true) })), summaryTile(l.Item, "Listed for "+profitDiv(l.Divine)), heading(action)}
-	if c.Group == profit.Recommended {
+	left := []formRow{buttons(button("‹ Results", func() { s.selected = nil; vm.redraw() }), button(vm.refreshLabel(), func() { vm.scanProfit(true) })), summaryTile(l.Item, "Listed for "+profitDiv(l.Divine)), heading(action)}
+	if c.Group == profit.Recommended && !expired(check) {
 		left = append(left, callout(c.Reason))
-	} else {
+	} else if c.Group != profit.Recommended {
 		left = append(left, warning(c.Reason))
 	}
-	if time.Since(check.At) >= price.ResultTTL {
+	if expired(check) {
 		left = append(left, warning("Snapshot expired. Refresh the search before buying."))
 	}
 	if q.Complete && q.Coverage > 0 {
-		left = append(left, fact("Conservative profit", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), fact("Buy at most for both targets", profitDiv(q.MaxBuy)), fact("Total investment", profitDiv(q.Investment)))
+		left = append(left, fact("Conservative profit", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), fact("Buy at most for both targets", purchaseLimit(q.MaxBuy)), fact("Total investment", profitDiv(q.Investment)))
 		if c.Group != profit.Recommended {
 			left = append(left, hint("The ceiling is theoretical. This route fails at least one check."))
 		}
@@ -165,33 +213,36 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	}
 	if c.Offer.Item != nil {
 		left = append(left, buttons(button("Simulate", func() { vm.transferOffer(c, "Sandbox") }), button("Plan", func() { vm.transferOffer(c, "Plan") })))
-		if len(c.Steps) > 0 {
-			left = append(left, hint("Start with the listed item. Quality, sockets and Iron Runes are in Simulate → Bench."))
+		if len(c.Steps) > 0 && c.Group == profit.Recommended && !expired(check) {
+			left = append(left, hint("Simulate opens the listed item with the first step selected. You apply each step to the copy."))
 		}
 	}
-	left = append(left, buttons(button("Starting offers ↗", func() { vm.openOfferSearch(c, false) }), button("Finished offers ↗", func() { vm.openOfferSearch(c, true) })))
+	search := []formButton{button("Starting offers ↗", func() { vm.openOfferSearch(c, false) })}
+	if len(c.Steps) > 0 && c.Projected != nil {
+		search = append(search, button("Finished offers ↗", func() { vm.openOfferSearch(c, true) }))
+	}
+	left = append(left, buttons(search...))
 	if q.Complete && q.Coverage > 0 {
 		left = append(left, heading("Resale scenarios"), fact("Lower · average · upper", profitDiv(q.Low)+" · "+profitDiv(q.Expected)+" · "+profitDiv(q.High)), fact("Expected profit", profitGain(q.Net)))
 		if len(c.Outcomes) > 1 {
 			left = append(left, fact("Rolls covering costs", fmt.Sprintf("%.2f%%", q.BreakEven*100)), fact("Rolls losing money", fmt.Sprintf("%.2f%%", q.Loss*100)), fact("Rolls with price support", fmt.Sprintf("%.2f%%", q.Coverage*100)), hint("Roll odds use estimated asking prices. They cannot predict whether an item will sell."))
 		}
 		left = append(left, fact("Worst modeled loss", profitDiv(q.WorstLoss)))
-		if c.Before.Supported {
-			left = append(left, fact("Sell unchanged · estimated profit", profitGain(c.Before.Fair-l.Divine)))
-			if len(c.Steps) > 0 {
-				left = append(left, fact("Extra profit from crafting", profitGain(q.Net-c.Before.Fair+l.Divine)))
-			}
+		if c.Before.Supported && len(c.Steps) > 0 {
+			left = append(left, fact("Sell unchanged · estimated profit", profitGain(c.Before.Fair-l.Divine)), fact("Extra profit from crafting", profitGain(q.Net-c.Before.Fair+l.Divine)))
 		}
 	}
 	left = append(left, hint("Lower and upper values weight the comparable asking ranges. Unpriced outcomes assume zero recovery. Actual sales can be lower or take longer."))
 
 	right := []formRow{heading("Item comparison")}
-	if c.Projected != nil {
+	if len(c.Steps) == 0 && len(c.Before.Peers) > 0 {
+		peer := c.Before.Peers[0]
+		right = append(right, summaryTile(peer.Item, "Cheapest close match · "+profitDiv(peer.Divine)+" asking"))
+		right = append(right, vm.totalsRows(l.Item, peer.Item, &s.normalized, "Offer", "Peer")...)
+	} else if c.Projected != nil {
 		next := price.CandidateSummary(c.Projected, price.Deps{})
 		label := "After preparation"
-		if len(c.Steps) == 0 {
-			label = "Unchanged"
-		} else if len(c.Outcomes) > 1 {
+		if len(c.Outcomes) > 1 {
 			label = "Example roll · midpoint of its tier"
 		}
 		right = append(right, summaryTile(next, label))
@@ -208,14 +259,14 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	}
 	for _, o := range c.Outcomes {
 		if o.Item == c.Projected && len(c.Steps) > 0 {
-			right = append(right, offerPeerRows("After this example", o.Market, check.At)...)
+			right = append(right, offerPeerRows("After crafting", o.Market, check.At)...)
 			break
 		}
 	}
 	right = append(right, offerPeerRows("Before crafting", c.Before, check.At)...)
 	right = append(right, heading("Verify before buying"), hint("Confirm the seller's current ask, item level, open slots and exact rolls. Recheck if the listing, comparable offers or material costs changed."))
-	if vm.refreshOffers == nil || vm.res == nil || vm.res.Item == nil || vm.res.Item.Class != s.applied.Class {
-		right = append(right, hint("Refresh rereads recent offers. Reimport manual comparisons if the prices have changed."))
+	if !vm.freshSearch(s.applied) {
+		right = append(right, hint("Recheck cache reads recent offers only. Reimport manual comparisons if their prices have changed."))
 	}
 	return left, right
 }
@@ -269,8 +320,11 @@ func (vm *viewModel) transferOffer(c profit.Choice, page string) {
 	f <- r
 	close(f)
 	opts := Options{Stored: true, Opportunity: true, NoHistory: true, Workspace: page, League: r.League, Icons: vm.art.icons}
-	if vm.desk.prefs.CachedArt {
-		opts.Icons = vm.art.cached
+	if c.Group == profit.Recommended && len(c.Steps) > 0 && !expired(report) {
+		opts.offerGuide = &offerGuide{expires: report.Expires, steps: slices.Clone(c.Steps)}
+	}
+	if vm.desk.prefs.CachedArt && vm.art.icons != nil {
+		opts.Icons = gamedata.CachedIcons(vm.art.icons.Dir)
 	}
 	opts.Targets = func(ctx context.Context, _ *price.Result) (TargetBackend, error) {
 		engine := finder.Engine

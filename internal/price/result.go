@@ -201,6 +201,7 @@ type Listing struct {
 	CurrencyName string    // display name of Currency, e.g. "Orb of Alchemy"; "" if unknown
 	Divine       float64   // Amount in divines; 0 when Currency has no known rate
 	Seller       string    // the seller's key (trade.SellerKey), never the account name; "" if unknown
+	Observed     time.Time // time a cached search saw this offer
 	Indexed      time.Time // when the listing was last indexed; zero if unknown
 	Stack        int       // trade: stack size of the listed item; 0 or 1 = a single item
 	Stock        int       // bulk exchange: units the seller has; 0 if unknown
@@ -221,6 +222,12 @@ type Listing struct {
 
 	fresh  bool   // a recent undercut excluded from the estimate
 	search string // the Tried label of the trade search that found it first ("exact", "near", …); "" if unknown
+}
+
+// UnreliableAsk flags exclusions from the original price check. A
+// different target may change an item's match, but cannot undo these flags.
+func (l Listing) UnreliableAsk() bool {
+	return l.fresh || l.Stuck || l.Status == ListingOwn || l.Status == ListingBait || l.Status == ListingUnpriced || l.Status == ListingDuplicate
 }
 
 // Standing is how a listed item compares with the user's item.
@@ -449,6 +456,7 @@ const (
 
 // Result is the final, combined answer.
 type Result struct {
+	StaleRates    bool            `json:",omitempty"` // Price conversion used an expired exchange quote
 	Revision      *MarketRevision `json:",omitempty"`
 	observedAsk   TrendPoint
 	searchHistory string

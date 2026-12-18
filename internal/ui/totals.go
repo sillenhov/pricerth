@@ -194,16 +194,37 @@ func (vm *viewModel) inspectRows() ([]formRow, []formRow) {
 			}
 			label := []string{"Yours", "Theirs"}[i]
 			detail := "Affix space unverified"
-			if it.Corrupted {
-				detail = "Corrupted"
-			} else if it.SlotsKnown {
+			cap := price.Capacity(it)
+			if cap.Blocked != "" {
+				detail = cap.Blocked
+			} else if cap.Known {
 				detail = fmt.Sprintf("%d open prefixes · %d open suffixes", it.OpenPrefixes, it.OpenSuffixes)
 			}
 			r = append(r, fact(label, detail))
+			if room := preparationSpace(cap); room != "" {
+				r = append(r, hint(room))
+			}
 		}
 		if vm.canCraft() {
 			r = append(r, buttons(button("Check your craft value", func() { vm.changePage("Crafts") })))
 		}
 	}
 	return l, r
+}
+
+func preparationSpace(c price.CraftCapacity) string {
+	if c.Blocked != "" {
+		return ""
+	}
+	var items []string
+	if c.QualityRoom > 0 {
+		items = append(items, fmt.Sprintf("Quality can rise by %d%%", c.QualityRoom))
+	}
+	if c.SocketRoom > 0 {
+		items = append(items, "Room for "+plural(c.SocketRoom, "more socket", "more sockets"))
+	}
+	if c.EmptyKnown && c.EmptySockets > 0 {
+		items = append(items, plural(c.EmptySockets, "empty socket", "empty sockets"))
+	}
+	return strings.Join(items, " · ")
 }

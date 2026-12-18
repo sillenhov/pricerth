@@ -457,6 +457,7 @@ func (r *runner) combine(res *Result, outs []outcome) {
 	switch {
 	case ok:
 		res.Rates = rates
+		res.StaleRates = stale
 		if stale {
 			res.Warnings = append(res.Warnings, "currency rates from cached "+rates.Source+" data")
 		}

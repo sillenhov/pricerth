@@ -107,7 +107,7 @@ func (r *Result) SlotPremiums() []SlotEvidence {
 		var open, closed []float64
 		for _, l := range peers {
 			t := l.Item
-			if !Capacity(t).Known || !strings.EqualFold(m.BaseType, t.BaseType) {
+			if !Capacity(t).Known || !strings.EqualFold(m.BaseType, t.BaseType) || !SamePreparation(m, t) {
 				continue
 			}
 			n, other, target := t.OpenSuffixes, t.OpenPrefixes, m.OpenPrefixes

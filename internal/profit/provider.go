@@ -39,11 +39,18 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 			if r.IsOwn(l) {
 				l.Status = price.ListingOwn
 			}
-			list = append(list, Offer{Listing: l, Seen: r.EstimatedAt})
+			if r.StaleRates && l.Status != price.ListingOwn {
+				l.Divine, _ = p.Rates.ToDivine(price.Amount{Value: l.Amount, Unit: price.Unit(l.Currency)})
+			}
+			seen := r.EstimatedAt
+			if !l.Observed.IsZero() && l.Observed.Before(seen) {
+				seen = l.Observed
+			}
+			list = append(list, Offer{Listing: l, Seen: seen})
 		}
 	}
 	for _, l := range price.CachedOffers(ctx, p.Dir, p.League, f.Class, f.Base, p.Now, p.Rates) {
-		list = append(list, Offer{Listing: l, Seen: p.Now})
+		list = append(list, Offer{Listing: l, Seen: l.Observed})
 	}
 	return list, ctx.Err()
 }
@@ -69,12 +76,16 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	}
 	rules, _ := modvalue.NewFromLists(modvalue.Lists{Key: cfg.Mods.Key, Valuable: cfg.Mods.Valuable, Minor: cfg.Mods.Minor, Trash: cfg.Mods.Trash, Normal: cfg.Mods.Normal, OpenSlotValue: cfg.Mods.OpenSlotValue})
 	deps := price.Deps{Game: game, CacheDir: dir, UserAgent: cfg.UserAgent(), Mods: rules}
-	if idx, e := stats.LoadFile(filepath.Join(dir, "data", "stats.json")); e == nil {
-		deps.Stats = idx
+	idx, e := stats.LoadFile(filepath.Join(dir, "data", "stats.json"))
+	if e != nil {
+		idx, e = stats.LoadForAgent(ctx, dir, cfg.UserAgent())
+		if e != nil {
+			return Finder{}, fmt.Errorf("No trade stat index. Run a price check online before comparing offers.")
+		}
 	}
+	deps.Stats = idx
 	opts := price.Options{League: local.League, DisableNinja: !config.Enabled(cfg.Sources.PoeNinja), DisableScout: !config.Enabled(cfg.Sources.Poe2Scout)}
-	local.Now = time.Now()
-	if local.Check != nil && local.Check.League == local.League {
+	if local.Check != nil && !local.Check.StaleRates && local.Check.League == local.League && time.Since(local.Check.EstimatedAt) < price.ResultTTL {
 		local.Rates = local.Check.Rates
 	}
 	if local.Rates.ExaltedPerDivine == 0 {
@@ -91,10 +102,21 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		}
 		engine = e
 	}
-	snapshot := &price.Result{Rates: local.Rates, League: local.League}
-	return Finder{Now: local.Now, League: local.League, Source: local, Engine: engine, Rates: local.Rates, Summarize: func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, deps) }, Cost: func(ctx context.Context, name string) (float64, bool) {
-		return price.CheckedCost(ctx, deps, opts, snapshot, name)
-	}}, ctx.Err()
+	local.Now = time.Now()
+	materials := newMaterials(local.League, local.Rates, game, opts.DisableNinja)
+	return Finder{Now: local.Now, League: local.League, Source: local, Engine: engine, Rates: local.Rates, Summarize: func(it *parser.Item) *price.ItemSummary {
+		s := price.CandidateSummary(it, deps)
+		if s == nil {
+			return nil
+		}
+		// An unknown rolled affix cannot be treated as a valueless addition.
+		for _, m := range s.Mods {
+			if m.Affix != "" && m.StatID == "" && !m.InProps {
+				s.Uncertain = true
+			}
+		}
+		return s
+	}, Cost: materials.lookup}, ctx.Err()
 }
 
 // TradeURL opens the site's search editor. Profit Maker never polls a trade
@@ -104,6 +126,7 @@ func TradeURL(league string, f Filters, it *parser.Item) string {
 		return ""
 	}
 	q := trade.Query{Type: f.Base, Status: &trade.Option{Option: trade.StatusSecurable}}
+	var comparable price.ItemTotals
 	if it != nil {
 		q.Type = htc.BaseName(it)
 		f.Rarity = string(it.Rarity)
@@ -111,11 +134,7 @@ func TradeURL(league string, f Filters, it *parser.Item) string {
 		if trade.ClassMaxSockets(it.Class) > 0 {
 			q.SetFilter(trade.GroupEquipment, "total_augment_sockets", trade.RangeFilter(trade.F(float64(it.RuneSockets)), trade.F(float64(it.RuneSockets))))
 		}
-		for _, key := range []struct{ name, id string }{{"Energy Shield", "es"}, {"Evasion Rating", "ev"}, {"Armour", "ar"}} {
-			if v := it.Properties[key.name]; v > 0 {
-				q.SetFilter(trade.GroupEquipment, key.id, trade.RangeFilter(trade.F(v*.9), nil))
-			}
-		}
+		comparable = price.Totals(price.CandidateSummary(it, price.Deps{}), true)
 	} else {
 		max := f.MaxBuy
 		if f.Budget > 0 && (max == 0 || max > f.Budget) {
@@ -135,9 +154,16 @@ func TradeURL(league string, f Filters, it *parser.Item) string {
 	for _, k := range []string{"corrupted", "mirrored"} {
 		q.SetFilter(trade.GroupMisc, k, trade.BoolFilter(false))
 	}
+	// Equipment filters on the site use normalized defences and DPS. Keep
+	// requested minimums and leave headroom for comparable finished rolls.
+	for _, key := range []struct{ name, id string }{{"Energy Shield", "es"}, {"Evasion Rating", "ev"}, {"Armour", "ar"}, {price.PropTotalDPS, "dps"}, {price.PropPhysicalDPS, "pdps"}, {price.PropElementalDPS, "edps"}} {
+		if v := max(f.Totals[key.name], comparable[key.name]*.9); v > 0 {
+			q.SetFilter(trade.GroupEquipment, key.id, trade.RangeFilter(trade.F(v), nil))
+		}
+	}
 	group := trade.StatGroup{Type: "and"}
 	for _, def := range price.TotalStats {
-		v := f.Totals[def.ID]
+		v := max(f.Totals[def.ID], comparable[def.ID]*.85)
 		if v > 0 && strings.HasPrefix(def.ID, "pseudo.") {
 			group.Filters = append(group.Filters, trade.StatFilter{ID: def.ID, Value: &trade.StatValue{Min: trade.F(v)}})
 		}

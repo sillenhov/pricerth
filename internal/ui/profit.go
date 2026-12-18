@@ -61,7 +61,8 @@ func (vm *viewModel) initializeFinder() {
 }
 func (s *finderView) preset(name string) {
 	s.filters.Preset = name
-	s.filters.Quality, s.filters.Sockets, s.filters.Runes = name == profit.Easy || name == profit.Upside, name == profit.Easy || name == profit.Upside, name == profit.Easy || name == profit.Upside
+	prep := name == profit.Easy || name == profit.Upside
+	s.filters.Quality, s.filters.Sockets, s.filters.Runes = prep, prep, prep
 	s.filters.Slams = name == profit.Slam || name == profit.Upside
 	if name == profit.Slam {
 		s.filters.Rarity = "Rare"
@@ -104,6 +105,9 @@ func (s finderDraft) resolve() (profit.Filters, error) {
 			return f, fmt.Errorf("Use nonnegative amounts and percentages.")
 		}
 		*p.v = n
+	}
+	if f.Preset == profit.Slam && (!f.Slams || f.Rarity == "Magic") {
+		return f, fmt.Errorf("One slam away requires rare items and Slams. Choose Easy improvements to skip slams.")
 	}
 	if f.MinChance > 100 {
 		return f, fmt.Errorf("Success chance must be between 0 and 100.")
@@ -159,7 +163,7 @@ func (vm *viewModel) importOffer(peer bool) {
 		vm.desk.problem = "Enter the league for imported offers."
 	default:
 		now := time.Now()
-		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Divine: v, Amount: v, Currency: "divine", Indexed: now}})
+		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Divine: v, Amount: v, Currency: "divine"}})
 		if s.target == "" {
 			s.target = htc.BaseName(it)
 		}
@@ -168,6 +172,16 @@ func (vm *viewModel) importOffer(peer bool) {
 		s.report = nil
 	}
 	vm.redraw()
+}
+func (vm *viewModel) freshSearch(f profit.Filters) bool {
+	r := vm.res
+	return vm.refreshOffers != nil && r != nil && r.League == strings.TrimSpace(vm.desk.finder.league) && r.Item != nil && r.Item.Class == f.Class && (f.Base == "" || strings.EqualFold(htc.BaseName(r.Item), f.Base))
+}
+func (vm *viewModel) refreshLabel() string {
+	if vm.freshSearch(vm.desk.finder.applied) {
+		return "Refresh asks"
+	}
+	return "Recheck cache"
 }
 func (vm *viewModel) scanProfit(refresh bool) {
 	s := &vm.desk.finder
@@ -181,8 +195,16 @@ func (vm *viewModel) scanProfit(refresh bool) {
 	vm.saveDisplay()
 	source := profit.Local{League: strings.TrimSpace(s.league), Check: vm.res, Imports: slices.Clone(s.imports), Dir: config.CacheDir()}
 	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
-	vm.runJob("Comparing independent asks and material costs…", func(ctx context.Context) (func(), error) {
-		if refresh && lookup != nil && source.Check != nil && source.Check.League == source.League && source.Check.Item != nil && source.Check.Item.Class == f.Class {
+	fresh := refresh && vm.freshSearch(f)
+	if refresh && s.report != nil {
+		s.report.Expires = time.Now()
+	}
+	job := "Comparing independent asks and material costs…"
+	if fresh {
+		job = "Refreshing your price search and checking material costs…"
+	}
+	vm.runJob(job, func(ctx context.Context) (func(), error) {
+		if fresh {
 			r := lookup(ctx, choices)
 			if r == nil || r.FilterError != "" || r.League != source.League || len(r.MarketListings()) == 0 {
 				return nil, fmt.Errorf("The current search could not be refreshed. Check the listing on the trade site.")
@@ -221,7 +243,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	}
 	redraw := vm.redraw
 	if vm.desk.job != "" {
-		return []formRow{hint("The price check stays open. Cancel to change filters.")}, []formRow{heading("Profit Maker"), hint("Checking only current results, fresh cached searches and your imports.")}
+		return []formRow{hint("The price check stays open. Cancel to change filters.")}, []formRow{heading("Profit Maker"), hint("You can cancel the search. No currency is spent.")}
 	}
 	target := field("Equipment class or base", &s.target, "Body Armours or Assassin Garb")
 	target.submit = func() { s.choosing = true; redraw() }

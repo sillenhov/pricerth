@@ -161,7 +161,7 @@ asking prices. These use listings. Neither predicts how long a sale will take.
 
 | Key | Action |
 | --- | --- |
-| **L** | Open Listings or bulk Offers. Hover a listing for a side-by-side comparison. |
+| **L** | Open Listings or bulk Offers. Select an equipment listing for pictures, totals and individual modifiers. |
 | **S** | Open Crafts. Press a tab number or click the tab. Hover a step for the breakdown. |
 | **P** | Open Craft → Plan in the workspace. Search for modifiers in Edit goals. |
 | **I** | Open Details for cautions, price drivers, searches, sources, rates, league, notes and active keys. An error's cause appears here. |
@@ -213,16 +213,15 @@ unpriced listings and items missing a key mod. When there are usable listings,
 the button counts those. The list can still open when only the checked item
 was found. Offers show the seller's stock and have no item comparison.
 
-Hover a listing to see **yours** and **theirs**. A dash means that side lacks
-the stat. Green and red indicate higher and lower values. A modifier with no
-numeric value reads `yes`. A damage range reads `3–66`. Independent rolls read
-`12% / 8%`. **Key** and **ignored** appear beside the relevant stat names.
+Select a listing for the [totals comparison](#comparing-a-listing).
+Expand **Individual modifiers** for the original lines, **Pricing explanation**
+for the main differences or **Crafting potential** to compare usable slots,
+ordinary quality and sockets. Fixed items have no usable open slots.
+On Linux, hovering also shows a quick comparison.
 
-The comparison starts with socket or use differences when relevant, then
-properties and modifiers. It ends with open prefixes and suffixes when both
-sides are known. A local mod already included in a property is counted there
-once. Defences and physical DPS are compared at 20% quality unless the item is
-corrupted. A missing key modifier explains why comparison was impossible.
+The regular estimate compares eligible defences and physical DPS at 20%
+quality. **As shown** starts with the printed values in the comparison.
+A missing key modifier explains why two items could not be compared.
 
 In Details, longer bars indicate greater influence on the estimate.
 **Ignored** means a stat contributes no value. Notes report problems such
@@ -246,6 +245,13 @@ one modeled value with independent asks when available. Scroll Rolls for
 alternatives. Marks covers permanent league replacements. Finish explains
 the costs and risks of irreversible changes. Some items only have finishing
 options. An already corrupted item can show double corruption directly.
+
+For eligible equipment, **Quality and sockets** lists material costs.
+If there are enough independent sellers at both stages, Advice compares
+the change in asking prices after costs. Quality cost allows up to one
+material per point. **Available now** on the price overview separates
+open prefixes and suffixes. For a different starting item, choose
+**Find similar flips** to open [Profit Maker](profit-maker.md).
 
 ## Planning a craft
 

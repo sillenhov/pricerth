@@ -30,7 +30,7 @@ type Benchmark struct {
 // BenchmarkOffer removes this candidate and its seller before comparing
 // it with independent sellers in the already-fetched pool.
 func (r *Result) BenchmarkOffer(ctx context.Context, candidate Listing) (Benchmark, error) {
-	return r.benchmark(ctx, candidate, nil)
+	return r.benchmark(ctx, candidate, nil, nil)
 }
 
 // BenchmarkCraft excludes the original offer even though the projected
@@ -41,10 +41,10 @@ func (r *Result) BenchmarkCraft(ctx context.Context, original Listing, finished 
 	}
 	changed := original
 	changed.Item = finished
-	return r.benchmark(ctx, changed, original.Item)
+	return r.benchmark(ctx, changed, original.Item, nil)
 }
 
-func (r *Result) benchmark(ctx context.Context, candidate Listing, original *ItemSummary) (Benchmark, error) {
+func (r *Result) benchmark(ctx context.Context, candidate Listing, original *ItemSummary, profiles map[*ItemSummary]profile) (Benchmark, error) {
 	no := func(reason string) (Benchmark, error) { return Benchmark{Reason: reason}, nil }
 	if r == nil || r.Item == nil || candidate.Item == nil || r.IsOwn(candidate) {
 		return no("No independent comparison for this item.")
@@ -57,6 +57,7 @@ func (r *Result) benchmark(ctx context.Context, candidate Listing, original *Ite
 		mine.weights = r.Mine.weights
 		mine.OpenSlotValue = r.Mine.OpenSlotValue
 	}
+	pm := profileOf(&mine, r.Item.Class)
 	seen := map[string]bool{}
 	pool := slices.Clone(r.MarketListings())
 	slices.SortStableFunc(pool, func(a, b Listing) int {
@@ -95,7 +96,14 @@ func (r *Result) benchmark(ctx context.Context, candidate Listing, original *Ite
 		if seen[seller] {
 			continue
 		}
-		c := compareIn(r.Item.Class, &mine, l.Item)
+		pt := profiles[l.Item]
+		if pt == nil {
+			pt = listingProfile(&mine, l.Item, r.Item.Class)
+			if profiles != nil {
+				profiles[l.Item] = pt
+			}
+		}
+		c := compareWith(r.Item.Class, &mine, l.Item, pm, pt)
 		if c.Incomparable {
 			continue
 		}

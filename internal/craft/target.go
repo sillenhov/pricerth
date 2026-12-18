@@ -194,32 +194,11 @@ func (p *TargetPlanner) add(side, text string, tier int, ranges [][2]float64, gr
 // NewTargetPlanner uses the same item and eligibility checks as ordinary
 // advice. A listing price and a trade search are unnecessary.
 func NewTargetPlanner(ctx context.Context, in Inputs) (*TargetPlanner, error) {
-	if err := ctx.Err(); err != nil {
+	p, err := startPlanner(ctx, in)
+	if err != nil {
 		return nil, err
 	}
-	if in.Item == nil || !Offered(in.Item) {
-		return nil, errors.New("No modifier crafting for this item.")
-	}
-	if v, stop := itemGate(in.Item); stop {
-		if v.ID == VFinishing {
-			return nil, errors.New("Only finishing options are available on this item.")
-		}
-		return nil, errors.New((renderer{a: &Advice{Verdict: v}}).verdict(nil))
-	}
-	if in.Engine == nil {
-		return nil, errors.New("The crafting engine is unavailable.")
-	}
-	it, err := in.Engine.Read(in.Item)
-	if err != nil || it == nil {
-		return nil, errors.New("The crafting engine could not read this base.")
-	}
-	if v, _, stop := readGate(in.Item, it, classKnown(it)); stop {
-		if v.Reason == PlainCopy {
-			return nil, errors.New("Use Ctrl+Alt+C to include modifier tiers and sides.")
-		}
-		return nil, errors.New((renderer{a: &Advice{Verdict: v}}).verdict(nil))
-	}
-	p := &TargetPlanner{it: it, in: in, mods: map[string]TargetMod{}, requiredGroups: map[string][]string{}, next: map[transition]*targetState{}, quotes: map[string]Use{}, lock: make(chan struct{}, 1)}
+	it := p.it
 	p.choices, err = p.actions(ctx, it)
 	if err != nil {
 		return nil, err
@@ -255,6 +234,35 @@ func NewTargetPlanner(ctx context.Context, in Inputs) (*TargetPlanner, error) {
 		return nil, errors.New("No eligible modifiers at this item level.")
 	}
 	return p, nil
+}
+
+func startPlanner(ctx context.Context, in Inputs) (*TargetPlanner, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if in.Item == nil || !Offered(in.Item) {
+		return nil, errors.New("No modifier crafting for this item.")
+	}
+	if v, stop := itemGate(in.Item); stop {
+		if v.ID == VFinishing {
+			return nil, errors.New("Only finishing options are available on this item.")
+		}
+		return nil, errors.New((renderer{a: &Advice{Verdict: v}}).verdict(nil))
+	}
+	if in.Engine == nil {
+		return nil, errors.New("The crafting engine is unavailable.")
+	}
+	it, err := in.Engine.Read(in.Item)
+	if err != nil || it == nil {
+		return nil, errors.New("The crafting engine could not read this base.")
+	}
+	if v, _, stop := readGate(in.Item, it, classKnown(it)); stop {
+		if v.Reason == PlainCopy {
+			return nil, errors.New("Use Ctrl+Alt+C to include modifier tiers and sides.")
+		}
+		return nil, errors.New((renderer{a: &Advice{Verdict: v}}).verdict(nil))
+	}
+	return &TargetPlanner{it: it, in: in, mods: map[string]TargetMod{}, requiredGroups: map[string][]string{}, next: map[transition]*targetState{}, quotes: map[string]Use{}, lock: make(chan struct{}, 1)}, nil
 }
 
 func (p *TargetPlanner) actions(ctx context.Context, it *htc.Item) ([]targetAction, error) {

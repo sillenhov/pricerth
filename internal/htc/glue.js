@@ -1093,13 +1093,15 @@ function htcOutcomes(stateJSON, stepJSON) {
   return response(item, [tableOf(item, placedAt(s), step, dict)], dict);
 }
 
-/** Every step of the catalogue with its table: what Steps lists, and what the golden files hold. */
-function htcAll(stateJSON) {
+/** The same checked tables for a complete catalogue or one currency. */
+function htcAll(stateJSON, currency) {
   const s = JSON.parse(stateJSON);
   const item = itemOf(s);
   const at = placedAt(s);
   const dict = modDict(item.base);
-  return response(item, catalogue(item).map((step) => tableOf(item, at, step, dict)), dict);
+  const steps = catalogue(item);
+  const selected = currency ? steps.filter((step) => step.currency === currency) : steps;
+  return response(item, selected.map((step) => tableOf(item, at, step, dict)), dict);
 }
 
 /** The catalogue alone, with names: what the host walks one step at a time when htcAll runs out of time. */

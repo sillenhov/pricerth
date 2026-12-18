@@ -576,6 +576,10 @@ func (lr *ladderRun) search(ctx context.Context, what string, req *trade.SearchR
 	a.found = max(qr.Total, len(qr.Listings)) - a.excluded
 	if len(listings) > 0 {
 		a.notes = r.priceListings(ctx, &a.o, listings)
+		// Reopening a cached check must not extend an offer's lifetime.
+		for i := range a.o.res.Entries {
+			a.o.res.Entries[i].Observed = qr.Saved.UTC()
+		}
 	}
 	return a
 }

@@ -47,3 +47,26 @@ func TestTunedTotals(t *testing.T) {
 		}
 	}
 }
+
+func TestPrintedDPSAfterSimulation(t *testing.T) {
+	it := &parser.Item{Class: "Bows", Rarity: parser.RarityRare, ItemLevel: 82, RuneSockets: 2, EmptyRuneSockets: 1, Properties: map[string]float64{"Physical Damage": 150, "Attacks per Second": 1.5, PropPhysicalDPS: 225, PropTotalDPS: 225}}
+	s := CandidateSummary(it, Deps{})
+	if !s.SocketContentsKnown || s.OccupiedSockets != 1 || Totals(s, false)[PropTotalDPS] != 225 || Totals(s, true)[PropTotalDPS] != 270 {
+		t.Fatal(s)
+	}
+	for _, ps := range [][]ItemProp{s.Printed, s.Props} {
+		counts := map[string]int{}
+		for _, p := range ps {
+			counts[p.Name]++
+		}
+		if counts[PropPhysicalDPS] != 1 || counts[PropTotalDPS] != 1 {
+			t.Fatal(ps)
+		}
+	}
+	s.Fixed = true
+	s.OpenPrefixes = 2
+	s.SlotsKnown = true
+	if Totals(s, false)["Open prefixes"] != 0 {
+		t.Fatal("fixed equipment has usable slots")
+	}
+}

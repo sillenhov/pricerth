@@ -77,7 +77,7 @@ func (vm *viewModel) sectionNav(rows []formRow) []formRow {
 			}
 		}
 	}
-	if !vm.practice {
+	if !vm.practice && !vm.offerCopy {
 		top = append(top, formButton{"Settings", vm.openSetup, vm.desk.page == "Display"})
 	}
 	if len(vm.desk.nav.previous) > 0 {
@@ -138,6 +138,9 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		c := price.Capacity(vm.mine())
 		if c.Known && vm.canCraft() {
 			left = append(left, fact("Available now", fmt.Sprintf("%d open prefixes · %d open suffixes", c.Prefixes, c.Suffixes)))
+			if room := preparationSpace(c); room != "" {
+				left = append(left, hint(room))
+			}
 			for _, p := range vm.res.SlotPremiums() {
 				left = append(left, fact(p.Side+" vs full · median asks", vm.targetCost(p.OpenAsk)+" vs "+vm.targetCost(p.ClosedAsk)), hint(fmt.Sprintf("%d open and %d full from different sellers. Already reflected in comparable asks.", p.With, p.Without)))
 			}
@@ -260,7 +263,7 @@ func (vm *viewModel) pageCommands() []formButton {
 func (vm *viewModel) commands() []formButton {
 	d := &vm.desk
 	list := vm.pageCommands()
-	if vm.practice {
+	if vm.practice || vm.offerCopy {
 		return vm.filterCommands(list)
 	}
 	if vm.priceKey != nil {

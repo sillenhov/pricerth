@@ -48,7 +48,7 @@ func CachedOffers(ctx context.Context, dir, league, class, base string, now time
 			if !ok || !validPrice(v) {
 				continue
 			}
-			by[q.ID] = entry{Listing{ID: q.ID, Item: q.Item, Seller: q.Seller, Indexed: q.Indexed, Amount: q.Amount, Currency: q.Currency, Divine: v}, r.Saved}
+			by[q.ID] = entry{Listing{ID: q.ID, Item: q.Item, Seller: q.Seller, Observed: r.Saved.UTC(), Indexed: q.Indexed, Amount: q.Amount, Currency: q.Currency, Divine: v}, r.Saved}
 		}
 	}
 	var list []Listing
@@ -76,6 +76,10 @@ func ExchangeSnapshot(ctx context.Context, deps Deps, opts Options) Rates {
 		}
 	}
 	r.rates.chain = chain
-	_, rates, _ := r.rates.get(ctx)
+	_, _, _ = r.rates.get(ctx)
+	rates, ok, stale, _ := r.rates.state()
+	if !ok || stale {
+		return Rates{}
+	}
 	return rates
 }

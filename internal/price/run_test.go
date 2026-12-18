@@ -1316,6 +1316,9 @@ func TestRunEntriesSurviveCache(t *testing.T) {
 	dir := t.TempDir()
 	first := tradeEntries(t, api, rareHelmet(), dir)
 	second := tradeEntries(t, api, rareHelmet(), dir)
+	if len(first) == 0 || len(second) == 0 || first[0].Observed.IsZero() || !first[0].Observed.Equal(second[0].Observed) {
+		t.Fatal("cached listing must retain its original observation time")
+	}
 	if api.count("fetch") != 1 {
 		t.Fatalf("fetches = %d, want cached second run", api.count("fetch"))
 	}

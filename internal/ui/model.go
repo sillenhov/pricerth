@@ -51,6 +51,7 @@ const (
 type viewModel struct {
 	refreshOffers                              func(context.Context, []price.FilterChoice) *price.Result
 	offerCopy                                  bool
+	offerGuide                                 *offerGuide
 	openOffer                                  func(Check)
 	browse                                     func(string)
 	art                                        benchArt

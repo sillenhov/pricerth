@@ -168,6 +168,39 @@ func (e *Engine) Withheld(it *Item) ([]*StepError, error) {
 	return withheld, err
 }
 
+// Exaltations validates the same tables as Steps for one currency. Keep
+// this subset private to the call so a later plan still sees all crafts.
+func (e *Engine) Exaltations(it *Item) ([]Distribution, error) {
+	if err := it.Craftable(); err != nil {
+		return nil, err
+	}
+	raw, _, err := e.callTimed(e.budgets().batch, "htcAll", string(it.state), "exalt")
+	if err != nil {
+		return nil, err
+	}
+	resp, err := decodeResponse("htcAll", raw)
+	if err != nil {
+		return nil, err
+	}
+	var local outcomeCache
+	tables := local.fillLocked(resp)
+	var out []Distribution
+	for _, key := range tables.order {
+		dist, err := it.build(tables.all[key], tables.mods)
+		if err != nil {
+			var withheld *StepError
+			if !errors.As(err, &withheld) {
+				return nil, err
+			}
+			continue
+		}
+		if dist.Step.Currency == "exalt" {
+			out = append(out, *dist)
+		}
+	}
+	return out, nil
+}
+
 func (e *Engine) survey(it *Item) ([]Step, []*StepError, error) {
 	if err := it.Craftable(); err != nil {
 		return nil, nil, err

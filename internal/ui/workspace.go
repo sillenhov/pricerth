@@ -228,7 +228,7 @@ func (vm *viewModel) changePage(name string) {
 }
 func (vm *viewModel) deskNav() []formRow {
 	if vm.desk.find.active {
-		if vm.practice {
+		if vm.practice || vm.offerCopy {
 			return []formRow{buttons(button("Esc   Back to "+vm.pageTitle(vm.currentPanel()), vm.toggleCommands))}
 		}
 		return []formRow{buttons(button("Esc   Back to "+vm.pageTitle(vm.currentPanel()), vm.toggleCommands), button("Settings", func() { vm.goPanel("Display") }))}

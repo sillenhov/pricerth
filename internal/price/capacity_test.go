@@ -158,3 +158,43 @@ func capacityFeatures(s *ItemSummary, class string) [7]float64 {
 	x[6] = math.Log1p(float64(max(0, best-1)))
 	return x
 }
+
+func TestCapacitySideEvidence(t *testing.T) {
+	r, _ := bramblePool(t)
+	subject := r.mine
+	res := Result{Item: r.item, Mine: subject, EstimatedAt: poolNow}
+	for i := range 24 {
+		peer := *subject
+		peer.Name = fmt.Sprintf("peer %d", i)
+		switch i / 6 {
+		case 0:
+			peer.OpenPrefixes = 1
+		case 1:
+			peer.OpenSuffixes = 1
+		case 2:
+			peer.OpenSuffixes = 1
+			peer.Sockets++
+		}
+		c := compareIn(r.item.Class, subject, &peer)
+		res.Compared = append(res.Compared, Listing{Seller: peer.Name, Item: &peer, Status: ListingUsed, Cmp: &c, Divine: []float64{25, 21, 100, 20}[i/6]})
+	}
+	diff := res.SlotPremiums()
+	if len(diff) != 2 || diff[0].OpenAsk != 25 || diff[1].OpenAsk != 21 || diff[1].Without != 6 || diff[1].ClosedAsk != 20 || diff[1].With != 6 {
+		t.Fatal(diff)
+	}
+}
+
+func TestCapacityStackedRunes(t *testing.T) {
+	for _, stat := range []string{"Physical Damage", "Armour, Evasion and Energy Shield"} {
+		line := func(n int) ItemMod { return ItemMod{Domain: "rune", Text: fmt.Sprintf("%d%% increased %s", n, stat)} }
+		a := &ItemSummary{Sockets: 2, Mods: []ItemMod{line(18), line(18)}}
+		b := &ItemSummary{Sockets: 2, Mods: []ItemMod{line(36)}}
+		if !SamePreparation(a, b) {
+			t.Error(stat)
+		}
+		b.Mods[0] = line(18)
+		if SamePreparation(a, b) {
+			t.Error("one rune priced as two")
+		}
+	}
+}

@@ -51,7 +51,7 @@ pricerth help                  # flags, config path and cache path
 
    | Key (or click) | |
    |---|---|
-   | **L** | Listings grouped by remaining uses or strength, cheapest first in each group. Each row shows the ask, largest difference, match and age. Excluded items appear under *Left out*. Hover a row to compare that item with yours, stat by stat. |
+   | **L** | Listings grouped by remaining uses or strength, cheapest first in each group. Each row shows the ask, largest difference, match and age. Excluded items appear under *Left out*. Select a row to [compare pictures and totals](docs/overlay.md#comparing-a-listing), then expand individual modifiers. |
    | **S** | [Crafts](#craft-advice) gives a recommendation and separate comparisons. Use the numbered tabs to see costs, odds and risks. |
    | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. **Craft → More → Goals → Plan from final stats** works backward from totals. |
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
@@ -119,6 +119,12 @@ finds pages and controls, including window layout and running jobs.
 | Craft | [Set goals](docs/crafting.md), explore a simulated copy, compare starting bases with Recreate or follow a saved craft. |
 | Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
+**[Profit Maker](docs/profit-maker.md)** is under **Price**. Choose **Find
+similar flips** after a check or select an equipment class from Home. It
+compares reselling unchanged with quality, sockets, Iron Runes and one
+eligible slam. Inspect the purchase ceiling, material costs, downside and
+supporting asks. Try a copy in **Simulate** before spending.
+
 Settings includes display, shortcuts, pricing, storage, notifications and
 backup controls. [Restore](docs/overlay.md#backups) accepts current-format backups.
 
@@ -144,8 +150,9 @@ backup controls. [Restore](docs/overlay.md#backups) accepts current-format backu
   and the like) is never searched and counts nothing. You can change the lists: see
   [Configuration](#key-valuable-minor-and-trash-mods-and-open-slots).
 - **More than the mods.** Armour is searched by the defences it shows and a weapon by its DPS,
-  both as at 20 % quality, as the trade site compares them (a corrupted item as it is). A socket
-  above the class's maximum is asked for; what is in the sockets is ignored. Tablets go by
+  both at 20% quality when the item can still be improved. The regular search asks
+  for sockets above the class maximum. Local rune effects already in a property
+  count once. Tablets go by
   type and uses left, corrupted gems by level and sockets, fractured items among fractured ones
   while the search asks for a fractured stat.
 - **The estimate** gives the closest listings the most weight. It adjusts each asking
@@ -455,11 +462,11 @@ Mods have a pricing role:
   `# to # Physical Thorns damage`.
 - **normal**: everything else.
 
-An empty prefix or suffix counts as `open_slot_value` (default 0.3, about a third of a normal
-mod, the value that priced real sold and unsold listings best; trash
-counts 0), so a listing that fills your open slots with trash compares as worse than yours.
-Open slots are known when your item was copied with its advanced text (pricerth does that)
-and the listing's mods carry tiers.
+Each known, usable open prefix or suffix counts as `open_slot_value`
+(default 0.3). Permanently fixed items get no open-slot premium. In
+**Price → Overview**, matching groups of at least three sellers on each
+side can show how asks differ with one prefix or suffix free. Those are
+independent comparisons. They do not add a second markup to the price.
 
 Patterns are mod texts with numbers written `#` (case-insensitive, a leading `+` ignored);
 `*` matches anything, and an optional `Item Class: ` prefix (e.g. `Boots: `, `Rings: `)

@@ -6,7 +6,9 @@ import (
 	"pricerth/internal/profit"
 	"pricerth/internal/trade"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestProfitNavigation(t *testing.T) {
@@ -70,5 +72,34 @@ func TestProfitTransfer(t *testing.T) {
 		if it.Mods[0].Values[0] != 10 || it.Mods[0].Text != "Example" || it.Properties["Energy Shield"] != 214 || it.Raw != "Private" || original.Name != "Original" {
 			t.Fatal("modified original")
 		}
+	}
+}
+
+func TestProfitNarrowResults(t *testing.T) {
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.initializeFinder()
+	vm.desk.prefs.Large = true
+	s := &vm.desk.finder
+	s.report = &profit.Report{At: time.Now(), League: "League", Offered: 4, Checked: 1, Below: 1}
+	rows := vm.profitCards()
+	var checked bool
+	for _, row := range rows {
+		if len(row.buttons) != 3 || !strings.HasPrefix(row.buttons[0].label, "Top picks") {
+			continue
+		}
+		checked = true
+		for i, b := range row.buttons {
+			if len(b.label) > 12 {
+				t.Error(b.label)
+			}
+			b.action()
+			if s.group != []string{profit.Recommended, profit.Risk, profit.Missing}[i] {
+				t.Error(s.group)
+			}
+		}
+	}
+	if !checked || !strings.Contains(rows[len(rows)-1].label, "both targets") {
+		t.Fatal("missing controls or search feedback")
 	}
 }

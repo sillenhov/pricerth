@@ -41,7 +41,9 @@ func Totals(s *ItemSummary, normalized bool) ItemTotals {
 			t[key] = gear.Stats[key]
 		}
 	}
-	if s.SlotsKnown {
+	if s.Corrupted || s.Fixed {
+		t["Open prefixes"], t["Open suffixes"] = 0, 0
+	} else if s.SlotsKnown && !s.Uncertain {
 		t["Open prefixes"] = float64(s.OpenPrefixes)
 		t["Open suffixes"] = float64(s.OpenSuffixes)
 	}

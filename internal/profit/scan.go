@@ -47,6 +47,9 @@ func (f Filters) Matches(s *price.ItemSummary) bool {
 	if cap.Blocked != "" || f.Prefixes > 0 && (!cap.Known || cap.Prefixes < f.Prefixes) || f.Suffixes > 0 && (!cap.Known || cap.Suffixes < f.Suffixes) {
 		return false
 	}
+	if s.Rarity != "Rare" && s.Rarity != "Magic" {
+		return false
+	}
 	if f.Preset == Slam || f.Preset == Base {
 		if !cap.Known || cap.Prefixes+cap.Suffixes == 0 || f.Preset == Slam && s.Rarity != "Rare" {
 			return false
@@ -109,11 +112,11 @@ func (c Choice) Action() string {
 }
 
 type Report struct {
-	Results                          []Choice
-	Checked, Offered, Stale, Skipped int
-	At                               time.Time
-	Rates                            price.Rates
-	League                           string
+	Results                                 []Choice
+	Checked, Offered, Stale, Skipped, Below int
+	At, Expires                             time.Time
+	Rates                                   price.Rates
+	League                                  string
 }
 type Finder struct {
 	Source    Source
@@ -129,7 +132,7 @@ func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
 	if f.Now.IsZero() {
 		f.Now = time.Now()
 	}
-	report := Report{League: f.League, Rates: f.Rates, At: f.Now}
+	report := Report{League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
 	if f.Source == nil || f.League == "" || filter.Class == "" {
 		return report, errors.New("Choose a league and an equipment class.")
 	}
@@ -147,7 +150,7 @@ func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
 		if l.Status == price.ListingOwn && l.Seller != "" {
 			banned[strings.ToLower(l.Seller)] = true
 		}
-		if l.ID != "" && (l.Status == price.ListingOwn || l.Status == price.ListingBait || l.Status == price.ListingDuplicate || l.Status == price.ListingUnpriced || l.Stuck) {
+		if l.ID != "" && l.UnreliableAsk() {
 			excluded[l.ID] = true
 		}
 	}
@@ -171,7 +174,7 @@ func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
 			report.Stale++
 			continue
 		}
-		if l.Status == price.ListingOwn || l.Stuck || l.Status == price.ListingBait || l.Status == price.ListingDuplicate || l.Status == price.ListingUnpriced || banned[strings.ToLower(l.Seller)] || !valid(l.Divine) || l.Stack > 1 || excluded[l.ID] {
+		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(l.Divine) || l.Stack > 1 || excluded[l.ID] {
 			continue
 		}
 		if l.ID != "" {
@@ -180,7 +183,10 @@ func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
 			}
 			seen[l.ID] = true
 		}
-		if l.Seller != "" {
+		if expiry := o.Seen.Add(price.ResultTTL); expiry.Before(report.Expires) {
+			report.Expires = expiry
+		}
+		if l.Seller != "" && !l.Item.Uncertain && !l.Item.Fixed && !l.Item.Corrupted {
 			pool.Compared = append(pool.Compared, l)
 		}
 		if o.EvidenceOnly || !filter.Matches(l.Item) || filter.MaxBuy > 0 && l.Divine > filter.MaxBuy || filter.Budget > 0 && l.Divine > filter.Budget {
@@ -213,6 +219,7 @@ func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
 		quotes[name] = craft.Use{Name: name, Each: v, Known: ok && valid(v)}
 		return v, ok && valid(v)
 	}
+	stages := pool.Stages()
 	for i, o := range candidates {
 		if i >= 32 {
 			report.Skipped = len(candidates) - i
@@ -222,9 +229,12 @@ func (f Finder) Scan(ctx context.Context, filter Filters) (Report, error) {
 			return report, ctx.Err()
 		}
 		report.Checked++
-		r, err := f.evaluate(ctx, pool, o, filter)
+		r, err := f.evaluate(ctx, stages, pool.Compared, o, filter)
 		if err != nil {
 			return report, err
+		}
+		if len(r) == 0 {
+			report.Below++
 		}
 		report.Results = append(report.Results, r...)
 	}
@@ -264,6 +274,7 @@ func Sort(list []Choice, order string) {
 func classify(c *Choice, f Filters) {
 	q, b := c.Quote, c.Before
 	c.Group = Missing
+	couldMeet := q.Net > 0 && q.High-q.Investment >= f.MinProfit && q.High >= q.Investment*(1+f.MinROI)
 	switch {
 	case !q.Known:
 		c.Reason = "A material price is missing."
@@ -276,15 +287,21 @@ func classify(c *Choice, f Filters) {
 	case f.HighOnly && (!q.Strong || b.Confidence != price.ConfidenceHigh):
 		c.Reason = "High confidence is required."
 	case len(c.Steps) > 0 && (q.Net <= b.Fair-c.Offer.Listing.Divine || q.Low <= b.High+q.Cost):
+		c.Group = ""
 		c.Reason = "No clear premium over selling unchanged after materials."
-	case q.Loss > .5 || q.BreakEven+1e-9 < f.MinChance:
+	case q.BreakEven+1e-9 < f.MinChance:
+		c.Group = ""
+		c.Reason = "Below the required break-even chance."
+	case q.Loss > .5:
+		c.Group = ""
 		c.Reason = "Too many outcomes lose money."
-		if q.Net > 0 && q.High-q.Investment >= f.MinProfit {
+		if couldMeet {
 			c.Group = Risk
 		}
 	case q.Conservative+1e-9 < f.MinProfit || q.ROI+1e-9 < f.MinROI || q.Conservative <= 0:
 		c.Reason = "Below the minimum profit or return."
-		if q.Net > 0 && q.High-q.Investment >= f.MinProfit && q.High/q.Investment >= 1+f.MinROI {
+		c.Group = ""
+		if couldMeet {
 			c.Group = Risk
 		}
 	default:
@@ -293,9 +310,9 @@ func classify(c *Choice, f Filters) {
 	}
 }
 
-func (f Finder) evaluate(ctx context.Context, r *price.Result, o Offer, filter Filters) ([]Choice, error) {
+func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers []price.Listing, o Offer, filter Filters) ([]Choice, error) {
 	base := o.Listing
-	before, err := r.StageBenchmark(ctx, base, base.Item)
+	before, err := market.Benchmark(ctx, base, base.Item)
 	if err != nil {
 		return nil, err
 	}
@@ -330,6 +347,12 @@ func (f Finder) evaluate(ctx context.Context, r *price.Result, o Offer, filter F
 	if o.Item == nil || !cap.Known {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Missing advanced affix details. Import a full item copy."}}, nil
 	}
+	if before.Supported && !base.Indexed.IsZero() {
+		age := f.Now.Sub(base.Indexed)
+		if age < price.FreshAge && base.Divine < price.FreshFactor*before.Low || age >= price.StuckAge && base.Divine <= price.StuckFraction*before.Low {
+			return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Unusually low ask. Confirm that the item is still available at this price."}}, nil
+		}
+	}
 	if !before.Supported {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Need three independent close asks for the unchanged item. " + before.Reason}}, nil
 	}
@@ -338,22 +361,29 @@ func (f Finder) evaluate(ctx context.Context, r *price.Result, o Offer, filter F
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
+		stageSummary := base.Item
+		if len(m.steps) > 0 {
+			stageSummary = f.Summarize(m.item)
+			if stageSummary == nil || stageSummary.Uncertain || !stageSummary.SlotsKnown {
+				continue
+			}
+		}
 		if len(m.steps) > 0 && filter.Preset != Slam {
-			b, err := r.StageBenchmark(ctx, base, f.Summarize(m.item))
+			b, err := market.Benchmark(ctx, base, stageSummary)
 			if err != nil {
 				return nil, err
 			}
 			record(m.steps, []Outcome{{1, m.item, b}})
 		}
-		if !filter.Slams || o.Item.Rarity != parser.RarityRare || cap.Prefixes+cap.Suffixes == 0 {
+		if !filter.Slams || f.Engine == nil || o.Item.Rarity != parser.RarityRare || cap.Prefixes+cap.Suffixes == 0 {
 			continue
 		}
 		// Do not expand an entire roll table if even the slot counts
 		// rule out three independent finished items.
 		possible := map[string]bool{}
-		for _, l := range r.Compared {
+		for _, l := range peers {
 			t := l.Item
-			if t == nil || l.Seller == "" || strings.EqualFold(l.Seller, base.Seller) || !strings.EqualFold(t.BaseType, base.Item.BaseType) || t.Rarity != "Rare" || t.Sockets != m.item.RuneSockets || t.Quality != m.item.Quality || !t.SlotsKnown || t.OpenPrefixes+t.OpenSuffixes != cap.Prefixes+cap.Suffixes-1 {
+			if t == nil || l.Seller == "" || strings.EqualFold(l.Seller, base.Seller) || !strings.EqualFold(t.BaseType, base.Item.BaseType) || t.Rarity != "Rare" || !price.SamePreparation(stageSummary, t) || !t.SlotsKnown || t.OpenPrefixes+t.OpenSuffixes != cap.Prefixes+cap.Suffixes-1 {
 				continue
 			}
 			possible[strings.ToLower(l.Seller)] = true
@@ -361,17 +391,24 @@ func (f Finder) evaluate(ctx context.Context, r *price.Result, o Offer, filter F
 		if len(possible) < 3 {
 			continue
 		}
-		p, e := craft.NewTargetPlanner(ctx, craft.Inputs{Engine: f.Engine, Item: m.item, CurrencyCost: f.Cost})
+		p, e := craft.CheckSlams(ctx, craft.Inputs{Engine: f.Engine, Item: m.item, CurrencyCost: f.Cost})
 		if e != nil {
 			if len(m.steps) == 0 {
 				list = append(list, Choice{Offer: o, Group: Missing, Reason: e.Error(), Before: before})
 			}
 			continue
 		}
-		if !p.Capacity().Verified {
+		if verified := p.Capacity; !verified.Verified || verified.Prefixes != cap.Prefixes || verified.Suffixes != cap.Suffixes {
 			continue
 		}
-		for _, a := range p.Slams(ctx) {
+		// Orb grades and directional omens often share the same rolled tier.
+		// Price it once at this preparation stage and preserve each draw's mass.
+		type rollKey struct {
+			id, side, text string
+			tier           int
+		}
+		priced := map[rollKey]Outcome{}
+		for _, a := range p.Actions {
 			steps := slices.Clone(m.steps)
 			for _, u := range a.Uses {
 				steps = append(steps, Step{u.Name, u.Name, 1, u.Each, u.Known, false})
@@ -384,6 +421,12 @@ func (f Finder) evaluate(ctx context.Context, r *price.Result, o Offer, filter F
 				if ctx.Err() != nil {
 					return nil, ctx.Err()
 				}
+				mkey := rollKey{x.Added.ModID, x.Added.Side, x.Added.Text, x.Added.Tier}
+				if v, ok := priced[mkey]; ok {
+					v.Probability = x.P
+					dist = append(dist, v)
+					continue
+				}
 				v := Outcome{Probability: x.P}
 				if item, e := p.Preview(a, j); e == nil {
 					props, ok := price.ProjectProperties(m.item, item)
@@ -392,12 +435,16 @@ func (f Finder) evaluate(ctx context.Context, r *price.Result, o Offer, filter F
 							item.Properties = props
 						}
 						v.Item = item
-						v.Market, err = r.StageBenchmark(ctx, base, f.Summarize(item))
+						after := f.Summarize(item)
+						if after != nil && !after.Uncertain && after.SlotsKnown && after.OpenPrefixes+after.OpenSuffixes == cap.Prefixes+cap.Suffixes-1 {
+							v.Market, err = market.Benchmark(ctx, base, after)
+						}
 						if err != nil {
 							return nil, err
 						}
 					}
 				}
+				priced[mkey] = v
 				dist = append(dist, v)
 			}
 			record(steps, dist)
@@ -460,11 +507,26 @@ func stages(ctx context.Context, it *parser.Item, c price.CraftCapacity, filter 
 				kind = 2
 				next.EmptySockets--
 			}
+			// Equivalent runes in opposite socket orders have the same price and effects.
+			if kind == 2 && minKind == 2 && prep.Material < s.steps[len(s.steps)-1].Material {
+				continue
+			}
 			if kind < minKind {
 				continue
 			}
 			v, ok := cost(ctx, prep.Material)
 			step := Step{prep.Action, prep.Material, prep.Count, v * float64(prep.Count), ok, prep.UpperBound}
+			if ok && filter.MaxCraft > 0 {
+				spent := step.Cost
+				for _, prev := range s.steps {
+					if prev.Known {
+						spent += prev.Cost
+					}
+				}
+				if spent > filter.MaxCraft {
+					continue
+				}
+			}
 			add(stage{prep.Item, append(slices.Clone(s.steps), step)}, next, kind)
 		}
 	}

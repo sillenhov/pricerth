@@ -63,7 +63,7 @@ Some items are asked for by more than their mods:
   them: an item at 0 % quality is not compared with items 17 % stronger. A corrupted item
   can take no more quality, so its numbers are asked for as they are. A Normal or Magic
   base with quality above 20 % asks for its quality on every search.
-- **Sockets.** What is in the sockets is ignored. An item with more sockets than its class
+- **Sockets.** The regular search leaves the socket contents unrestricted. An item with more sockets than its class
   takes (more than two on body armours and two-handed weapons, more than one on other
   weapons and armour, any on jewellery) asks for its sockets on every search; a unique that
   nobody lists with them is priced from the ones with fewer sockets, and the price says it
@@ -129,6 +129,27 @@ even when another search supplies the price. `pricerth check --debug` lists ever
 them run (near at 90 % only after near prices, loose only when the core does not,
 tightening only when it does; later tightening steps are not shown), and a search that
 repeats an earlier one says so.
+
+## Check the value of improving an item
+
+**Listings** opens a [comparison of the printed totals](overlay.md#comparing-a-listing).
+Change to **At 20% quality** to see how much of a defence or DPS difference
+comes from quality. Fixed items stay at their printed values. Requiring a
+combined total in **Filters** allows offers with a different mix of rolls.
+
+The headline includes the configured value of usable open slots. An
+unidentified item or ambiguous slot limit cannot establish usable capacity.
+A hybrid modifier occupies one slot even when it has multiple lines.
+**Overview** can compare one free prefix or suffix against none on the same
+base, with the opposite side, quality, sockets and rune effects held fixed.
+Each side needs three close independent sellers and a sufficiently narrow
+range. This is a comparison of asking prices. It cannot establish the value
+of a particular future roll.
+
+**Check craft value** compares eligible changes after material costs.
+[Profit Maker](profit-maker.md#read-the-result) applies stricter checks
+before suggesting a purchase and compares the result with reselling
+unchanged. Neither calculation adds the projected gain to today's estimate.
 
 ## How the price is worked out (rare and magic gear)
 

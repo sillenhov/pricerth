@@ -1,6 +1,59 @@
 package craft
 
-import "context"
+import (
+	"context"
+	"pricerth/internal/htc"
+	"pricerth/internal/parser"
+	"pricerth/internal/price"
+)
+
+// SlamPlan only describes immediate additions on the supplied item. Search
+// can skip the empty-base pools and destructive steps used in longer plans.
+type SlamPlan struct {
+	Capacity price.CraftCapacity
+	Actions  []CraftAction
+	Preview  func(CraftAction, int) (*parser.Item, error)
+}
+
+func CheckSlams(ctx context.Context, in Inputs) (SlamPlan, error) {
+	p, err := startPlanner(ctx, in)
+	if err != nil {
+		return SlamPlan{}, err
+	}
+	if fast, ok := in.Engine.(interface {
+		Exaltations(*htc.Item) ([]htc.Distribution, error)
+	}); ok {
+		dist, err := fast.Exaltations(p.it)
+		if err != nil {
+			return SlamPlan{}, err
+		}
+		listed := make([]htc.Step, 0, len(dist))
+		tables := make(map[htc.Step]htc.Distribution, len(dist))
+		for _, d := range dist {
+			if d.Exclusive && !d.Assumed && d.AssumedShare == 0 && len(d.Outcomes) > 0 {
+				listed = append(listed, d.Step)
+				tables[d.Step] = d
+			}
+		}
+		groups, _, _ := catalogue(p.it, listed, nil)
+		for _, g := range groups {
+			for _, v := range g.vars {
+				if d, ok := tables[v.step]; ok {
+					p.choices = append(p.choices, targetAction{step: d.Step, outcomes: d.Outcomes})
+				}
+			}
+		}
+	} else {
+		p.choices, err = p.actions(ctx, p.it)
+		if err != nil {
+			return SlamPlan{}, err
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return SlamPlan{}, err
+	}
+	return SlamPlan{p.Capacity(), p.Slams(ctx), p.Preview}, ctx.Err()
+}
 
 // Slams lists only additive single-draw actions with published weights.
 // An omen is armed before the orb, including in the bill of materials.

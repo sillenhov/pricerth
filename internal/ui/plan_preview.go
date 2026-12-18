@@ -164,6 +164,10 @@ func (vm *viewModel) prepareSuggestion() {
 	if s.custom || s.selected != nil || !slices.Equal(s.locks, vm.target.keep) {
 		return
 	}
+	if vm.offerGuide != nil && vm.target.selectedCount() == 0 && s.limit == nil {
+		vm.offerGuide.selectNext(s)
+		return
+	}
 	if s.current != 0 || s.limit != nil {
 		if vm.target.selectedCount() > len(vm.target.keep) {
 			vm.simulatedPlan()
