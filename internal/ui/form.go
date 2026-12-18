@@ -1,6 +1,7 @@
 package ui
 
 type formRow struct {
+	table              []totalLine
 	submit             func()
 	tiles              []benchTile
 	label, value, kind string

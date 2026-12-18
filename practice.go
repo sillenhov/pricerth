@@ -22,13 +22,15 @@ func practiceCheck() ui.Check {
 	}
 	const league = "Offline example"
 	summary := func(res int) *price.ItemSummary {
-		return &price.ItemSummary{BaseType: "Ancestral Tiara", Rarity: "Magic", ItemLevel: 82, Mods: []price.ItemMod{
+		s := price.CandidateSummary(it, price.Deps{})
+		s.Mods = []price.ItemMod{
 			{Domain: "explicit", StatID: "explicit.practice_es", Text: "96% increased Energy Shield", Value: 96, Tier: "P1"},
 			{Domain: "explicit", StatID: "explicit.practice_lightning", Text: fmt.Sprintf("+%d%% to Lightning Resistance", res), Value: float64(res), Tier: "S2"},
-		}}
+		}
+		return s
 	}
 	examples := func(require bool) *price.Result {
-		r := &price.Result{Item: it, Mine: summary(37), League: league, Basis: price.BasisSimilar, Confidence: price.ConfidenceLow, ConfidenceReason: "Small practice sample", Rates: practice.Rates, Filters: []price.FilterRow{{ID: "lightning", Label: "Lightning Resistance · 37%", LockOnly: true}}}
+		r := &price.Result{Item: it, Mine: summary(37), League: league, Basis: price.BasisSimilar, Confidence: price.ConfidenceLow, ConfidenceReason: "Small practice sample", Rates: practice.Rates, Filters: []price.FilterRow{{ID: "Lightning Resistance", Label: "Lightning Resistance · 37%", LockOnly: true}}}
 		for i, res := range []int{36, 37, 40} {
 			if require && res < 37 {
 				continue
@@ -38,7 +40,7 @@ func practiceCheck() ui.Check {
 			if res != 37 {
 				diff = fmt.Sprintf("%+d%% Lightning Resistance", res-37)
 			}
-			r.Compared = append(r.Compared, price.Listing{Amount: ex, Currency: "exalted", Divine: ex / r.Rates.ExaltedPerDivine, Seller: fmt.Sprintf("example-%d", i), Status: price.ListingUsed, Standing: price.StandingSame, Item: summary(res), Cmp: &price.Comparison{}, Gap: diff})
+			r.Compared = append(r.Compared, price.Listing{Amount: ex, Currency: "exalted", Divine: ex / r.Rates.ExaltedPerDivine, Seller: fmt.Sprintf("example-%d", i), Status: price.ListingUsed, Standing: price.StandingSame, Item: summary(res), Gap: diff})
 		}
 		r.Like, r.Listings = len(r.Compared), len(r.Compared)
 		r.Headline = price.Amount{Value: r.Compared[0].Amount, Unit: price.UnitExalted}
@@ -50,7 +52,7 @@ func practiceCheck() ui.Check {
 			return nil
 		}
 		for _, c := range choices {
-			if c.ID == "lightning" && c.Required {
+			if c.ID == "Lightning Resistance" && c.Required {
 				return examples(true)
 			}
 		}

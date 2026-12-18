@@ -7,6 +7,7 @@ import (
 
 	"pricerth/internal/modvalue"
 	"pricerth/internal/parser"
+	"pricerth/internal/stats"
 	"pricerth/internal/trade"
 )
 
@@ -83,7 +84,12 @@ func filtersFor(item *parser.Item, mine *ItemSummary) []FilterRow {
 	if base != "" && !trade.IsTablet(item.Class) && len(rows)+len(locks) > 0 {
 		locks = append(locks, FilterRow{ID: "base", Label: "Base · " + base, LockOnly: true, base: base})
 	}
-	return append(rows, locks...)
+	rows = append(rows, locks...)
+	for _, total := range stats.Pseudo(item) {
+		label := strings.Replace(total.Text, "#", fmt.Sprintf("%g", total.Value), 1)
+		rows = append(rows, FilterRow{ID: total.ID, Label: label, value: total.Value})
+	}
+	return rows
 }
 
 // Resolve IDs against this item before constructing any queries. Neither
@@ -157,6 +163,8 @@ func (row FilterRow) accepts(item *ItemSummary) bool {
 		if item.BaseType != row.base {
 			return false
 		}
+	case strings.HasPrefix(row.ID, pseudo):
+		return Totals(item, true)[row.ID]+1e-8 >= row.value
 	case row.property:
 		if propOf(item, row.ID)+1e-8 < row.value {
 			return false

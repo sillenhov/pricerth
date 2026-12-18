@@ -192,7 +192,7 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 	if d.BaseType == "" && d.TypeLine == "" && d.Name == "" && len(d.Mods) == 0 && len(d.Properties) == 0 {
 		return nil
 	}
-	s := &ItemSummary{BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted,
+	s := &ItemSummary{Class: class, BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted,
 		Sockets: len(d.Sockets)}
 	if s.BaseType == "" {
 		s.BaseType = stripMarkup(d.TypeLine)
@@ -216,10 +216,11 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 			s.Props = append(s.Props, ItemProp{name, vals[0]})
 		}
 	}
+	sortProps(s.Props)
+	s.Printed = withDPS(append([]ItemProp(nil), s.Props...))
 	if !trade.QualityAsIs(s.Corrupted, false) {
 		atFullQuality(s.Props, s.Quality) // a corrupted listing as it is
 	}
-	sortProps(s.Props)
 	s.Props = withDPS(s.Props)
 
 	if trade.IsTablet(class) {
@@ -380,7 +381,7 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 	if it == nil {
 		return nil
 	}
-	s := &ItemSummary{BaseType: it.BaseType, Rarity: string(it.Rarity), ItemLevel: it.ItemLevel,
+	s := &ItemSummary{Class: it.Class, BaseType: it.BaseType, Rarity: string(it.Rarity), ItemLevel: it.ItemLevel,
 		Quality: it.Quality, Corrupted: it.Corrupted || it.TwiceCorrupted, Sockets: it.RuneSockets, Uses: trade.TabletUses(it)}
 	if it.IsGem() {
 		s.Sockets = it.GemSockets // its support sockets, as a gem listing counts them
@@ -396,10 +397,11 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 			s.Props = append(s.Props, ItemProp{name, v})
 		}
 	}
+	sortProps(s.Props)
+	s.Printed = withDPS(append([]ItemProp(nil), s.Props...))
 	if !trade.QualityAsIs(it.Corrupted, it.TwiceCorrupted) {
 		atFullQuality(s.Props, s.Quality) // a corrupted item as it is
 	}
-	sortProps(s.Props)
 	s.Props = withDPS(s.Props)
 	// A hybrid affix is several mods under one header: count affixes, not lines.
 	type affixKey struct {

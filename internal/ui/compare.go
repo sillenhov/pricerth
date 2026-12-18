@@ -47,6 +47,7 @@ type tipRow struct {
 // tipView is everything the tooltip shows. OK is false when the listing has
 // no item details (bulk offers, old cache): no tooltip.
 type tipView struct {
+	totals      []totalLine
 	OK          bool
 	Title       string
 	RarityClass string
@@ -146,6 +147,7 @@ func buildTooltip(e price.Listing, mine *price.ItemSummary, c price.Comparison, 
 		return v
 	}
 
+	v.totals = totalLines(mine, it, false, "Yours", "Theirs")
 	if c.Incomparable || e.Status == price.ListingIncomparable {
 		// No match: the reason takes the table's place.
 		reason := c.Reason

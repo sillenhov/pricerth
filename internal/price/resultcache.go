@@ -21,7 +21,7 @@ const ResultTTL = 5 * time.Minute
 // cache on their directory is made. Version 2: sellers are trade.SellerKey keys, not account
 // names. Version 3: summaries carry Sockets and Uses, and a corrupted item's quality properties
 // are as they are.
-const resultCacheVersion = 3
+const resultCacheVersion = 4
 
 // listing is one asking price as listed on the trade site.
 type listing struct {

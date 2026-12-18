@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/price"
 	"pricerth/internal/project"
 )
 
@@ -131,7 +132,8 @@ func (vm *viewModel) itemsRows() ([]formRow, []formRow) {
 		if a != nil && b != nil {
 			l := []formRow{buttons(button("Back to items", func() { v.compare = ""; vm.redraw() }))}
 			r := []formRow{buttons(button("Swap sides", func() { v.compare, v.selected = v.selected, v.compare; vm.redraw() }))}
-			return append(l, itemDetails(*a, b)...), append(r, itemDetails(*b, a)...)
+			l = append(l, vm.totalsRows(price.CandidateSummary(a.Item, price.Deps{}), price.CandidateSummary(b.Item, price.Deps{}), &vm.desk.savedNormalized, "First", "Second")...)
+			return append(l, itemDetails(*a, nil)...), append(r, itemDetails(*b, nil)...)
 		}
 		v.compare = ""
 	}
@@ -220,7 +222,8 @@ func (vm *viewModel) itemsRows() ([]formRow, []formRow) {
 
 func itemDetails(w project.WorkItem, vs *project.WorkItem) []formRow {
 	it := w.Item
-	rows := []formRow{heading(it.DisplayName()), hint(fmt.Sprintf("%s · %s · level %d", w.League, it.BaseType, it.ItemLevel))}
+	rows := []formRow{itemTile(it, w.League, nil)}
+	rows[0].tiles[0].small = true
 	if !w.Quote.IsZero() {
 		rows = append(rows, fact("Estimate · "+w.Checked.Local().Format("2 Jan 15:04"), w.Quote.String()))
 	}

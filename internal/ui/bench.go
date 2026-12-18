@@ -48,7 +48,7 @@ func (t benchTile) initials() string {
 
 type benchImage struct {
 	pixels  []byte
-	ready   func([]byte)
+	ready   map[string]func([]byte)
 	loading bool
 }
 type benchArt struct {
@@ -71,7 +71,7 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 	key := fmt.Sprint(n, "/", t.icon)
 	if entry := a.images[key]; entry != nil {
 		if entry.loading {
-			entry.ready = ready
+			entry.ready[t.title+t.caption] = ready
 		} else if entry.pixels != nil {
 			ready(entry.pixels)
 		}
@@ -80,7 +80,7 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 	if a.images == nil {
 		a.images = map[string]*benchImage{}
 	}
-	im := &benchImage{loading: true, ready: ready}
+	im := &benchImage{loading: true, ready: map[string]func([]byte){t.title + t.caption: ready}}
 	a.images[key] = im
 	ctx, post, icons := vm.workCtx, vm.post, a.icons
 	if a.offline {
@@ -97,7 +97,9 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 		post(func() {
 			im.pixels, im.loading = b, false
 			if len(b) > 0 {
-				im.ready(b)
+				for _, notify := range im.ready {
+					notify(b)
+				}
 			}
 			im.ready = nil
 		})
@@ -456,4 +458,12 @@ func (vm *viewModel) benchLayout(width int, right []formRow) benchLayout {
 	}
 	layout.header = append(layout.header, buttons(tabs...))
 	return layout
+}
+
+func (vm *viewModel) headerTile() benchTile {
+	if vm.item == nil || vm.home || vm.res == nil || vm.art.icons == nil {
+		return benchTile{}
+	}
+	name := strings.TrimPrefix(htc.BaseName(vm.item), "Superior ")
+	return benchTile{icon: name, title: name, caption: "Checked item"}
 }

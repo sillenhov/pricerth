@@ -148,11 +148,24 @@ func (o *overlay) listingsPanel(limit int) gtk.Widgetter {
 		row := listingRowWidget(l.Row, stuck)
 		if l.Row.HasItem {
 			e := entries[l.Row.Entry]
+			click := gtk.NewGestureClick()
+			click.SetButton(1)
+			click.ConnectReleased(func(n int, x, y float64) {
+				if n == 1 {
+					vm.inspectListing(e)
+				}
+			})
+			row.AddController(click)
+			row.SetCursorFromName("pointer")
 			// Built on the first hover and reused while this content is
 			// shown (a render replaces it when the content changes).
 			o.hoverTip(row, listingTipKey(e), func() gtk.Widgetter {
 				if v := tooltipFor(vm.cmp, e, vm.mine(), vm.Unit, vm.rates(), time.Now()); v.OK {
-					return tipFrame(tooltipWidget(v))
+					box := tooltipWidget(v)
+					if e.Item != nil {
+						box.Prepend(o.iconWidget(benchTile{icon: e.Item.BaseType, title: e.Item.BaseType}))
+					}
+					return tipFrame(box)
 				}
 				return nil
 			})
@@ -745,7 +758,12 @@ func (o *overlay) demoTooltip(n int) *gtk.ScrolledWindow {
 		if !v.OK {
 			return nil
 		}
-		return tipFrame(tooltipWidget(v))
+		e := entries[r.Entry]
+		box := tooltipWidget(v)
+		if e.Item != nil {
+			box.Prepend(o.iconWidget(benchTile{icon: e.Item.BaseType, title: e.Item.BaseType}))
+		}
+		return tipFrame(box)
 	}
 	return nil
 }

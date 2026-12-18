@@ -180,6 +180,9 @@ func (c *canvas) form(rows []formRow) {
 	found := false
 	for _, row := range rows {
 		switch {
+		case len(row.table) > 0:
+			c.totalTable(row.table)
+			continue
 		case len(row.tiles) > 0:
 			c.tileRow(row.tiles)
 			continue

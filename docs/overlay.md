@@ -19,6 +19,23 @@ The header shows the name in its rarity colour, then the base, level, quality an
 other relevant facts. Long lines wrap. Look here for corruption, exceptional items,
 extra sockets, a gem's support sockets or a tablet's remaining uses.
 
+## Comparing a listing
+
+Open **Listings** and select an ask. The left table shows the change from yours
+to theirs. A plus means the listing has more. A question mark means the slot
+count could not be established. **As shown** uses the actual properties.
+**At 20% quality** uses the estimator's adjusted defences and damage. Socket
+counts show the ordinary class limit after the slash.
+
+Elemental resistance adds fire, cold and lightning. Maximum life and mana show
+direct rolls. The rows including strength and intelligence include attribute
+contributions. Each property already includes its local runes and affixes.
+
+Use **Require or weight totals** to edit your draft, then **Review in Filters**
+to preview it. No search runs when you click a total. A required resistance
+total allows a different mix of elements. Require an individual element in
+Filters if you need that element.
+
 ## Staying with one item
 
 **F3** expands the price card. The header shows the page, source, check time

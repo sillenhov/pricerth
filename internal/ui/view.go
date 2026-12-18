@@ -168,6 +168,10 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 			room = 245
 		}
 	}
+	t := o.vm.headerTile()
+	if t.icon != "" {
+		room -= t.size() + 8
+	}
 	stack := nw+fw+12 > room
 	box := gtk.NewBox(gtk.OrientationHorizontal, 12)
 	if stack {
@@ -185,6 +189,9 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	}
 	box.SetHExpand(true)
 	box.SetVAlign(gtk.AlignCenter)
+	if t.icon != "" {
+		header.Append(o.iconWidget(t))
+	}
 	header.Append(box)
 	box.Append(name)
 	if b.text() != "" {

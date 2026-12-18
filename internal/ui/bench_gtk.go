@@ -37,21 +37,7 @@ func (o *overlay) tileRow(tiles []benchTile) *gtk.Box {
 			col = gtk.NewBox(gtk.OrientationHorizontal, 14)
 			info.SetVAlign(gtk.AlignCenter)
 		}
-		n := t.size()
-		img := gtk.NewImage()
-		img.SetPixelSize(n)
-		stack := gtk.NewStack()
-		stack.SetSizeRequest(n, n)
-		stack.SetHAlign(gtk.AlignCenter)
-		fallback := label(t.initials(), "target-caption")
-		fallback.SetXAlign(.5)
-		stack.AddChild(fallback)
-		stack.AddChild(img)
-		o.vm.icon(t, func(p []byte) {
-			img.SetFromPaintable(gdk.NewMemoryTexture(n, n, gdk.MemoryB8G8R8A8, glib.NewBytes(p), uint(4*n)))
-			stack.SetVisibleChild(img)
-		})
-		col.Append(stack)
+		col.Append(o.iconWidget(t))
 		name := wrapped(t.title, "target-button-label")
 		if t.gear {
 			col.Append(info)
@@ -140,4 +126,22 @@ func (o *overlay) bindCurrency(b *gtk.Button, t benchTile) {
 		moved = false
 		cancel = false
 	})
+}
+
+func (o *overlay) iconWidget(t benchTile) *gtk.Stack {
+	n := t.size()
+	img := gtk.NewImage()
+	img.SetPixelSize(n)
+	stack := gtk.NewStack()
+	stack.SetSizeRequest(n, n)
+	stack.SetHAlign(gtk.AlignCenter)
+	fallback := label(t.initials(), "target-caption")
+	fallback.SetXAlign(.5)
+	stack.AddChild(fallback)
+	stack.AddChild(img)
+	o.vm.icon(t, func(p []byte) {
+		img.SetFromPaintable(gdk.NewMemoryTexture(n, n, gdk.MemoryB8G8R8A8, glib.NewBytes(p), uint(4*n)))
+		stack.SetVisibleChild(img)
+	})
+	return stack
 }

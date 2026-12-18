@@ -23,12 +23,14 @@ type deskPrefs struct {
 	Pages                 [3]string
 }
 type workspace struct {
-	nav           navigation
-	jobPage       string
-	readOnly      bool
-	find          commandSearch
-	pendingOpen   bool
-	futureDisplay bool
+	inspect         inspection
+	savedNormalized bool
+	nav             navigation
+	jobPage         string
+	readOnly        bool
+	find            commandSearch
+	pendingOpen     bool
+	futureDisplay   bool
 
 	hideHistory                                  bool
 	settings                                     settingsView
@@ -193,6 +195,7 @@ func (vm *viewModel) changePage(name string) {
 		vm.desk.problem = ""
 	}
 	vm.desk.nav.more = false
+	vm.desk.inspect = inspection{}
 	vm.desk.page = name
 	if name != "Sandbox" {
 		vm.desk.tree = branchView{}
@@ -306,6 +309,11 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		return vm.commandRows()
 	}
 	switch d.page {
+	case "Listings":
+		if d.inspect.listing != nil {
+			return vm.inspectRows()
+		}
+		return nil, nil
 	case "Filters":
 		left, right = vm.filterRows()
 	case "Valuation":

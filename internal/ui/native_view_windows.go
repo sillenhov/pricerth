@@ -3,7 +3,6 @@ package ui
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 	"unsafe"
@@ -312,15 +311,23 @@ func (c *canvas) header() {
 	if showHide {
 		reserved += 84
 	}
-	title := rect{c.x, 9, c.width - reserved - 12, 10000}
+	t := vm.headerTile()
+	offset := 0
+	if t.icon != "" {
+		offset = t.size() + 8
+	}
+	title := rect{c.x + offset, 9, c.width - reserved - 12 - offset, 10000}
 	title.H = c.text(title, b.Title, faceTitle, color, wordBreak|calculate)
-	sub := rect{c.x, title.Y + title.H + 4, title.W, 10000}
+	sub := rect{title.X, title.Y + title.H + 4, title.W, 10000}
 	sub.H = c.text(sub, b.text(), faceText, colAsh, wordBreak|calculate)
 	h := max(66, sub.Y+sub.H+10)
 	if stack {
 		h = max(h, 90)
 	}
 	c.fill(rect{0, 0, c.width + 36, h}, mixHex(colSlate, color, bandTint))
+	if offset > 0 {
+		c.drawIcon(t, c.x, (h-t.size())/2)
+	}
 	c.text(title, b.Title, faceTitle, color, wordBreak)
 	c.text(sub, b.text(), faceText, colAsh, wordBreak)
 	pin := "F2  Pin"
@@ -527,7 +534,6 @@ func (c *canvas) listings() {
 			color = colBrass
 		}
 		start := c.y
-		id := "listing-" + strconv.Itoa(row.Entry)
 		c.pair(row.Gap, row.Price+" "+row.Unit, faceBold, color)
 		var info []string
 		if row.Sets {
@@ -547,18 +553,8 @@ func (c *canvas) listings() {
 		}
 		c.line(strings.Join(info, "   ·   "), faceSmall, colAsh)
 		if row.HasItem && row.Entry < len(rows) {
-			c.expand(start, id)
-			if c.w.detail == id {
-				v := tooltipFor(vm.cmp, rows[row.Entry], vm.mine(), vm.Unit, vm.rates(), time.Now())
-				c.line(v.Title, faceBold, colBrass)
-				c.line(v.Info, faceSmall, colAsh)
-				c.line(v.Reason, faceText, colAsh)
-				c.columns([3]string{"Modifier", "Yours", "Theirs"}, true)
-				for _, r := range append(v.Rows, v.Slots...) {
-					c.columns([3]string{r.Label, r.Yours, r.Theirs}, false)
-				}
-				c.line(v.Note, faceSmall, colAsh)
-			}
+			e := rows[row.Entry]
+			c.hit(rect{c.x, start, c.width, c.y - start}, func() { vm.inspectListing(e) })
 		}
 		c.rule()
 	}
@@ -1205,4 +1201,39 @@ func (c *canvas) outcomePages(step shownStep) {
 		c.button(rect{c.x + c.width - width, c.y, width, 29}, "Next", false, func() { s.pageChoices(1); c.w.focusStep = step.number })
 	}
 	c.y += 35
+}
+
+func (c *canvas) totalTable(rows []totalLine) {
+	size := c.width / 5
+	for i, r := range rows {
+		face, ink := faceText, colBone
+		if i == 0 {
+			face, ink = faceBold, colBrass
+		}
+		h := 22
+		for j, v := range r.cells {
+			width := size - 5
+			if j == 0 {
+				width = c.width - 3*size - 5
+			}
+			h = max(h, c.text(rect{0, 0, width, 10000}, v, face, ink, wordBreak|calculate))
+		}
+		for j, v := range r.cells {
+			color, x, width, flags := ink, c.x, c.width-3*size-5, uintptr(wordBreak)
+			if j > 0 {
+				x = c.x + c.width - (4-j)*size
+				width = size - 5
+				flags |= alignRight
+			}
+			if j == 3 {
+				if r.tint == tipHigher {
+					color = colVerdigris
+				} else if r.tint == tipLower {
+					color = colRust
+				}
+			}
+			c.text(rect{x, c.y, width, h}, v, face, color, flags)
+		}
+		c.y += h + 4
+	}
 }

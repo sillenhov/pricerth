@@ -451,7 +451,8 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 		// Keep an edited resistance (or attribute) distinct from its
 		// pseudo total so a different element cannot stand in for it.
 		individual := pref.Required || pref.Weight > 0
-		if len(feeds) > 0 && !individual && !(opt.perStat && ok && match.ID != "" && match.Value > 0) {
+		tunedTotal := slices.ContainsFunc(feeds, func(id string) bool { _, set := opt.tuning.Stats[id]; return set })
+		if len(feeds) > 0 && !individual && (tunedTotal || !(opt.perStat && ok && match.ID != "" && match.Value > 0)) {
 			// A pseudo total replaces its parts, whatever their source (stat
 			// for stat: only the parts that cannot be searched by themselves).
 			for _, id := range feeds {
@@ -530,14 +531,29 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 		for _, p := range stats.Pseudo(withoutTrash(item, opt.rules)) {
 			totals[p.ID] = p
 		}
+		if len(opt.tuning.Stats) > 0 {
+			for _, p := range stats.Pseudo(item) {
+				if _, ok := opt.tuning.Stats[p.ID]; ok {
+					totals[p.ID] = p
+				}
+			}
+		}
 		skipped := map[string]bool{}
 		for _, pc := range pseudoOrder {
 			pc.units = pseudoUnits(item, pc.id, opt.rules)
+			if pref, ok := opt.tuning.Stats[pc.id]; ok {
+				pc.key = pc.key || pref.Required
+				pc.required = pref.Required
+				if pref.Weight > 0 {
+					pc.units *= pref.Weight
+					pc.boost = pref.Weight - 1
+				}
+			}
 			pc.text = totals[pc.id].Text
 			switch pc.value = totals[pc.id].Value; {
 			case pc.value <= 0:
 				// Not positive: no pseudo filter.
-			case pc.weakTier >= WeakTier && !pc.key:
+			case pc.weakTier >= WeakTier && !pc.key && pc.boost <= 0:
 				for _, text := range pc.texts {
 					if !skipped[text] {
 						skipped[text] = true

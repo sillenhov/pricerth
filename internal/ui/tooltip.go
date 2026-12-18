@@ -39,6 +39,13 @@ func tooltipWidget(v tipView) *gtk.Box {
 	if v.Match != "" {
 		root.Append(label(v.Match, "tip-info"))
 	}
+	if len(v.totals) > 0 {
+		root.Append(totalTable(v.totals[:min(len(v.totals), 8)]))
+		root.Append(wrapped("Click to compare all totals and modifiers", "tip-colhead"))
+		if v.Reason == "" {
+			return root
+		}
+	}
 	if v.Reason != "" {
 		root.Append(wrapped(v.Reason, "tip-reason"))
 		return root
@@ -129,4 +136,33 @@ func tipRowWidgets(g *gtk.Grid, line int, r tipRow) {
 		theirs.AddCSSClass(r.Class)
 	}
 	g.Attach(theirs, 2, line, 1, 1)
+}
+
+func totalTable(rows []totalLine) *gtk.Grid {
+	grid := gtk.NewGrid()
+	grid.SetColumnSpacing(10)
+	grid.SetRowSpacing(5)
+	grid.SetHExpand(true)
+	for i, r := range rows {
+		for j, v := range r.cells {
+			class := "tip-label"
+			if i == 0 {
+				class = "tip-colhead"
+			} else if j == 3 {
+				class = "tip-theirs"
+			}
+			w := wrapped(v, class)
+			if i > 0 && j == 3 && r.tint != "" {
+				w.AddCSSClass(r.tint)
+			}
+			if j == 0 {
+				w.SetHExpand(true)
+			} else {
+				w.SetXAlign(1)
+				w.SetWrap(false)
+			}
+			grid.Attach(w, j, i, 1, 1)
+		}
+	}
+	return grid
 }

@@ -15,6 +15,9 @@ func (vm *viewModel) renderPage() string {
 		}
 		return "Find"
 	}
+	if vm.currentPanel() == "Listings" && vm.desk.inspect.listing != nil {
+		return "Item comparison"
+	}
 	return vm.currentPanel()
 }
 func (vm *viewModel) panelSize() panelLayout {

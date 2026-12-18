@@ -249,6 +249,9 @@ const (
 // ItemSummary is an item as the overlay shows and compares it: the user's own
 // item (Result.Mine) or the item behind a trade listing (Listing.Item).
 type ItemSummary struct {
+	Class   string
+	Printed []ItemProp // unscaled property values including DPS
+
 	craftCopy *parser.Item // only available for unambiguous listings in this check
 	Name      string       // rare/unique name; "" for normal and magic items
 	BaseType  string       // e.g. "Archon Crown" (magic items: the base, not the magic name)

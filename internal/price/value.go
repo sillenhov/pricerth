@@ -276,7 +276,7 @@ func profileOf(s *ItemSummary, class string) profile {
 				} else {
 					kv.Role = strongerRole(kv.Role, m.Role)
 				}
-				kv.Units += units
+				kv.Units += units * s.weight(part.ID)
 				given = true
 			}
 			p[key] = kv
