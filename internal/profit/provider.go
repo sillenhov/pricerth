@@ -3,6 +3,7 @@ package profit
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"path/filepath"
 	"strings"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"pricerth/internal/modvalue"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
+	"pricerth/internal/sources"
 	"pricerth/internal/stats"
 	"pricerth/internal/trade"
 	"pricerth/internal/watch"
@@ -23,6 +25,9 @@ type Local struct {
 	CacheOnly bool
 	Check     *price.Result
 	Market    Snapshot
+	Markets   *MarketReview
+	ringIndex [4]float64
+	Preview   func(MarketReview, price.Rates, string)
 	Request   *Probe
 	Band      int
 	Batch     *PresetBatch
@@ -156,6 +161,25 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 			return Finder{}, err
 		}
 		local.Batch = nil
+		// Only a player-initiated all-presets scan reads external market
+		// summaries. Specific searches, cache rechecks and watches skip them.
+		if !local.CacheOnly {
+			review := recentExchange.check(ctx, http.DefaultClient, cfg.Contact, local.League, time.Now(), local.Rates, f, local.Band)
+			local.Markets = &review
+			if local.Preview != nil && len(review.Leads) > 0 {
+				local.Preview(review, local.Rates, local.League)
+			}
+			if !opts.DisableNinja && !f.HighOnly && f.MinChance == 0 {
+				ninja := sources.Ninja{Fetcher: sources.NewFetcher(deps.HTTP, deps.UserAgent, dir)}
+				if ov, resp, err := ninja.ItemOverview(ctx, local.League, "UniqueAccessories"); err == nil {
+					local.ringIndex = ringIndex(ov, resp)
+				}
+			}
+			if ctx.Err() != nil {
+				return Finder{}, ctx.Err()
+			}
+		}
+		local.Preview = nil
 	}
 	if !local.CacheOnly && !opts.DisableNinja {
 		_ = game.LoadStatic(ctx)

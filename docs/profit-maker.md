@@ -42,6 +42,51 @@ and materials with a single set of league rates. A missing required rate
 stops the search and explains which currency needs refreshing. Previous
 results keep the rates and currency of their scan.
 
+## Check market leads
+
+**Scan all presets** also looks for deals you can check by hand. Open
+**Market leads** beside **Scan details**. If there are leads and no
+recommended listings, the leads open first. **Listings** returns to the
+individual offers. Use **Profit** for the biggest potential gain or
+**ROI** for the biggest percentage gain. Prices expire with the scan.
+
+**Currency Exchange** uses the last six completed hours of
+[GGG's public exchange history](https://www.pathofexile.com/developer/docs/reference#currencyexchange).
+Check both orders in the game before spending. The trade website's bulk
+listings are a separate market. Prices on a lead cover the **whole lot**.
+For example, “Buy 6 · At most 10 ex” means pay up to 10 ex in total.
+
+- Unchanged resales buy in exalts and sell in chaos. For the
+  [Essence of the Body recipe](https://poe2db.tw/us/Reforging_Bench),
+  combine three lesser essences at the Reforging Bench for each regular
+  essence. The scan compares several lot sizes and keeps the largest
+  estimated profit within your limits for each route.
+- Every hour must show at least three lots' worth of trades on each side.
+  The unit counts show how much changed hands across the six hours.
+  The buy limit uses the highest hourly average rounded up for the lot.
+  The sell target uses the lowest rounded down. The calculation uses the
+  lower of the scan's exalted value of a chaos orb and the lowest hourly
+  exchange rate, then reduces the resale value by 10%.
+- Completed trades cannot tell you which orders will fill now. Check the
+  gold fee, available quantity and price on both sides. If the history
+  or either currency rate is missing, see **Scan details**. The app
+  reuses complete hours in memory and requests only missing hours.
+
+**[The Taming](https://poe2db.tw/us/The_Taming)** needs the hidden altar
+in Azmerian Ranges. Find it before buying the three Berek's rings.
+Open the four trade links to check each price and the competing rolls.
+The total buy covers all three rings. With three recent independent
+sellers for each ring, the scan uses the third cheapest ask per input
+and the cheapest competing output. Otherwise it uses the uncorrupted
+poe.ninja accessory index when enabled, with recent asks able to raise
+the cost or lower the sale estimate. Potential gain includes a 10% cut
+to the finished price. Allow separately for gold, access and time.
+
+The same budget, maximum buy, price band and profit targets apply to
+market leads. Requiring high confidence or a minimum break-even chance
+excludes them. They never trigger alerts or place orders. Only a manual
+all-presets scan reads this history and accessory index.
+
 ## Find a candidate
 
 1. To add another search, enter a class such as **Body Armours**, a base

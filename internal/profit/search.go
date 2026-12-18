@@ -93,6 +93,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	search := Search{finder: f, filters: filters, resales: resaleIndex{}, pools: map[string]*price.Result{}}
 	r := &search.Report
 	*r = Report{Coverage: source.Coverage, League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
+	var rings ringOffers
 	banned, excluded := map[string]bool{}, map[string]bool{}
 	eligible := map[string]bool{}
 	for _, o := range offers {
@@ -139,11 +140,18 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			l.Item = f.Summarize(o.Item)
 			o.Listing = l
 		}
-		if !slices.ContainsFunc(rules, func(c Criteria) bool { return c.includes(l.Item) }) {
+		matched := slices.ContainsFunc(rules, func(c Criteria) bool { return c.includes(l.Item) })
+		part := -1
+		if source.Markets != nil {
+			part = ringPart(l)
+		}
+		if !matched && part < 0 {
 			continue
 		}
 		if o.Seen.IsZero() || o.Seen.After(f.Now) || f.Now.Sub(o.Seen) >= price.ResultTTL || !l.Indexed.IsZero() && (l.Indexed.After(f.Now.Add(time.Minute)) || f.Now.Sub(l.Indexed) > 24*time.Hour) {
-			r.Stale++
+			if matched {
+				r.Stale++
+			}
 			continue
 		}
 		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(lotPrice(l)) || l.Stack < 0 || excluded[l.ID] {
@@ -159,6 +167,12 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		seen[key] = true
 		if until := o.Seen.Add(price.ResultTTL); until.Before(r.Expires) {
 			r.Expires = until
+		}
+		if part >= 0 {
+			rings.add(part, l)
+		}
+		if !matched {
+			continue
 		}
 		k := poolKey(l.Item)
 		p := search.pools[k]
@@ -217,6 +231,10 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		}
 		queues[n] = append(queues[n], o)
 	}
+	if source.Markets != nil {
+		r.Markets = *source.Markets
+		r.Markets.addTaming(rings, source.ringIndex, filters, source.Band)
+	}
 	indexes := map[string]finishIndex{}
 	search.finishes = indexes
 	for k, p := range search.pools {
@@ -263,6 +281,7 @@ func (s Search) ForOffer(o Offer) Search {
 	k := poolKey(o.Listing.Item)
 	s.filters = s.Report.FiltersFor(o, s.filters)
 	s.Report.Presets = nil
+	s.Report.Markets = MarketReview{}
 	s.Report.Results, s.queue, s.Report.Suggestions = nil, nil, nil
 	s.resales = nil
 	s.pools = map[string]*price.Result{k: s.pools[k]}

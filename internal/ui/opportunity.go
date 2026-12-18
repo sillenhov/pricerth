@@ -71,6 +71,10 @@ func (vm *viewModel) profitCards() []formRow {
 	if r == nil {
 		return nil
 	}
+	hasMarket := len(r.Markets.Leads) > 0 && !expired(r)
+	if hasMarket && s.showMarket && !s.diagnostics && vm.desk.job == "" {
+		return vm.marketRows(r, true)
+	}
 	title := s.applied.Label()
 	if len(r.Presets) > 0 {
 		title = count(len(r.Presets)) + " presets"
@@ -111,8 +115,20 @@ func (vm *viewModel) profitCards() []formRow {
 		if s.diagnostics {
 			details = "‹ Back to results"
 		}
-		out = append(out, buttons(button(details, func() { s.diagnostics = !s.diagnostics; vm.redraw() })))
+		options := []formButton{button(details, func() { s.diagnostics = !s.diagnostics; vm.redraw() })}
+		if hasMarket && !s.diagnostics {
+			options = append(options, button("Market leads · "+count(len(r.Markets.Leads)), func() { s.showMarket = true; vm.redraw() }))
+		}
+		out = append(out, buttons(options...))
 		if s.diagnostics {
+			if r.Markets.Problem != "" {
+				out = append(out, hint(r.Markets.Problem))
+			} else if r.Markets.Checked > 0 {
+				out = append(out, fact("Exchange routes checked", count(r.Markets.Checked)))
+			}
+			if r.Markets.RecipeNote != "" {
+				out = append(out, hint(r.Markets.RecipeNote))
+			}
 			return append(out, presetRows(r.Presets)...)
 		}
 	}

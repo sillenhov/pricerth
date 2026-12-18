@@ -74,9 +74,11 @@ type profitMoney struct {
 }
 
 func (s *finderView) money() profitMoney {
-	if s.report != nil {
-		unit := s.applied.Units.Unit("")
-		if a, ok := s.report.Rates.FromDivine(1, unit); ok && finite(a.Value) && a.Value > 0 {
+	return reportMoney(s.report, s.applied.Units.Unit(""))
+}
+func reportMoney(r *profit.Report, unit price.Unit) profitMoney {
+	if r != nil {
+		if a, ok := r.Rates.FromDivine(1, unit); ok && finite(a.Value) && a.Value > 0 {
 			return profitMoney{unit, a.Value}
 		}
 	}

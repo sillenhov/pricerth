@@ -271,6 +271,7 @@ func stepSummary(steps []Step) string {
 }
 
 type Report struct {
+	Markets                                 MarketReview
 	Presets                                 []PresetResult
 	Coverage                                Coverage
 	Suggestions                             []Suggestion

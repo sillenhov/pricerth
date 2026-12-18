@@ -46,13 +46,16 @@ type finderView struct {
 	stopReading                context.CancelFunc
 	read                       int
 	report                     *profit.Report
+	preview                    *profit.Report
+	showMarket                 bool
 	applied                    profit.Filters
 	group, order               string
 	offset                     int
 }
 
 func (s *finderView) clearResults() {
-	s.selected, s.report = nil, nil
+	s.selected, s.report, s.preview = nil, nil, nil
+	s.showMarket = false
 	s.provider, s.search = profit.Finder{}, profit.Search{}
 }
 
@@ -346,6 +349,7 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 		return
 	}
 	previous := s.report
+	s.preview = nil
 	s.stopReading, s.read = nil, 0
 	if !refresh {
 		s.diagnostics = false
@@ -404,6 +408,17 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 			source.Check = r
 			if len(f.Others) == 0 {
 				source.Dir = ""
+			}
+		}
+		if all {
+			source.Preview = func(review profit.MarketReview, rates price.Rates, league string) {
+				vm.post(func() {
+					if ctx.Err() != nil {
+						return
+					}
+					s.preview = &profit.Report{Markets: review, Rates: rates, League: league, At: time.Now()}
+					vm.redraw()
+				})
 			}
 		}
 		source.Reading = func(n int, stop context.CancelFunc) {
@@ -493,6 +508,8 @@ func (vm *viewModel) showOffers(report profit.Report) {
 	s := &vm.desk.finder
 	vm.expireAt(report.Expires)
 	s.report = &report
+	s.preview = nil
+	s.showMarket = len(report.Markets.Leads) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == profit.Recommended })
 	s.offset = 0
 	s.group = profit.Recommended
 	if len(report.Results) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == s.group }) {
@@ -537,6 +554,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		if stop := s.stopReading; stop != nil {
 			left = []formRow{primary(fmt.Sprintf("Evaluate %d offers now", s.read), func() { s.stopReading = nil; stop(); vm.redraw() }), hint("End live searches early and check everything read so far against all presets.")}
 		}
+		if !expired(s.preview) {
+			return left, vm.marketRows(s.preview, false)
+		}
 		if s.report != nil && !expired(s.report) {
 			rows := vm.profitCards()
 			rows = slices.DeleteFunc(rows, func(row formRow) bool { return len(row.buttons) > 0 })
@@ -577,7 +597,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	left = append(left, primary(scan, func() { vm.scanProfit(false) }))
 	unit := shortUnit(s.filters.Units.Unit(""))
 	if !s.custom {
-		left = append(left, hint(fmt.Sprintf("%d built-in presets · %d saved · your searches", len(profit.Ideas()), len(vm.desk.prefs.Strategies))))
+		left = append(left, hint(fmt.Sprintf("%d built-in presets · %d saved · market leads", len(profit.Ideas()), len(vm.desk.prefs.Strategies))))
 		if len(s.shortlist) > 0 {
 			left = append(left, heading("Your shortlist"))
 			if len(s.shortlist) > 1 && !s.editing {
@@ -743,7 +763,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 func (vm *viewModel) profitResults() []formRow {
 	s := &vm.desk.finder
 	if s.report == nil {
-		rows := []formRow{heading("Find a profitable deal"), hint("Set a budget and scan all presets. Each listing appears once, with its best route first. Open Leads for possible gains that need verification.")}
+		rows := []formRow{heading("Find a profitable deal"), hint("Set a budget and scan all presets. Each listing appears once, with its best route first. Market leads show exchange orders and recipes to check by hand.")}
 		if s.custom {
 			rows = []formRow{heading("What to buy")}
 			if s.target != "" {
