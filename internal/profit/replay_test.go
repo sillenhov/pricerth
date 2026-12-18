@@ -138,7 +138,7 @@ func BenchmarkFinderPage(b *testing.B) {
 				first += time.Since(start)
 			}
 		})
-		if e != nil || r.Checked != 32 {
+		if e != nil || r.Checked != 44 {
 			b.Fatal(e)
 		}
 	}

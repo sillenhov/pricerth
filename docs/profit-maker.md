@@ -13,10 +13,9 @@ buyer at a comparable price.
 2. Enter your budget per purchase in divine orbs. A blank budget has no
    limit. **Minimum net profit** and **Minimum return** both have to pass.
    They start at **1 divine** and **25%**.
-3. Choose **Scan opportunities**. The app remembers your searches and targets
-   locally. Each batch checks up to 32 different offers, alternating between
-   your searches. **Scan more** adds the next batch from the same snapshot.
-   Choose **Cancel** to keep completed results, then **Scan more** to resume.
+3. Choose **Scan market**. Every matching offer is checked automatically.
+   Offers from overlapping searches count once. **Cancel** keeps a checkpoint.
+   Use **Resume scan** to continue while prices are fresh.
    Within each search, the app checks offers with room for profit first,
    using asking prices for comparable finishes. This only sets the order.
    Each recommendation still needs a supported craft or resale and a full
@@ -26,11 +25,11 @@ buyer at a comparable price.
    and **Plan** open separate copies. The price check and recorded spending
    stay unchanged.
 
-The default scan checks magic and rare items with two to four existing
-explicit modifiers. A hybrid counts once. Select a search and enable
-**Include other modifier counts** in **Advanced filters** to consider
-items needing just one more roll or preparation. The count applies to
-purchases only. Finished items can still provide price evidence.
+Leave the item field blank to search across types. The budget covers the
+purchase and the most expensive branch of the craft. Choose **0% quality**,
+**No augments** (including confirmed empty sockets) or **No sockets** to
+find unfinished items. A hybrid counts once for **Exact modifier count**.
+Purchase limits never restrict independent comparisons.
 
 **Advanced filters** let you set minimum open prefixes and suffixes, item
 level, rarity, purchase and material caps, confidence and the minimum chance
@@ -88,8 +87,8 @@ will pay more. To recommend crafting, the lower estimate after the craft
 must beat the upper unchanged estimate plus materials. Average profit
 must also improve over reselling unchanged.
 
-Results start with the highest modeled chance of meeting both targets,
-then higher conservative profit and smaller potential losses. **Sort** can also prioritize return, lowest investment,
+Results start with the largest conservative net profit in divine orbs,
+then smaller potential losses and higher returns. **Sort** can also prioritize return, lowest investment,
 expected profit, chance of hitting both targets or smallest modeled loss.
 
 ## What the numbers mean

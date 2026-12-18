@@ -1,5 +1,13 @@
 package gamedata
 
+import (
+	"maps"
+	"slices"
+)
+
+// TradeClasses also includes classes outside the crafting catalogue.
+func TradeClasses() []string { return slices.Sorted(maps.Keys(classCategories)) }
+
 // classCategories maps PoE2 "Item Class:" values to trade type_filters.category
 // options (see testdata/filters.json). Built from the category options of the
 // filters snapshot and the class names the game prints on Ctrl+C; items.json

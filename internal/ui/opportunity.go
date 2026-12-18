@@ -97,21 +97,24 @@ func (vm *viewModel) profitCards() []formRow {
 	}
 	out := []formRow{heading(fmt.Sprintf("%s · %d checked", title, r.Checked)), hint(fmt.Sprintf("%s · %s · %d asks · min %s + %s%%", r.League, r.At.Local().Format("15:04"), r.Offered, profitDiv(s.applied.MinProfit), formatNum(s.applied.MinROI*100)))}
 	if r.Partial {
-		text := "Scan paused · use Scan more to continue"
+		text := "Scan paused"
 		if r.Skipped == 0 {
 			text = "All offers checked"
 		}
 		if vm.desk.job != "" {
-			text = fmt.Sprintf("Scanning · %d checked · %d remaining", r.Checked, r.Skipped)
+			text = fmt.Sprintf("Evaluating %d of %d offers", r.Checked, r.Checked+r.Skipped)
 		}
 		out = append(out, hint(text))
 	}
 	if r.Stale > 0 {
 		out = append(out, hint(plural(r.Stale, "outdated offer", "outdated offers")+" excluded."))
 	}
-	if r.Skipped > 0 {
+	if r.OverBudget+r.Filtered > 0 {
+		out = append(out, hint(fmt.Sprintf("%d over budget · %d outside filters", r.OverBudget, r.Filtered)))
+	}
+	if r.Skipped > 0 && vm.desk.job == "" {
 		if !expired(r) {
-			out = append(out, buttons(button("Scan more · "+count(r.Skipped)+" remaining", vm.moreOffers)))
+			out = append(out, buttons(button("Resume scan · "+count(r.Skipped)+" remaining", vm.moreOffers)))
 		}
 	}
 	if r.Below > 0 {
@@ -197,7 +200,7 @@ func (vm *viewModel) profitCards() []formRow {
 			if c.Group == profit.Recommended && !expired(r) {
 				priceRow = fact("Ask · buy at most", profitDiv(l.Divine)+" · "+purchaseLimit(q.MaxBuy))
 			}
-			out = append(out, priceRow, fact("Max materials", profitDiv(q.MaxCost)), fact("Conservative profit · ROI", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), hint(evidence))
+			out = append(out, fact("Net profit · return", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), priceRow, fact("Max investment · low resale", profitDiv(l.Divine+q.MaxCost)+" · "+profitDiv(q.Low)), hint(evidence))
 		} else {
 			out = append(out, fact("Asking price", profitDiv(l.Divine)))
 		}

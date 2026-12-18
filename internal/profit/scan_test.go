@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -59,7 +60,6 @@ func market(t testing.TB, prepared float64) (Finder, Filters) {
 	t.Helper()
 	now := time.Now()
 	f := Default()
-	f.AnyCount = true // This preparation fixture starts with a single suffix.
 	f.Class = "Body Armours"
 	f.Sockets = false
 	f.Runes = false
@@ -213,7 +213,7 @@ func BenchmarkFinder(b *testing.B) {
 func TestShortlistPaging(t *testing.T) {
 	p, f := market(t, 10)
 	p.Engine = nil
-	f.Others = []Criteria{{Class: "Body Armours", Base: "Assassin Garb", AnyCount: true}, {Class: "Helmets", AnyCount: true}}
+	f.Others = []Criteria{{Class: "Body Armours", Base: "Assassin Garb"}, {Class: "Helmets"}}
 	var data Snapshot
 	for i := range 40 {
 		o := p.Source.(Snapshot)[0]
@@ -242,8 +242,9 @@ func TestShortlistPaging(t *testing.T) {
 	}
 }
 
-func TestDefaultOccupiedAffixes(t *testing.T) {
+func TestOccupiedAffixFilter(t *testing.T) {
 	f := Default()
+	f.ModCount = 2
 	f.Class = "Helmets"
 	it := &parser.Item{Class: f.Class, Rarity: parser.RarityMagic, Advanced: true}
 	for _, m := range []parser.Mod{
@@ -257,17 +258,18 @@ func TestDefaultOccupiedAffixes(t *testing.T) {
 		}
 	}
 	it.Rarity = parser.RarityRare
+	f.ModCount = 4
 	for n := 3; n <= 5; n++ {
 		side := parser.AffixPrefix
 		if n > 4 {
 			side = parser.AffixSuffix
 		}
 		it.Mods = append(it.Mods, parser.Mod{Type: parser.ModExplicit, Header: n, Affix: side, Text: "Example"})
-		if f.Matches(price.CandidateSummary(it, price.Deps{})) != (n <= 4) {
+		if f.Matches(price.CandidateSummary(it, price.Deps{})) != (n == 4) {
 			t.Fatal(n)
 		}
 	}
-	f.AnyCount = true
+	f.ModCount = 0
 	if !f.Matches(price.CandidateSummary(it, price.Deps{})) {
 		t.Fatal("five-mod advanced match rejected")
 	}
@@ -340,5 +342,83 @@ func TestProfitCancelResume(t *testing.T) {
 	final, e := checkpoint.Next(t.Context())
 	if e != nil || final.Partial || final.Checked != 7 || final.Skipped != 0 || len(final.Results) != 7 || len(keep.Results) != 2 || !keep.Expires.Equal(final.Expires) {
 		t.Fatal(e, final.Checked, len(final.Results))
+	}
+}
+
+func TestProfitEntireQueue(t *testing.T) {
+	for _, n := range []int{0, 1, 32, 33, 65, 100, 1000} {
+		p, f := market(t, 10)
+		f.Class = AllTypes
+		f.Others = []Criteria{{Class: "Helmets"}}
+		var data Snapshot
+		for i := range n {
+			o := p.Source.(Snapshot)[0]
+			o.Listing.ID = fmt.Sprint(i)
+			it := *o.Item
+			it.BaseType = "Base " + o.Listing.ID
+			o.Item = &it
+			data = append(data, o, o)
+		}
+		p.Source = data
+		r, e := p.Scan(t.Context(), f)
+		if e != nil || r.Partial || r.Checked != n || len(r.Results) != n || r.Skipped != 0 {
+			t.Fatal(n, e, r.Checked, len(r.Results))
+		}
+	}
+	p, f := replayMarket(t)
+	s, e := p.Begin(t.Context(), f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	// Put every qualifying candidate after the old first page.
+	slices.Reverse(s.queue)
+	r, e := s.Advance(t.Context(), nil)
+	if e != nil || r.Checked != 44 || r.Skipped != 0 || len(r.Results) < 3 || r.Results[0].Group != Recommended {
+		t.Fatal(r.Checked, e)
+	}
+}
+func TestProfitStartingFiltersAndOrder(t *testing.T) {
+	p, f := market(t, 10)
+	it := price.CandidateSummary(p.Source.(Snapshot)[0].Item, price.Deps{})
+	f.Unaugmented = true
+	f.NoQuality = true
+	if !f.Matches(it) {
+		t.Fatal("unsocketed")
+	}
+	it.Sockets = 1
+	it.SocketContentsKnown = false
+	if f.Matches(it) {
+		t.Fatal("unknown contents")
+	}
+	it.SocketContentsKnown = true
+	if !f.Matches(it) {
+		t.Fatal("empty sockets")
+	}
+	f.Unsocketed = true
+	if f.Matches(it) {
+		t.Fatal("slot present")
+	}
+	f.Unsocketed = false
+	it.OccupiedSockets = 1
+	if f.Matches(it) {
+		t.Fatal("occupied")
+	}
+	it.OccupiedSockets = 0
+	it.Quality = 1
+	if f.Matches(it) {
+		t.Fatal("quality")
+	}
+	a, b := Quote{Conservative: 5, Target: 1}, Quote{Conservative: 10, Target: .85}
+	list := []Choice{{Quote: a}, {Quote: b}}
+	Sort(list, "Profit")
+	if list[0].Quote != b || !better(b, a) {
+		t.Fatal("ranking")
+	}
+	f = Default()
+	f.Sockets, f.Runes = false, false
+	f.Budget = 5.9
+	r, e := p.Scan(t.Context(), f)
+	if e != nil || r.Checked != 1 || len(r.Results) != 0 {
+		t.Fatal("spent past budget", r.Checked, e)
 	}
 }

@@ -55,7 +55,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 		}
 	}
 	// Multi-search reads the league once. Candidate rules never constrain comparables.
-	if len(f.Others) > 0 {
+	if len(f.Others) > 0 || f.Class == AllTypes {
 		f.Class, f.Base = "", ""
 	}
 	for _, l := range price.CachedOffers(ctx, p.Dir, p.League, f.Class, f.Base, p.Now, p.Rates) {
@@ -141,7 +141,7 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 // TradeURL opens the site's search editor. Profit Maker never polls a trade
 // endpoint. Unsupported local constraints stay in the results filter.
 func TradeURL(league string, f Filters, it *parser.Item) string {
-	if league == "" || gamedata.ClassCategory(f.Class) == "" {
+	if league == "" || f.Class != AllTypes && gamedata.ClassCategory(f.Class) == "" {
 		return ""
 	}
 	q := trade.Query{Type: f.Base, Status: &trade.Option{Option: trade.StatusSecurable}}
@@ -163,7 +163,9 @@ func TradeURL(league string, f Filters, it *parser.Item) string {
 			q.SetFilter(trade.GroupTrade, "price", trade.Filter{Option: "divine", Max: trade.F(max)})
 		}
 	}
-	q.SetFilter(trade.GroupType, "category", trade.OptionFilter(gamedata.ClassCategory(f.Class)))
+	if cat := gamedata.ClassCategory(f.Class); cat != "" {
+		q.SetFilter(trade.GroupType, "category", trade.OptionFilter(cat))
+	}
 	if f.Level > 0 {
 		q.SetFilter(trade.GroupType, "ilvl", trade.RangeFilter(trade.F(float64(f.Level)), nil))
 	}

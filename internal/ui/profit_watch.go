@@ -82,7 +82,7 @@ func (vm *viewModel) checkProfitWatch(l project.Watchlist, r *price.Result, leag
 	if class == "" && r != nil && r.Item != nil {
 		class = r.Item.Class
 	}
-	if !slices.ContainsFunc(prefs.Shortlist, func(c profit.Criteria) bool { return c.Class == class }) {
+	if !slices.ContainsFunc(prefs.Shortlist, func(c profit.Criteria) bool { return c.Class == profit.AllTypes || c.Class == class }) {
 		return
 	}
 	f := *prefs.ProfitRules
@@ -104,7 +104,12 @@ func (vm *viewModel) checkProfitWatch(l project.Watchlist, r *price.Result, leag
 			cancel()
 			return
 		}
-		report, err := finder.Scan(ctx, f)
+		search, err := finder.Begin(ctx, f)
+		if err != nil {
+			cancel()
+			return
+		}
+		report, err := search.Next(ctx)
 		if err != nil || ctx.Err() != nil {
 			cancel()
 			return
@@ -134,6 +139,9 @@ func (vm *viewModel) publishMatches(r profit.Report) {
 			continue
 		}
 		hits = append(hits, project.WatchPoint{Key: c.Offer.WatchKey(), Price: c.Quote.Conservative, Source: c.Offer.Listing.Item.BaseType + " · " + profitDiv(c.Offer.Listing.Divine) + " ask", At: r.At.UTC(), Expires: r.Expires.UTC()})
+	}
+	if len(hits) > 128 {
+		hits = hits[:128]
 	}
 	if len(hits) > 0 {
 		if l, err := store.WatchProfits(r.League, hits); err == nil {

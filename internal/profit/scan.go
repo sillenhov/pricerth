@@ -17,6 +17,7 @@ import (
 )
 
 const (
+	AllTypes    = "All item types"
 	Recommended = "Recommended"
 	Risk        = "High upside"
 	Missing     = "Needs evidence"
@@ -25,10 +26,12 @@ const (
 // Criteria describe a starting item. Shared budgets and craft choices apply
 // to the entire shortlist, including items matching more than one entry.
 type Criteria struct {
-	Class, Base, Rarity, Mod        string
-	Prefixes, Suffixes, Level, Tier int
-	Totals                          price.ItemTotals
-	AnyCount                        bool
+	Class, Base, Rarity, Mod           string
+	Prefixes, Suffixes, Level, Tier    int
+	Totals                             price.ItemTotals
+	NoQuality, Unaugmented, Unsocketed bool
+	ModCount                           int
+	ExcludeMod                         string
 }
 
 func (c Criteria) Label() string {
@@ -46,20 +49,29 @@ type Filters struct {
 }
 
 func Default() Filters {
-	return Filters{MinProfit: 1, MinROI: .25, Quality: true, Sockets: true, Runes: true, Slams: true}
+	return Filters{Criteria: Criteria{Class: AllTypes}, MinProfit: 1, MinROI: .25, Quality: true, Sockets: true, Runes: true, Slams: true}
 }
 func (f Filters) Searches() []Criteria {
 	return append([]Criteria{f.Criteria}, f.Others...)
 }
 func (f Criteria) includes(s *price.ItemSummary) bool {
-	return s != nil && strings.EqualFold(s.Class, f.Class) && (f.Base == "" || strings.EqualFold(s.BaseType, f.Base))
+	return s != nil && (f.Class == AllTypes || strings.EqualFold(s.Class, f.Class)) && (f.Base == "" || strings.EqualFold(s.BaseType, f.Base))
 }
 func (f Criteria) Matches(s *price.ItemSummary) bool {
 	if !f.includes(s) || f.Rarity != "" && s.Rarity != f.Rarity || s.ItemLevel < f.Level || s.Rarity != "Rare" && s.Rarity != "Magic" {
 		return false
 	}
 	cap := price.Capacity(s)
-	if cap.Blocked != "" || !cap.Known || cap.Prefixes < f.Prefixes || cap.Suffixes < f.Suffixes || !f.AnyCount && (cap.Used < 2 || cap.Used > 4) {
+	if (f.NoQuality && s.Quality != 0) || (f.Unsocketed && s.Sockets != 0) ||
+		f.Unaugmented && (s.OccupiedSockets > 0 || s.Sockets > 0 && !s.SocketContentsKnown || slices.ContainsFunc(s.Mods, func(m price.ItemMod) bool { return m.Domain == "rune" })) {
+		return false
+	}
+	if f.ExcludeMod != "" && slices.ContainsFunc(s.Mods, func(m price.ItemMod) bool {
+		return strings.Contains(strings.ToLower(m.Text), strings.ToLower(f.ExcludeMod))
+	}) {
+		return false
+	}
+	if cap.Blocked != "" || !cap.Known || cap.Prefixes < f.Prefixes || cap.Suffixes < f.Suffixes || f.ModCount > 0 && cap.Used != f.ModCount {
 		return false
 	}
 	if f.Mod != "" || f.Tier > 0 {
@@ -166,6 +178,7 @@ type Report struct {
 	Partial                                 bool
 	Results                                 []Choice
 	Checked, Offered, Stale, Skipped, Below int
+	Filtered, OverBudget                    int
 	At, Expires                             time.Time
 	Rates                                   price.Rates
 	League                                  string
@@ -205,7 +218,7 @@ func Sort(list []Choice, order string) {
 				return cmp.Compare(y.ROI, x.ROI)
 			}
 		}
-		return cmp.Or(cmp.Compare(y.Conservative, x.Conservative), cmp.Compare(x.WorstLoss, y.WorstLoss), cmp.Compare(y.ROI, x.ROI), cmp.Compare(y.Sellers, x.Sellers), cmp.Compare(a.Action(), b.Action()))
+		return cmp.Or(cmp.Compare(y.Conservative, x.Conservative), cmp.Compare(x.WorstLoss, y.WorstLoss), cmp.Compare(y.ROI, x.ROI), cmp.Compare(y.Sellers, x.Sellers), cmp.Compare(a.Action(), b.Action()), cmp.Compare(a.Offer.Listing.ID, b.Offer.Listing.ID))
 	})
 }
 

@@ -102,7 +102,7 @@ func groupRank(g string) int {
 	}
 }
 func better(x, y Quote) bool {
-	return cmp.Or(cmp.Compare(x.Target, y.Target), cmp.Compare(x.Conservative, y.Conservative), cmp.Compare(y.WorstLoss, x.WorstLoss), cmp.Compare(y.MaxCost, x.MaxCost)) > 0
+	return cmp.Or(cmp.Compare(x.Conservative, y.Conservative), cmp.Compare(y.WorstLoss, x.WorstLoss), cmp.Compare(x.Target, y.Target), cmp.Compare(y.MaxCost, x.MaxCost)) > 0
 }
 func example(dist []Outcome) *parser.Item {
 	var best *parser.Item

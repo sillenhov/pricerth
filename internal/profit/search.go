@@ -33,7 +33,7 @@ func (f Finder) Scan(ctx context.Context, filters Filters) (Report, error) {
 	if err != nil {
 		return Report{}, err
 	}
-	return s.Next(ctx)
+	return s.Advance(ctx, nil)
 }
 
 func poolKey(t *price.ItemSummary) string { return t.Class + "\x00" + t.BaseType }
@@ -126,7 +126,11 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			p.Compared = append(p.Compared, l)
 			r.Offered++
 		}
-		if o.EvidenceOnly || filters.MaxBuy > 0 && l.Divine > filters.MaxBuy || filters.Budget > 0 && l.Divine > filters.Budget {
+		if o.EvidenceOnly {
+			continue
+		}
+		if filters.MaxBuy > 0 && l.Divine > filters.MaxBuy || filters.Budget > 0 && l.Divine > filters.Budget {
+			r.OverBudget++
 			continue
 		}
 		// Give a more specific base the first chance to claim a shared offer.
@@ -137,6 +141,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			}
 		}
 		if n < 0 {
+			r.Filtered++
 			continue
 		}
 		if o.Item == nil {
@@ -192,12 +197,17 @@ func (s Search) ForOffer(o Offer) Search {
 
 // Next evaluates up to 32 new offers without discarding earlier matches.
 func (s *Search) Next(ctx context.Context) (Report, error) {
-	return s.Advance(ctx, nil)
+	return s.advance(ctx, nil, 32)
 }
 
 // Advance publishes immutable checkpoints. A cancelled search can continue
 // with the next unexamined offer, using the original observation times.
 func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, error) {
+	return s.advance(ctx, progress, len(s.queue))
+}
+
+func (s *Search) advance(ctx context.Context, progress func(Search), limit int) (Report, error) {
+	var last time.Time
 	r, f := s.Report, s.finder
 	r.Partial = false
 	r.Results = slices.Clone(r.Results)
@@ -218,7 +228,7 @@ func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, er
 		return v, ok && valid(v)
 	}
 	markets := map[string]*price.StageMarket{}
-	for _, o := range s.queue[r.Checked:min(len(s.queue), r.Checked+32)] {
+	for _, o := range s.queue[r.Checked:min(len(s.queue), r.Checked+limit)] {
 		if ctx.Err() != nil {
 			return r, ctx.Err()
 		}
@@ -237,17 +247,20 @@ func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, er
 		r.Results = append(r.Results, matches...)
 		r.Checked++
 		r.Skipped--
-		if progress != nil {
+		// Do not clone long result lists on every tick. Deliver early results
+		// immediately, then bound the number of outstanding UI snapshots.
+		if progress != nil && (r.Checked <= 2 || time.Since(last) >= 150*time.Millisecond) {
+			last = time.Now()
 			snapshot := *s
 			snapshot.quotes = maps.Clone(quotes)
 			snapshot.Report = r
-			snapshot.Report.Partial = true
+			snapshot.Report.Partial = r.Skipped > 0
 			snapshot.Report.Results = slices.Clone(r.Results)
-			Sort(snapshot.Report.Results, "Chance")
+			Sort(snapshot.Report.Results, "Profit")
 			progress(snapshot)
 		}
 	}
-	Sort(r.Results, "Chance")
+	Sort(r.Results, "Profit")
 	s.quotes = quotes
 	s.Report = r
 	return r, ctx.Err()

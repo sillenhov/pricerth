@@ -21,6 +21,7 @@ const profitPage = "Profit Maker"
 
 type finderDraft struct {
 	target, league, minimum, roi, budget, buy, craft, chance, level, prefix, suffix, tier, mod, totals string
+	mods, exclude                                                                                      string
 	filters                                                                                            profit.Filters
 }
 type finderView struct {
@@ -70,7 +71,7 @@ func (vm *viewModel) initializeFinder() {
 	}
 	s.budget, s.buy, s.craft, s.chance = optional(f.Budget), optional(f.MaxBuy), optional(f.MaxCraft), optional(f.MinChance*100)
 	s.league = vm.leagueName()
-	s.group, s.order = profit.Recommended, "Chance"
+	s.group, s.order = profit.Recommended, "Profit"
 	if vm.item != nil && !vm.home {
 		s.editing = true
 		s.target = htc.BaseName(vm.item)
@@ -93,6 +94,7 @@ func (s *finderView) edit(i int) {
 		}
 		return count(n)
 	}
+	s.mods, s.exclude = num(c.ModCount), c.ExcludeMod
 	s.prefix, s.suffix, s.tier, s.level = num(c.Prefixes), num(c.Suffixes), num(c.Tier), num(c.Level)
 	var totals []string
 	for _, k := range price.TotalStats {
@@ -150,12 +152,17 @@ func (vm *viewModel) rememberSearch(f profit.Filters) {
 
 func equipment(input string) (string, string) {
 	input = strings.TrimSpace(input)
+	if input == "" || strings.EqualFold(input, profit.AllTypes) {
+		return profit.AllTypes, ""
+	}
+	for _, class := range gamedata.TradeClasses() {
+		if strings.EqualFold(input, class) {
+			return class, ""
+		}
+	}
 	for _, b := range htc.Bases() {
 		if gamedata.ClassCategory(b.Class) == "" {
 			continue
-		}
-		if strings.EqualFold(input, b.Class) {
-			return b.Class, ""
 		}
 		if strings.EqualFold(input, b.Name) {
 			return b.Class, b.Name
@@ -194,7 +201,7 @@ func (s finderDraft) resolve() (profit.Filters, error) {
 		text  string
 		v     *int
 		limit int
-	}{{s.prefix, &f.Prefixes, 3}, {s.suffix, &f.Suffixes, 4}, {s.level, &f.Level, 100}, {s.tier, &f.Tier, 30}} {
+	}{{s.prefix, &f.Prefixes, 3}, {s.suffix, &f.Suffixes, 4}, {s.level, &f.Level, 100}, {s.tier, &f.Tier, 30}, {s.mods, &f.ModCount, 7}} {
 		n, e := number(p.text)
 		if e != nil || n > float64(p.limit) || n != math.Trunc(n) {
 			return f, fmt.Errorf("Use a whole number from 0 to %d for the level, tier or slot count.", p.limit)
@@ -202,6 +209,7 @@ func (s finderDraft) resolve() (profit.Filters, error) {
 		*p.v = int(n)
 	}
 	f.Mod = strings.TrimSpace(s.mod)
+	f.ExcludeMod = strings.TrimSpace(s.exclude)
 	f.Totals = price.ItemTotals{}
 	if strings.TrimSpace(s.totals) != "" {
 		for _, part := range strings.Split(s.totals, ",") {
@@ -253,7 +261,7 @@ func (vm *viewModel) importOffer(peer bool) {
 func (vm *viewModel) freshSearch(f profit.Filters) bool {
 	r := vm.res
 	return vm.refreshOffers != nil && r != nil && r.League == strings.TrimSpace(vm.desk.finder.league) && r.Item != nil && slices.ContainsFunc(f.Searches(), func(c profit.Criteria) bool {
-		return r.Item.Class == c.Class && (c.Base == "" || strings.EqualFold(htc.BaseName(r.Item), c.Base))
+		return (c.Class == profit.AllTypes || r.Item.Class == c.Class) && (c.Base == "" || strings.EqualFold(htc.BaseName(r.Item), c.Base))
 	})
 }
 func (vm *viewModel) refreshLabel() string {
@@ -336,7 +344,7 @@ func (vm *viewModel) scanProgress(ctx context.Context, finder profit.Finder, fil
 			s.selected = nil
 			s.league = checkpoint.Report.League
 			vm.showOffers(checkpoint.Report)
-			if time.Since(last) > 200*time.Millisecond {
+			if time.Since(last) > 125*time.Millisecond {
 				last = time.Now()
 				vm.redraw()
 			}
@@ -390,7 +398,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		}
 		return left, []formRow{heading("Profit Maker"), hint("Checking recent offers and current material prices…")}
 	}
-	target := field("Equipment class or base", &s.target, "Body Armours or Assassin Garb")
+	target := field("Item type or base", &s.target, profit.AllTypes)
 	target.submit = func() { s.choosing = true; redraw() }
 	left := []formRow{heading("Your shortlist")}
 	for i, c := range s.shortlist {
@@ -414,7 +422,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	if !s.editing {
 		left = append(left, buttons(button("+ Add search", func() { s.edit(-1); redraw() })))
 	} else {
-		left = append(left, target, buttons(button("Matches", target.submit), button("Any base in class", func() {
+		left = append(left, target, buttons(button("Matches", target.submit), button("All types", func() { s.target = ""; s.choosing = false; redraw() }), button("Any base in class", func() {
 			if class, _ := equipment(s.target); class != "" {
 				s.target = class
 			}
@@ -423,6 +431,12 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		if s.choosing {
 			var matches []formRow
 			seen := map[string]bool{}
+			for _, name := range gamedata.TradeClasses() {
+				if strings.Contains(strings.ToLower(name), strings.ToLower(strings.TrimSpace(s.target))) && len(matches) < 8 {
+					seen[name] = true
+					matches = append(matches, buttons(button(name, func() { s.target = name; s.choosing = false; redraw() })))
+				}
+			}
 			for _, b := range htc.Bases() {
 				if gamedata.ClassCategory(b.Class) == "" {
 					continue
@@ -457,12 +471,12 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		}
 		left = append(left, buttons(bs...))
 	}
-	left = append(left, hint("Magic and rare items · 2–4 existing modifiers by default"), field("Budget per item · divine", &s.budget, "No limit"), field("Minimum net profit · divine", &s.minimum, "1"), field("Minimum return · %", &s.roi, "25"), primary("Scan opportunities", func() { vm.scanProfit(false) }))
+	left = append(left, field("Budget per deal · buy + craft (div)", &s.budget, "No limit"), field("Minimum net profit · divine", &s.minimum, "1"), field("Minimum return · %", &s.roi, "25"), primary("Scan market", func() { vm.scanProfit(false) }))
 	toggle := func(label string, v *bool) formButton { return formButton{label, func() { *v = !*v; redraw() }, *v} }
 	left = append(left, buttons(toggle("Advanced filters", &s.advanced), toggle("Import offers", &s.adding)))
 	if s.advanced {
 		if s.editing {
-			left = append(left, heading("This search"), buttons(toggle("Include other modifier counts", &s.filters.AnyCount)))
+			left = append(left, heading("Starting item"), buttons(toggle("0% quality", &s.filters.NoQuality), toggle("No augments", &s.filters.Unaugmented), toggle("No sockets", &s.filters.Unsocketed)), field("Exact modifier count", &s.mods, "Any"), field("Exclude modifier", &s.exclude, "Optional"))
 			var rb []formButton
 			for _, name := range []string{"Rare", "Magic", "Any"} {
 				r := name
