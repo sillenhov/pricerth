@@ -82,6 +82,7 @@ func (f Criteria) Matches(s *price.ItemSummary) bool {
 }
 
 type Offer struct {
+	Origin       string
 	potential    float64
 	Search       int
 	Listing      price.Listing

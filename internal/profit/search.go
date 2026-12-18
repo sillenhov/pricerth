@@ -67,16 +67,20 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	if f.Summarize == nil {
 		f.Summarize = func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, price.Deps{}) }
 	}
+	f.Source = nil
 	search := Search{finder: f, filters: filters, pools: map[string]*price.Result{}}
 	r := &search.Report
 	*r = Report{League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
 	banned, excluded := map[string]bool{}, map[string]bool{}
 	for _, o := range offers {
+		if o.Seen.After(f.Now) {
+			continue
+		}
 		l := o.Listing
 		if l.Status == price.ListingOwn && l.Seller != "" {
 			banned[strings.ToLower(l.Seller)] = true
 		}
-		if l.ID != "" && l.UnreliableAsk() {
+		if l.ID != "" && f.Now.Sub(o.Seen) < price.ResultTTL && l.UnreliableAsk() {
 			excluded[l.ID] = true
 		}
 	}
@@ -171,6 +175,19 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	}
 	r.Skipped = len(search.queue)
 	return search, ctx.Err()
+}
+
+// ForOffer keeps just the evidence for one simulator window. The
+// discovery queue and other items' decision trees can then be released.
+func (s Search) ForOffer(o Offer) Search {
+	if o.Listing.Item == nil {
+		return Search{}
+	}
+	k := poolKey(o.Listing.Item)
+	s.Report.Results, s.queue = nil, nil
+	s.pools = map[string]*price.Result{k: s.pools[k]}
+	s.finishes = map[string]finishIndex{k: s.finishes[k]}
+	return s
 }
 
 // Next evaluates up to 32 new offers without discarding earlier matches.

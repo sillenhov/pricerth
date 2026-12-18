@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"pricerth/internal/craft"
 	"pricerth/internal/profit"
@@ -26,6 +27,8 @@ type deskPrefs struct {
 	Pages                 [3]string
 }
 type workspace struct {
+	priceExpiry     time.Time
+	stopExpiry      context.CancelFunc
 	finder          finderView
 	stopWatchScan   context.CancelFunc
 	inspect         inspection
@@ -72,6 +75,12 @@ func (vm *viewModel) setupWorkspace(o Options) {
 	d := &vm.desk
 	d.noHistory = o.NoHistory
 	d.prefs = deskPrefs{Version: 1, Width: 1120, Height: 780}
+	if p := o.offerDisplay; p != nil && o.Opportunity {
+		d.prefs.Large, d.prefs.Dim, d.prefs.CachedArt = p.Large, p.Dim, p.CachedArt
+		if validSize(p.Width, p.Height) {
+			d.prefs.Width, d.prefs.Height = p.Width, p.Height
+		}
+	}
 	d.budget = decimal(o.TargetBudget)
 	d.econ.Budget = o.TargetBudget
 	d.objective = craft.Safe

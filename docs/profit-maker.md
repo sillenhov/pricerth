@@ -1,7 +1,7 @@
 # Profit Maker
 
 Use **F3 → Price → Overview → Find similar flips** on a checked item. From Home,
-choose **Price → Profit Maker** to start with a different class. The
+choose **Profit Maker** to start with a different class. The
 search compares asking prices. A suggested margin depends on finding a
 buyer at a comparable price.
 
@@ -90,7 +90,7 @@ must also improve over reselling unchanged.
 
 Results start with the highest modeled chance of meeting both targets,
 then higher conservative profit and smaller potential losses. **Sort** can also prioritize return, lowest investment,
-expected profit, chance of covering costs or smallest modeled loss.
+expected profit, chance of hitting both targets or smallest modeled loss.
 
 ## What the numbers mean
 
@@ -113,6 +113,10 @@ expected profit, chance of covering costs or smallest modeled loss.
   modeled recovery. An unpriced outcome keeps its probability and assumes
   zero recovery. These calculations cannot tell whether the item will sell.
 
+**Inspect** shows what happens to profit if buyers pay 25% less than
+the estimated resale value. That scenario keeps the purchase and all
+material costs fixed. It is a stress test. It does not change the ranking.
+
 For example, suppose an item costs 4 divine, preparation costs up to 0.2
 and comparable finished offers start at 10. Conservative profit is
 `10 − 4 − 0.2 = 5.8` divine and return is about 138%. With the default
@@ -125,7 +129,9 @@ divine. This example uses fictional prices.
 Apply each step yourself. The simulator checks the actual roll against
 the original prices, subtracts what you spent from the remaining budget,
 and suggests the next step or **Sell now**. If the roll lacks enough
-price evidence it asks you to recheck. A different craft, price change or manual edit
+price evidence it asks you to recheck.
+The copy starts with your material limit or the amount left after the
+purchase, whichever is smaller. A different craft, price change or manual edit
 stops the suggestion. Undo returns to the preceding branch. Quality uses
 an upper bound of one material per point to reach 20%. [Artificer’s Orb](https://poe2db.tw/us/Artificers_Orb) additions
 stop at the ordinary class limit. Only confirmed empty sockets are used.
@@ -146,7 +152,8 @@ values use midpoint rolls. Irreversible finishes and estimated replacement
 weights stay in the [craft workspace](crafting.md#practice-on-a-copy).
 
 **Refresh asks** repeats the compatible price check and bypasses the old
-result cache. **Recheck cache** reads recent local offers when that live
+result cache for that item. Other searches still use local offers.
+**Inspect** shows when and where the starting offer was observed. **Recheck cache** reads recent local offers when that live
 check is unavailable. Reimport manual comparisons if prices have changed.
 Confirm the seller's current price, item level, exact modifiers and socket
 contents on the trade site before spending.

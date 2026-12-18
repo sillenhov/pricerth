@@ -31,6 +31,9 @@ type Local struct {
 
 func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 	list := append(Snapshot(nil), p.Imports...)
+	for i := range list {
+		list[i].Origin = "Import"
+	}
 	if r := p.Check; r != nil && r.League == p.League {
 		if r.OwnListing != nil {
 			own := *r.OwnListing
@@ -48,7 +51,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 			if !l.Observed.IsZero() && l.Observed.Before(seen) {
 				seen = l.Observed
 			}
-			list = append(list, Offer{Listing: l, Seen: seen})
+			list = append(list, Offer{Origin: "Price check", Listing: l, Seen: seen})
 		}
 	}
 	// Multi-search reads the league once. Candidate rules never constrain comparables.
@@ -56,7 +59,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 		f.Class, f.Base = "", ""
 	}
 	for _, l := range price.CachedOffers(ctx, p.Dir, p.League, f.Class, f.Base, p.Now, p.Rates) {
-		list = append(list, Offer{Listing: l, Seen: l.Observed})
+		list = append(list, Offer{Origin: "Cache", Listing: l, Seen: l.Observed})
 	}
 	return list, ctx.Err()
 }

@@ -165,6 +165,7 @@ func (vm *viewModel) prepareSuggestion() {
 		return
 	}
 	if vm.offerGuide != nil && vm.target.selectedCount() == 0 && s.limit == nil {
+		vm.expireAt(vm.offerGuide.expires)
 		vm.offerGuide.selectNext(s)
 		return
 	}

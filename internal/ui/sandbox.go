@@ -334,7 +334,7 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	}
 	r = append(r, vm.balanceRows()...)
 	if frame.parent >= 0 {
-		r = append(r, callout(frame.action))
+		r = append(r, callout("Last step · "+frame.action))
 		r = append(r, frame.removed(s.frames[frame.parent])...)
 	}
 	if s.tree && frame.note != "" {

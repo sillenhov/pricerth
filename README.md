@@ -122,8 +122,11 @@ finds pages and controls, including window layout and running jobs.
 **[Profit Maker](docs/profit-maker.md)** is under **Price**. Choose **Find
 similar flips** after a check or select an equipment class from Home. It
 scans a shortlist of starting items and compares reselling unchanged
-with preparation, magic upgrades and successive verified rolls. Inspect the purchase ceiling, material costs, downside and
-supporting asks. Try a copy in **Simulate** before spending.
+with preparation, magic upgrades and successive verified rolls. **Inspect**
+shows the purchase ceiling, material costs, downside and supporting asks.
+**Simulate** works on a copy and checks whether to continue after each roll.
+Use **Advanced filters → Watch shortlist** for alerts from new local checks
+and imports.
 
 Settings includes display, shortcuts, pricing, storage, notifications and
 backup controls. [Restore](docs/overlay.md#backups) accepts current-format backups.

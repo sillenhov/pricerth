@@ -35,6 +35,9 @@ func (r *Result) Stages() *StageMarket {
 			}
 		}
 	}
+	for _, ls := range m.byStage {
+		slices.SortStableFunc(ls, byAsk)
+	}
 	return m
 }
 func (m *StageMarket) candidates(s *ItemSummary) []Listing {
@@ -57,10 +60,11 @@ func (m *StageMarket) Benchmark(ctx context.Context, original Listing, stage *It
 		return Benchmark{Reason: "Missing an independent starting item."}, nil
 	}
 	group := *r
-	group.Compared = nil
+	list := m.candidates(stage)
+	group.Compared = make([]Listing, 0, len(list))
 	group.Sources = nil
 
-	for _, l := range m.candidates(stage) {
+	for _, l := range list {
 		t := l.Item
 		if err := ctx.Err(); err != nil {
 			return Benchmark{}, err

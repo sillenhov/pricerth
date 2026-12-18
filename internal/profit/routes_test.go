@@ -226,6 +226,10 @@ func TestProfitMagicFinish(t *testing.T) {
 	if c.Projected == nil || price.Capacity(p.Summarize(c.Projected)).Used != 4 {
 		t.Fatal("expected four modifiers")
 	}
+	search = search.ForOffer(c.Offer)
+	if search.finder.Source != nil || len(search.queue) > 0 || len(search.Report.Results) > 0 {
+		t.Fatal("simulator retained unrelated listings")
+	}
 	search.finder.Cost = func(context.Context, string) (float64, bool) {
 		t.Fatal("fetched prices during a roll")
 		return 0, false

@@ -405,7 +405,8 @@ type valuePart struct {
 //   - open slots, both known: slot × (theirs − mine);
 //   - sockets above the class maximum: SocketUnits × (theirs − mine).
 func valueParts(mine, theirs profile) []valuePart {
-	keys := make([]string, 0, len(mine)+len(theirs))
+	var local [32]string
+	keys := local[:0]
 	for k := range mine {
 		keys = append(keys, k)
 	}
@@ -415,7 +416,7 @@ func valueParts(mine, theirs profile) []valuePart {
 		}
 	}
 	slices.Sort(keys)
-	var out []valuePart
+	out := make([]valuePart, 0, len(keys))
 	for _, k := range keys {
 		x, inMine := mine[k]
 		l, inTheirs := theirs[k]

@@ -44,6 +44,16 @@ func (r *Result) BenchmarkCraft(ctx context.Context, original Listing, finished 
 	return r.benchmark(ctx, changed, original.Item, nil)
 }
 
+func byAsk(a, b Listing) int {
+	if a.Divine < b.Divine {
+		return -1
+	}
+	if a.Divine > b.Divine {
+		return 1
+	}
+	return 0
+}
+
 func (r *Result) benchmark(ctx context.Context, candidate Listing, original *ItemSummary, profiles map[*ItemSummary]profile) (Benchmark, error) {
 	no := func(reason string) (Benchmark, error) { return Benchmark{Reason: reason}, nil }
 	if r == nil || r.Item == nil || candidate.Item == nil || r.IsOwn(candidate) {
@@ -59,17 +69,12 @@ func (r *Result) benchmark(ctx context.Context, candidate Listing, original *Ite
 	}
 	pm := profileOf(&mine, r.Item.Class)
 	seen := map[string]bool{}
-	pool := slices.Clone(r.MarketListings())
-	slices.SortStableFunc(pool, func(a, b Listing) int {
-		if a.Divine < b.Divine {
-			return -1
-		}
-		if a.Divine > b.Divine {
-			return 1
-		}
-		return 0
-	})
-	var ls []Listing
+	pool := r.MarketListings()
+	if !slices.IsSortedFunc(pool, byAsk) {
+		pool = slices.Clone(pool)
+		slices.SortStableFunc(pool, byAsk)
+	}
+	ls := make([]Listing, 0, len(pool))
 	near := 0
 	for _, l := range pool {
 		if err := ctx.Err(); err != nil {

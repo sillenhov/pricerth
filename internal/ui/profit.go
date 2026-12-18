@@ -42,6 +42,11 @@ type finderView struct {
 	offset                     int
 }
 
+func (s *finderView) clearResults() {
+	s.selected, s.report = nil, nil
+	s.provider, s.search = profit.Finder{}, profit.Search{}
+}
+
 func (vm *viewModel) initializeFinder() {
 	s := &vm.desk.finder
 	if s.initialized {
@@ -57,13 +62,19 @@ func (vm *viewModel) initializeFinder() {
 	}
 	f := s.filters
 	s.minimum, s.roi = decimal(f.MinProfit), decimal(f.MinROI*100)
-	s.budget, s.buy, s.craft, s.chance = decimal(f.Budget), decimal(f.MaxBuy), decimal(f.MaxCraft), decimal(f.MinChance*100)
+	optional := func(v float64) string {
+		if v == 0 {
+			return ""
+		}
+		return decimal(v)
+	}
+	s.budget, s.buy, s.craft, s.chance = optional(f.Budget), optional(f.MaxBuy), optional(f.MaxCraft), optional(f.MinChance*100)
 	s.league = vm.leagueName()
 	s.group, s.order = profit.Recommended, "Chance"
 	if vm.item != nil && !vm.home {
 		s.editing = true
 		s.target = htc.BaseName(vm.item)
-		if s.editing && s.target == "" {
+		if s.target == "" {
 			s.target = vm.item.Class
 		}
 	}
@@ -127,7 +138,7 @@ func (vm *viewModel) rememberSearch(f profit.Filters) {
 	s.shortlist = f.Searches()
 	s.edit(-1)
 	s.editing = false
-	s.report = nil
+	s.clearResults()
 	vm.desk.problem = ""
 	prefs := &vm.desk.prefs
 	prefs.Shortlist = slices.Clone(s.shortlist)
@@ -235,7 +246,7 @@ func (vm *viewModel) importOffer(peer bool) {
 		s.input, s.ask, s.seller = "", "", ""
 		vm.checkImportedOffer(it.Class)
 		vm.desk.problem = ""
-		s.report = nil
+		s.clearResults()
 	}
 	vm.redraw()
 }
@@ -293,6 +304,7 @@ func (vm *viewModel) scanProfit(refresh bool) {
 		if e != nil {
 			return nil, e
 		}
+		finder.Source = nil
 		report, e := search.Advance(ctx, vm.scanProgress(ctx, finder, f))
 		if e != nil {
 			return nil, e
@@ -303,7 +315,7 @@ func (vm *viewModel) scanProfit(refresh bool) {
 			s.search = search
 			s.applied = f
 			s.league = report.League
-			s.show(report)
+			vm.showOffers(report)
 			vm.publishMatches(report)
 		}, nil
 	})
@@ -323,7 +335,7 @@ func (vm *viewModel) scanProgress(ctx context.Context, finder profit.Finder, fil
 			s.provider, s.search, s.applied = finder, checkpoint, filters
 			s.selected = nil
 			s.league = checkpoint.Report.League
-			s.show(checkpoint.Report)
+			vm.showOffers(checkpoint.Report)
 			if time.Since(last) > 200*time.Millisecond {
 				last = time.Now()
 				vm.redraw()
@@ -332,7 +344,9 @@ func (vm *viewModel) scanProgress(ctx context.Context, finder profit.Finder, fil
 	}
 }
 
-func (s *finderView) show(report profit.Report) {
+func (vm *viewModel) showOffers(report profit.Report) {
+	s := &vm.desk.finder
+	vm.expireAt(report.Expires)
 	s.report = &report
 	s.offset = 0
 	s.group = profit.Recommended
@@ -351,7 +365,7 @@ func (vm *viewModel) moreOffers() {
 	search, finder, filters := s.search, s.provider, s.applied
 	vm.runJob("Checking more offers…", func(ctx context.Context) (func(), error) {
 		report, err := search.Advance(ctx, vm.scanProgress(ctx, finder, filters))
-		return func() { s.search = search; s.show(report); vm.publishMatches(report) }, err
+		return func() { s.search = search; vm.showOffers(report); vm.publishMatches(report) }, err
 	})
 }
 
@@ -391,7 +405,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			s.shortlist = slices.Delete(s.shortlist, i, i+1)
 			s.edit(-1)
 			s.editing = len(s.shortlist) == 0
-			s.report = nil
+			s.clearResults()
 			vm.stopLocalScan()
 			vm.desk.prefs.Shortlist = slices.Clone(s.shortlist)
 			vm.saveDisplay()
@@ -468,7 +482,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		league.edit = func(v string) {
 			if s.league != v {
 				s.imports = nil
-				s.report = nil
+				s.clearResults()
 			}
 			s.league = v
 		}
@@ -484,7 +498,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			if o.EvidenceOnly {
 				label = "Comparable"
 			}
-			left = append(left, fact(label+" · "+o.Item.DisplayName(), decimal(o.Listing.Divine)+" div"), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.report = nil; redraw() })))
+			left = append(left, fact(label+" · "+o.Item.DisplayName(), decimal(o.Listing.Divine)+" div"), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.clearResults(); redraw() })))
 		}
 	}
 	right := vm.profitResults()

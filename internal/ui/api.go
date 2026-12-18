@@ -36,6 +36,7 @@ type Options struct {
 	RefreshOffers    func(context.Context, []price.FilterChoice) *price.Result
 	Opportunity      bool
 	offerGuide       *offerGuide
+	offerDisplay     *deskPrefs
 	Icons            *gamedata.Icons
 	Practice         bool
 	Review           *project.WatchOrigin

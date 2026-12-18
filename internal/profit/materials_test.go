@@ -44,7 +44,7 @@ func TestProfitStaleConversion(t *testing.T) {
 		{Amount: 4, Currency: "divine", Divine: 4},
 	}}}
 	offers, e := p.Offers(t.Context(), Default())
-	if e != nil || len(offers) != 3 || offers[0].Listing.Divine != .5 || offers[1].Listing.Divine != 0 || offers[2].Listing.Divine != 4 || !offers[0].Seen.Equal(now.Add(-time.Minute)) {
+	if e != nil || len(offers) != 3 || offers[0].Origin != "Price check" || offers[0].Listing.Divine != .5 || offers[1].Listing.Divine != 0 || offers[2].Listing.Divine != 4 || !offers[0].Seen.Equal(now.Add(-time.Minute)) {
 		t.Fatal(e, offers)
 	}
 }

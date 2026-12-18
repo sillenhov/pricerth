@@ -3,7 +3,10 @@ package ui
 import (
 	"os"
 	"path/filepath"
+	"pricerth/config"
+	"pricerth/internal/craft"
 	"pricerth/internal/parser"
+	"pricerth/internal/practice"
 	"pricerth/internal/price"
 	"pricerth/internal/profit"
 	"pricerth/internal/trade"
@@ -52,6 +55,8 @@ func TestProfitNavigation(t *testing.T) {
 func TestProfitTransfer(t *testing.T) {
 	original := &parser.Item{Name: "Original"}
 	vm := newViewModel(original, "Test")
+	vm.desk.prefs = deskPrefs{Width: 940, Height: 640, Large: true}
+	vm.desk.finder.applied.Budget = 4.5
 	vm.desk.finder.report = &profit.Report{League: "Test"}
 	it := &parser.Item{Class: "Helmets", Name: "Listed", Raw: "Private", Properties: map[string]float64{"Energy Shield": 214}, Mods: []parser.Mod{{Text: "Example", Values: []float64{10}}}}
 	choice := profit.Choice{Offer: profit.Offer{Item: it, Listing: price.Listing{Divine: 4, Item: price.CandidateSummary(it, price.Deps{})}}}
@@ -65,6 +70,9 @@ func TestProfitTransfer(t *testing.T) {
 		}
 		child := c.model()
 		child.applyFinal(<-c.Final)
+		if child.desk.prefs.Width != 940 || !child.desk.prefs.Large || child.desk.econ.Budget != .5 {
+			t.Fatal("lost display or remaining budget")
+		}
 		if !child.pinned || !slices.Equal(child.deskPages(), []string{"Valuation", "Plan", "Sandbox"}) {
 			t.Fatal("unexpected preview navigation", child.deskPages())
 		}
@@ -186,5 +194,107 @@ func TestProfitShortlistAlert(t *testing.T) {
 	buf, e := os.ReadFile(filepath.Join(vm.sessions.store.Dir, "price-alerts.json"))
 	if e != nil || strings.Contains(string(buf), "private-") {
 		t.Fatal("exposed listing or seller")
+	}
+}
+
+func TestProfitIdleExpiry(t *testing.T) {
+	vm := newViewModel(nil, "League")
+	vm.workCtx = t.Context()
+	vm.redraw = func() {}
+	vm.desk.open = true
+	queue := make(chan func(), 4)
+	vm.post = func(f func()) { queue <- f }
+	past := time.Now().Add(-time.Second)
+	vm.offerGuide = &offerGuide{expires: past}
+	a := &craft.CraftAction{}
+	vm.desk.sim.selected, vm.desk.sim.recommended = a, a
+	vm.expireAt(past)
+	select {
+	case apply := <-queue:
+		apply()
+	case <-time.After(2 * time.Second):
+		t.Fatal("no expiry notification")
+	}
+	if vm.desk.sim.selected != nil || vm.desk.sim.recommended != nil || !strings.Contains(vm.desk.sim.caution, "expired") {
+		t.Fatal("old guidance remained armed")
+	}
+	vm.desk.finder.report = &profit.Report{At: past, Expires: past, Results: []profit.Choice{{Group: profit.Recommended}}}
+	c := profit.Choice{Group: profit.Recommended, Offer: profit.Offer{Listing: price.Listing{Item: &price.ItemSummary{Class: "Helmets", BaseType: "Ancestral Tiara"}}}, Steps: []profit.Step{{Name: "Old craft"}}}
+	left, _ := vm.opportunityRows(c)
+	for _, row := range left {
+		if strings.Contains(row.label, "Old craft") {
+			t.Fatal("expired action is still visible")
+		}
+	}
+	for _, r := range vm.profitCards() {
+		for _, b := range r.buttons {
+			if b.label == "Simulate" || strings.Contains(b.label, profit.Recommended) {
+				t.Fatal("expired top pick")
+			}
+		}
+	}
+}
+
+func TestProfitBranches(t *testing.T) {
+	c := profit.Choice{Outcomes: []profit.Outcome{{Probability: 1, Next: &profit.Route{Outcomes: []profit.Outcome{{Probability: .6, Market: price.Benchmark{Supported: true}}, {Probability: .3, Next: &profit.Route{}}, {Probability: .1}}}}}}
+	rows := branchRows(c)
+	for _, x := range []struct{ label, value string }{{"Sell at this point", "60.0%"}, {"Continue crafting", "30.0%"}, {"Stop for missing prices", "10.0%"}} {
+		if !rowHas(rows, x.label, x.value) {
+			t.Fatal(x, rows)
+		}
+	}
+}
+
+// Exercise the complete event path with no network, UI timer or project
+// mutations. A cheap import can use several independent, dearer copies.
+func TestProfitWatchImport(t *testing.T) {
+	dir := t.TempDir()
+	for _, key := range []string{"XDG_CONFIG_HOME", "XDG_CACHE_HOME", "LOCALAPPDATA", "APPDATA"} {
+		t.Setenv(key, dir)
+	}
+	data := filepath.Join(config.CacheDir(), "data")
+	if err := os.MkdirAll(data, 0700); err != nil {
+		t.Fatal(err)
+	}
+	b, e := os.ReadFile("../gamedata/testdata/stats.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile(filepath.Join(data, "stats.json"), b, 0600); e != nil {
+		t.Fatal(e)
+	}
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.workCtx = t.Context()
+	vm.sessions.store.Dir = t.TempDir()
+	vm.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	vm.initializeFinder()
+	s := &vm.desk.finder
+	s.target = "Helmets"
+	s.filters.Slams = false
+	vm.profitWatchRows()[0].buttons[0].action()
+	if vm.desk.problem != "" {
+		t.Fatal(vm.desk.problem)
+	}
+	wait := jobQueue(vm)
+	item, e := practice.Tiara()
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i := range 6 {
+		s.imports = append(s.imports, profit.Offer{Seen: time.Now(), EvidenceOnly: true, Item: item, Listing: price.Listing{Seller: "example" + count(i), Divine: 8}})
+	}
+	s.input, s.ask, s.seller = item.Raw, "4", "example owner"
+	vm.importOffer(false)
+	if vm.desk.problem != "" {
+		t.Fatal(vm.desk.problem)
+	}
+	wait(t)
+	l, e := vm.sessions.store.Watches()
+	if e != nil || len(l.Rules) != 1 || !l.Rules[0].Visible(time.Now()) || l.Rules[0].Alert.Price != 4 {
+		t.Fatal(l, e)
+	}
+	if s.report != nil || vm.desk.job != "" {
+		t.Fatal("background watch took over foreground")
 	}
 }
