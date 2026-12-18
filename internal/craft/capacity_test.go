@@ -25,7 +25,7 @@ func TestCapacityPreparation(t *testing.T) {
 		c.EmptySockets = 1
 		it.RuneSockets = 1
 		steps = Preparations(it, c)
-		if len(steps) != 5 || len(steps[4].Item.Mods) != 1 || len(it.Mods) > 0 {
+		if len(steps) != 6 || steps[5].Material != "Perfect Iron Rune" || len(steps[5].Item.Mods) != 1 || len(it.Mods) > 0 {
 			t.Fatal("rune preparation", class)
 		}
 	}

@@ -67,6 +67,7 @@ func (p *plan) solve(before price.Benchmark) (Choice, error) {
 		return Choice{}, err
 	}
 	var best Choice
+	var evaluated []Comparison
 	for _, m := range append([]move{{}}, root.moves...) {
 		d, ok := p.eval(root, m, 0)
 		if !ok {
@@ -74,6 +75,9 @@ func (p *plan) solve(before price.Benchmark) (Choice, error) {
 		}
 		c := Choice{Offer: p.offer, Before: before, Quote: d.quote, Steps: d.route.Steps, Outcomes: d.route.Outcomes, Limited: p.limited}
 		classify(&c, p.filters)
+		if c.Quote.Complete && c.Quote.Known && c.Quote.Coverage >= 1-1e-8 && c.Paths() == 1 {
+			evaluated = append(evaluated, Comparison{c.Action(), c.Quote.Cost, c.Quote.Low, c.Quote.Conservative})
+		}
 		if c.Group == "" {
 			continue
 		}
@@ -87,6 +91,8 @@ func (p *plan) solve(before price.Benchmark) (Choice, error) {
 	if best.Group == "" && p.reason != "" {
 		best = Choice{Offer: p.offer, Before: before, Group: Missing, Reason: p.reason, Limited: p.limited}
 	}
+	slices.SortStableFunc(evaluated, func(a, b Comparison) int { return cmp.Compare(b.Profit, a.Profit) })
+	best.Alternatives = evaluated
 	best.Projected = example(best.Outcomes)
 	return best, p.ctx.Err()
 }

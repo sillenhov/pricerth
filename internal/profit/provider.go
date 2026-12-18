@@ -24,6 +24,7 @@ type Local struct {
 	Check     *price.Result
 	Market    Snapshot
 	Request   *Probe
+	Progress  func(Coverage)
 	Coverage  Coverage
 	Imports   Snapshot
 	League    string
@@ -123,8 +124,9 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	}
 	if !local.CacheOnly && local.Request != nil {
 		client := trade.NewClient(deps.HTTP, deps.UserAgent, "", trade.NewLimiter(dir, nil))
-		local.fetch(ctx, liveMarket{client, deps}, f)
+		local.fetch(ctx, liveMarket{client: client, deps: deps, progress: local.Progress}, f)
 	}
+	local.Progress = nil
 	local.Now = time.Now()
 	materials := newMaterials(local.League, local.Rates, game, opts.DisableNinja)
 	if local.CacheOnly {
@@ -196,7 +198,13 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 	// Equipment filters on the site use normalized defences and DPS. Keep
 	// requested minimums and leave headroom for comparable finished rolls.
 	for _, key := range []struct{ name, id string }{{"Energy Shield", "es"}, {"Evasion Rating", "ev"}, {"Armour", "ar"}, {price.PropTotalDPS, "dps"}, {price.PropPhysicalDPS, "pdps"}, {price.PropElementalDPS, "edps"}} {
-		if v := max(f.Totals[key.name], comparable[key.name]*.9); v > 0 {
+		v := f.Totals[key.name]
+		// The site indexes modifiable defences at 20% quality. Offline
+		// validation still uses the actual number on the purchased item.
+		if it == nil && f.NoQuality && (key.id == "es" || key.id == "ar" || key.id == "ev" || key.id == "pdps") {
+			v = modvalue.QualityNorm(v, 0)
+		}
+		if v = max(v, comparable[key.name]*.9); v > 0 {
 			q.SetFilter(trade.GroupEquipment, key.id, trade.RangeFilter(trade.F(v), nil))
 		}
 	}

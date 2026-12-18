@@ -18,6 +18,8 @@ import (
 type Probe struct {
 	Criteria Criteria
 	Band     int          // zero for the whole budget, 1..3 for thirds
+	Compare  bool         // include one focused resale comparison for the active strategy
+	Finished bool         // fetch finished comparables without purchase limits
 	Example  *parser.Item // evidence only, without purchase constraints
 }
 
@@ -43,7 +45,14 @@ func (c Coverage) Summary() string {
 
 func (p Probe) query(f Filters) *trade.SearchRequest {
 	f.Criteria = p.Criteria
+	if p.Finished {
+		f.Budget = 0
+		f.MaxBuy = 0
+	}
 	req := marketRequest(f, p.Example)
+	if p.Finished && f.Quality {
+		req.Query.SetFilter(trade.GroupType, "quality", trade.RangeFilter(trade.F(20), trade.F(20)))
+	}
 	if p.Band >= 1 && p.Band <= 3 && p.Example == nil {
 		if g := req.Query.Filters[trade.GroupTrade]; g != nil {
 			priceRange := g.Filters["price"]
@@ -69,7 +78,7 @@ func (p Probe) URL(league string, f Filters) string {
 
 func (p Probe) label() string {
 	name := p.Criteria.Label()
-	if p.Example != nil {
+	if p.Example != nil || p.Finished {
 		return "Comparables · " + name
 	}
 	if p.Band >= 1 && p.Band <= 3 {
@@ -81,6 +90,7 @@ func (p Probe) label() string {
 func probeError(err error) string {
 	var limit *trade.RateLimitError
 	var api *trade.APIError
+	var maintenance *trade.MaintenanceError
 	switch {
 	case errors.As(err, &limit):
 		return fmt.Sprintf("Trade limit reached. Retry in %s.", limit.Wait.Round(time.Second))
@@ -88,14 +98,21 @@ func probeError(err error) string {
 		return "Trade access denied. Use the filtered trade link or import offers."
 	case errors.Is(err, trade.ErrBadQuery):
 		return "Trade rejected this search. Check its filters on the trade site."
+	case errors.As(err, &maintenance):
+		return "Trade is under maintenance. Try again later."
+	case errors.As(err, &api):
+		return fmt.Sprintf("Trade returned HTTP %d. Use the filtered trade link.", api.Status)
+	case errors.Is(err, context.DeadlineExceeded):
+		return "Trade timed out. Use the filtered trade link."
 	default:
 		return "Trade search unavailable. Check your connection or use imported offers."
 	}
 }
 
 type liveMarket struct {
-	client *trade.Client
-	deps   price.Deps
+	client   *trade.Client
+	progress func(Coverage)
+	deps     price.Deps
 }
 
 func (m liveMarket) search(ctx context.Context, league string, rates price.Rates, f Filters, p Probe) (Snapshot, Coverage) {
@@ -112,6 +129,9 @@ func (m liveMarket) search(ctx context.Context, league string, rates price.Rates
 		return nil, c
 	}
 	for start := 0; start < len(r.Result); start += trade.FetchBatch {
+		if m.progress != nil {
+			m.progress(c)
+		}
 		ids := r.Result[start:min(start+trade.FetchBatch, len(r.Result))]
 		fetched, _, err := m.client.Fetch(ctx, r.ID, ids)
 		if err != nil {
@@ -130,7 +150,7 @@ func (m liveMarket) search(ctx context.Context, league string, rates price.Rates
 				c.Rejected++
 				continue
 			}
-			offers = append(offers, Offer{Listing: l, Seen: time.Now(), Origin: "Trade", EvidenceOnly: p.Example != nil})
+			offers = append(offers, Offer{Listing: l, Seen: time.Now(), Origin: "Trade", EvidenceOnly: p.Example != nil || p.Finished})
 		}
 	}
 	return offers, c
@@ -149,6 +169,21 @@ func classOf(it trade.ItemDetails) string {
 // candidate as evidence must not remove it from the purchase results.
 func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
 	offers, c := m.search(ctx, l.League, l.Rates, f, *l.Request)
+	if p := l.Request; p.Compare && c.Problem == "" && ctx.Err() == nil {
+		if follow, ok := comparisonProbe(offers, f, p.Criteria); ok {
+			other, b := m.search(ctx, l.League, l.Rates, f, follow)
+			c.Scope += " + " + b.Scope
+			c.Inexact = c.Incomplete() || b.Incomplete()
+			c.Total += b.Total
+			c.Fetched += b.Fetched
+			c.Returned += b.Returned
+			c.Rejected += b.Rejected
+			if b.Problem != "" {
+				c.Problem = "Comparison unavailable. " + b.Problem
+			}
+			offers = append(offers, other...)
+		}
+	}
 	l.Coverage = c
 	now := time.Now()
 	byID := map[string]int{}
@@ -167,4 +202,47 @@ func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
 		}
 	}
 	l.Market = fresh
+}
+
+// A single, shared finish cohort maximizes overlap without a request per
+// candidate. Never quote a finished stage without verifying its exact
+// preparation, actual stats and independent sellers afterwards.
+func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) {
+	if !(f.Quality || f.Sockets || f.Runes || f.Slams) {
+		return Probe{}, false
+	}
+	grouped := map[string]int{}
+	best := 0
+	var pick *price.ItemSummary
+	for _, o := range offers {
+		l := o.Listing
+		if !active.Matches(l.Item) || l.Item.CraftCopy() == nil || o.EvidenceOnly ||
+			f.MaxBuy > 0 && l.Divine > f.MaxBuy || f.Budget > 0 && l.Divine > f.Budget {
+			continue
+		}
+		a := price.Capacity(l.Item)
+		if !(f.Quality && a.QualityRoom > 0 || f.Sockets && a.SocketRoom > 0 || f.Runes && a.EmptySockets > 0 || f.Slams && (a.Prefixes+a.Suffixes > 0 || l.Item.Rarity == "Magic")) {
+			continue
+		}
+		k := poolKey(l.Item) + l.Item.Rarity
+		grouped[k]++
+		if grouped[k] > best {
+			pick = l.Item
+			best = grouped[k]
+		}
+	}
+	if pick == nil {
+		return Probe{}, false
+	}
+	other := Criteria{Class: pick.Class, Base: pick.BaseType, Rarity: pick.Rarity, Totals: price.ItemTotals{}}
+	if f.Slams && pick.Rarity == "Magic" {
+		other.Rarity = "Rare"
+	}
+	props := price.Totals(pick, true)
+	for _, key := range []string{"Energy Shield", "Armour", "Evasion Rating", price.PropPhysicalDPS, price.PropTotalDPS} {
+		if v := props[key]; v > 0 {
+			other.Totals[key] = .9 * v
+		}
+	}
+	return Probe{Criteria: other, Finished: true}, true
 }

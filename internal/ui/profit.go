@@ -25,14 +25,15 @@ type finderDraft struct {
 	filters                                                                                            profit.Filters
 }
 type finderView struct {
-	initialized, editing bool
-	index                int
-	shortlist            []profit.Criteria
-	search               profit.Search
-	selected             *profit.Choice
-	normalized           bool
-	sort                 bool
-	provider             profit.Finder
+	initialized, editing    bool
+	index                   int
+	shortlist               []profit.Criteria
+	search                  profit.Search
+	selected                *profit.Choice
+	normalized              bool
+	research, compareRoutes bool
+	sort                    bool
+	provider                profit.Finder
 	finderDraft
 	input, ask, seller         string
 	imports                    profit.Snapshot
@@ -306,7 +307,7 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 		f = s.applied
 		source.Request = probe
 	} else if !refresh {
-		source.Request = &profit.Probe{Criteria: f.Searches()[min(s.probeIndex, len(f.Others))], Band: s.band}
+		source.Request = &profit.Probe{Criteria: f.Searches()[min(s.probeIndex, len(f.Others))], Band: s.band, Compare: true}
 	}
 	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
 	fresh := refresh && probe == nil && vm.freshSearch(f)
@@ -330,6 +331,15 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 			if len(f.Others) == 0 {
 				source.Dir = ""
 			}
+		}
+		source.Progress = func(c profit.Coverage) {
+			vm.post(func() {
+				if ctx.Err() != nil {
+					return
+				}
+				vm.desk.job = fmt.Sprintf("%s · reading %d of %d returned offers", c.Scope, c.Fetched, c.Returned)
+				vm.redraw()
+			})
 		}
 		finder, e := profit.Load(ctx, source, f)
 		if e != nil {
@@ -579,7 +589,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 func (vm *viewModel) profitResults() []formRow {
 	s := &vm.desk.finder
 	if s.report == nil {
-		return []formRow{heading("Profit Maker"), hint("Set a budget and scan all types, or choose a specific item. Results start with the largest conservative profit."), hint("Scan runs one live search and evaluates every available match across the shortlist, recent checks and imports. Prices are asks. Nothing is purchased."), buttons(button("Find candidates on trade site", vm.openProfitSearch))}
+		return []formRow{heading("Profit Maker"), hint("Set a budget and scan all types, or choose a specific item. Results start with the largest conservative profit."), hint("Scan checks your chosen market and a matching finish where available. It evaluates every available offer across the shortlist, recent checks and imports. Prices are asks. Nothing is purchased."), buttons(button("Find candidates on trade site", vm.openProfitSearch))}
 	}
 	return vm.profitCards()
 }

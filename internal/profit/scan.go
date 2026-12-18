@@ -118,6 +118,7 @@ type Choice struct {
 	Projected     *parser.Item
 	Group, Reason string
 	Limited       bool
+	Alternatives  []Comparison
 }
 
 func (c Choice) Conditional() bool {
@@ -176,6 +177,7 @@ func (c Choice) Action() string {
 
 type Report struct {
 	Coverage                                Coverage
+	Suggestions                             []Suggestion
 	Partial                                 bool
 	Results                                 []Choice
 	Checked, Offered, Stale, Skipped, Below int

@@ -188,7 +188,13 @@ func (vm *viewModel) profitCards() []formRow {
 	}
 	for i, c := range offers[s.offset:min(len(offers), s.offset+per)] {
 		l, q := c.Offer.Listing, c.Quote
-		inspect := func() { s.selected = &c; s.normalized = false; vm.redraw() }
+		inspect := func() {
+			s.selected = &c
+			s.normalized = false
+			s.research = false
+			s.compareRoutes = false
+			vm.redraw()
+		}
 		description := c.Action()
 		if c.Conditional() {
 			description = "First · " + description
@@ -331,6 +337,15 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 			actions = append(actions, button("Check finished prices", func() { probe(c.Projected) }))
 		}
 		left = append(left, buttons(actions...))
+		if cap := price.Capacity(l.Item); cap.QualityRoom+cap.EmptySockets+cap.SocketRoom > 0 {
+			left = append(left, buttons(formButton{"Research other finishes", func() { s.research = !s.research; vm.redraw() }, s.research}))
+			if s.research {
+				left = append(left, hint("Each button checks comparable asks for that finish. Check the estimated profit before spending."))
+				for _, finish := range profit.ResearchFinishes(c.Offer, s.applied) {
+					left = append(left, buttons(button(finish.Label, func() { probe(finish.Item) })))
+				}
+			}
+		}
 	}
 	search := []formButton{button("Starting offers ↗", func() { vm.openOfferSearch(c, false) })}
 	if len(c.Steps) > 0 && c.Projected != nil {
@@ -366,6 +381,14 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 		for _, m := range next.Mods {
 			if !slices.ContainsFunc(l.Item.Mods, func(x price.ItemMod) bool { return x.Text == m.Text && x.Domain == m.Domain }) {
 				right = append(right, callout("Added · "+m.Text))
+			}
+		}
+	}
+	if len(c.Alternatives) > 1 {
+		right = append(right, buttons(formButton{"Compare " + count(len(c.Alternatives)) + " finishes", func() { s.compareRoutes = !s.compareRoutes; vm.redraw() }, s.compareRoutes}))
+		if s.compareRoutes {
+			for _, a := range c.Alternatives {
+				right = append(right, hint(a.Action), fact("Materials · low ask · net", profitDiv(a.Cost)+" · "+profitDiv(a.Resale)+" · "+profitGain(a.Profit)))
 			}
 		}
 	}

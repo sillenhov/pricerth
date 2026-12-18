@@ -41,8 +41,11 @@ printed item. For example, an item whose energy shield could reach 300 at
 
 ## Where the offers come from
 
-**Scan market** requests one live search for your chosen filters. It reads
-the IDs returned by that search in groups of ten, subject to the shared
+**Scan market** requests starting offers for your chosen filters and, for
+craftable matches, a focused comparison of the most common eligible base.
+The second search has no purchase limit. A broad scan samples the market.
+It reads
+the IDs returned by each search in groups of ten, subject to the shared
 trade limits. A server may report more listings than it returns. The
 coverage line shows the difference and reports refused or incomplete
 searches. Select a shortlist entry and a price range under **Advanced
@@ -147,8 +150,15 @@ purchase, whichever is smaller. A different craft, price change or manual edit
 stops the suggestion. Undo returns to the preceding branch. Quality uses
 an upper bound of one material per point to reach 20%. [Artificer’s Orb](https://poe2db.tw/us/Artificers_Orb) additions
 stop at the ordinary class limit. Only confirmed empty sockets are used.
-Rune projections cover Lesser, ordinary and [Greater Iron Runes](https://www.poe2wiki.net/wiki/Greater_Iron_Rune) on compatible
+Rune projections cover Lesser, ordinary, [Greater](https://www.poe2wiki.net/wiki/Greater_Iron_Rune) and
+[Perfect Iron Runes](https://poe2db.tw/us/Energy_Shield) on compatible
 equipment with enough information to recalculate local properties.
+
+**Inspect → Research other finishes** checks a projected state even when
+the current sample has no comparables for it. **Compare finishes** lists
+supported alternatives including selling unchanged. The step costs are
+charged only for sockets still needed. Unknown socket contents cannot
+qualify for a search that requires empty sockets.
 
 The search can upgrade a magic item using a supported Regal Orb or essence,
 followed by eligible Exalted Orbs and directional omens. The engine

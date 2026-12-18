@@ -54,7 +54,7 @@ func TestProfitProbeEmptyCache(t *testing.T) {
 	f.NoQuality = true
 	f.Level = 50
 	l := Local{League: "Test", Request: &Probe{Criteria: f.Criteria, Band: 2}}
-	l.fetch(t.Context(), liveMarket{client, price.Deps{}}, f)
+	l.fetch(t.Context(), liveMarket{client: client}, f)
 	l.Now = time.Now()
 	finder := Finder{Source: l, League: l.League, Now: l.Now}
 	r, e := finder.Scan(t.Context(), f)
@@ -70,11 +70,38 @@ func TestProfitProbeLimits(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Retry-After", "15"); w.WriteHeader(code) }))
 		client := trade.NewClient(srv.Client(), "test", "", nil)
 		client.BaseURL = srv.URL
-		m := liveMarket{client, price.Deps{}}
+		m := liveMarket{client: client}
 		list, c := m.search(context.Background(), "League", price.Rates{}, Default(), Probe{Criteria: Default().Criteria})
 		srv.Close()
 		if len(list) > 0 || c.Problem == "" || !c.Incomplete() {
 			t.Fatal(code, c)
 		}
+	}
+}
+
+func TestProfitProbePaired(t *testing.T) {
+	f := Ideas()[0].Filters
+	f.Budget = 25
+	q := Probe{Criteria: f.Criteria}.query(f).Query
+	if *q.Filters[trade.GroupEquipment].Filters["es"].Min != 480 {
+		t.Fatal("unscaled trade minimum")
+	}
+	details := trade.ItemDetails{ItemLevel: 80, Rarity: "Rare", BaseType: "Assassin Garb", Mods: map[string][]trade.ItemMod{"explicitMods": {{Description: "+10 to Dexterity", Affixes: []trade.ModAffix{{Name: "of Test", Tier: "S2"}}}}}}
+	v := trade.FetchResult{ID: "fictional", Item: details}
+	v.Listing.Account.Name = "seller"
+	v.Listing.Price = &trade.Price{Currency: "divine", Amount: 10}
+	l, ok := price.MarketListing(v, f.Class, price.Deps{}, price.Rates{})
+	if !ok || l.Item.CraftCopy() == nil {
+		t.Fatal("missing copy")
+	}
+	l.Item.Printed = []price.ItemProp{{Name: "Energy Shield", Value: 430}}
+	l.Item.Props = []price.ItemProp{{Name: "Energy Shield", Value: 516}}
+	probe, ok := comparisonProbe(Snapshot{{Listing: l}}, f, f.Criteria)
+	if !ok || !probe.Finished {
+		t.Fatal("missing finish")
+	}
+	q = probe.query(f).Query
+	if q.Type != "Assassin Garb" || q.Filters[trade.GroupTrade] != nil || *q.Filters[trade.GroupType].Filters["quality"].Min != 20 {
+		t.Fatal(q)
 	}
 }

@@ -92,7 +92,7 @@ func Preparations(it *parser.Item, c price.CraftCapacity) []Preparation {
 		for _, r := range []struct {
 			name         string
 			level, value int
-		}{{"Lesser Iron Rune", 1, 14}, {"Iron Rune", 15, 16}, {"Greater Iron Rune", 30, 18}} {
+		}{{"Lesser Iron Rune", 1, 14}, {"Iron Rune", 15, 16}, {"Greater Iron Rune", 30, 18}, {"Perfect Iron Rune", 50, 20}} {
 			if it.ItemLevel < r.level {
 				continue
 			}

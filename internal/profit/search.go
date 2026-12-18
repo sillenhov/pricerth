@@ -190,7 +190,7 @@ func (s Search) ForOffer(o Offer) Search {
 		return Search{}
 	}
 	k := poolKey(o.Listing.Item)
-	s.Report.Results, s.queue = nil, nil
+	s.Report.Results, s.queue, s.Report.Suggestions = nil, nil, nil
 	s.pools = map[string]*price.Result{k: s.pools[k]}
 	s.finishes = map[string]finishIndex{k: s.finishes[k]}
 	return s
@@ -262,6 +262,7 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 		}
 	}
 	Sort(r.Results, "Profit")
+	r.Suggestions = Discover(r, s.filters)
 	s.quotes = quotes
 	s.Report = r
 	return r, ctx.Err()
