@@ -1,13 +1,6 @@
 package profit
 
-import (
-	"slices"
-	"strings"
-
-	"pricerth/internal/price"
-	"pricerth/internal/sources"
-	"pricerth/internal/trade"
-)
+import "pricerth/internal/sources"
 
 var taming = [...]Criteria{
 	{Class: "Rings", Base: "Two-Stone Ring", Name: "Berek's Grip", Rarity: "Unique"},
@@ -26,71 +19,31 @@ type RingPrices struct {
 func (r RingPrices) Item(i int) Criteria { return taming[i] }
 
 func (r RingPrices) URL(i int, league string) string {
-	if league == "" {
-		return ""
-	}
-	q := (Probe{Criteria: r.Item(i), Finished: true}).query(Default())
-	q.Query.SetFilter(trade.GroupMisc, "sanctified", trade.BoolFilter(false))
-	return trade.SearchURLForQuery(league, q)
+	return recipeURL(r.Item(i), league)
 }
 
 func ringIndex(overview *sources.NinjaItemOverview, response *sources.Response) [4]float64 {
 	var result [4]float64
-	if response == nil || response.Stale || overview == nil || overview.Core.Primary != "divine" {
-		return result
-	}
-	for _, line := range overview.Lines {
-		if line.Corrupted || line.Variant != "" {
-			continue
-		}
-		for i, c := range taming {
-			if line.Name != c.Name || line.BaseType != c.Base {
-				continue
-			}
-			if result[i] != 0 || !valid(line.PrimaryValue) || line.ListingCount < 3 {
-				return [4]float64{}
-			}
-			result[i] = line.PrimaryValue
+	for i, c := range taming {
+		result[i] = indexedUnique(overview, response, c, 3)
+		if result[i] == 0 {
+			return [4]float64{}
 		}
 	}
 	return result
 }
 
-type ringOffers [4]map[string]float64
-
-func ringPart(l price.Listing) int {
-	t := l.Item
-	if t == nil || t.Rarity != "Unique" || t.Class != "Rings" || t.Corrupted || t.Sanctified || t.Mirrored || t.Uncertain || l.Seller == "" || l.Stack > 1 {
-		return -1
-	}
-	return slices.IndexFunc(taming[:], func(c Criteria) bool { return t.Name == c.Name && t.BaseType == c.Base })
-}
-
-func (o *ringOffers) add(i int, l price.Listing) {
-	if o[i] == nil {
-		o[i] = map[string]float64{}
-	}
-	k := strings.ToLower(l.Seller)
-	if v := o[i][k]; v == 0 || l.Divine < v {
-		o[i][k] = l.Divine
-	}
-}
-
 // Use the third independent ask for each ingredient and the cheapest
 // competing result. With thin coverage only tighten the index estimate.
-func (m *MarketReview) addTaming(offers ringOffers, index [4]float64, f Filters, band int) {
+func (m *MarketReview) addTaming(offers recipeOffers, index [4]float64, f Filters, band int) {
 	if f.HighOnly || f.MinChance > 0 {
 		return
 	}
 	r := &RingPrices{Prices: index, Source: "poe.ninja index"}
 	var fresh [4]float64
 	complete := true
-	for i, sellers := range offers {
-		var asks []float64
-		for _, v := range sellers {
-			asks = append(asks, v)
-		}
-		slices.Sort(asks)
+	for i, c := range taming {
+		asks := offers.asks(c)
 		if len(asks) < 3 {
 			complete = false
 		}
@@ -122,6 +75,6 @@ func (m *MarketReview) addTaming(offers ringOffers, index [4]float64, f Filters,
 		m.RecipeNote = "The Taming missed your limits after a 10% resale allowance."
 		return
 	}
-	m.Leads = append(slices.Clone(m.Leads), v)
+	m.Leads = append(m.Leads, v)
 	m.RecipeNote = "The Taming · " + r.Source
 }

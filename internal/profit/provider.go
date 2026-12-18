@@ -174,6 +174,13 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 				if ov, resp, err := ninja.ItemOverview(ctx, local.League, "UniqueAccessories"); err == nil {
 					local.ringIndex = ringIndex(ov, resp)
 				}
+				if review.hasForgeMaterials() {
+					for _, category := range []string{"UniqueWeapons", "UniqueArmours"} {
+						if ov, resp, err := ninja.ItemOverview(ctx, local.League, category); err == nil {
+							review.indexForges(ov, resp)
+						}
+					}
+				}
 			}
 			if ctx.Err() != nil {
 				return Finder{}, ctx.Err()

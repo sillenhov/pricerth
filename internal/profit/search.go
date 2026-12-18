@@ -93,7 +93,10 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	search := Search{finder: f, filters: filters, resales: resaleIndex{}, pools: map[string]*price.Result{}}
 	r := &search.Report
 	*r = Report{Coverage: source.Coverage, League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
-	var rings ringOffers
+	var recipes recipeOffers
+	if source.Markets != nil {
+		recipes = newRecipeOffers()
+	}
 	banned, excluded := map[string]bool{}, map[string]bool{}
 	eligible := map[string]bool{}
 	for _, o := range offers {
@@ -141,11 +144,8 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			o.Listing = l
 		}
 		matched := slices.ContainsFunc(rules, func(c Criteria) bool { return c.includes(l.Item) })
-		part := -1
-		if source.Markets != nil {
-			part = ringPart(l)
-		}
-		if !matched && part < 0 {
+		part, relevant := recipes.match(l)
+		if !matched && !relevant {
 			continue
 		}
 		if o.Seen.IsZero() || o.Seen.After(f.Now) || f.Now.Sub(o.Seen) >= price.ResultTTL || !l.Indexed.IsZero() && (l.Indexed.After(f.Now.Add(time.Minute)) || f.Now.Sub(l.Indexed) > 24*time.Hour) {
@@ -168,8 +168,8 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		if until := o.Seen.Add(price.ResultTTL); until.Before(r.Expires) {
 			r.Expires = until
 		}
-		if part >= 0 {
-			rings.add(part, l)
+		if relevant {
+			recipes.add(part, l)
 		}
 		if !matched {
 			continue
@@ -233,7 +233,9 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	}
 	if source.Markets != nil {
 		r.Markets = *source.Markets
-		r.Markets.addTaming(rings, source.ringIndex, filters, source.Band)
+		r.Markets.Leads = slices.Clone(r.Markets.Leads)
+		r.Markets.addTaming(recipes, source.ringIndex, filters, source.Band)
+		r.Markets.addForges(recipes, f.Rates, filters, source.Band)
 	}
 	indexes := map[string]finishIndex{}
 	search.finishes = indexes

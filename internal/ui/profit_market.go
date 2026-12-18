@@ -6,6 +6,7 @@ import (
 	"slices"
 	"time"
 
+	"pricerth/internal/price"
 	"pricerth/internal/profit"
 )
 
@@ -39,12 +40,43 @@ func (vm *viewModel) marketRows(r *profit.Report, interactive bool) []formRow {
 	if slices.ContainsFunc(leads, func(l profit.MarketLead) bool { return l.Rings == nil }) {
 		end := r.Markets.End.Local()
 		out = append(out, hint(fmt.Sprintf("%s · Exchange %s–%s · completed trades", r.League, end.Add(-6*time.Hour).Format("15:04"), end.Format("15:04"))),
-			hint("Whole-lot prices. Check both orders in game. They may never fill."))
+			hint("Whole-lot prices. Check every order in game. Orders may never fill."))
 	}
-	out = append(out, hint("Gains allow for a 10% drop. Gold and map access cost extra."))
+	drop := "Gains allow for a 10% drop."
+	if slices.ContainsFunc(leads, func(l profit.MarketLead) bool { return l.Forge != nil }) {
+		drop = "Resale discount · 50% for Runeforging, 10% elsewhere."
+	}
+	out = append(out, hint(drop+" Gold and map access cost extra."))
 	for _, lead := range leads {
-		if rings := lead.Rings; rings != nil {
-			out = append(out, heading(lead.Sell+" · ring recipe"), hint(rings.Source+" · verify each price"),
+		gain := fact("Potential gain", money.gain(lead.Profit)+" · "+profitROI(lead.ROI))
+		switch {
+		case lead.Forge != nil:
+			p := lead.Forge
+			// Material orders are placed in whole exalts. Show the budget
+			// currency alongside the totals, never as fractional orders.
+			ex := reportMoney(r, price.UnitExalted)
+			total := func(v float64) string {
+				if ex.unit == money.unit {
+					return money.amount(v)
+				}
+				return ex.amount(v) + " · " + money.amount(v)
+			}
+			out = append(out, heading(p.Name+" · Runeforging"), gain,
+				fact("Buy "+p.Base, ex.amount(p.Start)),
+				fact(fmt.Sprintf("%d Verisium", p.Verisium), ex.amount(p.Ore)),
+				fact("1 Medved's Crest of the Circle", ex.amount(p.Crest)),
+				fact("Total cost", total(lead.Cost)),
+				fact("Est. resale · "+p.Upgrade, total(lead.Proceeds)),
+				hint("Uses half the lower of the poe.ninja price and recent asks."),
+				hint("Preview at the Verisium Anvil. Check rolls and sockets."))
+			if interactive {
+				out = append(out, buttons(
+					button("Check base ↗", func() { vm.browseProfit(p.URL(false, r.League)) }),
+					button("Check upgrade ↗", func() { vm.browseProfit(p.URL(true, r.League)) })))
+			}
+		case lead.Rings != nil:
+			rings := lead.Rings
+			out = append(out, heading(lead.Sell+" · ring recipe"), gain, hint(rings.Source+" · verify each price"),
 				hint("First find the hidden room in Azmerian Ranges. Exchange one of each ring at the altar. Rolls vary."))
 			var links []formButton
 			for i, v := range rings.Prices {
@@ -63,12 +95,18 @@ func (vm *viewModel) marketRows(r *profit.Report, interactive bool) []formRow {
 			if interactive {
 				out = append(out, buttons(links...))
 			}
-		} else {
+		case lead.ReceiveExalted > 0:
+			out = append(out, heading(lead.Sell+" · 3 exchange orders"), gain,
+				fact(fmt.Sprintf("1. Buy %d × %s", lead.Inputs, lead.Buy), fmt.Sprintf("At most %d ex", lead.PayExalted)),
+				fact(fmt.Sprintf("2. Trade all %d for", lead.Inputs), fmt.Sprintf("%d × %s", lead.Outputs, lead.Sell)),
+				fact(fmt.Sprintf("3. Sell all %d", lead.Outputs), fmt.Sprintf("At least %d ex", lead.ReceiveExalted)),
+				hint(fmt.Sprintf("Check order 2 first · %d Greater Jeweller's Orbs traded on this pair. Allow for three gold fees.", lead.MiddleVolume)))
+		default:
 			name := lead.Buy
 			if lead.Buy != lead.Sell {
 				name += " · reforge"
 			}
-			out = append(out, heading(name), fact(fmt.Sprintf("Buy %d", lead.Inputs), fmt.Sprintf("At most %d ex", lead.PayExalted)))
+			out = append(out, heading(name), gain, fact(fmt.Sprintf("Buy %d", lead.Inputs), fmt.Sprintf("At most %d ex", lead.PayExalted)))
 			sell := fmt.Sprintf("Resell %d unchanged", lead.Outputs)
 			if lead.Buy != lead.Sell {
 				out = append(out, hint(fmt.Sprintf("Reforging Bench · combine 3 at a time, %d times.", lead.Outputs)))
@@ -77,7 +115,6 @@ func (vm *viewModel) marketRows(r *profit.Report, interactive bool) []formRow {
 			out = append(out, fact(sell, fmt.Sprintf("At least %d chaos", lead.ReceiveChaos)),
 				hint(fmt.Sprintf("Units traded · %d for exalts · %d for chaos", lead.InputVolume, lead.OutputVolume)))
 		}
-		out = append(out, fact("Potential gain", money.gain(lead.Profit)+" · "+profitROI(lead.ROI)))
 	}
 	return out
 }

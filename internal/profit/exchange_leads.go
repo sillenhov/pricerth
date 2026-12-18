@@ -13,9 +13,12 @@ type MarketLead struct {
 	Buy, Sell                   string
 	Inputs, Outputs             int
 	PayExalted, ReceiveChaos    int
+	ReceiveExalted              int // three orders, settled in exalts
+	MiddleVolume                int64
 	Cost, Proceeds, Profit, ROI float64
 	InputVolume, OutputVolume   int64
 	Rings                       *RingPrices // set for The Taming instead of currency exchange orders
+	Forge                       *ForgePrices
 }
 
 type MarketReview struct {
@@ -24,6 +27,8 @@ type MarketReview struct {
 	Leads      []MarketLead
 	Problem    string
 	RecipeNote string
+	ForgeNote  string
+	forges     [len(forgeRecipes)]forgeQuote
 }
 
 const (
@@ -32,6 +37,7 @@ const (
 	runePath     = "Metadata/Items/SoulCores/"
 	exaltedID    = currencyPath + "CurrencyAddModToRare"
 	chaosID      = currencyPath + "CurrencyRerollRare"
+	jewellerID   = currencyPath + "CurrencyAddSkillGemSocket4"
 )
 
 type exchangeItem struct{ id, name string }
@@ -65,6 +71,60 @@ var exchangeRoutes = func() []exchangeRoute {
 		resell(runePath+"TalismanBear", "Bear Idol", 5),
 	}
 }()
+
+type jewellerRoute struct {
+	orbs   int
+	output exchangeItem
+}
+
+var jewellerRoutes = [...]jewellerRoute{
+	{2, exchangeItem{currencyPath + "CurrencyArmourQuality", "Armourer's Scrap"}},
+	{3, exchangeItem{currencyPath + "CurrencyUpgradeMagicToRare", "Regal Orb"}},
+}
+
+// Each order is for whole units. Lock the weakest middle conversion
+// before pricing the final order, even when the low hours differ.
+func (r jewellerRoute) evaluate(hours []exchangeHour, rates price.Rates) (MarketLead, bool) {
+	lead := MarketLead{Buy: "Greater Jeweller's Orb", Sell: r.output.name, Inputs: r.orbs}
+	var buy float64
+	units, sell := math.Inf(1), math.Inf(1)
+	for _, h := range hours {
+		first, mid := h[jewellerID].exalted, h[r.output.id].jewellers
+		if first.items < int64(3*r.orbs) || mid.paid < int64(3*r.orbs) {
+			return MarketLead{}, false
+		}
+		buy = max(buy, first.quote(r.orbs))
+		units = min(units, exchangeVolume{mid.paid, mid.items}.quote(r.orbs))
+		lead.InputVolume += first.items
+		lead.MiddleVolume += mid.paid
+	}
+	lead.PayExalted = int(math.Ceil(buy))
+	lead.Outputs = int(math.Floor(units))
+	if lead.Outputs <= 0 || lead.PayExalted <= 0 {
+		return MarketLead{}, false
+	}
+	var minPaid int64
+	for i, h := range hours {
+		first, out := h[jewellerID].exalted, h[r.output.id]
+		if first.paid < 3*int64(lead.PayExalted) || out.jewellers.items < 3*int64(lead.Outputs) || out.exalted.items < 3*int64(lead.Outputs) {
+			return MarketLead{}, false
+		}
+		if i == 0 || out.exalted.paid < minPaid {
+			minPaid = out.exalted.paid
+		}
+		sell = min(sell, out.exalted.quote(lead.Outputs))
+		lead.OutputVolume += out.exalted.items
+	}
+	lead.ReceiveExalted = int(math.Floor(sell))
+	if lead.ReceiveExalted <= 0 || minPaid < 3*int64(lead.ReceiveExalted) {
+		return MarketLead{}, false
+	}
+	lead.Cost = float64(lead.PayExalted) / rates.ExaltedPerDivine
+	lead.Proceeds = float64(lead.ReceiveExalted) * .9 / rates.ExaltedPerDivine
+	lead.Profit = lead.Proceeds - lead.Cost
+	lead.ROI = lead.Profit / lead.Cost
+	return lead, lead.ROI+1e-9 >= 1
+}
 
 // Evaluate the most expensive hourly input average and cheapest hourly
 // output average. Round against the player on both legs. Units are not
@@ -110,10 +170,20 @@ func (v MarketLead) fits(f Filters, band int) bool {
 	if f.HighOnly || f.MinChance > 0 || !valid(v.Cost) || !valid(v.Profit) || !valid(v.ROI) {
 		return false
 	}
-	if cap := f.purchaseCap(); cap > 0 && v.Cost > cap+1e-9 {
+	if f.Budget > 0 && v.Cost > f.Budget+1e-9 {
 		return false
 	}
-	if lo, hi, limited := (Probe{Band: band}).band(f); limited && (v.Cost+1e-9 < lo || v.Cost > hi+1e-9) {
+	buy := v.Cost
+	if v.Forge != nil {
+		buy = v.Forge.Start
+		if f.MaxCraft > 0 && v.Cost-buy > f.MaxCraft+1e-9 {
+			return false
+		}
+	}
+	if f.MaxBuy > 0 && buy > f.MaxBuy+1e-9 {
+		return false
+	}
+	if lo, hi, limited := (Probe{Band: band}).band(f); limited && (buy+1e-9 < lo || buy > hi+1e-9) {
 		return false
 	}
 	return v.Profit+1e-9 >= f.MinProfit && v.ROI+1e-9 >= f.MinROI
@@ -146,6 +216,16 @@ func reviewExchange(hours []exchangeHour, end time.Time, rates price.Rates, f Fi
 		if best.Profit > 0 {
 			out.Leads = append(out.Leads, best)
 		}
+	}
+	for _, route := range jewellerRoutes {
+		out.Checked++
+		if v, ok := route.evaluate(hours, rates); ok && v.fits(f, band) {
+			out.Leads = append(out.Leads, v)
+		}
+	}
+	for i, r := range forgeRecipes {
+		out.forges[i].ore = lotCost(hours, verisiumID, r.Verisium)
+		out.forges[i].crest = lotCost(hours, medvedID, 1)
 	}
 	return out
 }

@@ -67,7 +67,7 @@ individual offers. Use **Profit** for the biggest potential gain or
 
 **Currency Exchange** uses the last six completed hours of
 [GGG's public exchange history](https://www.pathofexile.com/developer/docs/reference#currencyexchange).
-Check both orders in the game before spending. The trade website's bulk
+Check every order in the game before spending. The trade website's bulk
 listings are a separate market. Prices on a lead cover the **whole lot**.
 For example, “Buy 6 · At most 10 ex” means pay up to 10 ex in total.
 
@@ -76,16 +76,45 @@ For example, “Buy 6 · At most 10 ex” means pay up to 10 ex in total.
   combine three lesser essences at the Reforging Bench for each regular
   essence. The scan compares several lot sizes and keeps the largest
   estimated profit within your limits for each route.
+- **3 exchange orders** starts with Greater Jeweller's Orbs. Trade those
+  for Armourer's Scraps or Regal Orbs, then sell the whole lot for exalts.
+  Check the middle order first. It can be much thinner than either end.
+  The scan rounds the weakest middle rate down to a whole quantity before
+  pricing the last order. It requires a potential doubling after a 10%
+  resale discount. Allow for three separate gold fees.
 - Every hour must show at least three lots' worth of trades on each side.
   The unit counts show how much changed hands across the six hours.
   The buy limit uses the highest hourly average rounded up for the lot.
   The sell target uses the lowest rounded down. The calculation uses the
   lower of the scan's exalted value of a chaos orb and the lowest hourly
-  exchange rate, then reduces the resale value by 10%.
+  exchange rate for sales in chaos. All exchange sales get a 10% discount.
 - Completed trades cannot tell you which orders will fill now. Check the
   gold fee, available quantity and price on both sides. If the history
   or either currency rate is missing, see **Scan details**. The app
   reuses complete hours in memory and requests only missing hours.
+
+**[Runeforging](https://poe2db.tw/us/Runeforging)** checks a single
+upgrade at the Verisium Anvil. [The Runeseeker in Act 4](https://www.pathofexile.com/forum/view-thread/4000864)
+unlocks the anvil. Use **Check base** and **Check upgrade** to compare
+the exact bases. Check rolls, sockets and the result preview before
+spending. Each recipe needs one Medved's Crest of the Circle.
+
+| Unique | Buy | First upgrade | Verisium |
+| --- | --- | --- | ---: |
+| [Lochtonial Caress](https://poe2db.tw/us/Lochtonial_Caress) | Tempered Mitts | Runemastered Tempered Mitts | 150 |
+| [Splinterheart](https://poe2db.tw/us/Splinterheart) | Recurve Bow | Runeforged Recurve Bow | 205 |
+| [Enfolding Dawn](https://poe2db.tw/us/Enfolding_Dawn) | Pilgrim Vestments | Runemastered Pilgrim Vestments | 230 |
+| [Rampart Raptor](https://poe2db.tw/us/Rampart_Raptor) | Tense Crossbow | Runeforged Tense Crossbow | 285 |
+
+Runeforging needs fresh poe.ninja prices with at least 100 base listings
+and 40 upgraded listings. The scan uses the highest hourly average for
+each material across the same six hours, rounding each purchase up to
+whole exalts. Three recent independent sellers can raise the base cost
+to the third cheapest ask. A cheaper competing upgrade lowers the resale
+estimate. Since the index mixes different rolls and augments, the scan
+halves that estimate and rounds down to whole exalts. The result must
+cover at least twice the total cost. The buy limit applies to the base,
+the craft limit to the materials and the budget to their sum.
 
 **[The Taming](https://poe2db.tw/us/The_Taming)** needs the hidden altar
 in Azmerian Ranges. Find it before buying the three Berek's rings.
@@ -100,7 +129,7 @@ to the finished price. Allow separately for gold, access and time.
 The same budget, maximum buy, price band and profit targets apply to
 market leads. Requiring high confidence or a minimum break-even chance
 excludes them. They never trigger alerts or place orders. Only a manual
-all-presets scan reads this history and accessory index.
+all-presets scan reads this history and the recipe indexes.
 
 ## Find a candidate
 

@@ -39,21 +39,21 @@ func TestMarketRingIndex(t *testing.T) {
 		}
 	}
 	f := Filters{Budget: .8, MinROI: 1}
-	check := func(f Filters, o ringOffers) []MarketLead {
+	check := func(f Filters, o recipeOffers) []MarketLead {
 		m := MarketReview{}
 		m.addTaming(o, index, f, 0)
 		return m.Leads
 	}
-	got := check(f, ringOffers{})
+	got := check(f, recipeOffers{})
 	if len(got) != 1 || math.Abs(got[0].Profit-1) > 1e-8 || got[0].Rings.Source != "poe.ninja index" {
 		t.Fatal(got)
 	}
 	for _, limit := range []Filters{{Budget: .79}, {MaxBuy: .79}, {MinProfit: 1.01}, {MinROI: 1.26}, {MinChance: .01}, {HighOnly: true}} {
-		if v := check(limit, ringOffers{}); len(v) > 0 {
+		if v := check(limit, recipeOffers{}); len(v) > 0 {
 			t.Fatal(limit, v)
 		}
 	}
-	if v := check(f, ringOffers{3: {"seller": 1.5}}); len(v) > 0 {
+	if v := check(f, recipeOffers{keyOf(taming[3]): {"seller": 1.5}}); len(v) > 0 {
 		t.Fatal("ignored cheaper finish", v)
 	}
 	for i, c := range taming {

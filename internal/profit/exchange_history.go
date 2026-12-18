@@ -25,7 +25,7 @@ func (v exchangeVolume) quote(n int) float64 {
 	return float64(v.paid) * float64(n) / float64(v.items)
 }
 
-type currencyTrades struct{ exalted, chaos exchangeVolume }
+type currencyTrades struct{ exalted, chaos, jewellers exchangeVolume }
 type exchangeHour map[string]currencyTrades
 
 // Keep just the relevant pairs for one league in the running process.
@@ -135,20 +135,26 @@ func decodeExchangeHour(r io.Reader, league string, t time.Time) (exchangeHour, 
 	if data.Next != t.Add(time.Hour).Unix() {
 		return nil, errors.New("incomplete exchange hour")
 	}
-	wanted := map[string]bool{chaosID: true}
+	wanted := map[string]bool{chaosID: true, jewellerID: true, verisiumID: true, medvedID: true}
 	for _, r := range exchangeRoutes {
 		wanted[r.input.id], wanted[r.output.id] = true, true
 	}
+	for _, route := range jewellerRoutes {
+		wanted[route.output.id] = true
+	}
+	priority := map[string]int{exaltedID: 3, chaosID: 2, jewellerID: 1}
 	h := exchangeHour{}
 	for _, market := range data.Markets {
 		if market.League != league || len(market.Pair) != 2 {
 			continue
 		}
 		a, b := market.Pair[0], market.Pair[1]
-		if a == exaltedID || b != exaltedID && a == chaosID {
+		// Prefer quotes in exalts, then chaos. The third market is the
+		// quantity of scraps or regals bought with Greater Jeweller's Orbs.
+		if priority[a] > priority[b] {
 			a, b = b, a
 		}
-		if !wanted[a] || a == b || b != exaltedID && b != chaosID {
+		if !wanted[a] || a == b {
 			continue
 		}
 		v := exchangeVolume{market.Volume[a], market.Volume[b]}
@@ -156,9 +162,16 @@ func decodeExchangeHour(r io.Reader, league string, t time.Time) (exchangeHour, 
 			continue
 		}
 		quotes := h[a]
-		dst := &quotes.exalted
-		if b == chaosID {
+		var dst *exchangeVolume
+		switch b {
+		case exaltedID:
+			dst = &quotes.exalted
+		case chaosID:
 			dst = &quotes.chaos
+		case jewellerID:
+			dst = &quotes.jewellers
+		default:
+			continue
 		}
 		if dst.items != 0 {
 			return nil, errors.New("duplicate exchange pair")

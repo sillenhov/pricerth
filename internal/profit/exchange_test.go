@@ -126,7 +126,7 @@ func TestExchangeHistory(t *testing.T) {
 	}
 	for i, dt := range []time.Duration{time.Minute, 2 * time.Minute, time.Hour} {
 		out := check(start.Add(dt), "League")
-		if len(out.Leads) != 1 || out.Leads[0].PayExalted != 3 || out.Leads[0].ReceiveChaos != 1 || out.Checked != len(exchangeRoutes) || calls != []int{6, 6, 7}[i] || len(cache.hours) != 6 {
+		if len(out.Leads) != 1 || out.Leads[0].PayExalted != 3 || out.Leads[0].ReceiveChaos != 1 || out.Checked != len(exchangeRoutes)+len(jewellerRoutes) || calls != []int{6, 6, 7}[i] || len(cache.hours) != 6 {
 			t.Fatal(out, calls)
 		}
 	}
@@ -201,5 +201,76 @@ func TestExchangeOmenLot(t *testing.T) {
 	v := out.Leads[0]
 	if v.Inputs != 11 || v.Outputs != 11 || v.PayExalted != 8 || v.ReceiveChaos != 3 || v.Sell != "Omen of Refreshment" {
 		t.Fatal(v)
+	}
+}
+
+func TestThreeExchangeOrders(t *testing.T) {
+	rates := price.Rates{ExaltedPerDivine: 100, ChaosPerDivine: 10}
+	scrap := currencyPath + "CurrencyArmourQuality"
+	regal := currencyPath + "CurrencyUpgradeMagicToRare"
+	start := time.Unix(0, 0)
+	var hours []exchangeHour
+	for i := range exchangeHours {
+		pair := func(a, b string, x, y int) string {
+			if i%2 == 0 {
+				a, b, x, y = b, a, y, x
+			}
+			return fmt.Sprintf(`{"league":"League","market_pair":[%q,%q],"volume_traded":{%q:%d,%q:%d}}`, a, b, a, x, b, y)
+		}
+		cost, middle, exit := 39, 171, 234
+		switch i {
+		case 1:
+			cost = 41
+		case 2:
+			middle = 149
+		case 3:
+			exit = 194
+		}
+		body := fmt.Sprintf(`{"next_change_id":3600,"markets":[%s]}`, strings.Join([]string{
+			pair(chaosID, exaltedID, 100, 1000),
+			pair(jewellerID, exaltedID, 10, cost),
+			pair(jewellerID, scrap, 20, middle),
+			pair(scrap, exaltedID, 100, exit),
+			pair(jewellerID, regal, 24, 400),
+			pair(regal, exaltedID, 500, 469),
+		}, ","))
+		h, err := decodeExchangeHour(strings.NewReader(body), "League", start)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hours = append(hours, h)
+	}
+	check := func(f Filters) []MarketLead { return reviewExchange(hours, start, rates, f, 0).Leads }
+	got := check(Filters{})
+	if len(got) != 2 {
+		t.Fatal(got)
+	}
+	a, b := got[0], got[1]
+	if a.PayExalted != 9 || a.Inputs != 2 || a.Outputs != 14 || a.ReceiveExalted != 27 || a.ReceiveChaos != 0 || a.MiddleVolume != 120 || math.Abs(a.Profit-.153) > 1e-8 {
+		t.Fatal(a)
+	}
+	if b.PayExalted != 13 || b.Inputs != 3 || b.Outputs != 50 || b.ReceiveExalted != 46 || b.MiddleVolume != 144 || math.Abs(b.Profit-.284) > 1e-8 {
+		t.Fatal(b)
+	}
+	if got := check(Filters{Budget: .09}); len(got) != 1 || got[0].Inputs != 2 {
+		t.Fatal(got)
+	}
+	for _, f := range []Filters{{Budget: .089}, {MaxBuy: .08}, {MinProfit: .285}, {MinROI: 2.2}, {HighOnly: true}, {MinChance: .01}} {
+		if got := check(f); len(got) != 0 {
+			t.Fatal(f, got)
+		}
+	}
+	h := hours[0]
+	delete(h, regal)
+	for _, change := range []currencyTrades{
+		{exalted: h[scrap].exalted},
+		{exalted: h[scrap].exalted, jewellers: exchangeVolume{55, 5}},
+		{exalted: exchangeVolume{40, 95}, jewellers: h[scrap].jewellers},
+		{exalted: exchangeVolume{100, 140}, jewellers: h[scrap].jewellers},
+	} {
+		h[scrap] = change
+		if got := check(Filters{}); len(got) > 0 {
+			t.Fatal(change, got)
+		}
 	}
 }

@@ -129,6 +129,9 @@ func (vm *viewModel) profitCards() []formRow {
 			if r.Markets.RecipeNote != "" {
 				out = append(out, hint(r.Markets.RecipeNote))
 			}
+			if r.Markets.ForgeNote != "" {
+				out = append(out, hint(r.Markets.ForgeNote))
+			}
 			return append(out, presetRows(r.Presets)...)
 		}
 	}

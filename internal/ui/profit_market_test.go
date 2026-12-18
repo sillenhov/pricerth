@@ -97,4 +97,23 @@ func TestProfitMarketViews(t *testing.T) {
 			t.Fatal(want, text)
 		}
 	}
+	report.Markets.Leads = []profit.MarketLead{
+		{Forge: &profit.ForgePrices{ForgeRecipe: profit.ForgeRecipe{Name: "Splinterheart", Class: "Bows", Base: "Recurve Bow", Upgrade: "Runeforged Recurve Bow", Verisium: 205}, Start: .01, Ore: .035, Crest: .005}, Cost: .05, Profit: .075, Proceeds: .125, ROI: 1.5},
+		{Buy: "Greater Jeweller's Orb", Sell: "Regal Orb", Inputs: 3, Outputs: 50, PayExalted: 13, ReceiveExalted: 46, MiddleVolume: 276, Profit: .142, ROI: 2.184},
+	}
+	vm.showOffers(report)
+	text = render(vm.profitCards())
+	for _, want := range []string{"50% for Runeforging", "Buy Recurve Bow 2 ex", "205 Verisium 7 ex", "Medved's Crest of the Circle 1 ex", "Total cost 10 ex", "Runeforged Recurve Bow 25 ex", "Check base ↗", "Check upgrade ↗", "At most 13 ex", "Trade all 3 for 50 × Regal Orb", "Sell all 50 At least 46 ex", "276 Greater Jeweller's Orbs", "three gold fees"} {
+		if !strings.Contains(text, want) {
+			t.Fatal(want, text)
+		}
+	}
+	if strings.Contains(text, "Reforging Bench") || strings.Contains(text, "0 chaos") || strings.Index(text, "Potential gain") > strings.Index(text, "At most 13 ex") {
+		t.Fatal(text)
+	}
+	s.applied.Units.Default = price.UnitChaos
+	text = render(vm.profitCards())
+	if !strings.Contains(text, "Verisium 7 ex") || !strings.Contains(text, "Total cost 10 ex · 1 chaos") || !strings.Contains(text, "25 ex · 2.5 chaos") {
+		t.Fatal(text)
+	}
 }
