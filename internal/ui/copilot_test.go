@@ -29,6 +29,13 @@ func TestCopilotReplansWithoutPostingSpend(t *testing.T) {
 	if err != nil || len(logs) != 1 || !logs[0].NextKnown || logs[0].Next == "" || len(logs[0].History) != 0 {
 		t.Fatal(err, logs)
 	}
+	vm.sessions.editing = true
+	vm.confirmStep()
+	if len(vm.sessions.current.History) != 0 || vm.sessions.problem == "" {
+		t.Fatal("initial check cannot record a miss")
+	}
+	vm = simulationFixtureRecheck(t, vm)
+	run()
 	pressForm(t, vm.sessionRows(), "Record miss")
 	vm.sessions.cost = "1.5"
 	vm.confirmStep()
@@ -46,16 +53,15 @@ func TestCopilotReplansWithoutPostingSpend(t *testing.T) {
 		t.Fatal("guide lost")
 	}
 	// A new check with an unexpected change must be confirmed before spending.
-	s := *vm.sessions.current
 	vm.item.Quality++
-	vm.attachSession(s)
+	vm = simulationFixtureRecheck(t, vm)
 	if !vm.sessions.review || vm.canSpend() || vm.guideActive() {
 		t.Fatal("did not stop for review")
 	}
 	vm.sessions.cost = "6.5"
 	vm.confirmStep()
-	if vm.canSpend() {
-		t.Fatal("budget exhausted")
+	if vm.canSpend() || len(vm.sessions.current.History) != 2 {
+		t.Fatal("budget exhausted", vm.sessions.problem)
 	}
 }
 

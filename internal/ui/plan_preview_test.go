@@ -3,6 +3,7 @@ package ui
 import (
 	"pricerth/internal/craft"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -40,5 +41,73 @@ func TestPlanPreviewKeepsExactRollsAndPreparesCopy(t *testing.T) {
 	sim.recommend(r)
 	if sim.selected != nil {
 		t.Fatal("promoted risky step")
+	}
+}
+
+func TestPlanPreviewDirectIntentAndSideSearch(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.desk.open = true
+	vm.desk.page = "Plan"
+	vm.target.previewTab = "Current"
+	pressForm(t, vm.previewRows(), "Keep")
+	if len(vm.target.keep) != 1 {
+		t.Fatal("keep from preview")
+	}
+	pressForm(t, vm.previewRows(), "Clear keep")
+	if len(vm.target.keep) != 0 {
+		t.Fatal("clear intent")
+	}
+	pressForm(t, vm.previewRows(), "Remove")
+	if len(vm.target.remove) != 1 {
+		t.Fatal("remove from preview")
+	}
+	pressForm(t, vm.previewRows(), "Find a prefix · 3 open")
+	if vm.target.previewTab != "" || vm.target.searchSide != "prefix" || len(vm.target.matches("suffix")) != 0 || len(vm.target.matches("prefix")) == 0 {
+		t.Fatal("wrong search side")
+	}
+	vm.target.reset()
+	if len(vm.target.matches("suffix")) == 0 {
+		t.Fatal("reset did not release search filter")
+	}
+}
+
+func TestPracticeGuidesTwoPrefixTiara(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.desk.open = true
+	vm.desk.page = "Plan"
+	vm.practice = true
+	wait := jobQueue(vm)
+	pressForm(t, vm.planStartRows(), "Load Tiara example")
+	s := &vm.target
+	if s.previewTab != "Target" || len(s.keep) != 1 || len(s.remove) != 1 || len(s.goals) != 2 || s.goals[0].Tier != 1 || s.goals[1].Tier != 1 {
+		t.Fatal("wrong example")
+	}
+	vm.goPanel("Sandbox")
+	wait(t)
+	bench := &vm.desk.sim
+	for i := range bench.actions {
+		if bench.actions[i].Step.Name == "Perfect Regal Orb" {
+			bench.selected = &bench.actions[i]
+			break
+		}
+	}
+	if bench.selected == nil {
+		t.Fatal("cannot simulate first step")
+	}
+	bench.inspect = true
+	left, right := vm.sandboxRows()
+	if right[0].tiles[0].press != nil {
+		t.Fatal("card still rolls at random while picking a result")
+	}
+	found := 0
+	for _, row := range left {
+		for _, b := range row.buttons {
+			if strings.HasPrefix(b.label, "Requested · T1") {
+				found++
+			}
+		}
+	}
+	if found != 2 {
+		t.Fatalf("expected two requested choices on page 1, got %d: %+v", found, left)
 	}
 }

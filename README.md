@@ -169,6 +169,9 @@ backup controls. [Restore](docs/overlay.md#backups) accepts current-format backu
 
 ## Trying a craft
 
+Run `pricerth practice` and choose **Craft → Plan → Load Tiara example**
+to try a complete two-prefix craft with fictional prices.
+
 Press **P** after a price check. **Current** shows the checked item and
 **Target** shows the modifiers you want. Choose **Try plan in Simulate**
 to select the first currency on a copy. Drag it onto the item or press

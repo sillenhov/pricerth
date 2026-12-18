@@ -81,7 +81,7 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 					})
 				})
 			}
-			if o.vm.desk.page == "Compare" && o.vm.desk.tree.trials != nil {
+			if o.vm.desk.page == "Sandbox" && o.vm.desk.tree.trials != nil {
 				changed := wrapped("Inputs changed. Run again to update the results.", "target-warning")
 				changed.SetVisible(false)
 				e.ConnectChanged(func() { r.edit(e.Text()); changed.SetVisible(e.Text() != r.value) })

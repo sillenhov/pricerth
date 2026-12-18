@@ -121,7 +121,7 @@ func itemTile(it *parser.Item, detail string, press func()) formRow {
 }
 
 func (vm *viewModel) enterBench() {
-	if vm.desk.page != "Sandbox" || vm.desk.job != "" {
+	if vm.desk.page != "Sandbox" || vm.desk.tree.route != nil || vm.desk.job != "" {
 		return
 	}
 	s := &vm.desk.sim
@@ -324,7 +324,7 @@ func (vm *viewModel) useCurrency() {
 
 func (vm *viewModel) canDrop(a *craft.CraftAction) bool {
 	s := &vm.desk.sim
-	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.job != "" || s.finish != "" || s.edit != nil || s.picker || s.inspect || a.Step.OmenName != s.omen || s.group != benchGroup(*a) {
+	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.tree.route != nil || vm.desk.job != "" || s.finish != "" || s.edit != nil || s.picker || s.inspect || a.Step.OmenName != s.omen || s.group != benchGroup(*a) {
 		return false
 	}
 	for i := range s.actions {
@@ -336,7 +336,7 @@ func (vm *viewModel) canDrop(a *craft.CraftAction) bool {
 }
 
 func (vm *viewModel) benchKey(key int) bool {
-	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.job != "" {
+	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.tree.route != nil || vm.desk.job != "" {
 		return false
 	}
 	s := &vm.desk.sim

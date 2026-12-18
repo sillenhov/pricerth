@@ -623,7 +623,7 @@ func (b bandView) text() string {
 
 func (vm *viewModel) band() bandView {
 	it := vm.item
-	if s := &vm.desk.sim; vm.desk.open && vm.renderPage() == "Sandbox" && len(s.frames) > 0 {
+	if s := &vm.desk.sim; vm.desk.open && vm.renderPage() == "Sandbox" && vm.desk.tree.route == nil && len(s.frames) > 0 {
 		f := s.frames[s.current]
 		if f.destroyed {
 			return bandView{Title: "Item destroyed · example", Plain: true, Facts: []string{vm.itemContext()}}

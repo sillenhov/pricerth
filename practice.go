@@ -44,7 +44,7 @@ func practiceCheck() ui.Check {
 		r.Headline = price.Amount{Value: r.Compared[0].Amount, Unit: price.UnitExalted}
 		return r
 	}
-	opts := ui.Options{Icons: gamedata.CachedIcons(config.CacheDir()), League: league, Practice: true, NoHistory: true, Workspace: "Valuation", TargetBudget: 1}
+	opts := ui.Options{Icons: gamedata.CachedIcons(config.CacheDir()), League: league, Practice: true, NoHistory: true, Workspace: "Valuation", TargetBudget: 3}
 	opts.Reprice = func(ctx context.Context, choices []price.FilterChoice) *price.Result {
 		if ctx.Err() != nil {
 			return nil
@@ -62,7 +62,7 @@ func practiceCheck() ui.Check {
 			return craft.Inputs{}, e
 		}
 		quote, _ := r.Rates.ToDivine(r.Headline)
-		return craft.Inputs{Item: it, Engine: engine, HeadlineDivine: quote, CurrencyCost: practice.CurrencyCost, BudgetDivine: 1, Plan: true}, nil
+		return craft.Inputs{Item: it, Engine: engine, HeadlineDivine: quote, CurrencyCost: practice.CurrencyCost, BudgetDivine: 3, Plan: true}, nil
 	}
 	opts.Targets = func(ctx context.Context, r *price.Result) (ui.TargetBackend, error) {
 		in, e := inputs(r)

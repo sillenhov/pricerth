@@ -12,6 +12,8 @@ import (
 )
 
 type sessionState struct {
+	checked                               bool
+	checkRevision                         map[string]uint64
 	guide                                 *nextAction
 	browse, stale                         bool
 	attached                              craft.GoalSet
@@ -30,6 +32,14 @@ func (vm *viewModel) setupSessions(o Options) {
 	vm.sessions.store.Dir = o.ProjectDir
 	vm.sessions.budget = decimal(o.TargetBudget)
 	vm.readSessions()
+	// A check may confirm the version that was on disk when it opened.
+	// Saving a new version or looking at a simulated copy is not a recheck.
+	vm.sessions.checkRevision = map[string]uint64{}
+	for _, s := range vm.sessions.list {
+		if s.Status == project.Active {
+			vm.sessions.checkRevision[s.ID] = s.Revision
+		}
+	}
 }
 func sessionAmount(n float64) string { return fmt.Sprintf("%.6g div", n) }
 func decimal(n float64) string       { return strconv.FormatFloat(n, 'f', -1, 64) }
@@ -76,6 +86,8 @@ func (vm *viewModel) restoreSession() {
 	for _, s := range list {
 		if s.Status == project.Active && s.Compatible(vm.item, vm.leagueName()) {
 			vm.attachSession(s)
+			revision, seen := vm.sessions.checkRevision[s.ID]
+			vm.sessions.checked = seen && revision == s.Revision
 			if vm.desk.prefs.Companion != "" && s.ID == vm.desk.prefs.Companion {
 				vm.desk.open, vm.pinned, vm.desk.page = true, true, "Companion"
 			}
@@ -86,6 +98,7 @@ func (vm *viewModel) restoreSession() {
 func (vm *viewModel) attachSession(s project.CraftSession) {
 	d := &vm.sessions
 	d.current = &s
+	d.checked = false
 	d.guide, d.browse, d.stale = nil, false, false
 	d.review = len(s.Changes(vm.item)) > 0
 	d.editing = false
@@ -254,6 +267,11 @@ func (vm *viewModel) confirmStep() {
 	if d.current == nil || !d.current.Compatible(vm.item, vm.leagueName()) {
 		return
 	}
+	if !d.checked || d.stale || !(d.review || d.editing) || vm.practice {
+		d.problem = "Check the real item again before recording a step."
+		vm.refresh()
+		return
+	}
 	s := *d.current
 	var cost float64
 	if d.cost != "" {
@@ -358,7 +376,7 @@ func (vm *viewModel) sessionRows() []formRow {
 			rows = append(rows, warning("Budget paused until all step costs are known."))
 		}
 	}
-	if d.review || d.editing {
+	if (d.review || d.editing) && d.checked {
 		if d.review {
 			rows = append(rows, heading("Update after craft"), hint("Confirm this is the same item before recording any cost."))
 			for _, line := range s.Changes(vm.item) {
@@ -394,14 +412,21 @@ func (vm *viewModel) sessionRows() []formRow {
 		rows = append(rows, warning("Planning stopped. Check the remaining budget and any lost Keep locks."))
 	}
 	history := button("History", func() { d.history = !d.history; vm.refresh() })
+	if !d.checked && !vm.target.result.Complete {
+		rows = append(rows, hint("After crafting, check the item again to confirm a step or record a miss."))
+	}
 	if vm.guideActive() {
-		if d.guide.name != "" {
+		if d.guide.name != "" && d.checked {
 			rows = append(rows, buttons(button("Record miss", func() { d.editing = true; vm.refresh() }), history))
 		} else {
 			rows = append(rows, buttons(history))
 		}
 	} else if vm.canSpend() && !vm.target.result.Complete {
-		rows = append(rows, buttons(button("Save next step", vm.savePlan), button("Record miss", func() { d.editing = true; vm.refresh() }), history))
+		actions := []formButton{button("Save next step", vm.savePlan)}
+		if d.checked {
+			actions = append(actions, button("Record miss", func() { d.editing = true; vm.refresh() }))
+		}
+		rows = append(rows, buttons(append(actions, history)...))
 	} else {
 		rows = append(rows, buttons(history))
 	}

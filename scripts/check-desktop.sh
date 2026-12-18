@@ -125,7 +125,7 @@ wait_bench 0
 drag_regal 739 205
 wait_bench 1
 snapshot rolled
-click_control 642 339
+click_control 642 369
 wait_bench 0
 xdotool key 1 Return
 wait_bench 2  # A second branch from the starting item.

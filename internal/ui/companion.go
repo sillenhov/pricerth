@@ -49,7 +49,9 @@ func (vm *viewModel) companionRows() []formRow {
 	case vm.guideActive() && d.guide.name != "":
 		a := d.guide
 		rows = append(rows, vm.guideStep(*s, *a)...)
-		rows = append(rows, buttons(button("Record miss", func() { d.editing = true; vm.redraw() })))
+		if d.checked {
+			rows = append(rows, buttons(button("Record miss", func() { d.editing = true; vm.redraw() })))
+		}
 	case s.Manual:
 		rows = append(rows, vm.guideRows()...)
 	default:

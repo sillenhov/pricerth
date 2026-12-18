@@ -49,6 +49,7 @@ func (vm *viewModel) startTrials(r craft.TargetRoute) {
 	}
 	d.tree = branchView{route: &r, generation: t.generation, trials: v}
 	d.retries.visible = false
+	vm.changePage("Sandbox")
 	vm.runRouteTrials()
 }
 
@@ -187,7 +188,7 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 			right = append(right, hint("Compare budgets for the longest branch on every try. Here, a cheaper miss can leave enough for another item."))
 		}
 	}
-	right = append(right, fact("Average actions per run", fmt.Sprintf("%.2f", s.MeanSteps)), hint("Stop after a real miss and recheck the changed item before spending more."), buttons(button("Explore recovery", vm.openRecovery)))
+	right = append(right, fact("Average actions per run", fmt.Sprintf("%.2f", s.MeanSteps)), hint("Stop after a real miss and recheck the changed item before spending more."), buttons(button("Explore recovery", func() { vm.openRecovery(); vm.changePage("Compare") })))
 	return left, right
 }
 

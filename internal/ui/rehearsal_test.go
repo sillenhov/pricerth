@@ -41,6 +41,7 @@ func TestRehearsalLedgerAndConditionalPath(t *testing.T) {
 	if len(s.History) > 0 || len(vm.target.path) != 0 {
 		t.Fatal("rehearsal changed real plan")
 	}
+	vm = simulationFixtureRecheck(t, vm)
 	vm.sessions.editing = true
 	vm.sessions.action = "Regal Orb"
 	vm.sessions.cost = "1"

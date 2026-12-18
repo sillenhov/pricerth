@@ -10,22 +10,13 @@ import (
 	"pricerth/internal/craft"
 	"pricerth/internal/htc"
 	"pricerth/internal/parser"
+	"pricerth/internal/practice"
 )
 
 func simulationFixture(t *testing.T) *viewModel {
 	t.Helper()
 	vm := deskFixture(t)
-	it, err := parser.Parse(`Item Class: Helmets
-Rarity: Magic
-Unassailable Ancestral Tiara of the Lightning
---------
-Item Level: 82
---------
-{ Prefix Modifier "Unassailable" (Tier: 1) }
-96(92-100)% increased Energy Shield
-{ Suffix Modifier "of the Lightning" (Tier: 2) }
-+37(36-40)% to Lightning Resistance
-`)
+	it, err := practice.Tiara()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,6 +182,9 @@ func TestBenchManualNumbersAndFinishes(t *testing.T) {
 	vm.saveEdit(false)
 	wait(t)
 	wait(t)
+	if got := s.frames[s.current].state.Item.Properties["Energy Shield"]; got != 217 || vm.item.Properties["Energy Shield"] != 214 {
+		t.Fatal("changed energy shield", got)
+	}
 	if s.current != 1 || s.frames[1].paid != 0 || !strings.Contains(s.frames[1].state.Affixes[1].Lines[0], "99%") && !strings.Contains(s.frames[1].state.Affixes[0].Lines[0], "99%") {
 		t.Fatal("edit failed", s.frames[1].state.Affixes)
 	}

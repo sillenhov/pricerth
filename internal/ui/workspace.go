@@ -194,7 +194,10 @@ func (vm *viewModel) changePage(name string) {
 	}
 	vm.desk.nav.more = false
 	vm.desk.page = name
-	if name == "Sandbox" {
+	if name != "Sandbox" {
+		vm.desk.tree = branchView{}
+	}
+	if name == "Sandbox" && vm.desk.tree.route == nil {
 		if vm.desk.sim.actions != nil {
 			vm.refreshBenchPlan()
 		}
@@ -322,7 +325,11 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 	case "Recreate":
 		left, right = vm.reverseRows()
 	case "Sandbox":
-		left, right = vm.sandboxRows()
+		if d.tree.route != nil {
+			left, right = vm.rehearsalRows()
+		} else {
+			left, right = vm.sandboxRows()
+		}
 	case "Goals":
 		left, right = vm.goalsRows()
 	case "Compare":
@@ -428,22 +435,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 			vm.redraw()
 		}
 	}
-	tree := d.tree.route != nil
-	inspect := func() {
-		if tree && d.tree.generation == vm.target.generation {
-			vm.inspectRoute(*d.tree.route)
-			return
-		}
-		if routes := vm.target.routes(); len(routes) > 0 {
-			vm.inspectRoute(routes[0])
-		} else {
-			vm.inspectRoute(craft.TargetRoute{})
-		}
-	}
-	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible && !tree}, formButton{"Roll tree", inspect, tree && d.tree.trials == nil}, formButton{"Recover from misses", mode(true), v.visible})}
-	if tree {
-		return vm.branchRows(left)
-	}
+	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible}, formButton{"Recover from misses", mode(true), v.visible})}
 	left = append(left, heading("Costs in divine · 0 budget means unlimited"), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"))
 	if v.visible {
 		if !vm.canSpend() {

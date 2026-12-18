@@ -21,8 +21,20 @@ func (vm *viewModel) inspectRoute(r craft.TargetRoute) {
 	vm.desk.retries.visible = false
 	vm.desk.problem = ""
 	vm.cancelJob()
-	vm.changePage("Compare")
+	vm.changePage("Sandbox")
 }
+func (vm *viewModel) openCurrencyBench() {
+	vm.desk.tree = branchView{}
+	vm.cancelJob()
+	vm.changePage("Sandbox")
+}
+
+func (vm *viewModel) rehearsalRows() ([]formRow, []formRow) {
+	v := &vm.desk.tree
+	bar := buttons(button("Currency bench", vm.openCurrencyBench), formButton{"Roll tree", func() { vm.inspectRoute(*v.route) }, v.trials == nil}, button("Compare routes", func() { vm.changePage("Compare") }))
+	return vm.branchRows([]formRow{bar})
+}
+
 func (vm *viewModel) openRecovery() {
 	vm.desk.tree = branchView{}
 	vm.desk.retries.visible = true

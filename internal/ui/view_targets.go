@@ -95,7 +95,12 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 		limit -= 40
 	}
 	bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
-	v.search.SetPlaceholderText("Search modifiers · fire res, es, dex")
+	if s.searchSide != "" {
+		v.search.SetPlaceholderText("Search " + s.searchSide + " · type to filter")
+		bar.Append(targetButton("Both sides", "target-reset", func() { s.searchSide = ""; o.vm.redraw() }))
+	} else {
+		v.search.SetPlaceholderText("Search modifiers · fire res, es, dex")
+	}
 	v.search.SetMaxLength(100)
 	v.search.SetHExpand(true)
 	v.search.AddCSSClass("target-search")
@@ -114,7 +119,7 @@ func (o *overlay) targetsPanel(limit int) gtk.Widgetter {
 		s.reset()
 		v.search.SetText("")
 		o.solveGoals()
-		v.search.GrabFocus()
+		o.vm.redraw()
 	}))
 	right.Append(bar)
 	for i, name := range []string{"Prefixes", "Suffixes"} {
@@ -201,6 +206,8 @@ func (o *overlay) refreshGoalLists() {
 			}
 		}
 		switch {
+		case s.searchSide != "" && side != s.searchSide:
+			content.Append(wrapped("Select Both sides to search here.", "target-caption"))
 		case s.loading:
 			content.Append(wrapped("Reading the modifier pool…", "target-caption"))
 		case s.backend == nil:

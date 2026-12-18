@@ -298,9 +298,11 @@ either Fire or Cold Resistance and room for one more prefix. Set
 ## Practice on a copy
 
 **Start with your item.** Press **P** after a price check to open **Craft**.
-Use **Edit goals** to set locks and minimum tiers. **Current** shows the
-checked item. **Target** shows only your requested modifiers. A range is
-the weakest tier you will accept. Other modifiers may change. Choose
+In **Current**, choose **Keep** or **Remove** next to a modifier. Choose
+the same action again to clear it. **Find a prefix** and **Find a suffix**
+open the search for that side. Search by name or abbreviation and choose
+a minimum tier in **Edit goals**. **Target** shows your requested modifiers
+and the ranges for the weakest acceptable tiers. Other modifiers may change. Choose
 **Try plan in Simulate** to select a supported first step and its omen,
 or open **Simulate** to choose your own. Selecting a step costs nothing.
 
@@ -321,6 +323,8 @@ steps, branches and costs.
    select the tile, then click the card or choose **Apply to copy**. With
    focus outside a text field, **1** through **9** select tiles in reading
    order and **Enter** applies the selection. **Esc** cancels a selection.
+   **Pick result** lets you explore an outcome directly. **Requested**
+   marks rolls that meet a target tier. The order never changes their odds.
 3. Check the changes and remaining budget on the right. **New** marks
    additions. **Changed** marks rerolled values or tiers. A removed stat
    stays visible for the step that removed it.
@@ -376,6 +380,10 @@ stay in this window and never enter your project or affect the game.
 In **Settings → Display**, choose **Load on demand** for game icons or
 **Cached only** to avoid new image requests. Missing thumbnails show
 initials. The offline practice example always uses cached images.
+
+**Rehearse hit or miss** opens a route in Simulate. **Simulate budget**
+from Compare samples repeated attempts. Choose **Currency bench** to
+return to your simulated copy. Neither preview spends currency.
 
 ## Recreate an item
 
@@ -524,7 +532,8 @@ outside `Ranked`.
 **Plan → Track this craft → Save and start** enables the copilot for this
 project. After each craft, check the same item, verify the highlighted
 changes and enter the actual cost. **Confirm step** records the spend and
-recalculates the next action. Use **Record miss** for an unchanged item.
+recalculates the next action. If the roll left the item unchanged,
+recheck it and use **Record miss**. Each check can confirm only one step.
 Use **Different item** if another copy was matched. A check by itself
 never records a transaction.
 

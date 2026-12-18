@@ -25,6 +25,7 @@ type TargetBackend interface {
 }
 
 type targetState struct {
+	searchSide                 string
 	previewTab                 string
 	outcomeBudget              float64
 	rules                      craft.Constraints
@@ -104,6 +105,7 @@ func (s *targetState) selectedCount() int {
 }
 
 func (s *targetState) reset() {
+	s.searchSide = ""
 	s.outcomeBudget = 0
 	s.startOver()
 	s.rules = craft.Constraints{}
@@ -366,6 +368,9 @@ func targetScore(m craft.TargetMod, terms []string) int {
 }
 
 func (s *targetState) matches(side string) []craft.TargetMod {
+	if s.searchSide != "" && side != s.searchSide {
+		return nil
+	}
 	terms := targetTerms(s.query)
 	scores := make(map[string]int, len(s.mods))
 	var out []craft.TargetMod

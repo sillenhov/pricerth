@@ -8,8 +8,7 @@ import (
 	"strings"
 )
 
-// Keep the editable goals and the two read-only views separate. A requested
-// tier describes a minimum, never a promise of any particular roll.
+// A requested tier is a minimum, never a promise of a particular roll.
 func (vm *viewModel) planTabs() formRow {
 	t := &vm.target
 	var tabs []formButton
@@ -18,7 +17,7 @@ func (vm *viewModel) planTabs() formRow {
 		if id == "Edit goals" {
 			id = ""
 		}
-		tabs = append(tabs, formButton{tab, func() { t.previewTab = id; t.editing = ""; vm.redraw() }, t.previewTab == id})
+		tabs = append(tabs, formButton{tab, func() { t.previewTab = id; t.editing = ""; t.searchSide = ""; vm.redraw() }, t.previewTab == id})
 	}
 	return buttons(tabs...)
 }
@@ -41,7 +40,7 @@ func (vm *viewModel) previewRows() []formRow {
 			rows = append(rows, hint(info))
 		}
 	} else if s.selectedCount() == 0 {
-		return append(rows, hint("Use Edit goals to keep, remove or add modifiers."))
+		rows = append(rows, hint("Select an open slot to find a modifier. Use Current to protect or remove a roll."))
 	}
 	for _, side := range []string{"prefix", "suffix"} {
 		title := "Prefixes"
@@ -49,8 +48,18 @@ func (vm *viewModel) previewRows() []formRow {
 			title = "Suffixes"
 		}
 		used, limit := s.slots(side)
-		if target && limit > 0 {
-			title += fmt.Sprintf("   %d / %d planned", used, limit)
+		if limit > 0 {
+			if target {
+				title += fmt.Sprintf("   %d / %d planned", used, limit)
+			} else {
+				n := 0
+				for _, m := range s.mods {
+					if m.Current && m.Side == side {
+						n++
+					}
+				}
+				title += fmt.Sprintf("   %d / %d", n, limit)
+			}
 		}
 		rows = append(rows, heading(title))
 		before := len(rows)
@@ -70,6 +79,25 @@ func (vm *viewModel) previewRows() []formRow {
 				status = strings.TrimSpace(fmt.Sprintf("T%d %s", m.CurrentTier, state))
 			}
 			rows = append(rows, fact(m.CurrentText, status))
+			if !target && !m.Fractured {
+				intent := s.intent(m.ID)
+				var opts []formButton
+				for _, op := range []string{"Keep", "Remove"} {
+					if op == "Keep" && used >= limit && intent != "Keep" && intent != "Add" {
+						continue
+					}
+					label := op
+					if op == intent {
+						label = "Clear " + strings.ToLower(op)
+					}
+					opts = append(opts, formButton{label, func() {
+						if s.setIntent(m.ID, op) {
+							vm.solve()
+						}
+					}, op == intent})
+				}
+				rows = append(rows, buttons(opts...))
+			}
 		}
 		if target {
 			for _, g := range s.goals {
@@ -90,12 +118,14 @@ func (vm *viewModel) previewRows() []formRow {
 				rows = append(rows, fact(name, tier))
 			}
 		}
-		if before == len(rows) {
-			if target {
-				rows = append(rows, hint("No required modifiers"))
-			} else {
-				rows = append(rows, hint("Empty"))
-			}
+		if used < limit {
+			rows = append(rows, buttons(button("Find a "+side+" · "+count(limit-used)+" open", func() {
+				s.previewTab, s.query, s.editing = "", "", ""
+				s.searchSide = side
+				vm.redraw()
+			})))
+		} else if before == len(rows) {
+			rows = append(rows, hint("All target slots assigned."))
 		}
 	}
 	if target {
@@ -126,7 +156,7 @@ func (vm *viewModel) tryPlanButton() formRow {
 			return
 		}
 		vm.desk.sim = sandboxView{}
-		vm.changePage("Sandbox")
+		vm.openCurrencyBench()
 	})
 }
 func (vm *viewModel) prepareSuggestion() {
@@ -186,6 +216,10 @@ func (vm *viewModel) planStartRows() []formRow {
 		}
 		rows = append(rows, itemTile(vm.item, detail, nil))
 	}
+	if vm.practice {
+		rows = append(rows, primary("Load Tiara example", vm.loadTiaraExample),
+			hint("Protect 96% Energy Shield, replace Lightning Resistance and add two T1 prefixes. Try the suggested step or pick its result."))
+	}
 	return append(rows, heading("Choose your goals"),
 		hint("Keep protects an exact roll. Remove requires it to be gone at the end."),
 		hint("Add accepts any tier. Use Min tier to require a stronger roll. T3+ includes T3, T2 and T1."),
@@ -213,4 +247,20 @@ func (vm *viewModel) refreshBenchPlan() {
 		s.frames[i].next = craft.TargetResult{}
 	}
 	vm.prepareSuggestion()
+}
+
+func (vm *viewModel) loadTiaraExample() {
+	if !vm.practice || vm.plannerForItem() == nil {
+		return
+	}
+	s := &vm.target
+	s.reset()
+	vm.loadGoals(craft.GoalSet{
+		Keep:   []string{"prefix|#% increased Energy Shield"},
+		Remove: []string{"suffix|+#% to Lightning Resistance"},
+		Add:    []craft.Goal{{ID: "prefix|+# to maximum Energy Shield", Tier: 1}, {ID: "prefix|#% increased Energy Shield\n+# to maximum Life", Tier: 1}},
+	})
+	s.previewTab = "Target"
+	vm.redraw()
+	vm.solve()
 }

@@ -142,10 +142,53 @@ func TestDifferentItemLeavesTrackedProjectActive(t *testing.T) {
 	if item == nil {
 		t.Fatal(vm.sessions.problem)
 	}
+	vm = simulationFixtureRecheck(t, vm)
 	vm.sessions.review = true
 	pressForm(t, vm.sessionRows(), "Different item")
 	list, err := vm.sessions.store.List()
 	if err != nil || len(list) != 1 || list[0].Revision != item.Revision || list[0].Status != project.Active || vm.sessions.current != nil || vm.target.selectedCount() != 0 {
 		t.Fatal("project changed on rejection", err)
+	}
+}
+
+func simulationFixtureRecheck(t *testing.T, previous *viewModel) *viewModel {
+	t.Helper()
+	next := deskFixture(t)
+	it := *previous.item
+	next.item = &it
+	next.res.Item = &it
+	next.target.backend = previous.target.backend
+	next.target.mods = previous.target.mods
+	next.sessions = sessionState{}
+	next.setupSessions(Options{ProjectDir: previous.sessions.store.Dir})
+	next.restoreSession()
+	if next.sessions.current == nil || !next.sessions.checked {
+		t.Fatal("check did not resume the saved craft")
+	}
+	return next
+}
+
+func TestSessionOneFreshCheckPerSpend(t *testing.T) {
+	vm := deskFixture(t)
+	vm.target.goals = []craft.Goal{{ID: "fire"}}
+	vm.sessions.budget = "12"
+	vm.savePlan()
+	vm.restoreSession()
+	if vm.sessions.checked {
+		t.Fatal("saving and reopening on the same check should not authorize spending")
+	}
+	checked := simulationFixtureRecheck(t, vm)
+	checked.sessions.editing = true
+	checked.sessions.action = "Regal Orb"
+	checked.sessions.cost = "1"
+	checked.confirmStep()
+	if len(checked.sessions.current.History) != 1 {
+		t.Fatal(checked.sessions.problem)
+	}
+	checked.restoreSession()
+	checked.sessions.editing = true
+	checked.confirmStep()
+	if len(checked.sessions.current.History) != 1 || checked.sessions.problem == "" {
+		t.Fatal("recorded twice from one check")
 	}
 }

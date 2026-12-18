@@ -15,6 +15,8 @@ func Tiara() (*parser.Item, error) {
 Rarity: Magic
 Unassailable Ancestral Tiara of the Lightning
 --------
+Energy Shield: 214 (augmented)
+--------
 Item Level: 82
 --------
 { Prefix Modifier "Unassailable" (Tier: 1) }

@@ -87,7 +87,9 @@ func (vm *viewModel) itemContext() string {
 	}
 	page := vm.renderPage()
 	parts := []string{vm.pageTitle(page)}
-	if page == "Sandbox" && vm.desk.sim.custom {
+	if page == "Sandbox" && vm.desk.tree.route != nil {
+		parts = append(parts, "Rehearsal")
+	} else if page == "Sandbox" && vm.desk.sim.custom {
 		parts = append(parts, "Custom base")
 		if vm.practice {
 			parts = append(parts, "Fictional prices")

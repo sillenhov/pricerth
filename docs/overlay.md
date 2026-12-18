@@ -28,8 +28,7 @@ retraces your steps. Press **F3** again to return to the original popup and pin.
 
 **Activity** shows calculations and unread alerts. **Layout** changes size,
 position and text or detaches a copy. **F1** finds these controls and pages by
-name. The build comparison can finish while you inspect another page. Changing
-the item or comparison inputs invalidates its result.
+name.
 
 ## Try the Tiara offline
 
@@ -41,18 +40,17 @@ your projects, history and spending untouched.
 1. In **Filters**, require 37% Lightning Resistance and choose **Preview search**.
    The cheapest of three asks drops out because it has only 36%. Check the
    remaining sellers before accepting the higher estimate.
-2. In **Plan**, choose **Keep** beside 96% increased Energy Shield and **Remove**
-   beside +37% Lightning Resistance. The price filter only affects comparable
-   items. You can still remove that roll in the craft.
-3. Search for `maximum life` and add the hybrid increased Energy Shield and
-   maximum Life prefix. Search for `maximum energy shield` and add the flat
-   Energy Shield prefix. Set **Min tier** to T1 on both. The hybrid takes
-   one prefix slot, so the three prefixes fit. If removing Lightning
-   Resistance alone exceeded the practice budget, check the plan again.
-   The added prefixes give the planner other ways to reach the final item.
-4. Choose an outcome under the first step to see the rest of that path.
-   Compare the cost of the steps shown with the maximum for any branch.
-   In **Compare → Roll tree**, try a miss to see where to stop.
+2. In **Craft → Plan**, choose **Load Tiara example**. **Target** shows
+   the 96% Energy Shield prefix to keep, the Lightning Resistance to remove
+   and two T1 prefixes to add. Compare with **Current** to see the starting
+   214 Energy Shield. Change any goal in **Edit goals**.
+3. Choose **Try plan in Simulate**. Check the highlighted currency, its cost
+   and any required omen. Drag it onto the helmet to roll, or use **Pick result**
+   to explore a specific outcome. Matching tiers appear first under **Requested**.
+   Picking one manually bypasses the random roll.
+4. After the roll, compare the new stats, spend and next suggestion.
+   **Undo** lets you try a different path. In Plan, use **Rehearse hit or miss**
+   to inspect a branch without changing the simulated item.
 
 ## Testing a stricter search
 
@@ -74,7 +72,7 @@ The maximum includes later steps. A price per success across identical copies
 can be much higher. Stop and recheck after each action. Only **Confirm step**
 adds its actual cost. On a recheck, compare the proposed spend with the changes.
 
-**Rehearse hit or miss** opens the roll tree. Select a conditional branch or
+**Rehearse hit or miss** opens the roll tree in Simulate. **Currency bench** returns to the same copy. Select a conditional branch or
 a terminal outcome to see the simulated spend, remaining budget and stop
 condition. The ledger stays unchanged. An unpriced example is illustrative.
 **Find a cheaper tier** checks smaller changes before broader compromises
@@ -327,7 +325,7 @@ selected modifiers and route. The workspace holds the window open.
   copies. Percentile reserves allow for the most expensive branch.
   **[Simulate budget](crafting.md#simulate-a-budget)** shows what 10,000
   runs would spend, including attempts that stop early.
-- **Roll tree** in Compare follows one possible path. **Explore this route**
+- **Roll tree** in Simulate follows one possible path. **Explore this route**
   opens a specific comparison. Read the total after each step on the left
   and the chances of finishing, stopping or continuing on the right.
   Every roll is conditional on reaching that step. Backtracking changes
@@ -428,9 +426,9 @@ current database only.
 
 Open **Try the offline Tiara** from Home or run `pricerth practice`. Start in
 Valuation. Compare searches, require Lightning Resistance, preview the two
-remaining sellers and decide whether to use the result. In Plan, keep the 96%
-Energy Shield prefix and add maximum Life. Check the first step, chance and
-cost. Choose **Try plan in Simulate** to test a roll. The modifier pool and planner run
+remaining sellers and decide whether to use the result. In Plan, choose
+**Load Tiara example**. Check the first step, chance and cost. Choose
+**Try plan in Simulate** to test a roll. The modifier pool and planner run
 locally. All example prices are fictional. Practice has no project directory
 and does not save observations, send searches or use the clipboard.
 

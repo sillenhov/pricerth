@@ -645,6 +645,9 @@ func (c *canvas) planner(bottom int) {
 	box := rect{mid, y, left - 76, 34}
 	c.fill(box, colSlate)
 	query := "Search mods · type fire res, es, dex…"
+	if s.searchSide != "" {
+		query = "Search " + s.searchSide + " · type to filter"
+	}
 	if s.query != "" {
 		query = s.query
 		if w.input.edit == nil {
@@ -653,7 +656,18 @@ func (c *canvas) planner(bottom int) {
 	}
 	c.text(rect{box.X + 8, box.Y, box.W - 12, box.H}, query, faceText, colBone, singleLine)
 	c.hit(box, func() { w.input = nativeInput{} })
-	c.button(rect{mid + left - 70, y, 70, 34}, "Clear", false, func() { w.setPlanQuery("") })
+	clear := "Clear"
+	if s.searchSide != "" {
+		clear = "Both"
+	}
+	c.button(rect{mid + left - 70, y, 70, 34}, clear, false, func() {
+		if s.searchSide != "" {
+			s.searchSide = ""
+			w.resetChoices()
+		} else {
+			w.setPlanQuery("")
+		}
+	})
 	y += 44
 	h := (height - 44) / 2
 	for i, side := range []string{"prefix", "suffix"} {
@@ -677,6 +691,10 @@ func (c *canvas) choices(side string) {
 		if m.Side == side && m.ID != s.editing && s.intent(m.ID) != "" {
 			c.choice(m)
 		}
+	}
+	if s.searchSide != "" && s.searchSide != side {
+		c.line("Select Both to search here.", faceSmall, colAsh)
+		return
 	}
 	existing, available := false, false
 	for _, m := range s.matches(side) {

@@ -17,7 +17,7 @@ func TestPracticeJourney(t *testing.T) {
 		t.Fatal(c.Err)
 	}
 	r := <-c.Final
-	if r.Item != c.Item || r.Listings != 3 || r.Like != 3 || r.Headline.Value != 2 {
+	if r.Item != c.Item || c.Item.Properties["Energy Shield"] != 214 || r.Listings != 3 || r.Like != 3 || r.Headline.Value != 2 {
 		t.Fatal(r)
 	}
 	strict := o.Reprice(t.Context(), []price.FilterChoice{{ID: r.Filters[0].ID, Required: true, Weight: 1}})

@@ -279,10 +279,12 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	var press func()
 	if a := s.selected; a != nil && !s.picker {
 		detail = "Apply " + a.Step.Name
-		if a.Step.Currency == "forgemark" || a.Offers > 1 || a.Step.Currency == "desecrate" || a.Step.Currency == "reforge" {
+		if s.inspect || a.Step.Currency == "forgemark" || a.Offers > 1 || a.Step.Currency == "desecrate" || a.Step.Currency == "reforge" {
 			detail = "Choose outcome · " + a.Step.Name
 		}
-		press = vm.useCurrency
+		if !s.inspect {
+			press = vm.useCurrency
+		}
 	}
 	r = []formRow{itemTile(frame.state.Item, detail, press), fact("Spent · "+plural(frame.depth, "step", "steps"), spend)}
 	if stats := benchStats(frame.state.Item); stats != "" && len(frame.state.Pending) == 0 {
@@ -451,14 +453,22 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			}
 			if len(a.Outcomes) > 0 {
 				l = append(l, heading("Choose an outcome"), hint("These selections let you test a branch regardless of its odds."))
-				var offers []simulationOption
+				var requested, offers []simulationOption
 				for i, o := range a.Outcomes {
 					if o.P <= 0 {
 						continue
 					}
-					offers = append(offers, simulationOption{frame.planner.OutcomeLabel(*a, i), targetChance(o.P), func() { vm.simulate(*a, i) }})
+					option := simulationOption{frame.planner.OutcomeLabel(*a, i), targetChance(o.P), func() { vm.simulate(*a, i) }}
+					if m := o.Added; !s.custom && m != nil {
+						if tier, chosen := vm.target.chosen(m.Side + "|" + m.Text); chosen && (tier == 0 || m.Tier > 0 && m.Tier <= tier) {
+							option.label = "Requested · " + option.label
+							requested = append(requested, option)
+							continue
+						}
+					}
+					offers = append(offers, option)
 				}
-				l = append(l, vm.simulationOptions(offers, "Search outcomes")...)
+				l = append(l, vm.simulationOptions(append(requested, offers...), "Search outcomes")...)
 			}
 			return l, r
 		}

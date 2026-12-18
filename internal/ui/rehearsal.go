@@ -44,7 +44,11 @@ func (vm *viewModel) rehearsalLink() []formRow {
 	}
 	r := vm.currentRoute()
 	if r != nil && !t.result.Partial && len(r.Forecast) > 0 && len(r.Forecast) == len(r.Steps) {
-		return []formRow{buttons(button("Rehearse hit or miss", func() { vm.inspectRoute(*r) }))}
+		actions := []formButton{button("Rehearse hit or miss", func() { vm.inspectRoute(*r) })}
+		if r.Safe() && vm.plannerForItem() != nil && vm.renderPage() == "Plan" && vm.target.previewTab != "Target" {
+			actions = append(actions, vm.tryPlanButton().buttons[0])
+		}
+		return []formRow{buttons(actions...)}
 	}
 	if t.selectedCount() == 0 || vm.guideActive() && vm.sessions.guide.name != "" {
 		return nil
@@ -149,7 +153,7 @@ func (vm *viewModel) rehearseEnd(outcome string, spent float64, known bool) []fo
 		rows = append(rows, callout("All goals met. Stop here."))
 	} else {
 		rows = append(rows, warning("Stop and recheck the actual item. The next action depends on the new rolls."), hint("Explore recovery starts from the checked item. Use Simulate to try a specific changed roll."))
-		rows = append(rows, buttons(button("Try in Simulate", func() { vm.goPanel("Sandbox") }), button("Explore recovery", vm.openRecovery)))
+		rows = append(rows, buttons(button("Try in Simulate", vm.openCurrencyBench), button("Explore recovery", func() { vm.openRecovery(); vm.changePage("Compare") })))
 	}
 	return append(rows, primary("Try a different outcome", func() { v.end = ""; vm.redraw() }))
 }

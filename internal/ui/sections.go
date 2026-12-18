@@ -119,7 +119,7 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 	right := vm.priceBrief(a)
 	if vm.practice {
 		left = append(left, heading("Try a price check"), hint("Require 37% Lightning Resistance in Filters. Preview the change, then use the new result or return to the original."), primary("Compare searches", func() { vm.goPanel("Filters") }))
-		right = append(right, heading("Try a craft"), hint("Keep the Energy Shield prefix. Search for maximum Life and add a tier. Review the first step, chance and maximum cost before trying the sandbox."), primary("Plan a craft", func() { vm.goPanel("Plan") }))
+		right = append(right, heading("Try a craft"), hint("Choose Load Tiara example in Plan. Compare Current and Target, then try the first step in Simulate. Undo a roll or use Edit mods to set an exact value."), primary("Plan a craft", func() { vm.goPanel("Plan") }))
 		return left, right
 	}
 	for _, line := range a.Evidence {
