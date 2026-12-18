@@ -34,7 +34,11 @@ of the scan results. Changing the selector leaves the digits in place.
 Include a suffix to fix an individual amount, such as a `50 ex` budget,
 `20 ex` maximum buy and `2 chaos` maximum materials. Minimum net profit
 and imported asking prices accept the same units. The tighter purchase
-cap sets the currency of the live search. Comparisons have no price cap.
+cap sets the currency of a broad live search or a price band. For a
+specific base with a preparation target, a full-budget scan searches
+across asking currencies and applies the converted limits locally. This
+keeps a cheap chaos listing visible on a divine budget. The browser
+can also show over-budget items in this case. Comparisons have no price cap.
 **Inspect** also shows the original asking currency if different.
 
 Saved presets keep the entered units. Each scan converts limits, listings
@@ -42,11 +46,22 @@ and materials with a single set of league rates. A missing required rate
 stops the search and explains which currency needs refreshing. Previous
 results keep the rates and currency of their scan.
 
+## Try a physical damage upgrade
+
+**Trarthan Cannon · 700 physical DPS** looks for a rare cannon with
+zero quality, no sockets and at least 530 physical DPS before upgrades.
+Open **Inspect** to check the actual projected damage, socket costs
+and rune grades. The trade website normalizes physical DPS for quality,
+so the number in its results can be higher than the unmodified item.
+The preset requires 20% quality, two sockets and at least 700 physical
+DPS on the finished item. It considers cheaper competitors down to 95%
+of the projected damage when checking the possible asking-price gap.
+
 ## Check market leads
 
 **Scan all presets** also looks for deals you can check by hand. Open
-**Market leads** beside **Scan details**. If there are leads and no
-recommended listings, the leads open first. **Listings** returns to the
+**Market leads** beside **Scan details**. If there are no recommended
+listings or individual craft leads, market leads open first. **Listings** returns to the
 individual offers. Use **Profit** for the biggest potential gain or
 **ROI** for the biggest percentage gain. Prices expire with the scan.
 
@@ -248,9 +263,13 @@ comparable. Imports stay in memory and changing league clears them.
   At most half the outcomes can lose money at estimated asks. Your stricter
   settings also apply.
 - **Leads** shows a deterministic preparation whose lowest competing
-  ask covers both profit targets, with at least three close independent
-  finished sellers. The unchanged value or the finished range still
-  lacks support. The displayed gap assumes a buyer at that price.
+  ask covers both profit targets, with at least three independent finished
+  sellers. Ordinarily all three must closely match the modifiers. For
+  physical DPS targets, two full matches may be accompanied by a third
+  seller asking no more than either. All three must then match attack
+  speed and critical chance, with physical and total DPS within 3%.
+  The card flags this difference. The unchanged value or the finished
+  range still lacks support. The displayed gap assumes a buyer at that price.
   Leads cannot generate alerts or strategy suggestions.
 - **High upside** (**Riskier**) shows a possible gain with a weaker downside or too many
   losing outcomes. These routes can lose money even when the average is

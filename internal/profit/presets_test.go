@@ -322,9 +322,13 @@ func TestProfitPresetFullCatalogue(t *testing.T) {
 			t.Error(err)
 			return
 		}
-		price := req.Query.Filters[trade.GroupTrade].Filters["price"]
-		if price.Max == nil || *price.Max != 11 {
-			t.Error("budget missing from starting search")
+		group := req.Query.Filters[trade.GroupTrade]
+		if req.Query.Type == "Vile Robe" || req.Query.Type == "Trarthan Cannon" {
+			if group != nil {
+				t.Error("narrow finish search excluded other currencies")
+			}
+		} else if group == nil || group.Filters["price"].Max == nil || *group.Filters["price"].Max != 11 {
+			t.Error("budget missing from broad starting search")
 		}
 		requests++
 		// One invalid criterion must not suppress unrelated searches.

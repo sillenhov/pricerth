@@ -120,6 +120,9 @@ func marketClass(kind, key string) string {
 	case "armour":
 		return "Armour"
 	case "weapon":
+		if key == "trarthan cannon" || strings.HasSuffix(key, " crossbow") {
+			return "Crossbows"
+		}
 		return "Weapons"
 	case "wombgift":
 		return "Wombgifts"

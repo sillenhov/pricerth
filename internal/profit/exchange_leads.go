@@ -55,6 +55,7 @@ var exchangeRoutes = func() []exchangeRoute {
 		resell(currencyPath+"CurrencyGreaterEssenceCaster", "Greater Essence of Sorcery", 4),
 		resell(currencyPath+"CurrencyVerisiumMetalUnique3", "Uhtred's Crest of the Chalice", 5),
 		resell(currencyPath+"OmenOnAbyssGuarenteeLichTypeMod1", "Omen of the Sovereign", 10),
+		resell(currencyPath+"OmenOnLowLifeRecoverCharges", "Omen of Refreshment", 11),
 		resell(gemPath+"SupportGemBhatairsVengeance", "Bhatair's Vengeance", 1),
 		resell(gemPath+"SupportGemVilentasPropulsion", "Vilenta's Propulsion", 2),
 		resell(gemPath+"SkillGemUncut18", "Uncut Skill Gem (Level 18)", 20, 15, 12, 6),

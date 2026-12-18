@@ -59,6 +59,7 @@ func Ideas() []Strategy {
 		prep("Hybrid evasion and ES", "Body Armours", price.ItemTotals{"Energy Shield": 300, "Evasion Rating": 900}),
 		prep("Physical bows", "Bows", price.ItemTotals{price.PropPhysicalDPS: 350}),
 		prep("Physical two-handed maces", "Two Hand Maces", price.ItemTotals{price.PropPhysicalDPS: 450}),
+		physicalCannon(),
 		roll("Movement speed boots", Criteria{Class: "Boots", Rarity: "Rare", Totals: price.ItemTotals{"pseudo.pseudo_increased_movement_speed": 30}}),
 		roll("Resistance rings", Criteria{Class: "Rings", Rarity: "Rare", Suffixes: 1, Totals: price.ItemTotals{"pseudo.pseudo_total_elemental_resistance": 50}}),
 		roll("Caster wands", Criteria{Class: "Wands", Rarity: "Rare", Mod: "level of", Prefixes: 1}),
@@ -68,6 +69,16 @@ func Ideas() []Strategy {
 		resale("Level 20 gems", Criteria{Class: "Gems", Totals: price.ItemTotals{"Gem level": 20}}),
 		resale("Currency stacks", Criteria{Class: "Stackable Currency"}),
 	}
+}
+
+// Damage on an unprepared cannon is measured before the trade site's
+// quality normalization. Check the actual projected DPS after both runes.
+func physicalCannon() Strategy {
+	f := Default()
+	f.Criteria = Criteria{Class: "Crossbows", Base: "Trarthan Cannon", Rarity: "Rare", NoQuality: true, Unsocketed: true, Unaugmented: true, Totals: price.ItemTotals{price.PropPhysicalDPS: 530}}
+	f.Finish = price.ItemTotals{price.PropPhysicalDPS: 700, "Quality": 20, "Sockets": 2}
+	f.Slams = false
+	return Strategy{"Trarthan Cannon · 700 physical DPS", f}
 }
 
 // Skip quality and socket expenses on starts that only need one rune.

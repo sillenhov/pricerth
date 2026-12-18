@@ -188,3 +188,18 @@ func TestExchangeEndOfStreamWaitsForHour(t *testing.T) {
 		}
 	}
 }
+
+func TestExchangeOmenLot(t *testing.T) {
+	var hours []exchangeHour
+	for _, v := range [][4]int64{{537, 352, 164, 49}, {627, 390, 108, 33}, {788, 422, 155, 50}, {563, 355, 95, 29}, {644, 433, 109, 30}, {697, 452, 101, 40}} {
+		hours = append(hours, exchangeHour{chaosID: {exalted: exchangeVolume{100, 1500}}, currencyPath + "OmenOnLowLifeRecoverCharges": {exalted: exchangeVolume{v[0], v[1]}, chaos: exchangeVolume{v[2], v[3]}}})
+	}
+	out := reviewExchange(hours, time.Now(), price.Rates{ExaltedPerDivine: 270, ChaosPerDivine: 18}, Filters{Budget: 8.0 / 270, MinROI: 1}, 0)
+	if len(out.Leads) != 1 {
+		t.Fatal(out)
+	}
+	v := out.Leads[0]
+	if v.Inputs != 11 || v.Outputs != 11 || v.PayExalted != 8 || v.ReceiveChaos != 3 || v.Sell != "Omen of Refreshment" {
+		t.Fatal(v)
+	}
+}

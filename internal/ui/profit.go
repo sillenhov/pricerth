@@ -509,7 +509,7 @@ func (vm *viewModel) showOffers(report profit.Report) {
 	vm.expireAt(report.Expires)
 	s.report = &report
 	s.preview = nil
-	s.showMarket = len(report.Markets.Leads) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == profit.Recommended })
+	s.showMarket = len(report.Markets.Leads) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == profit.Recommended || c.Group == profit.Lead })
 	s.offset = 0
 	s.group = profit.Recommended
 	if len(report.Results) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == s.group }) {

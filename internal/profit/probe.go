@@ -61,7 +61,10 @@ func (p Probe) band(f Filters) (float64, float64, bool) {
 
 func (p Probe) query(f Filters) *trade.SearchRequest {
 	f.Criteria = p.Criteria
-	if p.Finished {
+	// A numeric price filter restricts the seller's currency. For narrow
+	// base-specific preparations keep all currencies in one price-ordered
+	// query. Apply the player's converted cap to each purchase locally.
+	if p.Finished || p.Band == 0 && f.Base != "" && !f.Slams && len(f.Finish) > 0 {
 		f.Budget = 0
 		f.MaxBuy = 0
 	}
@@ -351,6 +354,11 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 		}
 	}
 	for k, v := range f.Finish {
+		if !f.Slams && k == price.PropPhysicalDPS {
+			// A slightly weaker weapon can undercut the target. Fetch it
+			// for comparison while retaining the full finish requirement.
+			v *= weaponFloor
+		}
 		other.Totals[k] = max(v, other.Totals[k])
 	}
 	return Probe{Criteria: other, Finished: true}, true
