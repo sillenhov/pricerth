@@ -32,6 +32,10 @@ type WorkItem struct {
 
 func WorkKey(league string, it *parser.Item) string {
 	data, _ := json.Marshal(snapshot(it))
+	return itemDigest(league, data)
+}
+
+func itemDigest(league string, data []byte) string {
 	return fmt.Sprintf("%x", sha256.Sum256(append(append(data, 0), league...)))
 }
 
@@ -68,10 +72,32 @@ func (s Store) items(edit func(*[]WorkItem) error) ([]WorkItem, error) {
 		if len(b) > 8<<20 || !strictJSON(b, &list) || len(list) > itemLimit {
 			return nil, errors.New("cannot read workbench history")
 		}
-		for _, w := range list {
-			if w.Item == nil || w.ID != WorkKey(w.League, w.Item) || w.Revision == 0 || w.Draft != nil && w.Draft.validate() != nil {
+		var stored []struct{ Item json.RawMessage }
+		seen := make(map[string]bool, len(list))
+		for i := range list {
+			w := &list[i]
+			if w.Item == nil || !sanitized(w.Item) || w.League == "" || w.Revision == 0 || w.Draft != nil && w.Draft.validate() != nil {
 				return nil, errors.New("invalid workbench entry")
 			}
+			key := WorkKey(w.League, w.Item)
+			if w.ID != key {
+				// Adding a field to parser.Item can change its serialized
+				// zero value. Verify the exact saved snapshot before using
+				// the current fingerprint for edits and draft lookups.
+				if stored == nil {
+					if err := json.Unmarshal(b, &stored); err != nil || len(stored) != len(list) {
+						return nil, errors.New("cannot read workbench history")
+					}
+				}
+				if w.ID != itemDigest(w.League, stored[i].Item) {
+					return nil, errors.New("invalid workbench entry")
+				}
+				w.ID = key
+			}
+			if seen[key] {
+				return nil, errors.New("duplicate workbench entry")
+			}
+			seen[key] = true
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, err
