@@ -91,6 +91,7 @@ func highESFinish() Strategy {
 // Capture the recipe and a reusable search around the observed property
 // band. A later scan must establish the actual price of each new candidate.
 func FromChoice(c Choice, f Filters) Strategy {
+	f.tradeCap = price.Amount{}
 	s := c.Offer.Listing.Item
 	if s == nil {
 		return Strategy{}

@@ -25,6 +25,7 @@ type Local struct {
 	Market    Snapshot
 	Request   *Probe
 	Band      int
+	Batch     *PresetBatch
 	Presets   []Strategy
 	Reads     []Coverage
 	Progress  func(Coverage)
@@ -37,12 +38,38 @@ type Local struct {
 	Now       time.Time
 }
 
-func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
+func (p Local) pricedImports() (Snapshot, error) {
 	list := append(Snapshot(nil), p.Imports...)
 	for i := range list {
 		list[i].Origin = "Import"
+		l := &list[i].Listing
+		if l.Amount > 0 && l.Currency != "" {
+			v, err := inDivines(p.Rates, price.Amount{Value: l.Amount, Unit: price.Unit(l.Currency)})
+			if err != nil {
+				return nil, fmt.Errorf("Imported ask · %w", err)
+			}
+			l.Divine = v
+		}
 	}
-	list = append(list, p.Market...)
+	return list, nil
+}
+
+func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
+	list, err := p.pricedImports()
+	if err != nil {
+		return nil, err
+	}
+	// A second scan can reuse recent stock with a newer exchange rate.
+	// Keep the original amount so a later scan can value it again.
+	revalue := func(l *price.Listing, stale bool) {
+		if stale || l.Amount > 0 && (l.Currency == "exalted" || l.Currency == "chaos") {
+			l.Divine, _ = p.Rates.ToDivine(price.Amount{Value: l.Amount, Unit: price.Unit(l.Currency)})
+		}
+	}
+	for _, offer := range p.Market {
+		revalue(&offer.Listing, false)
+		list = append(list, offer)
+	}
 	if r := p.Check; r != nil && r.League == p.League {
 		if r.OwnListing != nil {
 			own := *r.OwnListing
@@ -52,9 +79,8 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 		for _, l := range r.MarketListings() {
 			if r.IsOwn(l) {
 				l.Status = price.ListingOwn
-			}
-			if r.StaleRates && l.Status != price.ListingOwn {
-				l.Divine, _ = p.Rates.ToDivine(price.Amount{Value: l.Amount, Unit: price.Unit(l.Currency)})
+			} else {
+				revalue(&l, r.StaleRates)
 			}
 			seen := r.EstimatedAt
 			if !l.Observed.IsZero() && l.Observed.Before(seen) {
@@ -73,8 +99,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 	return list, ctx.Err()
 }
 
-// A checked item's exchange rates
-// stay fixed throughout the evaluation, including every simulated outcome.
+// The same rates price purchases, budgets and all simulated outcomes.
 func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	cfg, err := config.Load()
 	if err != nil {
@@ -112,8 +137,25 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	if local.Check != nil && !local.Check.StaleRates && local.Check.League == local.League && time.Since(local.Check.EstimatedAt) < price.ResultTTL {
 		local.Rates = local.Check.Rates
 	}
-	if !local.CacheOnly && local.Rates.ExaltedPerDivine == 0 {
-		local.Rates = price.ExchangeSnapshot(ctx, deps, opts)
+	if !local.CacheOnly && (local.Rates.ExaltedPerDivine == 0 || local.Rates.ChaosPerDivine == 0) {
+		if rates := price.ExchangeSnapshot(ctx, deps, opts); rates.ExaltedPerDivine > 0 && rates.ChaosPerDivine > 0 || local.Rates == (price.Rates{}) {
+			local.Rates = rates
+		}
+	}
+	f, err = f.Divines(local.Rates)
+	if err != nil {
+		return Finder{}, err
+	}
+	// Check imports before spending the player's live request allowance.
+	if _, err := local.pricedImports(); err != nil {
+		return Finder{}, err
+	}
+	if local.Batch != nil {
+		local.Presets, err = local.Batch.resolve(f, local.Rates)
+		if err != nil {
+			return Finder{}, err
+		}
+		local.Batch = nil
 	}
 	if !local.CacheOnly && !opts.DisableNinja {
 		_ = game.LoadStatic(ctx)
@@ -188,8 +230,8 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 		if f.Unsocketed {
 			q.SetFilter(trade.GroupEquipment, "total_augment_sockets", trade.RangeFilter(nil, trade.F(0)))
 		}
-		if max := f.purchaseCap(); max > 0 {
-			q.SetFilter(trade.GroupTrade, "price", trade.Filter{Option: "divine", Max: trade.F(max)})
+		if cap := f.tradeLimit(); cap.Value > 0 {
+			q.SetFilter(trade.GroupTrade, "price", trade.Filter{Option: string(cap.Unit), Max: trade.F(cap.Value)})
 		}
 	}
 	if cat := gamedata.ClassCategory(f.Class); cat != "" {

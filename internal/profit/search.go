@@ -77,6 +77,10 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	if f.Source == nil || f.League == "" || filters.Class == "" {
 		return Search{}, errors.New("Choose a league and an item type.")
 	}
+	filters, err := filters.Divines(f.Rates)
+	if err != nil {
+		return Search{}, err
+	}
 	offers, err := f.Source.Offers(ctx, filters)
 	if err != nil {
 		return Search{}, err

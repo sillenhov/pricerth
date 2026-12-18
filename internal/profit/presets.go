@@ -114,6 +114,9 @@ func (r Report) PrioritizeUnseen(list []Strategy) {
 // A zero ceiling means unrestricted. Recheck at evaluation time as the
 // caller can lower a budget between gathering the offers and pricing them.
 func (f *Filters) limitSpend(shared Filters) {
+	if cap := shared.purchaseCap(); cap > 0 && (f.purchaseCap() == 0 || cap < f.purchaseCap()) {
+		f.tradeCap = shared.tradeCap
+	}
 	limit := func(a, b float64) float64 {
 		if a <= 0 || b > 0 && b < a {
 			return b

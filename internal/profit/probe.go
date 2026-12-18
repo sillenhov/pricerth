@@ -74,10 +74,11 @@ func (p Probe) query(f Filters) *trade.SearchRequest {
 	if p.Finished && !p.AsIs && f.Quality && (!f.Slams || f.Finish["Quality"] == 20) && trade.ClassMaxSockets(f.Class) > 0 {
 		req.Query.SetFilter(trade.GroupType, "quality", trade.RangeFilter(trade.F(20), trade.F(20)))
 	}
-	if low, high, ok := p.band(f); ok {
-		pr := trade.Filter{Option: "divine", Max: trade.F(high)}
-		if low > 0 {
-			pr.Min = trade.F(low)
+	if _, _, ok := p.band(f); ok {
+		cap := f.tradeLimit()
+		pr := trade.Filter{Option: string(cap.Unit), Max: trade.F(float64(p.Band) * cap.Value / 3)}
+		if p.Band > 1 {
+			pr.Min = trade.F(float64(p.Band-1) * cap.Value / 3)
 		}
 		req.Query.SetFilter(trade.GroupTrade, "price", pr)
 	}
