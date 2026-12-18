@@ -86,6 +86,7 @@ func TestProfitBudgetControls(t *testing.T) {
 		}
 		t.Fatal("missing", label)
 	}
+	click("Manual search")
 	s.budget = "50"
 	click("Exalted")
 	if s.targetText() != "1 ex · 25%" {

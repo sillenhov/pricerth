@@ -145,6 +145,11 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		}
 		matched := slices.ContainsFunc(rules, func(c Criteria) bool { return c.includes(l.Item) })
 		part, relevant := recipes.match(l)
+		// Once a side was checked, older cached listings cannot supply
+		// missing sellers or make an unavailable base look affordable.
+		if ids, checked := source.recipeIDs[part]; checked && !slices.Contains(ids, l.ID) {
+			relevant = false
+		}
 		if !matched && !relevant {
 			continue
 		}
@@ -232,10 +237,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		queues[n] = append(queues[n], o)
 	}
 	if source.Markets != nil {
-		r.Markets = *source.Markets
-		r.Markets.Leads = slices.Clone(r.Markets.Leads)
-		r.Markets.addTaming(recipes, source.ringIndex, filters, source.Band)
-		r.Markets.addForges(recipes, f.Rates, filters, source.Band)
+		r.Markets = source.withRecipes(recipes, f.Rates, filters)
 	}
 	indexes := map[string]finishIndex{}
 	search.finishes = indexes

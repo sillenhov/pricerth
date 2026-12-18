@@ -26,6 +26,7 @@ type finderDraft struct {
 }
 type finderView struct {
 	presetView
+	quick                   quickProfit
 	initialized, editing    bool
 	index                   int
 	shortlist               []profit.Criteria
@@ -72,6 +73,7 @@ func (vm *viewModel) initializeFinder() {
 	if p := vm.desk.prefs.ProfitRules; p != nil {
 		s.filters = *p
 	}
+	s.quick.init(vm.desk.prefs)
 	s.setLimits()
 	s.league = vm.leagueName()
 	s.group = profit.Recommended
@@ -171,6 +173,7 @@ func broadSearch(c profit.Criteria) bool {
 }
 func (vm *viewModel) rememberSearch(f profit.Filters) {
 	s := &vm.desk.finder
+	s.quick.manual = true
 	if s.editing {
 		draft, _ := s.resolve()
 		s.probeIndex = max(0, slices.IndexFunc(f.Searches(), func(c profit.Criteria) bool { return reflect.DeepEqual(c, draft.Criteria) }))
@@ -337,13 +340,22 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 
 func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) {
 	s := &vm.desk.finder
-	f, err := s.selectRules()
+	auto := all && s.simpleProfit()
+	var f profit.Filters
+	var err error
+	if refresh {
+		f = s.applied
+	} else if auto {
+		f, err = s.quick.rules(s.shortlist)
+	} else {
+		f, err = s.selectRules()
+	}
 	if err != nil {
 		vm.desk.problem = err.Error()
 		vm.redraw()
 		return
 	}
-	if !refresh && s.band != 0 && f.Budget == 0 && f.MaxBuy == 0 {
+	if !auto && !refresh && s.band != 0 && f.Budget == 0 && f.MaxBuy == 0 {
 		vm.desk.problem = "Set a budget or maximum buy price to search one price band."
 		vm.redraw()
 		return
@@ -360,8 +372,6 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 		} else {
 			s.clearResults()
 		}
-	} else {
-		f = s.applied
 	}
 	source := profit.Local{League: strings.TrimSpace(s.league), Check: vm.res, Imports: slices.Clone(s.imports), Dir: config.CacheDir()}
 	if s.marketLeague == source.League && source.League != "" {
@@ -372,7 +382,18 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 		if previous != nil && previous.League == source.League {
 			source.Batch.Previous = slices.Clone(previous.Presets)
 		}
-		source.Band = s.band
+		if auto {
+			amount := price.Amount{Value: f.Budget, Unit: f.Units.Default}
+			s.quick.budget, s.quick.unit = decimal(amount.Value), amount.Unit
+			s.quick.index, s.quick.compare, s.applied = 0, false, f
+			if vm.desk.prefs.ProfitBudget != amount {
+				vm.desk.prefs.ProfitBudget = amount
+				vm.saveDisplay()
+			}
+			source.Automatic = true
+		} else {
+			source.Band = s.band
+		}
 	} else if probe != nil {
 		f = s.applied
 		source.Request = probe
@@ -385,13 +406,18 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 	} else if !refresh {
 		source.Request = &profit.Probe{Criteria: f.Searches()[min(s.probeIndex, len(f.Others))], Band: s.band, Compare: true}
 	}
+	if !refresh {
+		s.quick.scanned = auto
+	}
 	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
 	fresh := refresh && probe == nil && vm.freshSearch(f)
 	if refresh && probe == nil && s.report != nil {
 		s.report.Expires = time.Now()
 	}
 	job := "Comparing independent asks and material costs…"
-	if all {
+	if auto {
+		job = "Comparing deals within your budget…"
+	} else if all {
 		job = "Checking all presets within your budget…"
 	} else if source.Request != nil {
 		job = "Checking current listings and comparable prices…"
@@ -548,6 +574,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	if s.selected != nil && s.report != nil && vm.desk.job == "" {
 		return vm.opportunityRows(*s.selected)
 	}
+	if s.simpleProfit() {
+		return vm.quickProfitRows()
+	}
 	redraw := vm.redraw
 	if vm.desk.job != "" {
 		left := []formRow{hint("Cancel keeps completed evaluations. A trade request in progress can be stopped at any time.")}
@@ -591,7 +620,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		}
 		left = append(left, buttons(button("‹ Back", vm.leaveStrategy), button(save, vm.saveStrategy)), field("Preset name", &s.name, "My craft"))
 	} else {
-		left = append(left, buttons(button(label, func() { s.browsing = true; redraw() }), button("+ Create preset", func() { s.loadIdea(profit.Strategy{Filters: profit.Default()}); redraw() })))
+		left = append(left, buttons(button("‹ Simple scan", func() { s.quick.manual = false; vm.desk.problem = ""; redraw() }), button(label, func() { s.browsing = true; redraw() }), button("+ Create preset", func() { s.loadIdea(profit.Strategy{Filters: profit.Default()}); redraw() })))
 	}
 	left = append(left, s.budgetRows(redraw)...)
 	left = append(left, primary(scan, func() { vm.scanProfit(false) }))

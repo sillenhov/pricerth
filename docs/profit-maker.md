@@ -1,16 +1,50 @@
 # Profit Maker
 
-Open **F3 → Price → Profit Maker**. Choose **Divine**, **Exalted** or
-**Chaos**, enter a budget and press **Scan all presets**. This checks built-in ideas, saved presets and
-your shortlist together. Leave the item field blank to use just the presets.
-From a checked item, **Find similar flips** fills in the base. The app
-compares asking prices. A suggested margin depends on finding a buyer.
+Open **F3 → Price → Profit Maker** and press **I want to make money**.
+The first scan uses your existing saved budget or **10 exalts**. Change
+the number or choose **Divine**, **Exalted** or **Chaos** at any time.
+You can also type `2 chaos` and press **Enter**. The next scan remembers
+your spending limit. It must be greater than zero.
 
-## Start with a small budget
+The limit covers **one deal**, including the purchase and the most expensive
+crafting branch. A 5 ex item on a 10 ex budget leaves 5 ex for materials.
+One scan compares built-in ideas, your saved presets and shortlist, recent
+offers, unique recipes and currency trades. Your saved presets keep their
+own stricter limits. Manual search drafts and price bands stay separate.
 
-Choose **Exalted**, enter `10`, then choose **High return** and **Scan all
-presets**. The 10 ex covers both the item and the most expensive crafting
-branch. A 5 ex item needs to leave room for every material.
+The first result shows what to buy, the steps and the **highest estimated
+net profit** found. Equal gains favor the cheaper deal. **Compare deals**
+shows the other qualifying options in profit order. If nothing clears
+costs, keep your currency. An early estimate can change as offers arrive.
+Partial scans only cover the sample read. Changing your budget hides
+old results until you scan again.
+
+- Gear must pass the [recommendation checks](#read-the-result). Profit
+  uses the lower resale estimate after purchase and average material
+  costs. A random craft can still lose money. Use **Inspect** for risk
+  and step details.
+- Exchange orders use completed trade history. The scan tries every
+  whole lot size up to each route's supported maximum. Two sizes can
+  round down to the same sale price, making the smaller order better.
+  Buy and sell limits cover the entire lot.
+- If the request allowance permits, the scan checks the most profitable
+  affordable unique recipe against up to ten live offers per ingredient
+  and finished item. A completed check with fewer than three independent
+  eligible sellers rules out that recipe. If a check fails or is skipped,
+  an index estimate can still appear with a warning to verify availability.
+
+Check prices and gold costs in game. Orders may never fill, and listing
+prices depend on finding a buyer. Pricerth never places orders.
+
+## Manual search
+
+Choose **Manual search** for specific filters, imports, saved strategies
+and detailed results. From a checked item, **Find similar flips** opens
+this view with the base filled in. Leave the item field blank to use the
+presets and shortlist. Choose **‹ Simple scan** to return.
+
+To look for a possible doubling, choose **Exalted**, enter `10`, then
+choose **High return** and **Scan all presets**.
 
 | Target | Minimum net profit | Minimum return on total cost | First results |
 | --- | --- | --- | --- |
@@ -59,7 +93,8 @@ of the projected damage when checking the possible asking-price gap.
 
 ## Check market leads
 
-**Scan all presets** also looks for deals you can check by hand. Open
+To review every market lead, open **Manual search** and choose
+**Scan all presets**. Open
 **Market leads** beside **Scan details**. If there are no recommended
 listings or individual craft leads, market leads open first. **Listings** returns to the
 individual offers. Use **Profit** for the biggest potential gain or
@@ -128,8 +163,9 @@ to the finished price. Allow separately for gold, access and time.
 
 The same budget, maximum buy, price band and profit targets apply to
 market leads. Requiring high confidence or a minimum break-even chance
-excludes them. They never trigger alerts or place orders. Only a manual
-all-presets scan reads this history and the recipe indexes.
+excludes them. They never trigger alerts or place orders. Both the simple
+scan and **Scan all presets** read this history and the recipe indexes
+when you start a scan.
 
 ## Find a candidate
 
@@ -218,7 +254,7 @@ deletion. Its last test is historical. Check again before buying.
 
 ## Where the offers come from
 
-**Scan all presets** checks current trade listings in a single foreground
+Both scan modes check current trade listings in a single foreground
 scan. Identical searches share requests. It samples each starting market,
 pairs explicit finish targets early and spends remaining requests on
 comparisons and additional groups of ten. Comparison prices have no
@@ -239,7 +275,7 @@ requests. An isolated gateway error can retry once after eight seconds
 within those limits, up to twice per scan. Explicit maintenance and rate
 limits stop live requests. The service can impose lower limits. If it asks the client to
 wait, the scan keeps completed reads and shows the cooldown. The next
-manual scan prioritizes presets that missed live data. The app does
+scan prioritizes presets that missed live data. The app does
 not retry in the background. A failed request cannot create a suggested
 strategy or a new alert.
 

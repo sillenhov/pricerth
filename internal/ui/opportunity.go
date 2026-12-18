@@ -317,6 +317,37 @@ func (vm *viewModel) openOfferSearch(c profit.Choice, finished bool) {
 	vm.browseProfit(profit.TradeURL(s.report.League, f, it))
 }
 
+func (money profitMoney) appendSteps(left []formRow, steps []profit.Step) []formRow {
+	number := 0
+	for i, step := range steps {
+		label := step.Material
+		if label == "" {
+			label = step.Name
+		}
+		if step.Count > 1 {
+			label = fmt.Sprintf("%d × %s", step.Count, label)
+		}
+		amt := "Unknown"
+		if step.Known {
+			amt = money.amount(step.Cost)
+		}
+		if step.UpperBound {
+			label = "Up to " + label
+		}
+		if i > 0 && strings.HasPrefix(steps[i-1].Material, "Omen of ") {
+			label = "     Then use " + label
+		} else {
+			number++
+			if strings.HasPrefix(step.Material, "Omen of ") {
+				label = "Activate " + label
+			}
+			label = fmt.Sprintf("%d. %s", number, label)
+		}
+		left = append(left, fact(label, amt))
+	}
+	return left
+}
+
 func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	s := &vm.desk.finder
 	money := s.money()
@@ -382,30 +413,7 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 			label = "Example path · check after each roll"
 		}
 		left = append(left, heading(label))
-		number := 0
-		for i, step := range steps {
-			label := step.Material
-			if step.Count > 1 {
-				label = fmt.Sprintf("%d × %s", step.Count, label)
-			}
-			amt := "Unknown"
-			if step.Known {
-				amt = money.amount(step.Cost)
-			}
-			if step.UpperBound {
-				label = "Up to " + label
-			}
-			if i > 0 && strings.HasPrefix(steps[i-1].Material, "Omen of ") {
-				label = "     Then use " + label
-			} else {
-				number++
-				if strings.HasPrefix(step.Material, "Omen of ") {
-					label = "Activate " + label
-				}
-				label = fmt.Sprintf("%d. %s", number, label)
-			}
-			left = append(left, fact(label, amt))
-		}
+		left = money.appendSteps(left, steps)
 		if q.Known {
 			if math.Abs(q.Cost-q.MaxCost) > 1e-8 {
 				left = append(left, fact("Average materials", money.amount(q.Cost)), fact("Maximum materials", money.amount(q.MaxCost)))

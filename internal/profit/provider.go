@@ -22,25 +22,28 @@ import (
 )
 
 type Local struct {
-	CacheOnly bool
-	Check     *price.Result
-	Market    Snapshot
-	Markets   *MarketReview
-	ringIndex [4]float64
-	Preview   func(MarketReview, price.Rates, string)
-	Request   *Probe
-	Band      int
-	Batch     *PresetBatch
-	Presets   []Strategy
-	Reads     []Coverage
-	Progress  func(Coverage)
-	Reading   func(int, context.CancelFunc)
-	Coverage  Coverage
-	Imports   Snapshot
-	League    string
-	Dir       string
-	Rates     price.Rates
-	Now       time.Time
+	CacheOnly  bool
+	Check      *price.Result
+	Market     Snapshot
+	Markets    *MarketReview
+	ringIndex  [4]float64
+	Automatic  bool
+	recipePlan []Criteria
+	recipeIDs  map[recipeKey][]string
+	Preview    func(MarketReview, price.Rates, string)
+	Request    *Probe
+	Band       int
+	Batch      *PresetBatch
+	Presets    []Strategy
+	Reads      []Coverage
+	Progress   func(Coverage)
+	Reading    func(int, context.CancelFunc)
+	Coverage   Coverage
+	Imports    Snapshot
+	League     string
+	Dir        string
+	Rates      price.Rates
+	Now        time.Time
 }
 
 func (p Local) pricedImports() (Snapshot, error) {
@@ -164,9 +167,10 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		// Only a player-initiated all-presets scan reads external market
 		// summaries. Specific searches, cache rechecks and watches skip them.
 		if !local.CacheOnly {
-			review := recentExchange.check(ctx, http.DefaultClient, cfg.Contact, local.League, time.Now(), local.Rates, f, local.Band)
+			limits := exchangeLimits{filters: f, band: local.Band, fitLots: local.Automatic}
+			review := recentExchange.check(ctx, http.DefaultClient, cfg.Contact, local.League, time.Now(), local.Rates, limits)
 			local.Markets = &review
-			if local.Preview != nil && len(review.Leads) > 0 {
+			if !local.Automatic && local.Preview != nil && len(review.Leads) > 0 {
 				local.Preview(review, local.Rates, local.League)
 			}
 			if !opts.DisableNinja && !f.HighOnly && f.MinChance == 0 {
@@ -184,6 +188,13 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 			}
 			if ctx.Err() != nil {
 				return Finder{}, ctx.Err()
+			}
+			if local.Automatic {
+				estimate := local.withRecipes(nil, local.Rates, f)
+				local.recipePlan = estimate.bestRecipe(maxPresetSearches - len(local.Presets))
+				if local.Preview != nil && len(estimate.Leads) > 0 {
+					local.Preview(estimate, local.Rates, local.League)
+				}
 			}
 		}
 		local.Preview = nil

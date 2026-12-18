@@ -10,7 +10,6 @@ var taming = [...]Criteria{
 }
 
 // RingPrices holds the three components followed by the finished ring.
-// Only a user opening an individual link requests a trade search.
 type RingPrices struct {
 	Prices [4]float64
 	Source string

@@ -26,6 +26,7 @@ func (vm *viewModel) watchItemButton(w project.Watch) (formButton, bool) {
 			}
 			*s = finderView{imports: s.imports}
 			vm.initializeFinder()
+			s.quick.manual = true
 			s.league = w.League
 			s.editing = len(s.shortlist) == 0
 			vm.goPanel(profitPage)

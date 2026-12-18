@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/price"
 	"pricerth/internal/profit"
 )
 
@@ -19,6 +20,7 @@ type deskPrefs struct {
 	Strategies      []profit.Strategy
 	Probes          []presetSummary
 	ProfitRules     *profit.Filters
+	ProfitBudget    price.Amount
 	Shortlist       []profit.Criteria
 	Version, Copies int
 	Panels          map[string]panelLayout

@@ -150,7 +150,7 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		}
 	}
 	if vm.item != nil && vm.mine() != nil && vm.mine().SlotsKnown {
-		left = append(left, buttons(button("Find similar flips", func() { vm.goPanel(profitPage) })))
+		left = append(left, buttons(button("Find similar flips", func() { vm.initializeFinder(); vm.desk.finder.quick.manual = true; vm.goPanel(profitPage) })))
 	}
 	right = append(right, vm.recentPrices()...)
 	for _, line := range a.Evidence {

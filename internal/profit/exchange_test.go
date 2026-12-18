@@ -35,7 +35,9 @@ func TestMarketLots(t *testing.T) {
 	h[0][currencyPath+"CurrencyLesserEssenceLife"] = currencyTrades{exalted: exchangeVolume{60, 66}}
 	h[1][currencyPath+"CurrencyEssenceLife"] = currencyTrades{chaos: exchangeVolume{10, 14}}
 	h[2][chaosID] = currencyTrades{exalted: exchangeVolume{100, 900}}
-	check := func(f Filters, band int) []MarketLead { return reviewExchange(h, time.Now(), rates, f, band).Leads }
+	check := func(f Filters, band int) []MarketLead {
+		return reviewExchange(h, time.Now(), rates, exchangeLimits{filters: f, band: band}).Leads
+	}
 	got := check(f, 0)
 	if len(got) != 1 {
 		t.Fatal(got)
@@ -84,7 +86,7 @@ func TestMarketIncompleteOrThin(t *testing.T) {
 			return h
 		},
 	} {
-		if got := reviewExchange(change(bodyHistory()), time.Now(), rates, Filters{}, 0); len(got.Leads) > 0 {
+		if got := reviewExchange(change(bodyHistory()), time.Now(), rates, exchangeLimits{}); len(got.Leads) > 0 {
 			t.Fatal(got)
 		}
 	}
@@ -122,7 +124,7 @@ func TestExchangeHistory(t *testing.T) {
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 	})}
 	check := func(now time.Time, league string) MarketReview {
-		return cache.check(context.Background(), client, "example.org", league, now, rates, Filters{}, 0)
+		return cache.check(context.Background(), client, "example.org", league, now, rates, exchangeLimits{})
 	}
 	for i, dt := range []time.Duration{time.Minute, 2 * time.Minute, time.Hour} {
 		out := check(start.Add(dt), "League")
@@ -150,7 +152,7 @@ func TestExchangeStopAndBackoff(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	check := func(ctx context.Context, when time.Time, f Filters) {
-		v := cache.check(ctx, client, "", "League", when, rates, f, 0)
+		v := cache.check(ctx, client, "", "League", when, rates, exchangeLimits{filters: f})
 		if v.Problem == "" || len(v.Leads) > 0 {
 			t.Fatal(v)
 		}
@@ -182,7 +184,7 @@ func TestExchangeEndOfStreamWaitsForHour(t *testing.T) {
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 	})}
 	for i, wait := range []time.Duration{0, time.Hour - time.Second, time.Hour} {
-		got := cache.check(context.Background(), client, "", "League", now.Add(wait), rates, Filters{}, 0)
+		got := cache.check(context.Background(), client, "", "League", now.Add(wait), rates, exchangeLimits{})
 		if got.Problem == "" || len(got.Leads) != 0 || n != []int{1, 1, 2}[i] {
 			t.Fatal(n, got)
 		}
@@ -194,7 +196,7 @@ func TestExchangeOmenLot(t *testing.T) {
 	for _, v := range [][4]int64{{537, 352, 164, 49}, {627, 390, 108, 33}, {788, 422, 155, 50}, {563, 355, 95, 29}, {644, 433, 109, 30}, {697, 452, 101, 40}} {
 		hours = append(hours, exchangeHour{chaosID: {exalted: exchangeVolume{100, 1500}}, currencyPath + "OmenOnLowLifeRecoverCharges": {exalted: exchangeVolume{v[0], v[1]}, chaos: exchangeVolume{v[2], v[3]}}})
 	}
-	out := reviewExchange(hours, time.Now(), price.Rates{ExaltedPerDivine: 270, ChaosPerDivine: 18}, Filters{Budget: 8.0 / 270, MinROI: 1}, 0)
+	out := reviewExchange(hours, time.Now(), price.Rates{ExaltedPerDivine: 270, ChaosPerDivine: 18}, exchangeLimits{filters: Filters{Budget: 8.0 / 270, MinROI: 1}})
 	if len(out.Leads) != 1 {
 		t.Fatal(out)
 	}
@@ -240,7 +242,9 @@ func TestThreeExchangeOrders(t *testing.T) {
 		}
 		hours = append(hours, h)
 	}
-	check := func(f Filters) []MarketLead { return reviewExchange(hours, start, rates, f, 0).Leads }
+	check := func(f Filters) []MarketLead {
+		return reviewExchange(hours, start, rates, exchangeLimits{filters: f}).Leads
+	}
 	got := check(Filters{})
 	if len(got) != 2 {
 		t.Fatal(got)

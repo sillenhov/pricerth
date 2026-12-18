@@ -70,9 +70,8 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		}
 		update(page.coverage.Fetched - before)
 	}
-	open := func(i int, probe Probe) *marketPage {
-		st := l.Presets[i]
-		key := probe.URL(l.League, st.Filters)
+	open := func(probe Probe, filters Filters, label string) *marketPage {
+		key := probe.URL(l.League, filters)
 		if page := shared[key]; page != nil {
 			if !probe.Finished && page.probe.Finished {
 				page.probe.Finished = false
@@ -89,10 +88,6 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 			limited = true
 			return nil
 		}
-		label := fmt.Sprintf("%d/%d · %s", i+1, len(starts), st.Name)
-		if probe.Finished {
-			label = "Compare · " + st.Name
-		}
 		if m.progress != nil {
 			if lim := m.client.Limiter; lim != nil {
 				if d := lim.Wait(trade.PolicySearch); d > time.Second && d <= lim.MaxWait {
@@ -102,10 +97,10 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 			m.progress(Coverage{Scope: label})
 		}
 		searches--
-		page, err := m.open(ctx, l.League, l.Rates, st.Filters, probe)
+		page, err := m.open(ctx, l.League, l.Rates, filters, probe)
 		if searches > 0 && recoverGateway(err) {
 			searches--
-			page, err = m.open(ctx, l.League, l.Rates, st.Filters, probe)
+			page, err = m.open(ctx, l.League, l.Rates, filters, probe)
 		}
 		page.coverage.Scope = label
 		shared[key] = page
@@ -121,6 +116,26 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		return page
 	}
 
+	// Recipe evidence shares the ordinary request budget, cooldown and
+	// cancellation. Stop checking a recipe as soon as one side is empty.
+	if len(l.recipePlan) > 0 {
+		l.recipeIDs = map[recipeKey][]string{}
+		for _, c := range l.recipePlan {
+			p := open(Probe{Criteria: c, Finished: true, recipe: true}, Default(), "Check · "+c.Label())
+			if p == nil || p.coverage.Problem != "" || ctx.Err() != nil {
+				break
+			}
+			ids := make([]string, len(p.offers))
+			for i, o := range p.offers {
+				ids[i] = o.Listing.ID
+			}
+			l.recipeIDs[keyOf(c)] = ids
+			if len(ids) < minRecipeSellers {
+				break
+			}
+		}
+	}
+
 	// Start each distinct search before expanding crowded ones. The same
 	// listing can serve as evidence for every preset, regardless of its cap.
 	compare := func(i int) {
@@ -130,11 +145,12 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		}
 		f := l.Presets[i].Filters
 		if p, ok := comparisonProbe(page.offers, f, f.Criteria); ok {
-			ends[i] = open(i, p)
+			ends[i] = open(p, f, "Compare · "+l.Presets[i].Name)
 		}
 	}
 	for i, st := range l.Presets {
-		starts[i] = open(i, Probe{Criteria: st.Filters.Criteria, Band: band})
+		label := fmt.Sprintf("%d/%d · %s", i+1, len(starts), st.Name)
+		starts[i] = open(Probe{Criteria: st.Filters.Criteria, Band: band}, st.Filters, label)
 		// Pair explicit targets early, leaving room for all starting
 		// searches even on installations with many custom presets.
 		if len(st.Filters.Finish) > 0 && len(starts)-i <= searches {
@@ -149,7 +165,9 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 	for stopped == "" && left > 0 && ctx.Err() == nil {
 		prev := left
 		for _, page := range pages {
-			read(page)
+			if !page.probe.recipe {
+				read(page)
+			}
 		}
 		if left == prev {
 			break

@@ -14,6 +14,7 @@ func TestProfitMarketViews(t *testing.T) {
 	vm.redraw = func() {}
 	vm.initializeFinder()
 	s := &vm.desk.finder
+	s.quick.manual = true
 	s.applied = profit.Default()
 	s.applied.Units.Default = price.UnitExalted
 	s.filters = s.applied

@@ -20,7 +20,7 @@ func TestRuneforging(t *testing.T) {
 		x[medvedID] = currencyTrades{exalted: exchangeVolume{120, 40}}
 	}
 	h[2][verisiumID] = currencyTrades{exalted: exchangeVolume{5000, 160}}
-	m := reviewExchange(h, time.Now(), rates, Filters{}, 0)
+	m := reviewExchange(h, time.Now(), rates, exchangeLimits{})
 	r := forgeRecipes[0]
 	var ov sources.NinjaItemOverview
 	ov.Core.Primary = "divine"
@@ -89,12 +89,12 @@ func TestRuneforging(t *testing.T) {
 	}
 	ov.Lines = ov.Lines[:2]
 	h[2][verisiumID] = currencyTrades{exalted: exchangeVolume{614, 13}}
-	m = reviewExchange(h, time.Now(), rates, Filters{}, 0)
+	m = reviewExchange(h, time.Now(), rates, exchangeLimits{})
 	if got := check(f, nil, 0); len(got) > 0 {
 		t.Fatal("thin ore volume", got)
 	}
 	delete(h[3], medvedID)
-	m = reviewExchange(h, time.Now(), rates, Filters{}, 0)
+	m = reviewExchange(h, time.Now(), rates, exchangeLimits{})
 	if m.hasForgeMaterials() {
 		t.Fatal("missing crest")
 	}

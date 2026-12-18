@@ -21,6 +21,7 @@ type Probe struct {
 	Compare  bool // include one focused resale comparison for the active strategy
 	AsIs     bool
 	Finished bool         // fetch finished comparables without purchase limits
+	recipe   bool         // sample a modifiable unique, using the same constraints as the trade link
 	Example  *parser.Item // evidence only, without purchase constraints
 }
 
@@ -73,6 +74,9 @@ func (p Probe) query(f Filters) *trade.SearchRequest {
 		for _, k := range []string{"corrupted", "mirrored"} {
 			req.Query.SetFilter(trade.GroupMisc, k, trade.BoolFilter(false))
 		}
+	}
+	if p.recipe {
+		req.Query.SetFilter(trade.GroupMisc, "sanctified", trade.BoolFilter(false))
 	}
 	if p.Finished && !p.AsIs && f.Quality && (!f.Slams || f.Finish["Quality"] == 20) && trade.ClassMaxSockets(f.Class) > 0 {
 		req.Query.SetFilter(trade.GroupType, "quality", trade.RangeFilter(trade.F(20), trade.F(20)))

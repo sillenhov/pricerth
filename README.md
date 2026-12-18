@@ -119,17 +119,14 @@ finds pages and controls, including window layout and running jobs.
 | Craft | [Set goals](docs/crafting.md), explore a simulated copy, compare starting bases with Recreate or follow a saved craft. |
 | Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
-**[Profit Maker](docs/profit-maker.md)** is under **Price**. Choose Divine,
-Exalted or Chaos, enter your budget per deal and press **Scan all presets**.
-It checks built-in ideas, your saved recipes and the shortlist together.
-**Standard** ranks by net profit after purchase and crafting. **High return**
-looks for deals that could double your total spend and ranks by percentage
-gain. Each listing appears once. **Scan details** shows live coverage
-and missing evidence by preset. **Leads** separates promising asking-price
-gaps that still need verification.
-**Inspect** shows what to pay, how to finish the item and which sellers
-support the estimate. **Simulate** tries the route on a copy. Shortlist
-alerts use new local checks and imports.
+Open **[Price → Profit Maker](docs/profit-maker.md)** and press **I want to
+make money**. The first scan uses your saved budget or 10 exalts. You can
+change it in exalts, chaos or divines. One scan compares listings, crafting
+recipes and exchange orders, including your own presets. It shows the
+highest estimated net profit within budget and the steps to try. Check
+prices in game before spending. The app never places orders.
+**Compare deals** shows the alternatives. **Manual search** opens the
+preset editor, filters, imports and detailed results.
 
 Settings includes display, shortcuts, pricing, storage, notifications and
 backup controls. [Restore](docs/overlay.md#backups) accepts current-format backups.

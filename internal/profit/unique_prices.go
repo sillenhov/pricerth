@@ -13,8 +13,7 @@ func recipeURL(c Criteria, league string) string {
 	if league == "" {
 		return ""
 	}
-	q := (Probe{Criteria: c, Finished: true}).query(Default())
-	q.Query.SetFilter(trade.GroupMisc, "sanctified", trade.BoolFilter(false))
+	q := (Probe{Criteria: c, Finished: true, recipe: true}).query(Default())
 	return trade.SearchURLForQuery(league, q)
 }
 

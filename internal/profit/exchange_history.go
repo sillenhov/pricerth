@@ -39,8 +39,8 @@ type exchangeHistory struct {
 var recentExchange exchangeHistory
 var errExchangePending = errors.New("exchange digest not published yet")
 
-func (cache *exchangeHistory) check(ctx context.Context, client *http.Client, contact, league string, now time.Time, rates price.Rates, f Filters, band int) MarketReview {
-	if f.HighOnly || f.MinChance > 0 {
+func (cache *exchangeHistory) check(ctx context.Context, client *http.Client, contact, league string, now time.Time, rates price.Rates, limits exchangeLimits) MarketReview {
+	if limits.filters.HighOnly || limits.filters.MinChance > 0 {
 		return MarketReview{Problem: "Market leads require unrestricted confidence and break-even odds."}
 	}
 	if !valid(rates.ExaltedPerDivine) || !valid(rates.ChaosPerDivine) {
@@ -84,7 +84,7 @@ func (cache *exchangeHistory) check(ctx context.Context, client *http.Client, co
 		}
 		hours = append(hours, h)
 	}
-	return reviewExchange(hours, end, rates, f, band)
+	return reviewExchange(hours, end, rates, limits)
 }
 
 func (cache *exchangeHistory) read(ctx context.Context, client *http.Client, contact, league string, t time.Time) (exchangeHour, error) {

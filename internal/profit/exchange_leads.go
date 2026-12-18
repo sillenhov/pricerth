@@ -19,6 +19,7 @@ type MarketLead struct {
 	InputVolume, OutputVolume   int64
 	Rings                       *RingPrices // set for The Taming instead of currency exchange orders
 	Forge                       *ForgePrices
+	CheckedAsks                 bool // each recipe part checked against three or more independent sellers
 }
 
 type MarketReview struct {
@@ -189,7 +190,39 @@ func (v MarketLead) fits(f Filters, band int) bool {
 	return v.Profit+1e-9 >= f.MinProfit && v.ROI+1e-9 >= f.MinROI
 }
 
-func reviewExchange(hours []exchangeHour, end time.Time, rates price.Rates, f Filters, band int) MarketReview {
+type exchangeLimits struct {
+	filters Filters
+	band    int
+	fitLots bool
+}
+
+// A smaller whole order can earn more when both sizes round down to the
+// same sale price. Fit the lot to the budget without assuming that more
+// than the largest supported order is available.
+func (l exchangeLimits) bestLot(lots []int, quote func(int) (MarketLead, bool)) MarketLead {
+	var best MarketLead
+	consider := func(n int) {
+		v, ok := quote(n)
+		if !ok || !v.fits(l.filters, l.band) {
+			return
+		}
+		if v.Profit > best.Profit || v.Profit == best.Profit && v.Cost < best.Cost {
+			best = v
+		}
+	}
+	if l.fitLots {
+		for n := 1; n <= lots[0]; n++ {
+			consider(n)
+		}
+	} else {
+		for _, n := range lots {
+			consider(n)
+		}
+	}
+	return best
+}
+
+func reviewExchange(hours []exchangeHour, end time.Time, rates price.Rates, limits exchangeLimits) MarketReview {
 	out := MarketReview{End: end}
 	if !valid(rates.ExaltedPerDivine) || !valid(rates.ChaosPerDivine) || len(hours) != exchangeHours {
 		out.Problem = "Exchange leads need six complete hours and current currency rates."
@@ -203,24 +236,22 @@ func reviewExchange(hours []exchangeHour, end time.Time, rates price.Rates, f Fi
 	}
 	for _, route := range exchangeRoutes {
 		out.Checked++
-		var best MarketLead
-		for _, qty := range route.lots {
-			v, ok := route.evaluate(hours, qty, rates)
-			if !ok || !v.fits(f, band) {
-				continue
-			}
-			if v.Profit > best.Profit {
-				best = v
-			}
-		}
+		best := limits.bestLot(route.lots, func(qty int) (MarketLead, bool) {
+			return route.evaluate(hours, qty, rates)
+		})
 		if best.Profit > 0 {
 			out.Leads = append(out.Leads, best)
 		}
 	}
 	for _, route := range jewellerRoutes {
 		out.Checked++
-		if v, ok := route.evaluate(hours, rates); ok && v.fits(f, band) {
-			out.Leads = append(out.Leads, v)
+		best := limits.bestLot([]int{route.orbs}, func(qty int) (MarketLead, bool) {
+			r := route
+			r.orbs = qty
+			return r.evaluate(hours, rates)
+		})
+		if best.Profit > 0 {
+			out.Leads = append(out.Leads, best)
 		}
 	}
 	for i, r := range forgeRecipes {
