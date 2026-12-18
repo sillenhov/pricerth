@@ -17,7 +17,13 @@ import (
 // Scale converts a distance in the reference layout into client pixels.
 func Scale(height, v int) int { return (v*height + 692) / 1385 }
 
-// Region excludes the inventory, chat and the space used for price labels.
+// headerRegion is the only area sampled until the English panel is recognized.
+func headerRegion(h int) image.Rectangle {
+	mid, half := Scale(h, 158), Scale(h, 14)
+	return image.Rect(Scale(h, 245), mid-half, Scale(h, 460), mid+half+1)
+}
+
+// Region contains the panel title and the reward column.
 func Region(height int) image.Rectangle {
 	return image.Rect(Scale(height, 240), Scale(height, 138), Scale(height, 655), Scale(height, 837))
 }
@@ -33,8 +39,15 @@ type frame struct {
 }
 
 func inspect(img image.Image, h int) frame {
+	if img == nil || h < 540 {
+		return frame{}
+	}
 	area := Region(h)
-	if img == nil || img.Bounds().Size() != area.Size() || h < 540 {
+	headerOnly := img.Bounds().Size() == headerRegion(h).Size()
+	if headerOnly {
+		area = headerRegion(h)
+	}
+	if img.Bounds().Size() != area.Size() {
 		return frame{}
 	}
 	s := func(i int) int { return Scale(h, i) }
@@ -74,7 +87,7 @@ func inspect(img image.Image, h int) frame {
 		return strip{y, m, gray}
 	}
 	f := frame{title: cut(245, 460, s(158), s(14), 65, 4)}
-	if f.title.mask == nil {
+	if headerOnly || f.title.mask == nil {
 		return f
 	}
 	// Project ink near the aligned right edge. Separators span the full row,
@@ -97,7 +110,7 @@ func inspect(img image.Image, h int) frame {
 			last = y
 		} else if first != 0 && y-last > s(3) {
 			if last-first+1 >= s(12) && last-first+1 <= s(24) && first > s(181) {
-				line := cut(326, 652, (first+last)/2, s(13), 30, 2)
+				line := cut(376, 652, (first+last)/2, s(13), 30, 2)
 				if line.mask != nil {
 					f.rows = append(f.rows, line)
 				}

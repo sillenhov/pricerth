@@ -176,6 +176,7 @@ func (set *WindowSet) ShowPrices(parent context.Context) error {
 // HideAll dismisses a temporary check and parks every persistent window.
 // The listener cancels any in-flight clipboard request first.
 func (set *WindowSet) HideAll() {
+	set.runes.dismissed = true
 	set.runes.close()
 	if !set.tray {
 		return

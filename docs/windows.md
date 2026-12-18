@@ -59,13 +59,15 @@ directly. From Home choose **Craft** to start with a blank base.
 Install Tesseract with English data in `%ProgramFiles%\Tesseract-OCR`
 or put `tesseract.exe` on your PATH and restart the applet.
 Use a windowed or borderless game with the English interface.
-Open **Runeshape Combinations** and press **Ctrl+F** for
-[stack values](../README.md#runeshape-combinations). Close the panel or
-press the same keys to stop. This leaves Find available in other apps.
+Open **Runeshape Combinations** to see
+[stack values](../README.md#runeshape-combinations) automatically.
+Close the panel or switch out of the game to clear them. The applet
+detects the panel again when you return.
 
-If **Ctrl+F** is your configured item check shortcut, that binding takes
-priority. Choose a different item shortcut such as **Ctrl+Shift+F**
-to enable the Runeshape overlay.
+**Ctrl+F** optionally hides and restores prices. If that is also
+your configured item shortcut, automatic detection still works and
+your item check takes priority. Choose another item shortcut such as
+**Ctrl+Shift+F** to use the manual toggle too.
 
 ## Keep checks in one window
 

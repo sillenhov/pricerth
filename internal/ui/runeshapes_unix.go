@@ -68,93 +68,107 @@ type runeLayer struct {
 	labels []runeshape.Label
 }
 
+func (l *runeLayer) clear() {
+	if l.area != nil {
+		l.area.SetDrawFunc(nil)
+		l.area = nil
+	}
+	if l.window != nil {
+		l.window.Destroy()
+		l.window = nil
+	}
+	l.labels = nil
+}
+
 func (d *desktop) stopRunes() {
 	if l := d.runes; l != nil {
 		d.runes = nil
 		l.cancel()
-		if l.area != nil {
-			l.area.SetDrawFunc(nil)
-		}
-		if l.window != nil {
-			l.window.Destroy()
-		}
+		l.clear()
 	}
 }
 
 func (d *desktop) toggleRunes() {
-	if d.runes != nil {
-		d.stopRunes()
+	if d.runes != nil && d.runes.window != nil {
+		d.watchRunes(runeshape.Dismissed)
+	} else {
+		d.watchRunes(runeshape.Manual)
+	}
+}
+
+func foregroundRunes() runeshape.Game {
+	game, err := activeWindow(250 * time.Millisecond)
+	if err != nil || game.Address == "" || !gameFocused(game.Class, game.Title) {
+		return runeshape.Game{}
+	}
+	origin := image.Pt(game.At[0], game.At[1])
+	bounds := image.Rect(0, 0, game.Size[0], game.Size[1]).Add(origin)
+	grab := func(ctx context.Context, area image.Rectangle) (image.Image, error) {
+		current, err := activeWindow(250 * time.Millisecond)
+		if err != nil || current.Address != game.Address || current.At != game.At || current.Size != game.Size {
+			return nil, err
+		}
+		crop := area.Add(origin)
+		geometry := fmt.Sprintf("%d,%d %dx%d", crop.Min.X, crop.Min.Y, crop.Dx(), crop.Dy())
+		ctx, cancel := context.WithTimeout(ctx, time.Second)
+		defer cancel()
+		data, err := exec.CommandContext(ctx, "grim", "-g", geometry, "-s", "1", "-l", "0", "-").Output()
+		if err != nil {
+			return nil, err
+		}
+		return png.Decode(bytes.NewReader(data))
+	}
+	return runeshape.Game{Bounds: bounds, Grab: grab}
+}
+
+func (d *desktop) watchRunes(mode runeshape.Mode) {
+	d.stopRunes()
+	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
+		return
+	}
+	if _, err := exec.LookPath("grim"); err != nil {
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	l := &runeLayer{cancel: cancel}
 	d.runes = l
-	go func() {
-		defer glib.IdleAdd(func() {
-			if d.runes == l {
+	go runeshape.Watch(ctx, mode, foregroundRunes, func(bounds image.Rectangle, labels []runeshape.Label) {
+		glib.IdleAdd(func() {
+			if d.runes != l {
+				return
+			}
+			if bounds.Empty() {
+				l.clear()
+				return
+			}
+			if l.window == nil && !l.init(bounds) {
 				d.stopRunes()
+				return
 			}
+			l.labels = labels
+			l.area.QueueDraw()
 		})
-		game, err := activeWindow(250 * time.Millisecond)
-		if err != nil || !gameFocused(game.Class, game.Title) {
-			return
-		}
-		h := game.Size[1]
-		if h < 540 || game.Size[0] < h || game.Address == "" {
-			return
-		}
-		crop := runeshape.Region(h).Add(image.Pt(game.At[0], game.At[1]))
-		geometry := fmt.Sprintf("%d,%d %dx%d", crop.Min.X, crop.Min.Y, crop.Dx(), crop.Dy())
-		grab := func(ctx context.Context) (image.Image, error) {
-			current, err := activeWindow(250 * time.Millisecond)
-			if err != nil || current.Address != game.Address || current.At != game.At || current.Size != game.Size {
-				return nil, err
-			}
-			ctx, cancel := context.WithTimeout(ctx, time.Second)
-			defer cancel()
-			data, err := exec.CommandContext(ctx, "grim", "-g", geometry, "-s", "1", "-l", "0", "-").Output()
-			if err != nil {
-				return nil, err
-			}
-			return png.Decode(bytes.NewReader(data))
-		}
-		show := func(labels []runeshape.Label) {
-			glib.IdleAdd(func() {
-				if d.runes != l {
-					return
-				}
-				if l.window == nil && !l.init(game) {
-					d.stopRunes()
-					return
-				}
-				l.labels = labels
-				l.area.QueueDraw()
-			})
-		}
-		if err := runeshape.Track(ctx, h, grab, show); err != nil && ctx.Err() == nil {
-			fmt.Fprintln(os.Stderr, "pricerth: Runeshape prices:", err)
-		}
-	}()
+	})
 }
 
-func (l *runeLayer) init(game clientWindow) bool {
-	h := game.Size[1]
+func (l *runeLayer) init(bounds image.Rectangle) bool {
+	h := bounds.Dy()
 	s := func(i int) int { return runeshape.Scale(h, i) }
 	l.window = gtk.NewWindow()
 	l.window.SetDecorated(false)
 	l.window.AddCSSClass("rune-layer")
-	if C.runes_layer(C.uintptr_t(coreglib.InternObject(l.window).Native()), C.int(game.At[0]+s(60)), C.int(game.At[1]+s(138))) == 0 {
+	if C.runes_layer(C.uintptr_t(coreglib.InternObject(l.window).Native()), C.int(bounds.Min.X+s(60)), C.int(bounds.Min.Y+s(138))) == 0 {
 		return false
 	}
 	l.area = gtk.NewDrawingArea()
-	l.area.SetContentWidth(s(264))
+	l.area.SetContentWidth(s(runeLayerWidth))
 	l.area.SetContentHeight(s(700))
 	l.area.SetDrawFunc(func(_ *gtk.DrawingArea, cr *cairo.Context, _, _ int) {
 		scale := float64(h) / 1385
 		cr.SelectFontFace("Noto Sans", cairo.FontSlantNormal, cairo.FontWeightBold)
 		drawBadge(cr, scale, 8*scale, 20*scale, 150*scale, "Stack value", false)
 		for _, label := range l.labels {
-			drawBadge(cr, scale, 156*scale, float64(label.Y-s(138)), 104*scale, label.Text, label.Best)
+			drawBadge(cr, scale, runePriceX*scale, float64(label.Y-s(138)), 104*scale, label.Text, label.Best)
 		}
 	})
 	l.window.SetChild(l.area)

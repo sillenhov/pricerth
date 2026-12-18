@@ -2,7 +2,7 @@
 -- Add these lines to ~/.config/hypr/hyprland.lua (or a file it require()s).
 -- For a hyprlang hyprland.conf (Hyprland before 0.57) see hyprland.conf.example.
 
--- Hover an item and release Super+F. The first check starts the applet.
+-- Hover an item and release Super+F. The first check starts the applet if needed.
 -- Optional login startup: hl.on("hyprland.start", function() hl.exec_cmd("pricerth applet") end)
 hl.unbind("SUPER + F")
 hl.bind("SUPER + F", function()
@@ -21,13 +21,22 @@ hl.bind("SUPER + F", function()
     hl.exec_cmd("pricerth check")
 end, { release = true, description = "pricerth: price check hovered item" })
 
--- Keep Find available to the focused application. Only launch in PoE2.
+-- Start the resident detector with the game. Existing applets are reused.
+local function pricerth_game(w)
+    return w and (w.class == "steam_app_2694490" or w.title == "Path of Exile 2")
+end
+hl.on("window.open", function(w)
+    if pricerth_game(w) then
+        hl.exec_cmd("pricerth applet")
+    end
+end)
+
+-- Optional manual toggle. Leave Find available to the focused application.
 hl.bind("CTRL + F", function()
-    local w = hl.get_active_window()
-    if w and (w.class == "steam_app_2694490" or w.title == "Path of Exile 2") then
+    if pricerth_game(hl.get_active_window()) then
         hl.exec_cmd("pricerth runeshapes")
     end
-end, { release = true, non_consuming = true, description = "pricerth: Runeshape stack values" })
+end, { non_consuming = true, description = "pricerth: Runeshape stack values" })
 
 -- Window rules for the overlay (window class com.pricerth.overlay).
 hl.window_rule({

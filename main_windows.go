@@ -153,7 +153,7 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 			continue
 		}
 		if msg.ID == 0x113 && msg.Window == 0 && runeTimer != 0 && msg.WParam == runeTimer {
-			l.windows.PollRuneshapes(ctx, !l.paused && !(l.key.mods == 2 && l.key.vk == 'F'))
+			l.windows.PollRuneshapes(ctx, !l.paused, !(l.key.mods == 2 && l.key.vk == 'F'))
 			continue
 		}
 		if msg.ID == 0x113 && msg.Window == 0 && l.request != nil && msg.WParam == l.request.timer {

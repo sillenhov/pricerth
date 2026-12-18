@@ -50,6 +50,8 @@ type SourcesConfig struct {
 
 // UIConfig holds overlay options.
 type UIConfig struct {
+	// AutoRuneshapes checks for the panel while the game has focus. nil = true.
+	AutoRuneshapes *bool `json:"auto_runeshapes,omitempty"`
 	// WindowsHotkey is read on listener startup. Linux uses the compositor binding.
 	WindowsHotkey string `json:"windows_hotkey,omitempty"`
 	AutoUpdate    bool   `json:"auto_update,omitempty"`

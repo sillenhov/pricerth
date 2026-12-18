@@ -18,6 +18,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
 	"pricerth/internal/project"
+	"pricerth/internal/runeshape"
 )
 
 // DesktopCommand is submitted by a local shortcut, the tray or a CLI client.
@@ -53,6 +54,7 @@ func RunDesktop(commands <-chan DesktopCommand, reopen Reopen, check func(contex
 	d.app.ConnectActivate(func() {
 		d.app.Hold()
 		loadCSS()
+		d.watchRunes(runeshape.Automatic)
 		go func() {
 			for {
 				select {
@@ -114,6 +116,9 @@ func (d *desktop) command(c DesktopCommand) {
 			d.pending = nil
 		}
 	case "resume":
+		if d.paused {
+			d.watchRunes(runeshape.Automatic)
+		}
 		d.paused = false
 	case "prices":
 		if w := d.prices(); w != nil {
@@ -135,7 +140,9 @@ func (d *desktop) command(c DesktopCommand) {
 		home.Options.AlertID = c.AlertID
 		d.present(0, home, func() {}, false)
 	case "hide":
-		d.stopRunes()
+		if d.runes != nil {
+			d.watchRunes(runeshape.Dismissed)
+		}
 		if d.pending != nil {
 			d.pending()
 			d.pending = nil

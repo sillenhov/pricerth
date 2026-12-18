@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"image"
-	"os"
 	"runtime"
 	"unsafe"
 
@@ -15,12 +14,12 @@ import (
 )
 
 type runeLayer struct {
-	held    bool
-	window  uintptr
-	client  image.Rectangle
-	game    windows.HWND
-	cancel  context.CancelFunc
-	updates chan []runeshape.Label
+	held      bool
+	window    uintptr
+	client    image.Rectangle
+	cancel    context.CancelFunc
+	updates   chan runeUpdate
+	dismissed bool
 }
 
 func (l *runeLayer) close() {
@@ -29,6 +28,10 @@ func (l *runeLayer) close() {
 		l.cancel = nil
 	}
 	l.updates = nil
+	l.clear()
+}
+
+func (l *runeLayer) clear() {
 	if l.window != 0 {
 		destroyWindow.Call(l.window)
 		l.window = 0
@@ -47,63 +50,69 @@ func clientBounds(game windows.HWND) image.Rectangle {
 	return image.Rect(0, 0, int(area.Right), int(area.Bottom)).Add(image.Pt(int(p.X), int(p.Y)))
 }
 
+type runeUpdate struct {
+	bounds image.Rectangle
+	labels []runeshape.Label
+}
+
+func foregroundRunes() runeshape.Game {
+	game := windows.GetForegroundWindow()
+	if !clipboard.GameWindow(game) {
+		return runeshape.Game{}
+	}
+	bounds := clientBounds(game)
+	grab := func(ctx context.Context, area image.Rectangle) (image.Image, error) {
+		if ctx.Err() != nil || windows.GetForegroundWindow() != game || clientBounds(game) != bounds {
+			return nil, nil
+		}
+		return grabRunes(area.Add(bounds.Min))
+	}
+	return runeshape.Game{Bounds: bounds, Grab: grab}
+}
+
 // PollRuneshapes runs on the listener's GUI thread. Ignore auto-repeat,
 // Ctrl+Shift+F price checks and the player's configured price shortcut.
-func (set *WindowSet) PollRuneshapes(parent context.Context, enabled bool) {
+func (set *WindowSet) PollRuneshapes(parent context.Context, enabled, allowToggle bool) {
 	l := &set.runes
 	if !enabled {
 		l.close()
 		return
 	}
-	down := clipboard.KeyDown('F')
+	down := allowToggle && clipboard.KeyDown('F')
 	trigger := down && !l.held && clipboard.KeyDown(0x11) && !clipboard.KeyDown(0x10) && !clipboard.KeyDown(0x12) && !clipboard.KeyDown(0x5B) && !clipboard.KeyDown(0x5C)
 	l.held = down
-	if trigger {
-		if l.cancel != nil {
-			l.close()
-			return
+	mode := runeshape.Automatic
+	if trigger && clipboard.GameWindow(windows.GetForegroundWindow()) {
+		mode = runeshape.Manual
+		if l.window != 0 {
+			mode = runeshape.Dismissed
 		}
-		game := windows.GetForegroundWindow()
-		if !clipboard.GameWindow(game) {
-			return
-		}
-		bounds := clientBounds(game)
-		if bounds.Dy() < 540 || bounds.Dx() < bounds.Dy() {
-			return
-		}
-		ctx, cancel := context.WithCancel(parent)
-		updates := make(chan []runeshape.Label, 1)
-		l.game, l.client, l.cancel, l.updates = game, bounds, cancel, updates
-		go func() {
-			defer close(updates)
-			grab := func(ctx context.Context) (image.Image, error) {
-				if ctx.Err() != nil || windows.GetForegroundWindow() != game || clientBounds(game) != bounds {
-					return nil, nil
-				}
-				return grabRunes(runeshape.Region(bounds.Dy()).Add(bounds.Min))
-			}
-			show := func(labels []runeshape.Label) {
-				select {
-				case updates <- labels:
-				case <-ctx.Done():
-				}
-			}
-			if err := runeshape.Track(ctx, bounds.Dy(), grab, show); err != nil && ctx.Err() == nil {
-				fmt.Fprintln(os.Stderr, "pricerth: Runeshape prices:", err)
-			}
-		}()
+		l.close()
 	}
 	if l.cancel == nil {
-		return
-	}
-	if windows.GetForegroundWindow() != l.game {
-		l.close()
-		return
+		if l.dismissed {
+			mode = runeshape.Dismissed
+			l.dismissed = false
+		}
+		ctx, cancel := context.WithCancel(parent)
+		updates := make(chan runeUpdate, 1)
+		l.cancel, l.updates = cancel, updates
+		go runeshape.Watch(ctx, mode, foregroundRunes, func(bounds image.Rectangle, labels []runeshape.Label) {
+			select {
+			case updates <- runeUpdate{bounds, labels}:
+			case <-ctx.Done():
+			}
+		})
 	}
 	select {
-	case labels, ok := <-l.updates:
-		if !ok || !l.paint(labels) {
-			l.close()
+	case u := <-l.updates:
+		if u.bounds.Empty() || !clipboard.GameWindow(windows.GetForegroundWindow()) {
+			l.clear()
+			return
+		}
+		l.client = u.bounds
+		if !l.paint(u.labels) {
+			l.clear()
 		}
 	default:
 	}
@@ -155,7 +164,7 @@ func grabRunes(crop image.Rectangle) (image.Image, error) {
 
 func (l *runeLayer) paint(labels []runeshape.Label) bool {
 	s := func(i int) int { return runeshape.Scale(l.client.Dy(), i) }
-	w, h := s(264), s(700)
+	w, h := s(runeLayerWidth), s(700)
 	if l.window == 0 {
 		// WS_EX_NOACTIVATE | LAYERED | TOOLWINDOW | TRANSPARENT | TOPMOST.
 		l.window, _, _ = createWindow.Call(0x080800A8, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, uintptr(w), uintptr(h), 0, 0, 0, 0)
@@ -183,7 +192,7 @@ func (l *runeLayer) paint(labels []runeshape.Label) bool {
 		}
 		badge(rect{s(8), s(4), s(150), s(32)}, "Stack value", false)
 		for _, label := range labels {
-			badge(rect{s(156), label.Y - s(154), s(104), s(32)}, label.Text, label.Best)
+			badge(rect{s(runePriceX), label.Y - s(154), s(104), s(32)}, label.Text, label.Best)
 		}
 		to := [2]int32{int32(l.client.Min.X + s(60)), int32(l.client.Min.Y + s(138))}
 		size := [2]int32{int32(w), int32(h)}

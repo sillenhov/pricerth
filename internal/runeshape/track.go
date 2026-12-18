@@ -135,9 +135,10 @@ type capture func(context.Context) (image.Image, error)
 type recognize func(context.Context, []strip) ([]string, error)
 
 type reader struct {
-	ocr    recognize
-	open   func(context.Context) (*market, error)
-	prices *market
+	verifiedTitle strip
+	ocr           recognize
+	open          func(context.Context) (*market, error)
+	prices        *market
 }
 
 type result struct {
@@ -149,31 +150,27 @@ type result struct {
 // looking up a league or making any market requests.
 func (r *reader) lookup(ctx context.Context, title strip, rows []strip) result {
 	lines := rows
-	if r.prices == nil {
+	checkTitle := r.prices == nil && r.verifiedTitle.mask == nil
+	if checkTitle {
 		lines = append([]strip{title}, rows...)
 	}
 	text, err := r.ocr(ctx, lines)
 	if err != nil || len(text) != len(lines) {
 		return result{err: err}
 	}
-	if r.prices == nil {
+	if checkTitle {
 		if !isTitle(text[0]) {
 			return result{}
 		}
+		text = text[1:]
+	}
+	if r.prices == nil {
 		r.prices, err = r.open(ctx)
 		if err != nil {
 			return result{err: err}
 		}
-		text = text[1:]
 	}
 	return result{quotes: r.prices.lookup(ctx, rows, text)}
-}
-
-// Track returns when the panel closes, the game loses focus or the caller
-// cancels. The caller owns the lifetime of the click-through window.
-func Track(ctx context.Context, height int, grab capture, show func([]Label)) error {
-	r := reader{ocr: read, open: newMarket}
-	return r.track(ctx, height, grab, show, 100*time.Millisecond)
 }
 
 func (r *reader) track(ctx context.Context, height int, grab capture, show func([]Label), interval time.Duration) error {
@@ -181,7 +178,7 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 	defer cancel()
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
-	var title strip
+	title := r.verifiedTitle
 	ready := make(chan result, 1)
 	busy, verified := false, false
 	known := make(readings)
@@ -196,6 +193,8 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 		f := inspect(img, height)
 		if title.mask == nil {
 			title = f.title
+		}
+		if !verified && !busy {
 			last = f.rows
 		}
 		if !sameTitle(title, f.title) {
@@ -238,7 +237,7 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 			show(labels)
 			previous = labels
 		}
-		if !moving && !busy && (!verified || len(missing) > 0) {
+		if !moving && !busy && (!verified && r.verifiedTitle.mask == nil || len(missing) > 0) {
 			busy = true
 			go func() { ready <- r.lookup(ctx, title, missing) }()
 		}

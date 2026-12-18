@@ -69,24 +69,32 @@ Everything the overlay can show, state by state, is in [docs/overlay.md](docs/ov
 
 ## Runeshape Combinations
 
-Open **Runeshape Combinations** in the English game and press **Ctrl+F**.
-Scroll normally, including over a badge. The number beside each reward is
-the **whole stack** at the current league's poe.ninja exchange rate.
-The green badge marks the highest visible total. A tilde marks an older
-cached quote. A dash means no exact exchange price was available.
+With the applet running, open **Runeshape Combinations** in the English
+game. Prices appear automatically. Scroll normally, including over a badge.
+Badges clear during fast scrolling and return when the rows settle.
+
+Each badge shows the **whole stack** at the current league's poe.ninja
+exchange rate. Green marks the highest visible total. A tilde marks an
+older cached quote. A dash means no exact exchange price was available.
 Covered, clipped or unreadable rewards can have no badge.
 
-Close the panel or press **Ctrl+F** again to stop. Changing focus, moving
-or resizing the game also stops tracking. Press the shortcut again to restart.
-The app reads the title and reward area locally while tracking. It keeps
-images in memory only and requests exchange categories as needed.
-It never scrolls, clicks or chooses a combination.
+Close the panel or switch away from the game to clear the overlay.
+**Ctrl+F** hides or restores prices while the panel is open. Detection
+resumes when you reopen the panel or return to the game. Use **Pause**
+in the tray to stop detection, or set `ui.auto_runeshapes` to `false`
+and restart the applet for manual control.
 
-On Hyprland, add the Ctrl+F binding from [the Lua example](hyprland.lua.example)
-or [the legacy example](hyprland.conf.example). It calls
-`pricerth runeshapes` and leaves Find available in other apps.
-Install `grim`, Tesseract and its English language data for this feature.
-See [Windows setup](docs/windows.md#runeshape-combinations) for Windows.
+Automatic detection checks a small heading area about once a second while
+PoE2 has focus. It reads rewards only after recognizing the heading.
+Recognition runs locally in memory. Only exchange categories and the
+league are needed for pricing. The app never scrolls or selects a reward.
+
+On Hyprland, install `grim`, Tesseract and its English language data.
+The [Lua example](hyprland.lua.example) starts the applet when PoE2 opens.
+If the game is already open, run `pricerth applet` once. The
+[legacy example](hyprland.conf.example) can start the applet at login.
+The optional Ctrl+F binding runs `pricerth runeshapes` while keeping Find
+available in other apps. See [Windows setup](docs/windows.md#runeshape-combinations).
 
 ## Resident app
 
@@ -378,8 +386,8 @@ install -Dm755 pricerth ~/.local/bin/pricerth   # anywhere on the PATH Hyprland 
 ## Hyprland setup
 
 On **Hyprland 0.57+** copy [hyprland.lua.example](hyprland.lua.example)
-into your Lua config. It starts the applet on the first Super+F and uses
-the registered `pricerth:check` shortcut on subsequent releases. The
+into your Lua config. It starts the applet when the game opens or on the
+first Super+F. It uses the registered `pricerth:check` shortcut for subsequent checks. The
 compositor contacts the running app directly. The release flag matters
 because the game can ignore Ctrl+C while F is held. If your installation
 restricts Lua file access, use this simpler binding. It starts a short
@@ -427,6 +435,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
   "ui": {
     "windows_hotkey": "Ctrl+Shift+F",
     "auto_update": false,
+    "auto_runeshapes": true,
     "close_on_mouse_move": true,
     "close_distance": 50,
     "position": "cursor",
@@ -457,6 +466,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 | `crafts.check_market` | `true` | Allow one separate trade search for a high-impact craft outcome. |
 | `sources.poe_ninja` | `true` | Use poe.ninja (currency, uniques, exchange rates, and the craft advisor's currency prices). |
 | `sources.poe2scout` | `true` | Use poe2scout as a fallback for currency and uniques. |
+| `ui.auto_runeshapes` | `true` | Automatically show [Runeshape prices](#runeshape-combinations) when the English panel opens. Restart the applet after changing this setting. |
 | `ui.close_on_mouse_move` | `true` | Close the overlay once the cursor is more than `close_distance` px away from both where it opened and the overlay window, so the overlay can be inspected with the mouse. Turn it off to disable movement dismissal for all checks, or press **F2** to pin one. |
 | `ui.close_distance` | `50` | Pixels the cursor may be away from the opening spot and from the overlay before it closes. |
 | `ui.position` | `"cursor"` | `"cursor"` or `"fixed"`. |
