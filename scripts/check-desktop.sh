@@ -101,6 +101,41 @@ kill "$pid"
 wait "$pid" || true
 unset pid
 
+# Dropping outside the item must not consume an action. A valid drop,
+# Undo, and a keyboard application should each change the frame exactly once.
+start_example bench -scenario targets -workspace Plan -slow 0.1
+find_page simulate Simulate
+wait_bench() {
+    for _ in {1..100}; do
+        if grep -F 'Bench frame ' "$log" | tail -1 | grep -Eq "frame $1 choices [1-9]"; then sleep .25; return; fi
+        sleep .08
+    done
+    tail -12 "$log" >&2
+    exit 1
+}
+drag_regal() {
+    xdotool mousemove --window "$win" 105 317 mousedown 1 sleep .12 \
+        mousemove_relative 22 12 sleep .12 mousemove --window "$win" "$1" "$2" sleep .12 mouseup 1
+    sleep .35
+}
+wait_bench 0
+snapshot bench
+drag_regal 215 525
+wait_bench 0
+drag_regal 739 205
+wait_bench 1
+snapshot rolled
+click_control 642 339
+wait_bench 0
+xdotool key 1 Return
+wait_bench 2  # A second branch from the starting item.
+click_control 272 181
+assert_screen 'Bench frame ' 'editing true'
+snapshot edit
+kill "$pid"
+wait "$pid" || true
+unset pid
+
 # A 2x monitor gives the workspace only 840 by 525 logical pixels.
 mkdir -p "$HOME/projects"
 echo '{"Version":1,"Width":940,"Height":640,"Large":true}' >"$HOME/projects/display.json"
@@ -117,5 +152,16 @@ echo "Scaled window ${width}x${height}"
 find_page filters Filters
 snapshot scaled-search
 assert_screen "Workspace page " "Workspace page Filters"
+kill "$pid"
+wait "$pid" || true
+unset pid
+start_example scaled-tiara -scenario targets -workspace Plan -slow 0.1
+find_page simulate Simulate
+wait_bench 0
+snapshot scaled-bench
+geometry=$(xdotool getwindowgeometry --shell "$win")
+width=$(awk -F= '/^WIDTH=/{print $2}' <<<"$geometry")
+height=$(awk -F= '/^HEIGHT=/{print $2}' <<<"$geometry")
+(( width <= 1680 && height <= 1050 ))
 echo "Desktop journeys passed"
 JOURNEY

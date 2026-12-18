@@ -27,14 +27,31 @@ func (t benchTile) size() int {
 	return 52
 }
 
+// Reserve the image slot while a thumbnail loads so a pending download
+// cannot move a control out from under the pointer.
+func (t benchTile) initials() string {
+	var letters []rune
+	for _, word := range strings.Fields(t.title) {
+		if word == "of" || word == "the" || word == "·" {
+			continue
+		}
+		letters = append(letters, []rune(word)[0])
+		if len(letters) == 3 {
+			break
+		}
+	}
+	return strings.ToUpper(string(letters))
+}
+
 type benchImage struct {
 	pixels  []byte
 	ready   func([]byte)
 	loading bool
 }
 type benchArt struct {
-	icons  *gamedata.Icons
-	images map[string]*benchImage
+	icons, cached *gamedata.Icons
+	offline       bool
+	images        map[string]*benchImage
 }
 
 // Only the UI thread touches the cache or the latest visible widget.
@@ -42,6 +59,10 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 	a := &vm.art
 	if a.icons == nil || t.icon == "" || vm.post == nil {
 		return
+	}
+	if a.offline != vm.desk.prefs.CachedArt {
+		a.offline = vm.desk.prefs.CachedArt
+		a.images = nil
 	}
 	n := t.size()
 	key := fmt.Sprint(n, "/", t.icon)
@@ -59,6 +80,12 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 	im := &benchImage{loading: true, ready: ready}
 	a.images[key] = im
 	ctx, post, icons := vm.workCtx, vm.post, a.icons
+	if a.offline {
+		if a.cached == nil {
+			a.cached = gamedata.CachedIcons(icons.Dir)
+		}
+		icons = a.cached
+	}
 	go func() {
 		b := icons.Icon(ctx, t.icon, n)
 		if ctx.Err() != nil {
@@ -170,6 +197,22 @@ func (vm *viewModel) baseRows() []formRow {
 	}
 	return append(rows, vm.simulationOptions(opts, "Search by base or class")...)
 }
+func (vm *viewModel) submitBenchSearch() {
+	s := &vm.desk.sim
+	s.search = strings.TrimSpace(s.query)
+	s.offset = 0
+	vm.redraw()
+}
+func (vm *viewModel) benchSearch(title string) []formRow {
+	s := &vm.desk.sim
+	input := field(title, &s.query, "Type a name and press Enter")
+	input.submit = vm.submitBenchSearch
+	bar := []formButton{button("Find", vm.submitBenchSearch)}
+	if s.search != "" {
+		bar = append(bar, button("Clear", func() { s.clearSearch(); vm.redraw() }))
+	}
+	return []formRow{input, buttons(bar...)}
+}
 func (s *sandboxView) clearSearch() { s.query = ""; s.search = ""; s.offset = 0 }
 
 func benchGroup(a craft.CraftAction) string {
@@ -211,13 +254,13 @@ func (vm *viewModel) stash() []formRow {
 	}
 	rows := []formRow{buttons(tabs...)}
 	if s.omen != "" {
-		rows = append(rows, buttons(button("Disarm · "+s.omen, func() { s.omen = ""; s.group = "Orbs"; s.selected = nil; vm.redraw() })))
+		rows = append(rows, buttons(button("Disarm · "+s.omen, func() { s.omen = ""; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() })))
 	}
 	var tiles []benchTile
 	if s.group == "Omens" {
 		rows = append(rows, hint("Arm one omen, then choose a compatible currency."))
 		for _, o := range omens {
-			tiles = append(tiles, benchTile{icon: o, title: strings.TrimPrefix(o, "Omen of "), tip: o, active: s.omen == o, press: func() { s.omen = o; s.group = "Orbs"; s.selected = nil; vm.redraw() }})
+			tiles = append(tiles, benchTile{icon: o, title: strings.TrimPrefix(o, "Omen of "), tip: o, active: s.omen == o, press: func() { s.omen = o; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() }})
 		}
 	} else {
 		seen := map[string]bool{}
@@ -243,6 +286,16 @@ func (vm *viewModel) stash() []formRow {
 					vm.useCurrency()
 				}
 			}})
+		}
+	}
+	if len(tiles) > 9 {
+		rows = append(rows, vm.benchSearch("Filter currency")...)
+		if s.search != "" {
+			terms := targetTerms(s.search)
+			tiles = slices.DeleteFunc(tiles, func(t benchTile) bool { return targetScore(craft.TargetMod{Text: t.icon + " " + t.tip}, terms) == 0 })
+			if len(tiles) == 0 {
+				return append(rows, hint("No matching currency. Clear the search to see this group."))
+			}
 		}
 	}
 	for len(tiles) > 0 {

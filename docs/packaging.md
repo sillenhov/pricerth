@@ -21,7 +21,7 @@ existing artifacts intact if their contents differ.
 
 Run `sha256sum -c SHA256SUMS` in the output directory to check the files.
 The Linux archive needs the [runtime dependencies](../README.md#linux-requirements)
-on the target system. PoB2 remains an optional, separate installation.
+on the target system.
 
 The packaging script reads the engine commit from
 `internal/htc/UPSTREAM.json`. Set `HTC_UPSTREAM_SRC` to an existing Git

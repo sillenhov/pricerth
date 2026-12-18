@@ -53,10 +53,10 @@ pricerth help                  # flags, config path and cache path
    |---|---|
    | **L** | Listings grouped by remaining uses or strength, cheapest first in each group. Each row shows the ask, largest difference, match and age. Excluded items appear under *Left out*. Hover a row to compare that item with yours, stat by stat. |
    | **S** | [Crafts](#craft-advice) gives a recommendation and separate comparisons. Use the numbered tabs to see costs, odds and risks. |
-   | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. **F3 → Goals → Plan from final stats** works backward from totals. |
+   | **P** | [Plan](docs/crafting.md) lets you keep rolls, remove modifiers, and choose a minimum tier for additions. **Craft → More → Goals → Plan from final stats** works backward from totals. |
    | **F** | [Filters](docs/pricing.md#adjust-the-search-for-one-item) changes stat weights and required matches for this Magic or Rare item. |
    | **F2** | Pin or unpin. Pinned checks stay open on mouse movement, right-click, timeout and opening the trade site. This works inside Plan too. |
-   | **F1** | Find a page or action. Type a few words, use ↑ or ↓ and press Enter. Manage layout, background calculations and unread alerts on the right. |
+   | **F1** | Find a page or action. Type a few words, use ↑ or ↓ and press Enter. Find layout settings, background calculations and unread alerts here too. |
    | **F3** | Open the [desktop workspace](docs/overlay.md#desktop-workspace) or return to the compact price check. |
    | **F4**, **F5**, **F6** | Jump to Items, Watch or Projects while the popup has focus. Change these in Settings → Display. |
    | **O** | Opens the same search on the trade site. |
@@ -75,8 +75,7 @@ while checking other loot. **F2** keeps a compact check. Hide windows
 from the tray and bring back the one you need from Home. Use **Track this
 craft** in Plan to confirm spending across rolls. Open **Items** after a
 restart to [resume a draft](docs/overlay.md#resume-a-draft) or compare
-pinned items. **Progress** shows steps, spending and [shopping list
-alerts](docs/pricing.md#price-alerts).
+pinned items. **Progress** shows confirmed steps and spending.
 Home lets you read saved steps, budgets and price alerts without opening
 the game. Use **Watch** to set an hourly material alert. Background price
 requests start only when you save a material watch.
@@ -160,13 +159,26 @@ backup controls. [Restore](docs/overlay.md#backups) accepts current-format backu
   do not predict how long an item will take to sell.
 - **Local history** appears in **I** after a later check of the same item
   in the same league. It records estimates, at most once per hour for each item.
-  Open **F3 → Trends** for dated samples. Use **Settings → Data** to
+  Open **F3 → Price → Trends** for dated samples. Use **Settings → Data** to
   prune history or clear it. Use `--no-history` to skip it for one check.
 - **Recorded accuracy** was 147 of 185 estimates (79.5%) within a factor of two
   of the last ask among listings that disappeared. A listing may disappear
   because the seller removed or repriced it. Final sale amounts are unknown.
 
 [How pricing works](docs/pricing.md) covers the search steps, caps, exceptions and measurements.
+
+## Trying a craft
+
+Press **P** after a price check. **Current** shows the checked item and
+**Target** shows the modifiers you want. Choose **Try plan in Simulate**
+to select the first currency on a copy. Drag it onto the item or press
+**Enter** to roll. **Undo** lets you try again.
+
+To start from scratch, open **Home → Craft** or **Simulate → Change base**.
+Search for a base and set its item level. Use **Edit mods** to add,
+replace or remove modifiers and set exact values for free. See
+[Practice on a copy](docs/crafting.md#practice-on-a-copy) for controls
+and limits.
 
 ## Craft advice
 
@@ -304,7 +316,6 @@ Run `just --list` for the available tasks. On Linux, `just build` writes
 or `just windows-check` to check the Windows packages as well.
 Open the Windows tray icon for shortcut settings, pause and
 [optional startup updates](docs/windows.md#windows-updates).
-For local character calculations, see [PoB2 setup](docs/overlay.md#calculate-a-character-swap).
 
 ### Linux
 

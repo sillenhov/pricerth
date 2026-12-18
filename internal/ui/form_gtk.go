@@ -56,6 +56,9 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			e.AddCSSClass("target-search")
 			e.SetPlaceholderText(r.hint)
 			e.SetText(r.value)
+			if r.submit != nil {
+				e.ConnectActivate(r.submit)
+			}
 			page := o.deskPage
 			if r.label == "Search settings" && o.vm.desk.settings.focusSearch {
 				o.vm.desk.settings.focusSearch = false

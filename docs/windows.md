@@ -49,6 +49,11 @@ In **Plan**, use **Keep** to lock an existing roll, **Remove** to require it gon
 
 **Forgemark** appears separately where available. Using the Reforging Bench locks the new roll even on a miss. The planner uses ordinary modifier weights to approximate chances because the bench odds are unknown.
 
+Open **Craft → Simulate** to [practice on a copy](crafting.md#practice-on-a-copy).
+Drag a tile onto the item or select it and press **Enter**. Keys **1** through **9**
+select the first nine tiles outside text fields. Use **Edit mods** to set a roll
+directly. From Home choose **Craft** to start with a blank base.
+
 ## Keep several items open
 
 The Windows listener runs the checks and workspace windows in one process. Press **F2** for a compact price to compare later or **F3** to keep a full workspace, including the active page and planner. Repeat on as many items as needed.

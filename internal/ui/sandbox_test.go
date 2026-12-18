@@ -311,3 +311,54 @@ func TestBenchRerollAndLocks(t *testing.T) {
 	}
 	t.Fatal("missing Divine Orb")
 }
+
+func TestBenchFreshBaseAtHome(t *testing.T) {
+	vm := deskFixture(t)
+	vm.home = true
+	vm.desk.open = true
+	vm.item, vm.res = nil, nil
+	vm.targets = false
+	vm.target = targetState{}
+	wait := jobQueue(vm)
+	vm.goPanel("Sandbox")
+	s := &vm.desk.sim
+	if !s.picker {
+		t.Fatal("missing base chooser without a check")
+	}
+	s.query = "ancestral tiara"
+	vm.submitBenchSearch()
+	pressForm(t, vm.baseRows(), "Ancestral Tiara · Helmets · Start")
+	wait(t)
+	wait(t)
+	if !s.custom || s.frames[0].state.Item.Rarity != parser.RarityNormal {
+		t.Fatal("wrong base")
+	}
+	vm.openModEditor("prefix", 0)
+	for i, m := range s.edit.options {
+		if m.ID == "prefix|#% increased Energy Shield" && m.Tier == 1 {
+			s.edit.choose(i)
+			s.edit.values[0] = "98"
+			vm.saveEdit(false)
+			wait(t)
+			wait(t)
+			f := s.frames[s.current]
+			if f.state.Item.Rarity != parser.RarityMagic || f.paid > 0 || f.unknown > 0 || len(f.state.Affixes) != 1 || f.state.Affixes[0].Lines[0] != "98% increased Energy Shield" {
+				t.Fatal("bad manual start", f.state.Affixes)
+			}
+			for _, a := range s.actions {
+				if a.Step.Name == "Regal Orb" && a.Step.Omen == "" {
+					vm.simulate(a, -1)
+					wait(t)
+					wait(t)
+					end := s.frames[s.current]
+					if end.state.Item.BaseType != "Ancestral Tiara" || end.state.Item.Rarity != parser.RarityRare || end.unknown != 1 || end.price != 0 {
+						t.Fatal("mixed checked and custom data")
+					}
+					return
+				}
+			}
+			t.Fatal("no regal step")
+		}
+	}
+	t.Fatal("fresh base had no eligible prefix")
+}

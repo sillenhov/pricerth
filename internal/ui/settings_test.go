@@ -3,7 +3,6 @@ package ui
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -27,8 +26,8 @@ func TestSettingsPruneClearAndCancel(t *testing.T) {
 	if err := os.MkdirAll(config.CacheDir(), 0700); err != nil {
 		t.Fatal(err)
 	}
-	old := fmt.Sprintf(`[{"key":"0123456789abcdef0123456789abcdef","time":%d,"divine":2},{"key":"0123456789abcdef0123456789abcdef","time":%d,"divine":3}]`, time.Now().Add(-80*24*time.Hour).Unix(), time.Now().Add(-time.Hour).Unix())
-	if err := os.WriteFile(filepath.Join(config.CacheDir(), "history-v1.json"), []byte(old), 0600); err != nil {
+	const key = "0123456789abcdef0123456789abcdef"
+	if err := price.ReplaceSamples(config.CacheDir(), nil, []price.HistorySample{{Key: key, Time: time.Now().Add(-time.Hour).Unix(), Divine: 3}, {Key: key, Time: time.Now().Add(-80 * 24 * time.Hour).Unix(), Divine: 2}}); err != nil {
 		t.Fatal(err)
 	}
 	pressForm(t, vm.deskNav(), "Settings")

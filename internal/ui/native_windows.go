@@ -344,7 +344,9 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 		case wmMouseMove, wmLeftDown:
 			w.mouseX, w.mouseY = int(int16(lp)), int(int16(lp>>16))
 			if id == wmMouseMove && w.drag != nil {
-				w.refresh()
+				if w.handle != 0 {
+					invalidate.Call(w.handle, 0, 0)
+				}
 				return 0
 			}
 			if id == wmLeftDown && w.input.edit != nil {

@@ -1,6 +1,7 @@
 package ui
 
 type formRow struct {
+	submit             func()
 	tiles              []benchTile
 	label, value, kind string
 	fraction           float64

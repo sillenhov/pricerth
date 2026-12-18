@@ -144,7 +144,7 @@ asking prices. These use listings. Neither predicts how long a sale will take.
 | --- | --- |
 | **L** | Open Listings or bulk Offers. Hover a listing for a side-by-side comparison. |
 | **S** | Open Crafts. Press a tab number or click the tab. Hover a step for the breakdown. |
-| **P** | Open Plan. Type to filter modifiers, then choose Keep, Remove or Add. |
+| **P** | Open Craft → Plan in the workspace. Search for modifiers in Edit goals. |
 | **I** | Open Details for cautions, price drivers, searches, sources, rates, league, notes and active keys. An error's cause appears here. |
 | **F** | [Adjust the price search](pricing.md#adjust-the-search-for-one-item) on Magic and Rare gear. |
 | **F2** | Toggle Pin, including while typing a modifier. Pin keeps the popup open when you move away, right-click, open Trade or reach a timeout. |
@@ -155,7 +155,8 @@ asking prices. These use listings. Neither predicts how long a sale will take.
 
 In Plan, letters and digits go to the modifier search. Esc closes an open
 tier menu, clears a nonempty search, then exits Plan on successive presses.
-Click Plan to return to the price or click Filters to adjust the search. For other panels, press
+Choose **Price** to review the estimate or **F3** for the compact popup.
+For other panels, press
 the same key again to close them. You can also click an action or an
 alternate price. Only available actions appear. Currency switching needs rates
 and a change in the printed price. The choice lasts for the current overlay,
@@ -165,7 +166,7 @@ below 100,000 keep their digits in their original currency. Values below 0.01
 move to a smaller unit or appear as a reciprocal rate.
 
 One panel opens at a time. The Linux popup is usually 440 pixels wide,
-540 with six actions or a standard panel, and up to 940 for Plan. Panels
+540 with six actions or a standard panel. Panels
 scroll to fit the monitor's available height. On a shorter screen, keep scrolling
 past **More below** to reach the last line. The hint has its own space. The
 price and controls stay visible. A panel keeps its scroll position during updates.
@@ -225,7 +226,13 @@ options. An already corrupted item can show double corruption directly.
 
 ## Planning a craft
 
-Press **P**. The right side shows prefixes above suffixes. Scroll the two
+Press **P** to open **Craft → Plan**. The route and earlier steps stay on
+the left. On the right, **Current** shows your item and **Target** shows
+the required modifiers. Choose **Try plan in Simulate** to prepare the
+first supported step on a copy. See [Practice on a copy](crafting.md#practice-on-a-copy)
+to start with any supported base, drag currency or edit mods for free.
+
+**Edit goals** shows prefixes above suffixes. Scroll the two
 lists separately. Choose **Keep** to lock a current roll or **Remove** to
 require it gone. Type a stat such as `fire res` and choose **Add**. Use
 **Min tier** to see roll ranges and choose the weakest acceptable tier.
@@ -299,8 +306,7 @@ The first window opened each active day makes a snapshot. Older daily
 copies rotate only after the new file is saved. Turning backups off
 keeps existing copies. Select a copy and preview it before restoring.
 Backups are local and optional. They retain data even if you later clear
-history. The price database imports legacy JSON once, labels existing
-databases and refuses to write an unrecognised format.
+history. Price history uses only the current database format.
 
 Use **F3 Workspace** after a check. Press **F3** again or **Esc** to
 return to the compact popup and its previous pin state. In Plan, Esc
@@ -351,7 +357,7 @@ selected modifiers and route. The workspace holds the window open.
 
 ## Projects
 
-Open **F3 → Projects**. Your projects are grouped by league.
+Open **F3 → Saved → Projects**. Your projects are grouped by league.
 Use **Reload** if another window saved changes.
 
 ### Sessions
@@ -398,8 +404,8 @@ changes and confirm each result or choose a separate copy.
 
 **Progress** keeps the next action, possible outcomes, original average
 per attempt, budget and actual spend together. For an adaptive recovery,
-recheck after a roll to see the new next step. For a fixed route, use
-the shopping list and [watch the total](pricing.md#price-alerts).
+recheck after a roll to see the new next step. Use **Watch** for
+[individual material price alerts](pricing.md#price-alerts).
 
 With history enabled, pinning, expanding or editing a plan keeps a parsed
 snapshot in `projects/workbench.json`. An ordinary quick check adds no
@@ -414,7 +420,9 @@ separate. Unsaved text fields and hypothetical rolls close with the window.
 Settings → Data creates a private backup of saved items, crafts, presets,
 price alerts and price history. Restore accepts only the current backup format.
 An imported project opens paused. Recheck the item before continuing.
-Files from retired features are left alone.
+Older presets, watchlists and JSON price histories stay on disk. They
+are no longer imported. Pruning or clearing price history affects the
+current database only.
 
 ### Practice and desktop checks
 
@@ -422,7 +430,7 @@ Open **Try the offline Tiara** from Home or run `pricerth practice`. Start in
 Valuation. Compare searches, require Lightning Resistance, preview the two
 remaining sellers and decide whether to use the result. In Plan, keep the 96%
 Energy Shield prefix and add maximum Life. Check the first step, chance and
-cost. Try a simulated change in Sandbox. The modifier pool and planner run
+cost. Choose **Try plan in Simulate** to test a roll. The modifier pool and planner run
 locally. All example prices are fictional. Practice has no project directory
 and does not save observations, send searches or use the clipboard.
 
@@ -430,7 +438,7 @@ On Linux, `just desktop-check` runs the GTK journeys with synthetic prices.
 It uses Bash, Xvfb, xauth, mcookie, dbus-run-session, xdotool and ImageMagick
 import. The report directory holds screenshots and logs. It asserts the
 destination of the Settings click, keyboard search focus, backup navigation,
-a pending filter preview across pages and the large-text window bounds at
-2× scale. The Windows suite also exercises clicks and typing with the native
+a pending filter preview across pages, currency drops, undo, keyboard
+selection, free modifier edits and the large-text window bounds at 2× scale. The Windows suite also exercises clicks and typing with the native
 renderer. `just windows-check` runs those tests on Windows and cross-compiles
 the test binaries on Linux.

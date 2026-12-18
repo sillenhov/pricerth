@@ -62,7 +62,7 @@ func (vm *viewModel) ruleRows() []formRow {
 	if ruleCount(t.rules) == 0 && t.outcomeBudget == 0 {
 		return nil
 	}
-	title := "Flexible goals · F3 → Goals"
+	title := "Flexible goals · More → Goals"
 	if vm.desk.open {
 		title = "Flexible goals · edit in Goals"
 	}

@@ -87,7 +87,9 @@ func (w *nativeWindow) grabCurrency() bool {
 		if h.contains(w.mouseX, w.mouseY) {
 			h.x, h.y = w.mouseX, w.mouseY
 			w.drag = &h
-			user.NewProc("SetCapture").Call(w.handle)
+			if w.handle != 0 {
+				user.NewProc("SetCapture").Call(w.handle)
+			}
 			return true
 		}
 	}
@@ -95,7 +97,9 @@ func (w *nativeWindow) grabCurrency() bool {
 }
 func (w *nativeWindow) cancelCurrency() {
 	w.drag = nil
-	user.NewProc("ReleaseCapture").Call()
+	if w.handle != 0 {
+		user.NewProc("ReleaseCapture").Call()
+	}
 	w.refresh()
 }
 func (w *nativeWindow) releaseCurrency(x, y int) {
@@ -122,8 +126,10 @@ func (c *canvas) drawIcon(t benchTile, x, y int) {
 		}
 	})
 	pending = false
-	if len(pixels) > 0 {
-		header := [10]uint32{40, uint32(n), uint32(-n), 1 | 32<<16}
-		stretchDIBits.Call(c.dc, uintptr(x), uintptr(y), uintptr(n), uintptr(n), 0, 0, uintptr(n), uintptr(n), uintptr(unsafe.Pointer(&pixels[0])), uintptr(unsafe.Pointer(&header[0])), 0, 0xcc0020)
+	if len(pixels) == 0 {
+		c.text(rect{x, y + n/2 - 12, n, 26}, t.initials(), faceBold, colBrass, alignCenter|singleLine)
+		return
 	}
+	header := [10]uint32{40, uint32(n), uint32(-n), 1 | 32<<16}
+	stretchDIBits.Call(c.dc, uintptr(x), uintptr(y), uintptr(n), uintptr(n), 0, 0, uintptr(n), uintptr(n), uintptr(unsafe.Pointer(&pixels[0])), uintptr(unsafe.Pointer(&header[0])), 0, 0xcc0020)
 }

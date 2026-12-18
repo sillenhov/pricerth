@@ -61,6 +61,10 @@ func (o *overlay) workspaceView(root *gtk.Box) int {
 			s := &vm.desk.settings
 			o.debugf("Settings tab %s tool %s search length %d", s.tab, s.tools.tab, len(s.query))
 		}
+		if o.deskPage == "Sandbox" {
+			s := &vm.desk.sim
+			o.debugf("Bench frame %d choices %d editing %t", s.current, len(s.actions), s.edit != nil)
+		}
 		if o.deskPage == "Filters" {
 			o.debugf("Filters draft %t preview %t active %t", vm.filters.dirty(), vm.filters.preview != nil, vm.filters.active())
 		}

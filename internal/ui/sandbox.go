@@ -452,7 +452,7 @@ type simulationOption struct {
 
 func (vm *viewModel) simulationOptions(opts []simulationOption, title string) []formRow {
 	s := &vm.desk.sim
-	rows := []formRow{field(title, &s.query, "Type part of the name"), buttons(button("Find", func() { s.search = s.query; s.offset = 0; vm.redraw() }))}
+	rows := vm.benchSearch(title)
 	if s.search != "" {
 		opts = slices.DeleteFunc(opts, func(o simulationOption) bool {
 			if s.edit != nil {

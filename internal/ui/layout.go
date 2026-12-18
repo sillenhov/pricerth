@@ -85,7 +85,7 @@ func (vm *viewModel) layoutRows() []formRow {
 		}
 	}
 	bs = []formButton{button("Reset layout", func() { apply(panelLayout{}) }), formButton{"Large text", func() { p.Large = !p.Large; vm.saveDisplay() }, p.Large}}
-	if vm.desk.items.open != nil && !vm.home && name != "Companion" && name != "Inventory" && vm.item != nil {
+	if vm.desk.items.open != nil && !vm.home && name != "Companion" && vm.item != nil {
 		bs = append(bs, button("Detach copy", vm.detachPanel))
 	}
 	return append(rows, buttons(bs...))

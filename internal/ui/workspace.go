@@ -17,10 +17,10 @@ type deskPrefs struct {
 	Version, Copies int
 	Panels          map[string]panelLayout
 
-	Companion     string
-	Width, Height int
-	Large, Dim    bool
-	Pages         [3]string
+	Companion             string
+	Width, Height         int
+	Large, Dim, CachedArt bool
+	Pages                 [3]string
 }
 type workspace struct {
 	nav           navigation
@@ -80,12 +80,6 @@ func (vm *viewModel) setupWorkspace(o Options) {
 			}
 			if validSize(p.Width, p.Height) {
 				p.Version = 1
-				for i, key := range p.Pages {
-					switch key {
-					case "Queue", "Opportunities", "Character", "Build goals", "Potential", "Evidence", "Decide", "Roll log", "Inventory":
-						p.Pages[i] = ""
-					}
-				}
 				d.prefs = p
 				if !d.noHistory && (p.Copies == 3 || p.Copies == 7) {
 					startRotation(o.ProjectDir, p.Copies)

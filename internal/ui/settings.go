@@ -104,6 +104,11 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 		return vm.setupRows(head)
 	}
 	if s.tab == "Display" {
+		p := &vm.desk.prefs
+		right = append(right, heading("Craft images"), buttons(
+			formButton{"Load on demand", func() { p.CachedArt = false; vm.saveDisplay() }, !p.CachedArt},
+			formButton{"Cached only", func() { p.CachedArt = true; vm.saveDisplay() }, p.CachedArt}),
+			hint("Uses public item and currency images. Practice always works offline."))
 		return append(head, left...), right
 	}
 	if s.tab == "Data" && s.tools.tab != "" && !vm.desk.noHistory {

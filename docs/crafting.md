@@ -186,8 +186,8 @@ remain outside ordinary recommendations. The catalogue targets patch 1.0.0.
 - The sanctification estimate samples 400 outcomes, drawing one multiplier
   per eligible modifier from 78% through 122% in whole percentage steps.
   Hybrid lines share a draw. The model holds fixed numbers and fractured
-  rolls constant. The [finish comparison](overlay.md#compare-finishes)
-  lets you apply an assumed resale discount for lost craftability.
+  rolls constant. To try one example on a copy, open
+  [Simulate → Irreversible finishes](#explore-risks-and-next-steps).
 - Corruption has uncertain outcome weights. The double corruption loss
   includes the item and material when both can be priced. The equipment
   break-even example assumes half survive. This is a
@@ -270,7 +270,7 @@ to stop automatic matching. Snapshots in the local config directory under
 
 ## Flexible goals and savings
 
-Open **F3 → Goals** after choosing modifiers in Plan. Enter a minimum
+Open **Craft → More → Goals** after choosing modifiers in Plan. Enter a minimum
 for the first numeric value of a required roll. The solver uses whole
 tiers whose low end clears that minimum. A tier that could reach the
 minimum with a lucky roll may therefore be excluded.
@@ -297,26 +297,76 @@ either Fire or Cold Resistance and room for one more prefix. Set
 
 ## Practice on a copy
 
-Open **F3 → Sandbox → Start simulation** to copy the checked item and
-its Keep locks. **Show available steps** lists actions for that copy.
-Draw a weighted roll with a numeric seed or choose a specific outcome to
-explore. Multi-offer choices are manual. The displayed probability then
-describes one draw. New rolls use representative values within their tier.
+**Start with your item.** Press **P** after a price check to open **Craft**.
+Use **Edit goals** to set locks and minimum tiers. **Current** shows the
+checked item. **Target** shows only your requested modifiers. A range is
+the weakest tier you will accept. Other modifiers may change. Choose
+**Try plan in Simulate** to select a supported first step and its omen,
+or open **Simulate** to choose your own. Selecting a step costs nothing.
 
-Undo and try another outcome to branch. Redo returns to the latest child,
-and **Branches** restores any retained step in this window. Replanning
-uses your current goals, subtracts simulated spend from a limited budget
-and stops if a required price is missing. Simulated costs never enter the
-real project's history. Restart to copy changed locks.
+**Start from scratch.** Open **Home → Craft** or **Simulate → Change base**.
+Enter an item level from 1 to 100 and search by base name or equipment
+class. Choose a result to start a normal item with no explicit modifiers.
+The picker covers the equipment bases in the crafting engine. It does
+not roll base properties or look up a selling price. Starting from Home
+without currency quotes leaves costs unknown. **Use checked item** returns
+to the original item when available. Starting over clears the simulated
+steps, branches and costs.
 
-Marking an ordinary eligible modifier reserves the slot. Apply additional
-marks or simulate all replacements together. The simulated reforge uses
-estimated weights. Bloodmarks, upgrading marks and reported special-mod
-interactions are outside this model.
+### Try currency
+
+1. Choose a group on the left. To use an omen, arm it in **Omens** first.
+   The available currency changes to show compatible choices.
+2. Drag a currency tile onto the item card on the right. You can also
+   select the tile, then click the card or choose **Apply to copy**. With
+   focus outside a text field, **1** through **9** select tiles in reading
+   order and **Enter** applies the selection. **Esc** cancels a selection.
+3. Check the highlighted change, tier and cumulative cost on the right.
+   Currency is unlimited. A missing quote leaves part of the cost unknown.
+   **Undo** returns to the previous copy. **Redo** takes the latest branch.
+   Use **Branches** to revisit another result or **Reset** to start over.
+
+A random roll uses the modeled modifier weights and rolls numeric values
+within the tier. **Options → Random seed** lets you repeat a roll from the
+same state. Use **Pick result** when offered to explore a specific outcome.
+For multi-offer choices, pick manually. The displayed probability then
+describes one draw.
+
+**Bench** lets you select an eligible ordinary modifier to mark. Mark
+additional slots or reforge all pending marks together. Reforge weights
+are estimates. Bloodmarks, upgrading marks and reported interactions
+with special modifiers are outside this model.
+
+### Set modifiers without spending currency
+
+Choose **Edit mods**. Select a current modifier to change its values,
+replace it or remove it. To fill a slot, add a prefix or suffix, search
+for a modifier and select its tier. Enter each value within the displayed
+range, then choose **Apply edit · no currency**. The editor checks the
+item level, modifier groups, slot limits and locks. It offers ordinary
+rollable tiers. A second prefix or second suffix makes a magic item rare.
+Manual edits appear in the same undo history and leave the spend unchanged.
+
+### Explore risks and next steps
+
+**Irreversible finishes** is separate and unavailable with Keep locks.
+The Vaal Orb preview illustrates unchanged modifiers. Double corruption
+shows survival and destruction examples. Sanctification rolls are
+estimates. These examples do not predict the odds of each outcome or
+the finished item's market value.
+
+On a checked copy, **Replan from this copy** uses your goals and subtracts
+simulated spend from a limited budget. A missing required quote blocks
+a budgeted replan. Restart after changing Keep locks. Simulated steps
+stay in this window and never enter your project or affect the game.
+
+In **Settings → Display**, choose **Load on demand** for game icons or
+**Cached only** to avoid new image requests. Missing thumbnails show
+initials. The offline practice example always uses cached images.
 
 ## Recreate an item
 
-**F3 → Recreate** uses either the checked modifiers or your Plan goals.
+**Craft → Recreate** uses either the checked modifiers or your Plan goals.
 It requests each affix at that tier or better. Numeric minimums in Goals
 still apply. Exact random rolls, fracture status, special sources, sockets,
 quality and rune effects can differ. Keep becomes a tier requirement for
@@ -342,7 +392,7 @@ for a future check of that starting item. Buying or crafting is manual.
 
 ## Simulate a budget
 
-Choose **F3 → Compare → Simulate budget** on a priced route. Start with
+Choose **Craft → More → Compare → Simulate budget** on a priced route. Start with
 **One item** to see how far your currency goes on the item in hand.
 Each of 10,000 runs follows the actual branches of the plan. Look at
 **Met all goals**, **90% spent at most** and **Why runs failed** together.
@@ -363,7 +413,7 @@ cannot account for inaccurate prices or estimated weights.
 
 ## Plan from final stats
 
-In **F3 → Goals**, reserve any empty prefixes and suffixes first. Choose **Plan from final stats**.
+In **Craft → More → Goals**, reserve any empty prefixes and suffixes first. Choose **Plan from final stats**.
 Enter up to eight totals on the checked item and a crafting budget in divine. For example,
 use 1,400 evasion, 450 energy shield and 80 combined elemental resistance. The latter
 adds fire, cold and lightning resistance. It does not impose a separate floor on each.
@@ -389,7 +439,7 @@ The model cannot establish the true distribution of values within a tier.
 
 ## Search recovery routes
 
-In **F3 → Compare → Recover from misses**, enter your budget and the
+In **Craft → More → Compare → Recover from misses**, enter your budget and the
 first item cost. Choose 6, 12, 24, 48 or 96 actions and
 click **Search recovery routes**. This question concerns one copy. The
 budget deducts a first purchase, respects the current craft cap and never
@@ -504,8 +554,3 @@ with at least three sellers and adequate confidence, the change in median
 asks gives an estimate of market movement. The remainder can include
 model and seller differences. This calculation needs retained history.
 Unpriced steps leave the change after costs unknown.
-
-The shopping list subtracts exact material names in [your inventory](overlay.md#inventory-and-wealth).
-**Watch missing materials** watches that shortfall until you replace the
-rule. Route costs still include the value of your own materials. Confirming
-a craft does not silently consume stock.

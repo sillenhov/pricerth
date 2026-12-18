@@ -1,7 +1,6 @@
 package price
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -73,34 +72,20 @@ func TestTrendsCachedAsksPrivacyAndFilterIsolation(t *testing.T) {
 		t.Fatal(stats, err)
 	}
 }
-func TestHistoryImportsLegacyOnceAndProtectsMalformedData(t *testing.T) {
+func TestHistoryOnlyUsesCurrentDatabase(t *testing.T) {
 	dir := t.TempDir()
-	now := time.Now()
-	old := filepath.Join(dir, legacyHistory)
-	r := historicalResult()
-	data, _ := json.Marshal([]observation{{Time: now.Add(-3 * time.Hour).Unix(), Divine: 5, Key: historyKey(r)}})
-	for range 2 {
-		if err := os.WriteFile(old, data, 0600); err != nil {
-			t.Fatal(err)
-		}
-		if got, err := r.Trends(dir, now, 1); err != nil || len(got.Estimates) != 1 || got.Estimates[0].Divine != 5 {
-			t.Fatal(got, err)
-		}
-		if _, err := os.Stat(old); !os.IsNotExist(err) {
-			t.Fatal(err)
-		}
-	}
-	if err := os.WriteFile(old, []byte("malformed"), 0600); err != nil {
+	old := filepath.Join(dir, "history-v1.json")
+	if err := os.WriteFile(old, []byte("retired"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := HistoryUsage(dir); err == nil {
-		t.Fatal("silent data loss")
-	}
-	if b, err := os.ReadFile(old); err != nil || string(b) != "malformed" {
-		t.Fatal(string(b), err)
+	if stats, err := HistoryUsage(dir); err != nil || stats.Estimates != 0 {
+		t.Fatal(stats, err)
 	}
 	if err := ClearHistory(dir); err != nil {
 		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(old); err != nil || string(b) != "retired" {
+		t.Fatal("unrelated file changed", err)
 	}
 }
 func TestClearSearchCacheOnlyTouchesQueryFiles(t *testing.T) {

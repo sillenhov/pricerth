@@ -3,7 +3,6 @@ package price
 import (
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"math"
 	"os"
@@ -17,7 +16,6 @@ import (
 
 const (
 	historyFile        = "history-v2.db"
-	legacyHistory      = "history-v1.json"
 	historyLimit       = 16384
 	DefaultHistoryDays = 30
 )
@@ -35,8 +33,7 @@ func historyDays(n int) int {
 	return n
 }
 
-// All file operations share the old history lock, including the migration
-// and deletion paths. Release the database between checks and across windows.
+// Serialize readers, writers, and deletion between resident windows and processes.
 func historyLock(dir string, fn func() error) error {
 	if dir == "" {
 		return fmt.Errorf("no local data directory")
@@ -44,7 +41,7 @@ func historyLock(dir string, fn func() error) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(filepath.Join(dir, legacyHistory+".lock"), os.O_CREATE|os.O_RDWR, 0600)
+	f, err := os.OpenFile(filepath.Join(dir, historyFile+".lock"), os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return err
 	}
@@ -59,46 +56,24 @@ func historyLock(dir string, fn func() error) error {
 func historyDB(dir string, write bool, fn func(*bolt.Bucket) error) error {
 	return historyLock(dir, func() error {
 		name := filepath.Join(dir, historyFile)
-		legacy := filepath.Join(dir, legacyHistory)
-		data, err := os.ReadFile(legacy)
-		if err != nil && !os.IsNotExist(err) {
-			return err
+		_, statErr := os.Stat(name)
+		fresh := os.IsNotExist(statErr)
+		if statErr != nil && !fresh {
+			return statErr
 		}
-		if !write && len(data) == 0 {
-			if _, err := os.Stat(name); os.IsNotExist(err) {
-				return nil
-			}
-		}
-		var old []observation
-		if len(data) > 0 {
-			if err = json.Unmarshal(data, &old); err != nil {
-				return fmt.Errorf("cannot import the previous price history")
-			}
+		if !write && fresh {
+			return nil
 		}
 		db, err := bolt.Open(name, 0600, &bolt.Options{Timeout: time.Second})
 		if err != nil {
 			return err
 		}
 		defer db.Close()
-		// Both the old unversioned database and the JSON migration use the v2
-		// point layout. Mark it once and refuse a newer layout before any write.
 		meta := []byte("schema")
-		tagged := false
-		if err = db.View(func(tx *bolt.Tx) error {
-			if b := tx.Bucket(meta); b != nil {
-				k, v := b.Cursor().First()
-				if string(k) != "version" || string(v) != "2" {
-					return fmt.Errorf("unknown price history format, update Pricerth before opening it")
-				}
-				tagged = true
-			}
-			return nil
-		}); err != nil {
-			return err
-		}
-		if !tagged {
+		points := []byte("prices")
+		if fresh {
 			if err = db.Update(func(tx *bolt.Tx) error {
-				b, e := tx.CreateBucketIfNotExists(meta)
+				b, e := tx.CreateBucket(meta)
 				if e != nil {
 					return e
 				}
@@ -106,30 +81,14 @@ func historyDB(dir string, write bool, fn func(*bolt.Bucket) error) error {
 			}); err != nil {
 				return err
 			}
-		}
-		points := []byte("prices")
-		if len(data) > 0 {
-			// Only delete the legacy file after a durable commit. Replaying a
-			// migration after an interruption overwrites identical timestamp keys.
-			if err = db.Update(func(tx *bolt.Tx) error {
-				b, e := tx.CreateBucketIfNotExists(points)
-				if e != nil {
-					return e
-				}
-				for _, v := range old {
-					if v.Time > 0 && validPrice(v.Divine) {
-						if e := putPoint(b, v); e != nil {
-							return e
-						}
-					}
-				}
-				return nil
-			}); err != nil {
-				return err
+		} else if err = db.View(func(tx *bolt.Tx) error {
+			b := tx.Bucket(meta)
+			if b == nil || string(b.Get([]byte("version"))) != "2" {
+				return fmt.Errorf("unknown price history format")
 			}
-			if err = os.Remove(legacy); err != nil {
-				return err
-			}
+			return nil
+		}); err != nil {
+			return err
 		}
 		if write {
 			return db.Update(func(tx *bolt.Tx) error {
@@ -289,23 +248,18 @@ func PruneHistory(dir string, before time.Time) (int, error) {
 
 func ClearHistory(dir string) error {
 	return historyLock(dir, func() error {
-		for _, name := range []string{legacyHistory, historyFile} {
-			path := filepath.Join(dir, name)
-			info, err := os.Lstat(path)
-			if os.IsNotExist(err) {
-				continue
-			}
-			if err != nil {
-				return err
-			}
-			if !info.Mode().IsRegular() {
-				return fmt.Errorf("unexpected price history file type")
-			}
-			if err = os.Remove(path); err != nil {
-				return err
-			}
+		path := filepath.Join(dir, historyFile)
+		info, err := os.Lstat(path)
+		if os.IsNotExist(err) {
+			return nil
 		}
-		return nil
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("unexpected price history file type")
+		}
+		return os.Remove(path)
 	})
 }
 

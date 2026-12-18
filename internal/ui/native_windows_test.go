@@ -527,3 +527,56 @@ func TestNativeSettingsClickAndSearch(t *testing.T) {
 		})
 	}
 }
+
+func TestNativeBenchDropAndSearch(t *testing.T) {
+	guiLock.Lock()
+	defer guiLock.Unlock()
+	dc, _, _ := createDC.Call(0)
+	if dc == 0 {
+		t.Fatal("no DC")
+	}
+	defer deleteDC.Call(dc)
+	brush, _, _ := getStock.Call(18)
+	w := nativeTestWindow(t)
+	vm := w.vm
+	vm.desk.open, vm.desk.page = true, "Sandbox"
+	w.openFonts()
+	defer w.closeFonts()
+	selected, dropped := 0, 0
+	slot := benchTile{icon: "Regal Orb", title: "Regal Orb", caption: "2 ex", press: func() { selected++ }, drop: func() { dropped++ }}
+	canvas := canvas{w: w, dc: dc, brush: brush, width: 448, clip: rect{0, 14, 940, 500}}
+	canvas.tileRow([]benchTile{slot})
+	canvas.x = 480
+	canvas.tileRow(itemTile(vm.item, "Simulated copy", nil).tiles)
+	if len(w.currencyHits) != 1 || w.dropItem.W == 0 {
+		t.Fatal("no currency or drop target")
+	}
+	w.mouseX, w.mouseY = 30, 5
+	if w.grabCurrency() {
+		t.Fatal("offscreen input")
+	}
+	w.mouseY = 48
+	drop := func(x, y int) {
+		t.Helper()
+		if !w.grabCurrency() {
+			t.Fatal("tile not visible")
+		}
+		w.releaseCurrency(x, y)
+	}
+	drop(30, 48)
+	drop(399, 48)
+	drop(w.dropItem.X+8, w.dropItem.Y+8)
+	if selected != 1 || dropped != 1 || w.drag != nil {
+		t.Fatal("bad gestures", selected, dropped)
+	}
+	vm.redraw = func() {}
+	row := vm.benchSearch("Search by base or class")[0]
+	w.focusInput(row)
+	for _, r := range "Tiara" {
+		w.inputChar(uintptr(r))
+	}
+	w.inputKey(13)
+	if vm.desk.sim.search != "Tiara" || w.input.edit != nil {
+		t.Fatal("base search not submitted")
+	}
+}

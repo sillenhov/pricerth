@@ -233,7 +233,8 @@ no guarantee of a buyer or a particular sale time.
 
 ## Local estimate history
 
-Open **F3 → Trends** from a price check, or **Home → Trends** to
+Open **F3 → Price → Trends** from a price check, or
+**Home → Settings → Data → View trends** to
 find a saved item. **F2** pins a check for later. Pick a period to see
 the actual observation span, first and last amounts, percentage change,
 median, range and dated samples. One point shows a price without a trend.
@@ -244,7 +245,7 @@ inspect the value, change since the preceding observation and available
 seller or confidence details. Daily groups use local calendar days and
 show the observed range. Bars start at zero and share the same scale
 across pages. Days without samples are skipped. The same controls appear
-in watch histories and inventory value snapshots.
+in watch histories.
 
 - **Estimate** tracks a single item's value in divine, at most once an
   hour per item and league. A price note or stack size change keeps the

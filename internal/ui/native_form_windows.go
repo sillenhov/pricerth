@@ -13,6 +13,7 @@ import (
 // Keep the raw draft separate from the model's formatted value. In
 // particular, "1." must survive a repaint while entering "1.25".
 type nativeInput struct {
+	submit                       func()
 	label, initial, raw, problem string
 	edit                         func(string)
 	caret                        int // UTF-8 byte boundary
@@ -22,7 +23,7 @@ type nativeInput struct {
 }
 
 func (w *nativeWindow) focusInput(row formRow) {
-	w.input = nativeInput{label: row.label, initial: row.value, raw: row.value, edit: row.edit,
+	w.input = nativeInput{submit: row.submit, label: row.label, initial: row.value, raw: row.value, edit: row.edit,
 		caret: len(row.value), selected: row.value != ""}
 }
 
@@ -67,6 +68,9 @@ func (w *nativeWindow) inputKey(key uintptr) {
 	case 27, 13:
 		prev := *e
 		w.input = nativeInput{}
+		if key == 13 && prev.submit != nil {
+			prev.submit()
+		}
 		if key == 13 && prev.label == "Search settings" {
 			w.vm.openMatchedSetting()
 		}
@@ -133,6 +137,7 @@ func (c *canvas) field(row formRow) {
 	bg, fg := colSlate, colBone
 	if focused {
 		e.edit = row.edit
+		e.submit = row.submit
 		raw = e.raw
 		if e.selected {
 			bg, fg = colSeam, colBrass
