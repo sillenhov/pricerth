@@ -142,6 +142,16 @@ func (c *crafter) run(ctx context.Context, res *price.Result, report func(ui.Cra
 		return ui.CraftAdvice{Retry: true}
 	}
 	retry := a.Verdict.ID == craft.VNoAdvice && a.Verdict.Reason == craft.EngineTimeout
+	if c.deps != nil && !retry && res != nil && res.Item != nil && res.Item.Rarity == parser.RarityRare {
+		deps := c.deps()
+		opts := c.opts
+		if opts.League == "" {
+			opts.League = res.League
+		}
+		a.Preparation = craft.CheckPreparation(ctx, res, deps, func(ctx context.Context, name string) (float64, bool) {
+			return price.CheckedCost(ctx, deps, opts, res, name)
+		})
+	}
 	out = renderAdvice(a, res)
 	out.Retry = retry
 	return out

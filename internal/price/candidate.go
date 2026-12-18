@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// CraftCopy is absent for cached summaries, merged rolls and uncertain
+// CraftCopy is absent for merged rolls and uncertain
 // identities. The engine independently validates every starting affix.
 func (s *ItemSummary) CraftCopy() *parser.Item {
 	if s == nil {
@@ -16,10 +16,18 @@ func (s *ItemSummary) CraftCopy() *parser.Item {
 	return s.craftCopy
 }
 func listingCraftCopy(d trade.ItemDetails, s *ItemSummary, class string) *parser.Item {
-	if class == "" || d.ItemLevel <= 0 || s.BaseType == "" || d.Corrupted || d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable || d.Unidentified {
+	if s.Uncertain || class == "" || d.ItemLevel <= 0 || s.BaseType == "" || d.Corrupted || d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable || d.Unidentified {
 		return nil
 	}
 	it := &parser.Item{Class: class, Rarity: parser.Rarity(d.Rarity), Name: s.Name, BaseType: s.BaseType, Quality: s.Quality, ItemLevel: d.ItemLevel, Advanced: true, RuneSockets: s.Sockets}
+	it.Properties = map[string]float64{}
+	for _, p := range s.Printed {
+		switch p.Name {
+		case PropTotalDPS, PropPhysicalDPS, PropElementalDPS:
+		default:
+			it.Properties[p.Name] = p.Value
+		}
+	}
 	switch it.Rarity {
 	case parser.RarityNormal, parser.RarityRare, parser.RarityMagic:
 	default:

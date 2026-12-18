@@ -194,6 +194,10 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 	}
 	s := &ItemSummary{Class: class, BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted,
 		Sockets: len(d.Sockets)}
+	s.Fixed = d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable
+	s.Uncertain = d.Unidentified
+	s.OccupiedSockets = len(d.SocketedItems)
+	s.SocketContentsKnown = s.Sockets == 0 || d.SocketedItems != nil && s.OccupiedSockets <= s.Sockets && (s.OccupiedSockets > 0 || len(d.Mods["runeMods"]) == 0)
 	if s.BaseType == "" {
 		s.BaseType = stripMarkup(d.TypeLine)
 	}
@@ -218,7 +222,7 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 	}
 	sortProps(s.Props)
 	s.Printed = withDPS(append([]ItemProp(nil), s.Props...))
-	if !trade.QualityAsIs(s.Corrupted, false) {
+	if !s.Fixed && !trade.QualityAsIs(s.Corrupted, false) {
 		atFullQuality(s.Props, s.Quality) // a corrupted listing as it is
 	}
 	s.Props = withDPS(s.Props)
@@ -280,8 +284,8 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 			}
 		}
 	}
+	usedP, usedS := 0, 0
 	if maxP, maxS, ok := modvalue.MaxAffixes(class, d.Rarity); ok && slotsKnown {
-		usedP, usedS := 0, 0
 		for _, side := range affixes {
 			if side == "P" {
 				usedP++
@@ -291,6 +295,7 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 		}
 		s.OpenPrefixes, s.OpenSuffixes, s.SlotsKnown = max(maxP-usedP, 0), max(maxS-usedS, 0), true
 	}
+	s.checkLimits(usedS)
 	s.craftCopy = listingCraftCopy(d, s, class)
 	markLines(s, class)
 	return s
@@ -383,6 +388,9 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 	}
 	s := &ItemSummary{Class: it.Class, BaseType: it.BaseType, Rarity: string(it.Rarity), ItemLevel: it.ItemLevel,
 		Quality: it.Quality, Corrupted: it.Corrupted || it.TwiceCorrupted, Sockets: it.RuneSockets, Uses: trade.TabletUses(it)}
+	s.Fixed = it.Mirrored || it.Sanctified || it.Unmodifiable
+	s.Uncertain = it.Unidentified || len(it.Dropped) > 0
+	s.SocketContentsKnown = it.RuneSockets == 0
 	if it.IsGem() {
 		s.Sockets = it.GemSockets // its support sockets, as a gem listing counts them
 	}
@@ -399,7 +407,7 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 	}
 	sortProps(s.Props)
 	s.Printed = withDPS(append([]ItemProp(nil), s.Props...))
-	if !trade.QualityAsIs(it.Corrupted, it.TwiceCorrupted) {
+	if !s.Fixed && !trade.QualityAsIs(it.Corrupted, it.TwiceCorrupted) {
 		atFullQuality(s.Props, s.Quality) // a corrupted item as it is
 	}
 	s.Props = withDPS(s.Props)
@@ -449,6 +457,7 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 	if maxP, maxS, ok := modvalue.MaxAffixes(it.Class, string(it.Rarity)); ok && slotsKnown {
 		s.OpenPrefixes, s.OpenSuffixes, s.SlotsKnown = max(maxP-usedP, 0), max(maxS-usedS, 0), true
 	}
+	s.checkLimits(usedS)
 	markLines(s, it.Class)
 	return s
 }

@@ -204,7 +204,7 @@ func Render(a *Advice, money Money) []Line {
 			lines = append(lines, Line{Page: "Rolls", Kind: LineStep, Text: title, Indent: 1, Right: right, Details: []string{sentence}})
 		}
 	}
-	if a.QualityNote {
+	if a.QualityNote && len(a.Preparation) == 0 {
 		lines = append(lines, Line{Kind: LineHeading, Text: "Before you list it"},
 			Line{Kind: LineDetail, Indent: 1, Text: "Quality is " + strconv.Itoa(a.Quality) +
 				"%: buyers see it as if it were 20%, so raising it does not change the price."})
@@ -217,7 +217,7 @@ func Render(a *Advice, money Money) []Line {
 			Line{Page: "Rolls", Kind: LineNote, Text: profitNote},
 			Line{Page: "Rolls", Kind: LineNote, Text: "Odds from POE2 How To Craft, patch " + a.Patch + "."})
 	}
-	return lines
+	return r.preparation(lines)
 }
 
 // section is the §9.4 section of a row, as a Standing; a row without one counts as not valued.

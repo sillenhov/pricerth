@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"pricerth/internal/parser"
 	"strings"
 	"sync"
 	"time"
@@ -21,13 +22,15 @@ const ResultTTL = 5 * time.Minute
 // cache on their directory is made. Version 2: sellers are trade.SellerKey keys, not account
 // names. Version 3: summaries carry Sockets and Uses, and a corrupted item's quality properties
 // are as they are.
-const resultCacheVersion = 4
+const resultCacheVersion = 5
 
 // listing is one asking price as listed on the trade site.
 type listing struct {
-	ID       string  `json:"id,omitempty"` // trade item id; "" for exchange offers and old cache entries
-	Amount   float64 `json:"a"`
-	Currency string  `json:"c"`
+	Build    *parser.Item `json:"build,omitempty"`
+	Checked  bool         `json:"checked,omitempty"`
+	ID       string       `json:"id,omitempty"` // trade item id; "" for exchange offers and old cache entries
+	Amount   float64      `json:"a"`
+	Currency string       `json:"c"`
 	// Metadata for the listings view; zero when unknown (old cache entries).
 	Seller  string    `json:"s,omitempty"` // the seller's trade.SellerKey, never the account name
 	Indexed time.Time `json:"i,omitzero"`
@@ -40,6 +43,7 @@ type listing struct {
 
 // queryResult is what a trade search/fetch or exchange query returned.
 type queryResult struct {
+	League   string    `json:"league,omitempty"`
 	Saved    time.Time `json:"saved"`
 	QueryID  string    `json:"query_id"`
 	Total    int       `json:"total"`
@@ -177,6 +181,11 @@ func (c *resultCache) get(key string) *queryResult {
 	var r queryResult
 	if json.Unmarshal(b, &r) != nil || !c.fresh(&r) || r.Status == "available" {
 		return nil
+	}
+	for _, l := range r.Listings {
+		if l.Item != nil && l.Build != nil && l.Build.Class == l.Item.Class && l.Build.Raw == "" && l.Build.Note == nil {
+			l.Item.craftCopy = l.Build
+		}
 	}
 	return &r
 }

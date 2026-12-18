@@ -219,7 +219,8 @@ type ItemDetails struct {
 	Properties   []ItemProperty `json:"properties,omitempty"`
 	Extended     ItemExtended   `json:"extended"`
 	// Sockets is one entry per socket ({"group":0,"type":"rune"}); only their number is used.
-	Sockets []json.RawMessage `json:"sockets,omitempty"`
+	Sockets       []json.RawMessage `json:"sockets,omitempty"`
+	SocketedItems []json.RawMessage `json:"socketedItems,omitempty"`
 	// Mods holds every "*Mods" array of the item by its key
 	// ("implicitMods", "explicitMods", "fracturedMods", ...).
 	Mods map[string][]ItemMod `json:"-"`

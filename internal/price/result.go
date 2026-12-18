@@ -252,13 +252,16 @@ type ItemSummary struct {
 	Class   string
 	Printed []ItemProp // unscaled property values including DPS
 
-	craftCopy *parser.Item // only available for unambiguous listings in this check
-	Name      string       // rare/unique name; "" for normal and magic items
-	BaseType  string       // e.g. "Archon Crown" (magic items: the base, not the magic name)
-	Rarity    string       // "Normal", "Magic", "Rare", "Unique", ...
-	ItemLevel int
-	Quality   int
-	Corrupted bool
+	craftCopy           *parser.Item
+	Fixed, Uncertain    bool
+	SocketContentsKnown bool
+	OccupiedSockets     int
+	Name                string // rare/unique name; "" for normal and magic items
+	BaseType            string // e.g. "Archon Crown" (magic items: the base, not the magic name)
+	Rarity              string // "Normal", "Magic", "Rare", "Unique", ...
+	ItemLevel           int
+	Quality             int
+	Corrupted           bool
 	// Sockets is the item's socket count (a listing's "sockets" entries, the user's "Sockets:"
 	// line). A socket above the class maximum (trade.ExtraSockets) is worth SocketUnits. A gem
 	// listing's are its gem sockets, and so are the user's gem's (parser.Item.GemSockets).

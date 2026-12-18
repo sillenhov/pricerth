@@ -319,7 +319,7 @@ func (r *runner) search(ctx context.Context, q *trade.SearchRequest) (*queryResu
 	if err != nil {
 		return nil, false, err
 	}
-	out := &queryResult{QueryID: s.ID, Total: s.Total, Fetched: min(len(s.Result), maxFetch)}
+	out := &queryResult{League: r.league, QueryID: s.ID, Total: s.Total, Fetched: min(len(s.Result), maxFetch)}
 	fetched, unreadable, ferr := r.client.FetchFirst(ctx, s, maxFetch)
 	for _, f := range fetched {
 		p := f.Listing.Price
@@ -334,12 +334,15 @@ func (r *runner) search(ctx context.Context, q *trade.SearchRequest) (*queryResu
 		if f.Item.Rarity == "Magic" {
 			magicName = stripMarkup(f.Item.TypeLine)
 		}
-		out.Listings = append(out.Listings, listing{
+		l := listing{
 			MagicName: magicName,
 			ID:        f.ID, Amount: amount, Currency: p.Currency, Seller: f.Listing.Account.Name,
 			Indexed: parseIndexed(f.Listing.Indexed), Stack: f.Item.StackSize,
 			Item: listedItemSummaryWith(f.Item, r.matcher, r.rules, r.item.Class),
-		})
+		}
+		l.Build = l.Item.CraftCopy()
+		l.Checked = r.matchesCheckedItem(l)
+		out.Listings = append(out.Listings, l)
 	}
 	var unread string
 	switch {

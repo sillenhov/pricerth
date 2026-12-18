@@ -300,7 +300,7 @@ func profileOf(s *ItemSummary, class string) profile {
 			p[key] = kv
 		}
 	}
-	if s.SlotsKnown {
+	if s.SlotsKnown && !s.Fixed && !s.Corrupted && !s.Uncertain {
 		p[openSlotsKey] = keyValue{Amount: float64(s.OpenPrefixes + s.OpenSuffixes), Units: slotValue(s), Label: "open slot"}
 	}
 	if n := float64(extraSockets(s, class)); n > 0 {
@@ -714,7 +714,7 @@ func driversOf(s *ItemSummary, class string) []Driver {
 		}
 		return strings.Compare(a.Label, b.Label)
 	})
-	if n := s.OpenPrefixes + s.OpenSuffixes; s.SlotsKnown && n > 0 {
+	if n := s.OpenPrefixes + s.OpenSuffixes; s.SlotsKnown && !s.Fixed && !s.Corrupted && !s.Uncertain && n > 0 {
 		out = append(out, Driver{Label: "Open slots", Amount: slotsText(s.OpenPrefixes, s.OpenSuffixes),
 			Units: slotValue(s) * float64(n)})
 	}

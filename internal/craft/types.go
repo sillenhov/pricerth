@@ -149,6 +149,7 @@ type Money func(divine float64, sig int) string
 
 // Advice is what the advisor decided for one item.
 type Advice struct {
+	Preparation   []PrepQuote
 	Strategies    []Strategy
 	Finishes      []Finish // irreversible choices kept separate from expected-profit rankings
 	Prep          []string // preparation still available before an item is locked

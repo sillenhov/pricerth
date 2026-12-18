@@ -18,6 +18,7 @@ func CandidateSummary(it *parser.Item, deps Deps) *ItemSummary {
 }
 
 type Benchmark struct {
+	Peers           []Listing
 	WithoutAnchor   float64
 	Low, Fair, High float64
 	Sellers, Near   int
@@ -106,6 +107,11 @@ func (r *Result) benchmark(ctx context.Context, candidate Listing, original *Ite
 		}
 	}
 	b := Benchmark{Sellers: len(ls), Near: near}
+	for _, l := range ls {
+		if l.Cmp.Deficit+l.Cmp.Surplus <= LikeDistance+unitEpsilon {
+			b.Peers = append(b.Peers, l)
+		}
+	}
 	if near < 3 {
 		b.Reason = "Fewer than three close independent sellers."
 		return b, nil

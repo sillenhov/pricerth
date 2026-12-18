@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"pricerth/internal/price"
 	"pricerth/internal/project"
 	"slices"
 	"strings"
@@ -129,6 +130,18 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 		left = append(left, heading("Try a price check"), hint("Require 37% Lightning Resistance in Filters. Preview the change, then use the new result or return to the original."), primary("Compare searches", func() { vm.goPanel("Filters") }))
 		right = append(right, heading("Try a craft"), hint("Choose Load Tiara example in Plan. Compare Current and Target, then try the first step in Simulate. Undo a roll or use Edit mods to set an exact value."), primary("Plan a craft", func() { vm.goPanel("Plan") }))
 		return left, right
+	}
+	if vm.res != nil && vm.mine() != nil {
+		c := price.Capacity(vm.mine())
+		if c.Known && vm.canCraft() {
+			left = append(left, fact("Available now", fmt.Sprintf("%d open prefixes · %d open suffixes", c.Prefixes, c.Suffixes)))
+			for _, p := range vm.res.SlotPremiums() {
+				left = append(left, fact(p.Side+" vs full · median asks", vm.targetCost(p.OpenAsk)+" vs "+vm.targetCost(p.ClosedAsk)), hint(fmt.Sprintf("%d open and %d full from different sellers. Already reflected in comparable asks.", p.With, p.Without)))
+			}
+			if vm.targets {
+				left = append(left, buttons(button("Simulate", func() { vm.goPanel("Sandbox") }), button("Plan", func() { vm.goPanel("Plan") })))
+			}
+		}
 	}
 	right = append(right, vm.recentPrices()...)
 	for _, line := range a.Evidence {
