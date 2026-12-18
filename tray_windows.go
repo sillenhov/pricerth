@@ -25,6 +25,7 @@ const (
 	actionQuit      = 13
 	actionHome      = 14
 	actionHide      = 15
+	actionPrices    = 16
 	actionWorkspace = 100
 )
 
@@ -244,6 +245,7 @@ func (l *listener) menu() {
 	}
 	add(0, "Pricerth · "+l.status(), 1)
 	add(0, "", 0x800)
+	add(actionPrices, "Price check &window", 0)
 	add(actionHome, "Workbench &home and watches", 0)
 	add(actionHide, "Hide &all windows", 0)
 	workspaces := l.windows.Workspaces()
@@ -277,6 +279,10 @@ func (l *listener) menu() {
 		return
 	}
 	switch id {
+	case actionPrices:
+		if err := l.windows.ShowPrices(l.ctx); err != nil {
+			l.note(err.Error(), true)
+		}
 	case actionHome:
 		if err := l.windows.ShowHome(l.ctx); err != nil {
 			l.note(err.Error(), true)

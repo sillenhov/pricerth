@@ -136,6 +136,41 @@ func (set *WindowSet) SetTrayAvailable(available bool) {
 
 func (w *nativeWindow) persistent() bool { return w.vm.pinned || w.vm.desk.open }
 
+func (set *WindowSet) prices() *nativeWindow {
+	for _, w := range set.windows {
+		if w.vm.live != nil {
+			return w
+		}
+	}
+	return nil
+}
+
+// Keep the native handle and its timer, but cancel the old check and
+// retire its event queue before connecting the new model.
+func (w *nativeWindow) replacePrice(old *nativeWindow) {
+	w.handle, w.bounds, w.anchor = old.handle, old.bounds, old.anchor
+	old.destroyed()
+	set := w.owner
+	set.windows = append(set.windows, w)
+	set.links.join(w.vm, w.show)
+}
+
+// ShowPrices is a tray action. Opening it never interacts with the game.
+func (set *WindowSet) ShowPrices(parent context.Context) error {
+	if w := set.prices(); w != nil {
+		w.show()
+		return nil
+	}
+	ctx, cancel := context.WithCancel(parent)
+	vm := (Check{}).model()
+	vm.followChecks(Options{}, nil)
+	_, err := set.open(vm, ctx, cancel, nil, nil, Options{}, 0)
+	if err != nil {
+		cancel()
+	}
+	return err
+}
+
 // HideAll dismisses a temporary check and parks every persistent window.
 // The listener cancels any in-flight clipboard request first.
 func (set *WindowSet) HideAll() {
@@ -189,7 +224,7 @@ func (set *WindowSet) refreshHome() {
 func (set *WindowSet) homeWindows() []formRow {
 	var rows []formRow
 	for _, w := range set.windows {
-		if w.vm.home {
+		if w.vm.home || w.vm.live != nil {
 			continue
 		}
 		label := w.vm.band().Title
@@ -235,6 +270,9 @@ func (set *WindowSet) ShowCheck(ctx context.Context, cancel context.CancelFunc, 
 		cancel()
 		return context.Canceled
 	}
+	if old := set.prices(); old != nil {
+		vm.followChecks(c.Options, old.vm)
+	}
 	_, err := set.open(vm, ctx, cancel, c.Updates, c.Final, c.Options, game)
 	if err != nil {
 		cancel()
@@ -256,7 +294,7 @@ func (set *WindowSet) Workspaces() []WorkspaceLink {
 	}
 	for i := len(set.windows) - 1; i >= 0; i-- {
 		w := set.windows[i]
-		if !w.persistent() || w.vm.home {
+		if !w.persistent() || w.vm.home || w.vm.live != nil {
 			continue
 		}
 		label := w.vm.band().Title

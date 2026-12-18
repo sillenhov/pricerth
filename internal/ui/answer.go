@@ -115,6 +115,9 @@ func (vm *viewModel) answer() answerView {
 }
 
 func (vm *viewModel) baseAnswer() answerView {
+	if vm.waitingForItem() {
+		return answerView{Kind: answerMessage, Title: "Ready for your first item", Sentence: "Hover an item in game and press your price shortcut. Each check replaces the last one here.", Hint: "Close this window to go back to popups."}
+	}
 	if vm.quest() {
 		// Known from the item: whatever the price check says.
 		return answerView{Kind: answerMessage, Title: textUntradeable, Sentence: textQuest}

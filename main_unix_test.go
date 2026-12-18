@@ -13,14 +13,14 @@ func TestAppletCommand(t *testing.T) {
 	a := newApplet()
 	for _, tc := range []struct{ action, text, want string }{
 		{"status", "", "ready"}, {"pause", "", "ok"}, {"check", "", "paused"}, {"status", "", "paused"},
-		{"resume", "", "ok"}, {"open", "copy", "ok"}, {"check", "", "ok"},
+		{"prices", "", "ok"}, {"resume", "", "ok"}, {"open", "copy", "ok"}, {"check", "", "ok"},
 	} {
 		got, err := a.Command(tc.action, tc.text)
 		if err != nil || got != tc.want {
 			t.Fatalf("command %s returned %q %v", tc.action, got, err)
 		}
 	}
-	for _, want := range []string{"pause", "resume", "open", "check"} {
+	for _, want := range []string{"pause", "prices", "resume", "open", "check"} {
 		select {
 		case c := <-a.events:
 			if c.Action != want {
@@ -40,6 +40,9 @@ func TestAppletCommand(t *testing.T) {
 	}
 	if _, _, err := appletRequest([]string{"applet", "open", ""}); err == nil {
 		t.Fatal("empty file path")
+	}
+	if action, text, err := appletRequest([]string{"applet", "prices"}); err != nil || action != "prices" || text != "" {
+		t.Fatal(action, text, err)
 	}
 }
 

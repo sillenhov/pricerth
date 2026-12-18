@@ -166,7 +166,7 @@ asking prices. These use listings. Neither predicts how long a sale will take.
 | **P** | Open Craft → Plan in the workspace. Search for modifiers in Edit goals. |
 | **I** | Open Details for cautions, price drivers, searches, sources, rates, league, notes and active keys. An error's cause appears here. |
 | **F** | [Adjust the price search](pricing.md#adjust-the-search-for-one-item) on Magic and Rare gear. |
-| **F2** | Toggle Pin, including while typing a modifier. Pin keeps the popup open when you move away, right-click, open Trade or reach a timeout. |
+| **F2** | Pin a popup and drag its title to move it. Press again to unpin. In the [live window](#price-check-window), F2 pins a separate copy. |
 | **F3** | Open the [desktop workspace](#desktop-workspace) or return to the compact popup. |
 | **O** | Open the corresponding trade search. An unpinned popup closes. |
 | **E**, **C**, **D** | Convert the estimate, listings and crafting amounts. The excluded ask stays in its original currency. |
@@ -307,6 +307,27 @@ Use the tray to restore windows hidden to let the game regain focus.
 Close with × to release the window and cancel its work. Opening a panel
 anchors the window where possible. Shrinking it under the pointer does
 not close it.
+
+## Price check window
+
+Right-click the applet and choose **Price check window**. On Linux you
+can also run `pricerth applet prices`. Drag the item name to position
+the window, including on another monitor. Opening it does not read
+the clipboard or start a search.
+
+Each shortcut check updates this window in place. On Linux this also
+works with `pricerth applet open item.txt`. A late price for the previous
+item cannot replace a newer check. Your chosen display currency follows
+the window. Item filters and craft selections stay with their item.
+
+Press **F2** or click **Pin copy** for a separate, movable popup. Press **F3** to work
+on that item in its own workspace. New checks leave those copies alone.
+Looking at items in the live window does not pin them to **Items**.
+Normal price history settings still apply.
+
+Choose **Price check window** again to restore it. **Hide** keeps this
+mode active. Close the live window with **×**, **Esc** or **Q** to
+return to ordinary popups.
 
 ## Desktop workspace
 

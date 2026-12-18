@@ -5,7 +5,7 @@ package ui
 import (
 	"context"
 	"fmt"
-	"pricerth/internal/project"
+	"os"
 	"runtime"
 	"slices"
 	"strings"
@@ -16,6 +16,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
+
+	"pricerth/internal/project"
 )
 
 // DesktopCommand is submitted by a local shortcut, the tray or a CLI client.
@@ -82,6 +84,15 @@ func (d *desktop) stop() {
 	d.app.Quit()
 }
 
+func (d *desktop) prices() *overlay {
+	for _, w := range d.windows {
+		if w.vm.live != nil {
+			return w
+		}
+	}
+	return nil
+}
+
 func (d *desktop) command(c DesktopCommand) {
 	if d.stopped {
 		return
@@ -97,6 +108,12 @@ func (d *desktop) command(c DesktopCommand) {
 		}
 	case "resume":
 		d.paused = false
+	case "prices":
+		if w := d.prices(); w != nil {
+			w.window.Present()
+		} else {
+			d.present(0, Check{}, func() {}, true)
+		}
 	case "home":
 		for _, o := range d.windows {
 			if o.vm.home {
@@ -109,15 +126,14 @@ func (d *desktop) command(c DesktopCommand) {
 		}
 		home := HomeCheck()
 		home.Options.AlertID = c.AlertID
-		d.present(0, home, func() {})
+		d.present(0, home, func() {}, false)
 	case "hide":
 		if d.pending != nil {
 			d.pending()
 			d.pending = nil
 		}
 		for _, o := range d.windows {
-			o.vm.cancelKeyTest()
-			o.window.SetVisible(false)
+			o.hide()
 		}
 	case "workspace":
 		// Restore every pinned window. Preserve the active page and editor.
@@ -161,8 +177,7 @@ func (d *desktop) request(c DesktopCommand) {
 			o.close()
 		} else if c.Action == "check" && o.window.IsActive() {
 			// Let the game regain focus, retaining the workspace in the tray.
-			o.vm.cancelKeyTest()
-			o.window.SetVisible(false)
+			o.hide()
 		}
 	}
 	deliver := func(ch Check) {
@@ -176,7 +191,7 @@ func (d *desktop) request(c DesktopCommand) {
 				cancel()
 				return
 			}
-			d.present(id, ch, cancel)
+			d.present(id, ch, cancel, d.prices() != nil)
 		})
 	}
 	go func() {
@@ -201,22 +216,55 @@ func (d *desktop) request(c DesktopCommand) {
 	}()
 }
 
-func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
+func (o *overlay) rememberPosition() {
+	if c, ok := o.hypr.client(os.Getpid()); ok {
+		o.setWinRect(c)
+	}
+}
+
+func (o *overlay) hide() {
+	if o.vm.live != nil {
+		o.rememberPosition()
+	}
+	o.vm.cancelKeyTest()
+	o.window.SetVisible(false)
+}
+
+func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc, live bool) {
 	o := newOverlay(c.model(), c.Options)
 	o.app = d.app
-	o.vm.openOffer = func(copy Check) { d.present(uint64(time.Now().UnixNano()), copy, func() {}) }
+	o.title = fmt.Sprintf("%s · %d", windowTitle, id)
+	if live {
+		o.title = "Pricerth · Price checks"
+		var previous *viewModel
+		if old := d.prices(); old != nil {
+			// Hand over the native surface only. Retiring the old controllers
+			// and jobs also fences off any updates waiting on the GTK loop.
+			old.rememberPosition()
+			previous, o.window, o.place = old.vm, old.window, old.place
+			if r, ok, _, _, _ := old.windowState(); ok && o.hypr != nil {
+				o.place.fixed, o.place.anchorX, o.place.anchorY = true, r.X, r.Y
+				if ms, err := o.hypr.monitors(); err == nil {
+					o.place.area, o.place.haveArea = monitorFor(ms, r.X+r.W/2, r.Y+r.H/2)
+				}
+			}
+			old.finish(true)
+		}
+		o.vm.followChecks(c.Options, previous)
+	}
+	o.vm.openOffer = func(copy Check) { d.present(uint64(time.Now().UnixNano()), copy, func() {}, false) }
 	if d.reopen != nil && !c.Options.Practice {
 		o.vm.priceKey = func() (string, bool) { return "Hyprland binding", d.paused }
 		o.vm.desk.items.open = func(w project.WorkItem) {
 			ctx, stop := context.WithCancel(context.Background())
-			d.present(uint64(time.Now().UnixNano()), d.reopen(ctx, w), stop)
+			d.present(uint64(time.Now().UnixNano()), d.reopen(ctx, w), stop, false)
 		}
 	}
 	if c.Home {
 		o.vm.windows = func() []formRow {
 			var rows []formRow
 			for _, w := range d.windows {
-				if w == o {
+				if w == o || w.vm.live != nil {
 					continue
 				}
 				name := w.vm.band().Title
@@ -232,7 +280,6 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc) {
 			return rows
 		}
 	}
-	o.title = fmt.Sprintf("%s · %d", windowTitle, id)
 	if o.hypr != nil {
 		o.hypr.title = o.title
 	}

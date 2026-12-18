@@ -97,6 +97,24 @@ assert_screen 'Filters draft ' 'draft true preview true active false'
 xdotool key F3
 sleep .3
 snapshot compact
+# A pinned title moves the window. An unpinned one leaves the popup in
+# place. Use the actual window geometry so this covers native GTK input.
+popup_x() {
+    xdotool getwindowgeometry --shell "$win" | awk -F= '/^X=/{print $2}'
+}
+drag_title() {
+    xdotool mousemove --window "$win" 105 29 mousedown 1 sleep .08 \
+        mousemove_relative 24 6 sleep .08 mousemove_relative 80 20 sleep .08 mouseup 1
+    sleep .2
+}
+start_x=$(popup_x)
+drag_title
+test "$(popup_x)" = "$start_x"
+xdotool key F2
+sleep .15
+drag_title
+test "$(popup_x)" -gt "$start_x"
+snapshot pinned
 kill "$pid"
 wait "$pid" || true
 unset pid

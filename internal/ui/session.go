@@ -61,7 +61,7 @@ func (vm *viewModel) readSessions() {
 	vm.syncWindows(list)
 }
 func (vm *viewModel) autoPlan() bool {
-	if !vm.targets || !vm.canCraft() {
+	if vm.live != nil || vm.snapshot || !vm.targets || !vm.canCraft() {
 		return false
 	}
 	for _, s := range vm.sessions.list {

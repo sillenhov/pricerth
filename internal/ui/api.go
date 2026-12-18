@@ -22,12 +22,13 @@ type RecentQuote struct {
 
 // Check is one independently cancellable price check in a desktop session.
 type Check struct {
-	Home    bool
-	Item    *parser.Item
-	Err     error
-	Options Options
-	Updates <-chan price.Update
-	Final   <-chan *price.Result
+	snapshot *liveCopy
+	Home     bool
+	Item     *parser.Item
+	Err      error
+	Options  Options
+	Updates  <-chan price.Update
+	Final    <-chan *price.Result
 }
 
 type Reopen func(context.Context, project.WorkItem) Check
@@ -154,6 +155,11 @@ func (c Check) model() *viewModel {
 		vm.pinned = true
 	}
 	vm.setupSessions(opts)
+	if copy := c.snapshot; copy != nil {
+		vm.desk.page, vm.desk.find, vm.desk.pendingOpen = copy.page, copy.find, copy.expanded
+		vm.chosen = copy.unit
+		vm.pinned, vm.snapshot = true, true
+	}
 	if c.Home {
 		vm.home, vm.pinned, vm.Done = true, true, true
 		vm.desk.open, vm.desk.page = true, "Projects"

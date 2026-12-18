@@ -21,6 +21,7 @@ func (a *applet) tray(ctx context.Context) func() {
 	start, stop := systray.RunWithExternalLoop(func() {
 		state := systray.AddMenuItem("Use a binding for pricerth check", "")
 		state.Disable()
+		prices := systray.AddMenuItem("Price check window", "Keep new price checks in one movable window")
 		home := systray.AddMenuItem("Projects, watches and windows", "Review saved goals and budgets")
 		show := systray.AddMenuItem("Show workspaces", "Restore pinned checks and workspaces")
 		hide := systray.AddMenuItem("Hide windows", "Keep every project open")
@@ -43,6 +44,8 @@ func (a *applet) tray(ctx context.Context) func() {
 				select {
 				case <-ctx.Done():
 					return
+				case <-prices.ClickedCh:
+					a.Command("prices", "")
 				case <-home.ClickedCh:
 					a.Command("home", "")
 				case <-show.ClickedCh:

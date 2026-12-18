@@ -630,3 +630,56 @@ func TestNativeNarrowCraftControls(t *testing.T) {
 		t.Fatal("goals should appear above the steps")
 	}
 }
+
+func TestNativeLivePriceHandoff(t *testing.T) {
+	set := new(WindowSet)
+	makeWindow := func() *nativeWindow {
+		w := nativeTestWindow(t)
+		w.owner = set
+		w.ctx, w.cancel = context.WithCancel(t.Context())
+		w.vm.followChecks(Options{}, nil)
+		t.Cleanup(w.cancel)
+		return w
+	}
+	old := makeWindow()
+	old.handle = 12
+	old.bounds = rect{-900, 80, 440, 280}
+	old.anchor = placement{fixed: true, anchorX: -900, anchorY: 80}
+	set.windows = []*nativeWindow{old}
+	set.links.join(old.vm, old.show)
+	old.events <- func() { t.Fatal("old result reached new check") }
+	next := makeWindow()
+	next.replacePrice(old)
+	if set.prices() != next || set.lookup(12) != next || old.handle != 0 || next.bounds != old.bounds || next.anchor != old.anchor || old.ctx.Err() == nil || next.ctx.Err() != nil || len(next.events) != 0 {
+		t.Fatal("broken live window handoff")
+	}
+	if len(set.Workspaces()) != 0 || len(set.links) != 1 || old.vm.links != nil {
+		t.Fatal("duplicate tray entry or stale window")
+	}
+	next.destroyed()
+	if set.prices() != nil || next.ctx.Err() == nil || len(set.links) != 0 {
+		t.Fatal("closed window still receiving checks")
+	}
+}
+
+func TestNativePinnedTitleDrags(t *testing.T) {
+	guiLock.Lock()
+	defer guiLock.Unlock()
+	w := nativeTestWindow(t)
+	before := active
+	active = &WindowSet{windows: []*nativeWindow{w}}
+	defer func() { active = before }()
+	w.bounds = rect{-800, 80, 440, 280}
+	w.titleArea = rect{0, 0, 248, 80}
+	hit := func(x, y int) uintptr {
+		pos := uintptr(uint16(x)) | uintptr(uint16(y))<<16
+		return nativeProc(0, wmHitTest, 0, pos)
+	}
+	if hit(-704, 119) == 2 {
+		t.Fatal("temporary popup accepts caption drag")
+	}
+	w.vm.pinned = true
+	if hit(-704, 119) != 2 || hit(-449, 119) == 2 || hit(-704, 212) == 2 {
+		t.Fatal("drag overlaps controls or content")
+	}
+}

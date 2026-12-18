@@ -203,6 +203,12 @@ func (vm *viewModel) keyLines() []detailLine {
 	if vm.pinned {
 		closeKeys = "F2 unpins · Esc or Q close"
 	}
+	if vm.live != nil {
+		closeKeys = "Esc or Q returns to popups"
+		if vm.res != nil {
+			closeKeys = "F2 pins a copy · " + closeKeys
+		}
+	}
 	if vm.canSwitchUnit() {
 		closeKeys = "E, C, D switch unit · " + closeKeys
 	}

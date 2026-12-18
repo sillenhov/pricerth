@@ -26,6 +26,9 @@ const (
 	textCopyFailedDo  = "Windows could not copy the item."
 	textCopyFailedFix = "Use Ctrl+Alt+C in the game and run pricerth check."
 	wmDestroy         = 0x0002
+	wmMove            = 0x0003
+	wmHitTest         = 0x0084
+	wmExitSizeMove    = 0x0232
 	wmPaint           = 0x000F
 	wmClose           = 0x0010
 	wmEraseBackground = 0x0014
@@ -98,6 +101,7 @@ type nativeWindow struct {
 	tipSince          time.Time
 	slotTip           string
 	dropItem          rect
+	titleArea         rect
 	drag              *currencyHit
 	dock              int
 	vm                *viewModel
@@ -260,6 +264,18 @@ func (set *WindowSet) open(vm *viewModel, ctx context.Context, cancel context.Ca
 	if vm.Done && opts.StartDetails {
 		vm.togglePanel(panelDetails)
 	}
+	if vm.live != nil {
+		if old := set.prices(); old != nil {
+			w.replacePrice(old)
+			w.openFonts()
+			w.setOpacity(false)
+			if old.hidden {
+				user.NewProc("ShowWindow").Call(w.handle, 4) // SW_SHOWNOACTIVATE
+			}
+			w.refresh()
+			return w, nil
+		}
+	}
 	// WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, WS_POPUP.
 	px, py := p.target(564, 162)
 	h, _, err := createWindow.Call(0x80088, uintptr(unsafe.Pointer(set.class.Name)), uintptr(unsafe.Pointer(wide("Pricerth"))), 0x80000000, uintptr(px), uintptr(py), 564, 162, 0, 0, set.class.Instance, 0)
@@ -285,6 +301,19 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 	w := active.lookup(h)
 	if w != nil {
 		switch id {
+		case wmHitTest:
+			// Use the system move loop only on the title, never on a
+			// button or a currency drag. Monitors may have negative origins.
+			x, y := int(int16(lp))-w.bounds.X, int(int16(lp>>16))-w.bounds.Y
+			if w.persistent() && w.titleArea.contains(x, y) {
+				return 2 // HTCAPTION
+			}
+		case wmMove:
+			w.bounds.X, w.bounds.Y = int(int16(lp)), int(int16(lp>>16))
+		case wmExitSizeMove:
+			w.anchor.area = activeArea(w.bounds.X+w.bounds.W/2, w.bounds.Y+w.bounds.H/2)
+			w.haveShrunk = false
+			w.refresh()
 		case 0x0215: // WM_CAPTURECHANGED
 			w.drag = nil
 			w.refresh()
@@ -603,6 +632,10 @@ func (w *nativeWindow) action(cmd keyCommand, u price.Unit) {
 		w.close()
 		return
 	case keyPin:
+		if vm.live != nil {
+			vm.openLiveCopy(false)
+			return
+		}
 		vm.pinned = !vm.pinned
 		w.owner.refreshHome()
 		if !vm.pinned {

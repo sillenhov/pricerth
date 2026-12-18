@@ -192,7 +192,12 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	if t.icon != "" {
 		header.Append(o.iconWidget(t))
 	}
-	header.Append(box)
+	// Only the title is draggable. Buttons and planner gestures keep
+	// their normal input even when the window stays on top.
+	o.dragHandle = gtk.NewWindowHandle()
+	o.dragHandle.SetHExpand(true)
+	o.dragHandle.SetChild(box)
+	header.Append(o.dragHandle)
 	box.Append(name)
 	if b.text() != "" {
 		box.Append(facts)
@@ -207,6 +212,9 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 			text = "F3  Compact"
 		}
 		expand := targetButton(text, "target-grade", o.vm.toggleWorkspace)
+		if o.vm.live != nil {
+			expand.SetTooltipText("Open this item in a separate workspace")
+		}
 		expand.SetVAlign(gtk.AlignCenter)
 		if stackControls {
 			// Reserve the title width even after pinning a long item name.
@@ -230,7 +238,11 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 	}
 	closeButton := targetButton("×", "close-control", o.close)
 	closeButton.SetVAlign(gtk.AlignCenter)
-	closeButton.SetTooltipText("Close this price check")
+	if o.vm.live != nil {
+		closeButton.SetTooltipText("Close this window and return to popups")
+	} else {
+		closeButton.SetTooltipText("Close this price check")
+	}
 	header.Append(closeButton)
 	return header
 }
@@ -238,10 +250,24 @@ func (o *overlay) bandWidget() gtk.Widgetter {
 // Updating only the button preserves the current search text and position
 // in the planner, even while a long branch is open.
 func (o *overlay) updatePin() {
+	o.dragHandle.SetCanTarget(o.vm.pinned)
+	if o.vm.pinned {
+		o.dragHandle.SetCursorFromName("move")
+		o.dragHandle.SetTooltipText("Drag the title to move this window")
+	}
 	text, style := "F2  Pin", "target-button-label"
 	help := "Keep this check open while you inspect other items"
 	if o.vm.pinned {
-		text, style, help = "F2  Pinned", "pin-active", "Unpin to resume automatic closing"
+		text, style, help = "F2  Pinned", "pin-active", "Drag the title to move. Unpin to resume automatic closing."
+	}
+	if o.vm.live != nil {
+		if o.vm.res != nil {
+			text, style, help = "F2  Pin copy", "target-button-label", "Keep this item in a separate movable popup"
+		} else {
+			text, style, help = "Live checks", "pin-active", "Each check appears here. Close to return to popups."
+			o.pinButton.SetFocusable(false)
+			o.pinButton.SetCanTarget(false)
+		}
 	}
 	l := label(text, style)
 	l.SetXAlign(.5)

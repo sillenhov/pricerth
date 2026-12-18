@@ -54,9 +54,18 @@ Drag a tile onto the item or select it and press **Enter**. Keys **1** through *
 select the first nine tiles outside text fields. Use **Edit mods** to set a roll
 directly. From Home choose **Craft** to start with a blank base.
 
+## Keep checks in one window
+
+Right-click the tray icon and choose **Price check window**. Drag its
+title to the spot you want. Return to the game and use your usual
+shortcut. The next item replaces the previous one in that window.
+Choose the tray action again to bring it back. Close the live window
+with **×** to return to popups. **F2** pins a separate copy of the
+displayed item and **F3** opens an independent workspace.
+
 ## Keep several items open
 
-The Windows listener runs the checks and workspace windows in one process. Press **F2** for a compact price to compare later or **F3** to keep a full workspace, including the active page and planner. Repeat on as many items as needed.
+The Windows listener runs the checks and workspace windows in one process. Press **F2** for a compact price to compare later or **F3** to keep a full workspace, including the active page and planner. Drag a pinned popup by its title. Repeat on as many items as needed.
 
 - Select **Hide** to put a pinned check or workspace away. It keeps its state. A new check also hides a window if it has focus or covers the pointer. Other pinned items and workspaces stay visible.
 - Right-click the tray icon and choose an item under **Workspaces and pinned checks** to bring it back. **Hide all windows** cancels a pending request, closes the temporary popup and hides pinned checks and workspaces.

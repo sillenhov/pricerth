@@ -58,6 +58,8 @@ type viewModel struct {
 	retireCompanion                            func()
 	links                                      projectWindows
 	home, practice                             bool
+	live                                       *Options // the tray's price check window
+	snapshot                                   bool
 	priceKey                                   func() (string, bool)
 	windows                                    func() []formRow
 	recent                                     RecentQuote
@@ -272,7 +274,7 @@ func (vm *viewModel) applyFinal(res *price.Result) {
 		first := vm.res == nil
 		vm.res = res
 		vm.Rates = res.Rates
-		if first && vm.item != nil {
+		if first && vm.item != nil && !vm.snapshot {
 			vm.recordOffers(res, "", nil, 0)
 			if vm.desk.items.preview {
 				vm.readDraft()
@@ -627,6 +629,9 @@ func (b bandView) text() string {
 }
 
 func (vm *viewModel) band() bandView {
+	if vm.waitingForItem() {
+		return bandView{Title: "Price checks", Plain: true, Facts: []string{"Drag to move"}}
+	}
 	it := vm.item
 	if s := &vm.desk.sim; vm.desk.open && vm.renderPage() == "Sandbox" && vm.desk.tree.route == nil && len(s.frames) > 0 {
 		f := s.frames[s.current]
@@ -697,6 +702,9 @@ func (vm *viewModel) band() bandView {
 		b.Corrupted = "twice corrupted"
 	case it.Corrupted:
 		b.Corrupted = "corrupted"
+	}
+	if vm.live != nil && vm.res != nil {
+		b.Facts = append(b.Facts, "Live checks")
 	}
 	if info := vm.itemContext(); info != "" {
 		b.Facts = append(b.Facts, info)

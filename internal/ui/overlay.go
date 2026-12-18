@@ -97,6 +97,7 @@ type overlay struct {
 	craftCancel    context.CancelFunc
 	filterCancel   context.CancelFunc
 	pinButton      *gtk.Button
+	dragHandle     *gtk.WindowHandle
 	mousePaused    atomic.Bool // let watchMouse sleep while pinned
 	resumed        time.Time
 	pngAfterCrafts bool // DemoPNG waits for the craft advisor's answer
@@ -120,6 +121,7 @@ type overlay struct {
 	useSticky   bool         // reconcile places sticky (placer goroutine only)
 	lastX       int          // top-left the placer last targeted (placer only)
 	lastY       int
+	moved       *placement // position chosen by dragging the title (placer only)
 
 	sizes     chan sizeEvent // surface sizes for the placer goroutine
 	dock      atomic.Int32
@@ -439,8 +441,12 @@ func (o *overlay) togglePanel(p panelKind) {
 func (o *overlay) build() {
 	loadCSS()
 
-	w := gtk.NewApplicationWindow(o.app)
-	o.window = w
+	w := o.window
+	reuse := w != nil
+	if !reuse {
+		w = gtk.NewApplicationWindow(o.app)
+		o.window = w
+	}
 	if o.title == "" {
 		o.title = windowTitle
 	}
@@ -591,10 +597,19 @@ func (o *overlay) build() {
 	})
 	w.AddController(click)
 
-	realize := w.ConnectRealize(func() {
+	var disconnectLayout func()
+	watchLayout := func() {
+		if disconnectLayout != nil {
+			disconnectLayout()
+		}
 		surface := gdk.BaseSurface(w.Surface())
-		surface.ConnectLayout(func(width, height int) { o.sizeChanged(width, height) })
-	})
+		handler := surface.ConnectLayout(func(width, height int) { o.sizeChanged(width, height) })
+		disconnectLayout = func() { surface.HandlerDisconnect(handler) }
+	}
+	realize := w.ConnectRealize(watchLayout)
+	if w.Realized() {
+		watchLayout()
+	}
 	if o.release != nil {
 		request := w.ConnectCloseRequest(func() bool { o.close(); return true })
 		// The controllers and child widgets hold callbacks into this overlay.
@@ -602,7 +617,11 @@ func (o *overlay) build() {
 		o.detach = func() {
 			w.HandlerDisconnect(request)
 			w.HandlerDisconnect(realize)
+			if disconnectLayout != nil {
+				disconnectLayout()
+			}
 			w.RemoveController(keys)
+			w.RemoveController(palette)
 			w.RemoveController(pointer)
 			w.RemoveController(click)
 			o.clearContent()
@@ -620,8 +639,13 @@ func (o *overlay) build() {
 		// ShowError: no final result will come to open it (cmd/uidemo).
 		o.panelOpened.Store(true)
 	}
+	o.mousePaused.Store(o.vm.pinned)
 	o.render()
-	w.Present()
+	if reuse {
+		w.SetVisible(true)
+	} else {
+		w.Present()
+	}
 	if o.opts.DemoPNG != "" {
 		switch {
 		case o.opts.DemoPNGAt > 0:
@@ -631,7 +655,10 @@ func (o *overlay) build() {
 		}
 	}
 
-	go o.placer()
+	go o.placer(reuse)
+	if o.vm.live != nil {
+		return
+	}
 	o.watchMouse()
 	if o.opts.AutoClose > 0 {
 		glib.TimeoutAdd(uint(o.opts.AutoClose/time.Millisecond), func() bool {
@@ -657,6 +684,10 @@ func (o *overlay) dismiss() {
 
 // close closes the overlay; safe to call more than once. Main loop only.
 func (o *overlay) close() {
+	o.finish(false)
+}
+
+func (o *overlay) finish(keepWindow bool) {
 	if o.closed.Swap(true) {
 		return
 	}
@@ -676,7 +707,10 @@ func (o *overlay) close() {
 			o.detach = nil
 		}
 		o.afterLayout, o.targetView, o.tipParent = nil, nil, nil
-		o.window.Destroy()
+		if !keepWindow {
+			o.window.Destroy()
+		}
+		o.dragHandle = nil
 		o.pinButton, o.window, o.tipRow, o.demoRow = nil, nil, nil, nil
 		return
 	}
@@ -723,7 +757,7 @@ func (o *overlay) sizeChanged(w, h int) {
 
 // placer moves the window to the cursor (or fixed position), clamped to the
 // monitor, focuses it, and puts it back in place whenever it changes size.
-func (o *overlay) placer() {
+func (o *overlay) placer(reuse bool) {
 	if o.hypr == nil {
 		return
 	}
@@ -739,8 +773,10 @@ func (o *overlay) placer() {
 	if o.closed.Load() {
 		return
 	}
-	if err := o.hypr.focusWindow(sel); err != nil {
-		o.debugf("focus: %v", err)
+	if !reuse {
+		if err := o.hypr.focusWindow(sel); err != nil {
+			o.debugf("focus: %v", err)
+		}
 	}
 	for {
 		select {
@@ -783,14 +819,37 @@ func (o *overlay) placer() {
 	}
 }
 
+// Hyprland keeps the centre of a floating window on resize. Remove that
+// offset before deciding if its owner also moved it, allowing for rounding.
+func draggedPosition(before rect, c clientWindow) (int, int, bool) {
+	x := c.At[0] + (c.Size[0]-before.W)/2
+	y := c.At[1] + (c.Size[1]-before.H)/2
+	if c.At == [2]int{before.X, before.Y} || x >= before.X-1 && x <= before.X+1 && y >= before.Y-1 && y <= before.Y+1 {
+		return before.X, before.Y, false
+	}
+	return x, y, true
+}
+
 // reconcile moves the window to its target position for its current size and
 // re-checks, since the compositor may still be applying a resize.
 func (o *overlay) reconcile(sel string, pid int, c clientWindow) {
+	if old, ok, _, _, _ := o.windowState(); ok && o.mousePaused.Load() && o.dock.Load() == 0 {
+		if x, y, moved := draggedPosition(old, c); moved {
+			p := o.place
+			p.fixed, p.anchorX, p.anchorY = true, x, y
+			if ms, err := o.hypr.monitors(); err == nil {
+				p.area, p.haveArea = monitorFor(ms, x+old.W/2, y+old.H/2)
+			}
+			o.moved = &p
+		}
+	}
 	for attempt := 0; attempt < 3 && !o.closed.Load(); attempt++ {
 		o.setWinRect(c)
 		var x, y int
 		if dock := int(o.dock.Load()); dock > 0 && o.place.haveArea {
 			x, y = dockPosition(o.place.area, dock, c.Size[0], c.Size[1])
+		} else if o.moved != nil {
+			x, y = o.moved.target(c.Size[0], c.Size[1])
 		} else if o.useSticky {
 			// Placed already: keep the top-left (not c.At: Hyprland keeps a
 			// resized window's centre), only clamp into the monitor.
@@ -965,6 +1024,10 @@ func (o *overlay) command(cmd keyCommand, unit price.Unit) bool {
 		o.switchUnit(unit)
 		return true
 	case keyPin:
+		if o.vm.live != nil {
+			o.vm.openLiveCopy(false)
+			return true
+		}
 		o.vm.pinned = !o.vm.pinned
 		o.mousePaused.Store(o.vm.pinned)
 		o.resumed = time.Now()

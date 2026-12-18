@@ -45,7 +45,8 @@ pricerth help                  # flags, config path and cache path
    - Read the confidence line and any cautions before you list. Press **I** to see
      all the cautions when the answer says there are more.
 3. **Look closer.** Press **F2** or click **Pin** to keep the overlay open while
-   you move away. Click **×** to close it. A new hotkey check replaces an unpinned
+   you move away. Drag the title to move it. Click **×** to close it.
+   A new hotkey check replaces an unpinned
    popup. Pinned checks and expanded workspaces stay available from the tray. Outside Plan, the shortcuts below work when
    the overlay has focus.
 
@@ -70,7 +71,15 @@ Everything the overlay can show, state by state, is in [docs/overlay.md](docs/ov
 
 On Hyprland, run `pricerth applet` or use the [release binding](#hyprland-setup).
 On Windows, start the executable or run `pricerth hotkey`. Both keep one
-pricing process alive. Press **F3** on a checked item to keep working on it
+pricing process alive.
+
+For **one window that follows your checks**, right-click the tray icon
+and choose **Price check window**. Drag its title to place it. Each
+shortcut check appears there. **F2** keeps a separate pinned copy and
+**F3** opens a workspace for that item. Close the live window with **×**
+to return to ordinary popups.
+
+In an ordinary popup, press **F3** on a checked item to keep working on it
 while checking other loot. **F2** keeps a compact check. Hide windows
 from the tray and bring back the one you need from Home. Use **Track this
 craft** in Plan to confirm spending across rolls. Open **Items** after a
@@ -81,7 +90,7 @@ the game. Use **Watch** to set an hourly material alert. Background price
 requests start only when you save a material watch.
 
 Linux supports StatusNotifier trays including Waybar. Without a tray use
-`pricerth applet home`, `workspace`, `hide`, `pause`, `resume`, `status` or
+`pricerth applet prices`, `home`, `workspace`, `hide`, `pause`, `resume`, `status` or
 `quit` as the applet subcommand. Use `pricerth applet open item.txt` to
 send a file to the applet. File-based `check`, text output and planning
 commands still run independently.

@@ -179,6 +179,10 @@ func (vm *viewModel) toggleWorkspace() {
 		}
 		return
 	}
+	if vm.live != nil {
+		vm.openLiveCopy(true)
+		return
+	}
 	if d.open {
 		d.find = commandSearch{}
 		d.open = false

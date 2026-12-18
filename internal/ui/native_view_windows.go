@@ -307,7 +307,7 @@ func (c *canvas) header() {
 	if vm.res != nil && !stack {
 		reserved += controls + 8
 	}
-	showHide := vm.pinned && !vm.desk.open && w.owner != nil && w.owner.tray
+	showHide := vm.pinned && !vm.desk.open && vm.live == nil && w.owner != nil && w.owner.tray
 	if showHide {
 		reserved += 84
 	}
@@ -331,11 +331,14 @@ func (c *canvas) header() {
 	c.text(title, b.Title, faceTitle, color, wordBreak)
 	c.text(sub, b.text(), faceText, colAsh, wordBreak)
 	pin := "F2  Pin"
-	if vm.pinned {
+	if vm.live != nil {
+		pin = "F2  Pin copy"
+	} else if vm.pinned {
 		pin = "F2  Pinned"
 	}
 	top := (h - 34) / 2
 	x := c.x + c.width - reserved
+	w.titleArea = rect{0, 0, x, h}
 	if showHide {
 		offset := 0
 		if stack {
@@ -357,7 +360,9 @@ func (c *canvas) header() {
 		c.button(rect{x, y, controls, 34}, label, vm.desk.open, vm.toggleWorkspace)
 	}
 	control := rect{c.x + c.width - controls, top, 104, 34}
-	if vm.desk.open && w.owner != nil && w.owner.tray {
+	if vm.live != nil && vm.res == nil {
+		c.text(control, "Live checks", faceBold, colVerdigris, singleLine)
+	} else if vm.desk.open && w.owner != nil && w.owner.tray {
 		c.button(control, "Hide", false, w.hide)
 	} else if !vm.home {
 		c.button(control, pin, vm.pinned, func() { w.action(keyPin, "") })

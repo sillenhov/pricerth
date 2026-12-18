@@ -22,6 +22,7 @@ import (
 const (
 	platformName  = "Hyprland"
 	platformGuide = `  pricerth applet          keep the price checker and workspaces in the tray
+  pricerth applet prices   open or restore the persistent price check window
   pricerth applet status | home | workspace | hide | pause | resume | quit
   pricerth applet open PATH   send a copied item file to the running applet
   pricerth check           check the hovered item on key release`
@@ -60,7 +61,7 @@ func (a *applet) Command(action, text string) (string, *dbus.Error) {
 		if a.paused {
 			return "paused", nil
 		}
-	case "home", "hide", "workspace", "open", "quit", "pause", "resume":
+	case "prices", "home", "hide", "workspace", "open", "quit", "pause", "resume":
 	default:
 		return "", dbus.MakeFailedError(fmt.Errorf("unknown applet command"))
 	}
@@ -88,7 +89,7 @@ func appletRequest(args []string) (action, text string, err error) {
 		return "start", "", nil
 	case len(args) == 2:
 		switch args[1] {
-		case "status", "home", "hide", "workspace", "pause", "resume", "quit":
+		case "status", "prices", "home", "hide", "workspace", "pause", "resume", "quit":
 			return args[1], "", nil
 		}
 	case len(args) == 3 && args[1] == "open" && args[2] != "":

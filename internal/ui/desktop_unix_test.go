@@ -58,3 +58,50 @@ func TestHomeAndProvisionalCheck(t *testing.T) {
 		t.Fatal("stale quote survived")
 	}
 }
+
+func TestDesktopLiveReplacement(t *testing.T) {
+	d := desktop{}
+	pinned := newViewModel(rareRing(), "League")
+	pinned.pinned = true
+	d.windows = []*overlay{{vm: pinned}}
+	if d.prices() != nil {
+		t.Fatal("ordinary pin captured checks")
+	}
+	vm := newViewModel(rareRing(), "League")
+	vm.followChecks(Options{}, nil)
+	live := &overlay{vm: vm}
+	d.windows = append(d.windows, live)
+	if d.prices() != live {
+		t.Fatal("missing tray window")
+	}
+	// A buffered result can already be queued on the GTK loop at handover.
+	live.closed.Store(true)
+	live.applyUpdate(price.Update{})
+	live.applyFinal(similarResult())
+	if vm.Done || len(vm.sources) > 0 {
+		t.Fatal("retired window accepted a late result")
+	}
+	d.windows = d.windows[:1]
+	if d.prices() != nil {
+		t.Fatal("close did not restore popup routing")
+	}
+}
+
+func TestDraggedPosition(t *testing.T) {
+	old := rect{100, 200, 440, 200}
+	for _, tc := range []struct {
+		pos, size [2]int
+		x, y      int
+		drag      bool
+	}{
+		{[2]int{100, 200}, [2]int{550, 250}, 100, 200, false},
+		{[2]int{45, 175}, [2]int{551, 251}, 100, 200, false},
+		{[2]int{-870, 120}, [2]int{440, 200}, -870, 120, true},
+		{[2]int{-925, 95}, [2]int{550, 250}, -870, 120, true},
+	} {
+		x, y, ok := draggedPosition(old, clientWindow{At: tc.pos, Size: tc.size})
+		if ok != tc.drag || x != tc.x || y != tc.y {
+			t.Fatal(tc, x, y, ok)
+		}
+	}
+}
