@@ -57,6 +57,13 @@ func (vm *viewModel) profitCards() []formRow {
 		title = count(1+len(s.applied.Others)) + " searches"
 	}
 	out := []formRow{heading(fmt.Sprintf("%s · %d checked", title, r.Checked)), hint(fmt.Sprintf("%s · %s · %d asks · min %s + %s%%", r.League, r.At.Local().Format("15:04"), r.Offered, profitDiv(s.applied.MinProfit), formatNum(s.applied.MinROI*100)))}
+	if r.Partial {
+		text := "Partial results · scan more to continue"
+		if vm.desk.job != "" {
+			text = fmt.Sprintf("Scanning · %d checked · %d remaining", r.Checked, r.Skipped)
+		}
+		out = append(out, hint(text))
+	}
 	if r.Stale > 0 {
 		out = append(out, hint(plural(r.Stale, "outdated offer", "outdated offers")+" excluded."))
 	}

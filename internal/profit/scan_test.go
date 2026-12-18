@@ -272,3 +272,73 @@ func TestDefaultOccupiedAffixes(t *testing.T) {
 		t.Fatal("five-mod advanced match rejected")
 	}
 }
+
+func TestReverseDiscoveryBeyondPage(t *testing.T) {
+	p, f := market(t, 10)
+	data := p.Source.(Snapshot)
+	// A broad cheap pool has no room for any premium. The useful base
+	// should be evaluated on the first pass, before all 40 cheap offers.
+	for i := range 40 {
+		o := data[0]
+		it := *o.Item
+		it.BaseType = "Cheap body"
+		o.Item = &it
+		o.Listing.ID = fmt.Sprintf("cheap%d", i)
+		o.Listing.Seller = o.Listing.ID
+		o.Listing.Divine = 1
+		data = append(data, o)
+	}
+	p.Source = data
+	f.MaxBuy = 5
+	s, e := p.Begin(t.Context(), f)
+	if e != nil || len(s.queue) != 41 || s.queue[0].Item.BaseType != "Assassin Garb" || s.queue[0].potential <= 0 {
+		t.Fatal(e, len(s.queue))
+	}
+	r, e := s.Next(t.Context())
+	if e != nil || r.Checked != 32 || len(r.Results) == 0 || r.Results[0].Group != Recommended {
+		t.Fatal(e, r.Checked)
+	}
+	// The rank hint is never evidence. An expensive finished cohort with
+	// a different local stat profile cannot qualify on price alone.
+	for _, o := range data[7:13] {
+		o.Item.Properties = map[string]float64{"Armour": 4000}
+	}
+	r, e = p.Scan(t.Context(), f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, c := range r.Results {
+		if c.Group == Recommended {
+			t.Fatal("coarse ranking priced a noncomparable finish")
+		}
+	}
+}
+
+func TestProfitCancelResume(t *testing.T) {
+	p, f := market(t, 10)
+	data := p.Source.(Snapshot)
+	for i := range 7 {
+		data[i].EvidenceOnly = false
+	}
+	s, e := p.Begin(t.Context(), f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var checkpoint Search
+	_, e = s.Advance(ctx, func(v Search) {
+		if v.Report.Checked == 2 {
+			checkpoint = v
+			cancel()
+		}
+	})
+	if e != context.Canceled || !checkpoint.Report.Partial || checkpoint.Report.Checked != 2 || checkpoint.Report.Skipped != 5 || s.Report.Checked != 0 {
+		t.Fatal(e, checkpoint.Report.Checked)
+	}
+	keep := checkpoint.Report
+	final, e := checkpoint.Next(t.Context())
+	if e != nil || final.Partial || final.Checked != 7 || final.Skipped != 0 || len(final.Results) != 7 || len(keep.Results) != 2 || !keep.Expires.Equal(final.Expires) {
+		t.Fatal(e, final.Checked, len(final.Results))
+	}
+}

@@ -9,12 +9,39 @@ import (
 // StageMarket reuses peer profiles for one sequential search with fixed
 // comparison weights. Each new market snapshot gets its own cache.
 type StageMarket struct {
-	result *Result
-	peers  map[*ItemSummary]profile
+	result  *Result
+	peers   map[*ItemSummary]profile
+	byStage map[StageKey][]Listing
 }
 
+// StageKey separates unlike amounts of preparation before pricing
+// individual rolls. Occupied sockets still require SamePreparation because
+// a copied item's socket contents can be unknown.
+type StageKey struct {
+	Base, Rarity, Runes                  string
+	Quality, Sockets, Prefixes, Suffixes int
+}
+
+func StageOf(t *ItemSummary) StageKey {
+	return StageKey{t.BaseType, t.Rarity, strings.Join(runeLines(t), "\x00"), t.Quality, t.Sockets, t.OpenPrefixes, t.OpenSuffixes}
+}
 func (r *Result) Stages() *StageMarket {
-	return &StageMarket{result: r, peers: map[*ItemSummary]profile{}}
+	m := &StageMarket{result: r, peers: map[*ItemSummary]profile{}, byStage: map[StageKey][]Listing{}}
+	if r != nil {
+		for _, l := range r.MarketListings() {
+			if l.Item != nil && l.Item.SlotsKnown {
+				k := StageOf(l.Item)
+				m.byStage[k] = append(m.byStage[k], l)
+			}
+		}
+	}
+	return m
+}
+func (m *StageMarket) candidates(s *ItemSummary) []Listing {
+	if m.byStage != nil && s.SlotsKnown {
+		return m.byStage[StageOf(s)]
+	}
+	return m.result.MarketListings()
 }
 
 func (r *Result) StageBenchmark(ctx context.Context, original Listing, stage *ItemSummary) (Benchmark, error) {
@@ -33,7 +60,7 @@ func (m *StageMarket) Benchmark(ctx context.Context, original Listing, stage *It
 	group.Compared = nil
 	group.Sources = nil
 
-	for _, l := range r.MarketListings() {
+	for _, l := range m.candidates(stage) {
 		t := l.Item
 		if err := ctx.Err(); err != nil {
 			return Benchmark{}, err

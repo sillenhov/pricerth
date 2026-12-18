@@ -44,14 +44,14 @@ type plan struct {
 	filters Filters
 	offer   Offer
 	market  *price.StageMarket
-	peers   []price.Listing
+	peers   finishIndex
 	pending []*position
 	solved  map[remaining]decision
 	limited bool
 	reason  string
 }
 
-func newPlan(ctx context.Context, f Finder, filter Filters, o Offer, m *price.StageMarket, peers []price.Listing) *plan {
+func newPlan(ctx context.Context, f Finder, filter Filters, o Offer, m *price.StageMarket, peers finishIndex) *plan {
 	return &plan{ctx: ctx, finder: f, filters: filter, offer: o, market: m, peers: peers, solved: map[remaining]decision{}}
 }
 
@@ -204,28 +204,22 @@ func (p *plan) eval(n *position, m move, spent float64) (decision, bool) {
 
 // Require a plausible resale pool, even when intermediate items have
 // no asks. Each actual quote is independently checked by StageMarket.
-func (p *plan) possible(n *position, additional bool) bool {
+func (p *plan) possible(n *position) bool {
 	c := price.Capacity(n.summary)
-	sellers := map[string]bool{}
-	for _, l := range p.peers {
-		t := l.Item
-		if t == nil || l.Seller == "" || strings.EqualFold(l.Seller, p.offer.Listing.Seller) || !t.SlotsKnown {
+	for k, asks := range p.peers {
+		if k.Rarity != "Rare" || k.Quality < n.summary.Quality || k.Sockets < n.summary.Sockets {
 			continue
 		}
-		if additional {
-			if n.summary.Rarity == "Rare" && (t.OpenPrefixes > c.Prefixes || t.OpenSuffixes > c.Suffixes) {
-				continue
-			}
-			if t.Rarity != "Rare" || price.Capacity(t).Used <= c.Used || t.Quality < n.summary.Quality || t.Sockets < n.summary.Sockets {
-				continue
-			}
-		} else if t.Rarity != n.summary.Rarity || t.OpenPrefixes != c.Prefixes || t.OpenSuffixes != c.Suffixes || !price.SamePreparation(n.summary, t) {
+		if n.summary.Rarity == "Rare" && (k.Prefixes > c.Prefixes || k.Suffixes > c.Suffixes) {
 			continue
 		}
-		sellers[strings.ToLower(l.Seller)] = true
-		if len(sellers) >= 3 {
-			return true
+		if price.Capacity(asks[0].Item).Used <= c.Used {
+			continue
 		}
+		if len(asks) == 3 && slices.ContainsFunc(asks, func(l price.Listing) bool { return strings.EqualFold(l.Seller, p.offer.Listing.Seller) }) {
+			continue
+		}
+		return true
 	}
 	return false
 }
@@ -235,7 +229,7 @@ func (p *plan) queue(n *position) {
 		return
 	}
 	c := price.Capacity(n.summary)
-	if c.Known && (n.item.Rarity == parser.RarityMagic || c.Prefixes+c.Suffixes > 0) && p.possible(n, true) {
+	if c.Known && (n.item.Rarity == parser.RarityMagic || c.Prefixes+c.Suffixes > 0) && p.possible(n) {
 		p.pending = append(p.pending, n)
 	}
 }
@@ -246,7 +240,7 @@ func (p *plan) state(it *parser.Item) (*position, error) {
 		return nil, nil
 	}
 	n := &position{item: it, summary: s}
-	if p.possible(n, false) {
+	if len(p.peers[price.StageOf(s)]) > 0 {
 		b, err := p.market.Benchmark(p.ctx, p.offer.Listing, s)
 		if err != nil {
 			return nil, err
@@ -263,10 +257,18 @@ func (p *plan) prepare(n *position) error {
 	if c.QualityRoom+c.SocketRoom+c.EmptySockets == 0 {
 		return nil
 	}
-	if !slices.ContainsFunc(p.peers, func(l price.Listing) bool {
-		t := l.Item
-		return t != nil && t.Rarity == n.summary.Rarity && t.OpenPrefixes == c.Prefixes && t.OpenSuffixes == c.Suffixes && !price.SamePreparation(n.summary, t)
-	}) {
+	from := price.StageOf(n.summary)
+	possible := false
+	for k := range p.peers {
+		if k.Rarity == from.Rarity && k.Prefixes == from.Prefixes && k.Suffixes == from.Suffixes && k != from && k.Quality >= from.Quality && k.Sockets >= from.Sockets {
+			possible = true
+			break
+		}
+	}
+	if !possible {
+		if n.item == p.offer.Item && (c.QualityRoom > 0 && p.filters.Quality || c.SocketRoom > 0 && p.filters.Sockets || c.EmptySockets > 0 && p.filters.Runes) {
+			p.reason = missingFinish
+		}
 		return nil
 	}
 	for _, m := range stages(p.ctx, n.item, c, p.filters, p.finder.Cost) {

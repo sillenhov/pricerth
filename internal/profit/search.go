@@ -17,11 +17,12 @@ import (
 // A search owns a single price snapshot. A copy can advance independently
 // when a cancelled worker and its replacement briefly overlap.
 type Search struct {
-	Report  Report
-	finder  Finder
-	filters Filters
-	queue   []Offer
-	pools   map[string]*price.Result
+	Report   Report
+	finder   Finder
+	filters  Filters
+	queue    []Offer
+	pools    map[string]*price.Result
+	finishes map[string]finishIndex
 }
 
 func (f Finder) Scan(ctx context.Context, filters Filters) (Report, error) {
@@ -127,9 +128,21 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		o.Search = n
 		queues[n] = append(queues[n], o)
 	}
+	indexes := map[string]finishIndex{}
+	search.finishes = indexes
+	for k, p := range search.pools {
+		indexes[k] = finishes(p.Compared)
+	}
 	for _, q := range queues {
+		for i := range q {
+			if ctx.Err() != nil {
+				return Search{}, ctx.Err()
+			}
+			o := &q[i]
+			o.potential = indexes[poolKey(o.Listing.Item)].margin(o.Listing, filters)
+		}
 		slices.SortStableFunc(q, func(a, b Offer) int {
-			return cmp.Or(cmp.Compare(a.Listing.Divine, b.Listing.Divine), cmp.Compare(a.Listing.ID, b.Listing.ID))
+			return cmp.Or(cmp.Compare(b.potential, a.potential), cmp.Compare(a.Listing.Divine, b.Listing.Divine), cmp.Compare(a.Listing.ID, b.Listing.ID))
 		})
 	}
 	for i := 0; ; i++ {
@@ -149,7 +162,14 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 
 // Next evaluates up to 32 new offers without discarding earlier matches.
 func (s *Search) Next(ctx context.Context) (Report, error) {
+	return s.Advance(ctx, nil)
+}
+
+// Advance publishes immutable checkpoints. A cancelled search can continue
+// with the next unexamined offer, using the original observation times.
+func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, error) {
 	r, f := s.Report, s.finder
+	r.Partial = false
 	r.Results = slices.Clone(r.Results)
 	cost := f.Cost
 	quotes := map[string]craft.Use{}
@@ -174,7 +194,7 @@ func (s *Search) Next(ctx context.Context) (Report, error) {
 		if markets[key] == nil {
 			markets[key] = p.Stages()
 		}
-		matches, err := f.evaluate(ctx, markets[key], p.Compared, o, s.filters)
+		matches, err := f.evaluate(ctx, markets[key], s.finishes[key], o, s.filters)
 		if err != nil {
 			return r, err
 		}
@@ -184,6 +204,14 @@ func (s *Search) Next(ctx context.Context) (Report, error) {
 		r.Results = append(r.Results, matches...)
 		r.Checked++
 		r.Skipped--
+		if progress != nil {
+			snapshot := *s
+			snapshot.Report = r
+			snapshot.Report.Partial = true
+			snapshot.Report.Results = slices.Clone(r.Results)
+			Sort(snapshot.Report.Results, "Chance")
+			progress(snapshot)
+		}
 	}
 	Sort(r.Results, "Chance")
 	s.Report = r

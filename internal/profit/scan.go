@@ -82,6 +82,7 @@ func (f Criteria) Matches(s *price.ItemSummary) bool {
 }
 
 type Offer struct {
+	potential    float64
 	Search       int
 	Listing      price.Listing
 	Item         *parser.Item
@@ -161,6 +162,7 @@ func (c Choice) Action() string {
 }
 
 type Report struct {
+	Partial                                 bool
 	Results                                 []Choice
 	Checked, Offered, Stale, Skipped, Below int
 	At, Expires                             time.Time
@@ -245,7 +247,7 @@ func classify(c *Choice, f Filters) {
 	}
 }
 
-func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers []price.Listing, o Offer, filter Filters) ([]Choice, error) {
+func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers finishIndex, o Offer, filter Filters) ([]Choice, error) {
 	base := o.Listing
 	before, err := market.Benchmark(ctx, base, base.Item)
 	if err != nil {

@@ -16,7 +16,11 @@ buyer at a comparable price.
 3. Choose **Scan opportunities**. The app remembers your searches and targets
    locally. Each batch checks up to 32 different offers, alternating between
    your searches. **Scan more** adds the next batch from the same snapshot.
-   The full comparison pool remains available at every step.
+   Choose **Cancel** to keep completed results, then **Scan more** to resume.
+   Within each search, the app checks offers with room for profit first,
+   using asking prices for comparable finishes. This only sets the order.
+   Each recommendation still needs a supported craft or resale and a full
+   price comparison. Purchase limits never restrict the comparison pool.
 4. Choose **Inspect**. Check the original asking price, the purchase ceiling,
    each material and the independent sellers behind the estimate. **Simulate**
    and **Plan** open separate copies. The price check and recorded spending

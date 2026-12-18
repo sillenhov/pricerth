@@ -292,7 +292,7 @@ func (vm *viewModel) scanProfit(refresh bool) {
 		if e != nil {
 			return nil, e
 		}
-		report, e := search.Next(ctx)
+		report, e := search.Advance(ctx, vm.scanProgress(ctx, finder, f))
 		if e != nil {
 			return nil, e
 		}
@@ -305,6 +305,29 @@ func (vm *viewModel) scanProfit(refresh bool) {
 			s.show(report)
 		}, nil
 	})
+}
+
+// Publish a copy of each completed prefix on the UI thread. Cancel
+// discards queued updates without invalidating the last checkpoint.
+func (vm *viewModel) scanProgress(ctx context.Context, finder profit.Finder, filters profit.Filters) func(profit.Search) {
+	var last time.Time
+	post := vm.post
+	return func(checkpoint profit.Search) {
+		post(func() {
+			if ctx.Err() != nil {
+				return
+			}
+			s := &vm.desk.finder
+			s.provider, s.search, s.applied = finder, checkpoint, filters
+			s.selected = nil
+			s.league = checkpoint.Report.League
+			s.show(checkpoint.Report)
+			if time.Since(last) > 200*time.Millisecond {
+				last = time.Now()
+				vm.redraw()
+			}
+		})
+	}
 }
 
 func (s *finderView) show(report profit.Report) {
@@ -323,9 +346,9 @@ func (vm *viewModel) moreOffers() {
 		vm.redraw()
 		return
 	}
-	search := s.search
+	search, finder, filters := s.search, s.provider, s.applied
 	vm.runJob("Checking more offers…", func(ctx context.Context) (func(), error) {
-		report, err := search.Next(ctx)
+		report, err := search.Advance(ctx, vm.scanProgress(ctx, finder, filters))
 		return func() { s.search = search; s.show(report) }, err
 	})
 }
@@ -338,7 +361,18 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	}
 	redraw := vm.redraw
 	if vm.desk.job != "" {
-		return []formRow{hint("The price check stays open. Cancel to change filters.")}, []formRow{heading("Profit Maker"), hint("You can cancel the search. No currency is spent.")}
+		left := []formRow{hint("Cancel to keep the items already checked.")}
+		if s.report != nil && !expired(s.report) {
+			rows := vm.profitCards()
+			rows = slices.DeleteFunc(rows, func(row formRow) bool { return len(row.buttons) > 0 })
+			for _, r := range rows {
+				for i := range r.tiles {
+					r.tiles[i].press = nil
+				}
+			}
+			return left, rows
+		}
+		return left, []formRow{heading("Profit Maker"), hint("Checking recent offers and current material prices…")}
 	}
 	target := field("Equipment class or base", &s.target, "Body Armours or Assassin Garb")
 	target.submit = func() { s.choosing = true; redraw() }
