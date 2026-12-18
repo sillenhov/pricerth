@@ -60,7 +60,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 		}
 	}
 	// Multi-search reads the league once. Candidate rules never constrain comparables.
-	if len(f.Others) > 0 || f.Class == AllTypes {
+	if len(f.Others) > 0 || f.Class == AllTypes || isParent(f.Class) {
 		f.Class, f.Base = "", ""
 	}
 	for _, l := range price.CachedOffers(ctx, p.Dir, p.League, f.Class, f.Base, p.Now, p.Rates) {
@@ -123,7 +123,10 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		engine = e
 	}
 	if !local.CacheOnly && local.Request != nil {
-		client := trade.NewClient(deps.HTTP, deps.UserAgent, "", trade.NewLimiter(dir, nil))
+		limiter := trade.NewLimiter(dir, nil)
+		limiter.Reserve = 2
+		limiter.MaxWait = 15 * time.Second
+		client := trade.NewClient(deps.HTTP, deps.UserAgent, "", limiter)
 		local.fetch(ctx, liveMarket{client: client, deps: deps, progress: local.Progress}, f)
 	}
 	local.Progress = nil
@@ -151,14 +154,14 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 // TradeURL and the explicit market probe share the same query. Always
 // verify the remaining constraints against the item that was returned.
 func TradeURL(league string, f Filters, it *parser.Item) string {
-	if league == "" || f.Class != AllTypes && gamedata.ClassCategory(f.Class) == "" {
+	if league == "" || f.Base == "" && f.Class != AllTypes && gamedata.ClassCategory(f.Class) == "" {
 		return ""
 	}
 	return trade.SearchURLForQuery(league, marketRequest(f, it))
 }
 
 func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
-	q := trade.Query{Type: f.Base, Status: &trade.Option{Option: trade.StatusSecurable}}
+	q := trade.Query{Name: f.Name, Type: f.Base, Status: &trade.Option{Option: trade.StatusSecurable}}
 	var comparable price.ItemTotals
 	if it != nil {
 		q.Type = htc.BaseName(it)
@@ -189,11 +192,26 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 	if f.Level > 0 {
 		q.SetFilter(trade.GroupType, "ilvl", trade.RangeFilter(trade.F(float64(f.Level)), nil))
 	}
-	if f.Rarity != "" {
+	if f.Rarity == "Unique" || f.Rarity == "Normal" || f.Rarity == "Rare" || f.Rarity == "Magic" {
 		q.SetFilter(trade.GroupType, "rarity", trade.OptionFilter(strings.ToLower(f.Rarity)))
 	}
-	for _, k := range []string{"corrupted", "mirrored"} {
-		q.SetFilter(trade.GroupMisc, k, trade.BoolFilter(false))
+	if it != nil || f.NoQuality || f.Unaugmented || f.Unsocketed || f.Prefixes > 0 || f.Suffixes > 0 || f.ModCount > 0 || len(f.Sequence) > 0 {
+		for _, k := range []string{"corrupted", "mirrored"} {
+			q.SetFilter(trade.GroupMisc, k, trade.BoolFilter(false))
+		}
+	}
+	for _, v := range []struct{ key, group, id string }{
+		{"Gem level", trade.GroupMisc, "gem_level"},
+		{"Waystone tier", trade.GroupMap, "map_tier"},
+		{"Quality", trade.GroupType, "quality"},
+		{"Sockets", trade.GroupMisc, "gem_sockets"},
+	} {
+		if n := f.Totals[v.key]; n > 0 && it == nil {
+			if v.key == "Sockets" && !strings.Contains(f.Class, "Gem") {
+				v.group, v.id = trade.GroupEquipment, "total_augment_sockets"
+			}
+			q.SetFilter(v.group, v.id, trade.RangeFilter(trade.F(n), nil))
+		}
 	}
 	// Equipment filters on the site use normalized defences and DPS. Keep
 	// requested minimums and leave headroom for comparable finished rolls.

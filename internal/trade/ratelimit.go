@@ -151,6 +151,8 @@ func (realClock) Sleep(ctx context.Context, d time.Duration) error {
 // wait (or fail fast) so that no window is exceeded. State is shared between
 // pricerth processes through <CacheDir>/ratelimit.json (flock + atomic rename).
 type Limiter struct {
+	// Reserve leaves capacity for interactive price checks during longer scans.
+	Reserve int
 	// MaxWait is the longest total wait Acquire accepts; longer waits fail
 	// fast with a *RateLimitError. NewLimiter sets DefaultMaxWait.
 	MaxWait time.Duration
@@ -205,7 +207,7 @@ func (l *Limiter) update(fn func(*limiterState)) {
 // Wait returns how long a request under policy would have to wait right now.
 func (l *Limiter) Wait(policy string) time.Duration {
 	var w time.Duration
-	l.update(func(s *limiterState) { w = s.wait(policy, l.clock.Now()) })
+	l.update(func(s *limiterState) { w = s.waitWithReserve(policy, l.clock.Now(), l.Reserve) })
 	return w
 }
 
@@ -240,7 +242,7 @@ func (l *Limiter) Acquire(ctx context.Context, policy string) (Ticket, error) {
 		t := Ticket{Policy: policy, ID: newTicketID()}
 		l.update(func(s *limiterState) {
 			now := l.clock.Now()
-			w = s.wait(policy, now)
+			w = s.waitWithReserve(policy, now, l.Reserve)
 			if w <= 0 {
 				s.reserve(policy, t.ID, now)
 			}
@@ -391,12 +393,12 @@ func (p *policyState) maxPenalty() time.Duration {
 	return m
 }
 
-// wait computes how long until one more request fits every window of policy.
+// waitWithReserve computes how long until one more request fits every window of policy.
 // A window is used to its full count when the newest observation of its rule
 // is at most fullCountAge old and counted no hits beyond ours in that window;
 // otherwise one request of headroom stays. A wait computed from a window is
 // LimiterPad longer.
-func (s *limiterState) wait(policy string, now time.Time) time.Duration {
+func (s *limiterState) waitWithReserve(policy string, now time.Time, reserve int) time.Duration {
 	p := s.policy(policy)
 	var wait time.Duration
 	if p.RestrictedUntil.After(now) {
@@ -426,9 +428,7 @@ func (s *limiterState) wait(policy string, now time.Time) time.Duration {
 			if hasObs && !now.After(obs.At.Add(fullCountAge)) && noForeignHits(states, obs.Extra, w.Period) {
 				allowed = w.Max
 			}
-			if allowed < 1 {
-				allowed = 1
-			}
+			allowed = max(1, allowed-max(0, reserve))
 			if len(events) >= allowed {
 				sort.Slice(events, func(i, j int) bool { return events[i].Before(events[j]) })
 				// After events[k] leaves the window, allowed-1 remain and ours fits.

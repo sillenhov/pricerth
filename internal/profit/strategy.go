@@ -44,6 +44,11 @@ func Ideas() []Strategy {
 		f.Criteria = c
 		return Strategy{name, f}
 	}
+	resale := func(name string, c Criteria) Strategy {
+		s := roll(name, c)
+		s.Filters.Quality, s.Filters.Sockets, s.Filters.Runes, s.Filters.Slams = false, false, false, false
+		return s
+	}
 	return []Strategy{
 		prep("High ES body armour", "Body Armours", price.ItemTotals{"Energy Shield": 400}),
 		prep("High ES helmets", "Helmets", price.ItemTotals{"Energy Shield": 200}),
@@ -55,6 +60,9 @@ func Ideas() []Strategy {
 		roll("Caster wands", Criteria{Class: "Wands", Rarity: "Rare", Mod: "level of", Prefixes: 1}),
 		roll("Two-mod magic items", Criteria{Class: AllTypes, Rarity: "Magic", ModCount: 2, Tier: 2}),
 		roll("One last modifier", Criteria{Class: AllTypes, Rarity: "Rare", ModCount: 5}),
+		resale("Named uniques", Criteria{Class: AllTypes, Rarity: "Unique"}),
+		resale("Level 20 gems", Criteria{Class: "Gems", Totals: price.ItemTotals{"Gem level": 20}}),
+		resale("Currency stacks", Criteria{Class: "Stackable Currency"}),
 	}
 }
 
@@ -66,6 +74,12 @@ func FromChoice(c Choice, f Filters) Strategy {
 		return Strategy{}
 	}
 	f.Others = nil
+	if c.Offer.Item == nil {
+		f.Criteria = resaleCriteria(s)
+		f.Sequence = nil
+		f.Quality, f.Sockets, f.Runes, f.Slams = false, false, false, false
+		return Strategy{f.Label(), f}
+	}
 	f.Criteria = Criteria{Class: s.Class, Base: s.BaseType, Rarity: s.Rarity, NoQuality: s.Quality == 0,
 		Unaugmented: s.Sockets == 0 || s.SocketContentsKnown && s.OccupiedSockets == 0}
 	if a := price.Capacity(s); a.Known {
@@ -92,7 +106,7 @@ func FromChoice(c Choice, f Filters) Strategy {
 // Discover requires two distinct starting sellers and independently
 // supported before/after prices for each. Never infer a sale from a delisting.
 func Discover(r Report, f Filters) []Suggestion {
-	if r.Partial || r.Skipped > 0 {
+	if r.Partial || r.Skipped > 0 || r.Coverage.Problem != "" {
 		return nil
 	}
 	type group struct {

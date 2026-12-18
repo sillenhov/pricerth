@@ -4,12 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"pricerth/internal/htc"
+	"pricerth/internal/gamedata"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 	"pricerth/internal/trade"
 	"slices"
-	"strings"
 	"time"
 )
 
@@ -17,8 +16,9 @@ import (
 // are finite. A partial response must not be mistaken for an empty market.
 type Probe struct {
 	Criteria Criteria
-	Band     int          // zero for the whole budget, 1..3 for thirds
-	Compare  bool         // include one focused resale comparison for the active strategy
+	Band     int  // zero for the whole budget, 1..3 for thirds
+	Compare  bool // include one focused resale comparison for the active strategy
+	AsIs     bool
 	Finished bool         // fetch finished comparables without purchase limits
 	Example  *parser.Item // evidence only, without purchase constraints
 }
@@ -50,7 +50,7 @@ func (p Probe) query(f Filters) *trade.SearchRequest {
 		f.MaxBuy = 0
 	}
 	req := marketRequest(f, p.Example)
-	if p.Finished && f.Quality {
+	if p.Finished && !p.AsIs && f.Quality && trade.ClassMaxSockets(f.Class) > 0 {
 		req.Query.SetFilter(trade.GroupType, "quality", trade.RangeFilter(trade.F(20), trade.F(20)))
 	}
 	if p.Band >= 1 && p.Band <= 3 && p.Example == nil {
@@ -142,8 +142,10 @@ func (m liveMarket) search(ctx context.Context, league string, rates price.Rates
 		c.Rejected += len(ids) - len(fetched)
 		for _, v := range fetched {
 			class := p.Criteria.Class
-			if class == AllTypes {
-				class = classOf(v.Item)
+			if class == AllTypes || isParent(class) {
+				if c := classOf(v.Item); c != "Other" || class == AllTypes {
+					class = c
+				}
 			}
 			l, ok := price.MarketListing(v, class, m.deps, rates)
 			if !ok || !slices.Contains(ids, v.ID) {
@@ -154,15 +156,6 @@ func (m liveMarket) search(ctx context.Context, league string, rates price.Rates
 		}
 	}
 	return offers, c
-}
-
-func classOf(it trade.ItemDetails) string {
-	for _, base := range htc.Bases() {
-		if strings.EqualFold(it.BaseType, base.Name) || it.BaseType == "" && strings.EqualFold(it.TypeLine, base.Name) {
-			return base.Class
-		}
-	}
-	return "Other"
 }
 
 // Keep recent cohorts for the next deliberate comparison. Re-observing a
@@ -208,31 +201,43 @@ func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
 // candidate. Never quote a finished stage without verifying its exact
 // preparation, actual stats and independent sellers afterwards.
 func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) {
-	if !(f.Quality || f.Sockets || f.Runes || f.Slams) {
-		return Probe{}, false
-	}
 	grouped := map[string]int{}
-	best := 0
-	var pick *price.ItemSummary
+	best, bestResale := 0, 0
+	var pick, resale *price.ItemSummary
+	resales := map[string]int{}
 	for _, o := range offers {
 		l := o.Listing
-		if !active.Matches(l.Item) || l.Item.CraftCopy() == nil || o.EvidenceOnly ||
-			f.MaxBuy > 0 && l.Divine > f.MaxBuy || f.Budget > 0 && l.Divine > f.Budget {
+		if !active.Matches(l.Item) || o.EvidenceOnly ||
+			f.MaxBuy > 0 && lotPrice(l) > f.MaxBuy || f.Budget > 0 && lotPrice(l) > f.Budget {
 			continue
 		}
 		a := price.Capacity(l.Item)
-		if !(f.Quality && a.QualityRoom > 0 || f.Sockets && a.SocketRoom > 0 || f.Runes && a.EmptySockets > 0 || f.Slams && (a.Prefixes+a.Suffixes > 0 || l.Item.Rarity == "Magic")) {
+		k := poolKey(l.Item) + l.Item.Rarity
+		if l.Item.Rarity == "Unique" {
+			k += l.Item.Name
+		}
+		if l.Item.CraftCopy() == nil || !a.Known || !(f.Quality && a.QualityRoom > 0 || f.Sockets && a.SocketRoom > 0 || f.Runes && a.EmptySockets > 0 || f.Slams && (a.Prefixes+a.Suffixes > 0 || l.Item.Rarity == "Magic")) {
+			if len(f.Sequence) == 0 && !l.Item.Uncertain && (gamedata.ClassCategory(l.Item.Class) != "" || l.Item.BaseType != "") {
+				resales[k]++
+				if resales[k] > bestResale {
+					resale = l.Item
+					bestResale = resales[k]
+				}
+			}
 			continue
 		}
-		k := poolKey(l.Item) + l.Item.Rarity
 		grouped[k]++
-		if grouped[k] > best {
+		if pick == nil || grouped[k] > best {
 			pick = l.Item
 			best = grouped[k]
 		}
 	}
 	if pick == nil {
-		return Probe{}, false
+		if resale == nil {
+			return Probe{}, false
+		}
+		c := resaleCriteria(resale)
+		return Probe{Criteria: c, Finished: true, AsIs: true}, true
 	}
 	other := Criteria{Class: pick.Class, Base: pick.BaseType, Rarity: pick.Rarity, Totals: price.ItemTotals{}}
 	if f.Slams && pick.Rarity == "Magic" {

@@ -42,14 +42,14 @@ func CachedOffers(ctx context.Context, dir, league, class, base string, now time
 			if q.Checked {
 				own[q.Seller] = true
 			}
-			if q.ID == "" || q.Item == nil || q.Stack > 1 || q.Seller == "" || class != "" && !strings.EqualFold(q.Item.Class, class) || base != "" && !strings.EqualFold(base, q.Item.BaseType) || !r.Saved.After(by[q.ID].t) {
+			if q.ID == "" || q.Item == nil || q.Seller == "" || class != "" && !strings.EqualFold(q.Item.Class, class) || base != "" && !strings.EqualFold(base, q.Item.BaseType) || !r.Saved.After(by[q.ID].t) {
 				continue
 			}
 			v, ok := rates.ToDivine(Amount{Value: q.Amount, Unit: Unit(normalizeCurrency(q.Currency))})
 			if !ok || !validPrice(v) {
 				continue
 			}
-			by[q.ID] = entry{Listing{ID: q.ID, Item: q.Item, Seller: q.Seller, Observed: r.Saved.UTC(), Indexed: q.Indexed, Amount: q.Amount, Currency: q.Currency, Divine: v}, r.Saved}
+			by[q.ID] = entry{Listing{ID: q.ID, Item: q.Item, Seller: q.Seller, Observed: r.Saved.UTC(), Indexed: q.Indexed, Stack: q.Stack, Amount: q.Amount, Currency: q.Currency, Divine: v}, r.Saved}
 		}
 	}
 	var list []Listing
@@ -97,9 +97,10 @@ func MarketListing(v trade.FetchResult, class string, deps Deps, rates Rates) (L
 		return Listing{}, false
 	}
 	unit := Unit(normalizeCurrency(p.Currency))
-	value, ok := rates.ToDivine(Amount{Value: p.Amount, Unit: unit})
+	amount := p.Amount / float64(max(1, v.Item.StackSize))
+	value, ok := rates.ToDivine(Amount{Value: amount, Unit: unit})
 	if !ok || !validPrice(value) {
 		return Listing{}, false
 	}
-	return Listing{ID: v.ID, Amount: p.Amount, Currency: p.Currency, Divine: value, Indexed: parseIndexed(v.Listing.Indexed), Seller: v.Listing.Account.Name, Stack: v.Item.StackSize, Item: t}, true
+	return Listing{ID: v.ID, Amount: amount, Currency: p.Currency, Divine: value, Indexed: parseIndexed(v.Listing.Indexed), Seller: v.Listing.Account.Name, Stack: v.Item.StackSize, Item: t}, true
 }

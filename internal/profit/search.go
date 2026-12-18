@@ -23,6 +23,7 @@ type Search struct {
 	finder   Finder
 	filters  Filters
 	queue    []Offer
+	resales  resaleIndex
 	pools    map[string]*price.Result
 	finishes map[string]finishIndex
 	quotes   map[string]craft.Use
@@ -44,7 +45,7 @@ func (o Offer) identity() string {
 		return l.ID
 	}
 	t := l.Item
-	return fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods)
+	return fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v/%s", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods, resaleKey(l))
 }
 
 // WatchKey keeps listing and seller identities out of saved alerts.
@@ -58,7 +59,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		f.Now = time.Now()
 	}
 	if f.Source == nil || f.League == "" || filters.Class == "" {
-		return Search{}, errors.New("Choose a league and an equipment class.")
+		return Search{}, errors.New("Choose a league and an item type.")
 	}
 	offers, err := f.Source.Offers(ctx, filters)
 	if err != nil {
@@ -69,7 +70,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	}
 	source, _ := f.Source.(Local)
 	f.Source = nil
-	search := Search{finder: f, filters: filters, pools: map[string]*price.Result{}}
+	search := Search{finder: f, filters: filters, resales: resaleIndex{}, pools: map[string]*price.Result{}}
 	r := &search.Report
 	*r = Report{Coverage: source.Coverage, League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
 	banned, excluded := map[string]bool{}, map[string]bool{}
@@ -106,9 +107,12 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			r.Stale++
 			continue
 		}
-		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(l.Divine) || l.Stack > 1 || excluded[l.ID] {
+		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(lotPrice(l)) || l.Stack < 0 || excluded[l.ID] {
 			continue
 		}
+		l.Divine = lotPrice(l)
+		l.Amount *= float64(max(1, l.Stack))
+		o.Listing = l
 		key := o.identity()
 		if seen[key] {
 			continue
@@ -123,8 +127,11 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			p = &price.Result{Item: &parser.Item{Class: l.Item.Class}, EstimatedAt: f.Now, Rates: f.Rates, League: f.League}
 			search.pools[k] = p
 		}
-		if l.Seller != "" && !l.Item.Uncertain && !l.Item.Fixed && !l.Item.Corrupted {
-			p.Compared = append(p.Compared, l)
+		if l.Seller != "" && !l.Item.Uncertain {
+			search.resales.add(l)
+			if !l.Item.Fixed && !l.Item.Corrupted && l.Stack <= 1 {
+				p.Compared = append(p.Compared, l)
+			}
 			r.Offered++
 		}
 		if o.EvidenceOnly {
@@ -191,6 +198,7 @@ func (s Search) ForOffer(o Offer) Search {
 	}
 	k := poolKey(o.Listing.Item)
 	s.Report.Results, s.queue, s.Report.Suggestions = nil, nil, nil
+	s.resales = nil
 	s.pools = map[string]*price.Result{k: s.pools[k]}
 	s.finishes = map[string]finishIndex{k: s.finishes[k]}
 	return s
@@ -235,12 +243,18 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 		}
 		key := poolKey(o.Listing.Item)
 		p := s.pools[key]
-		if markets[key] == nil {
-			markets[key] = p.Stages()
-		}
-		matches, err := f.evaluate(ctx, markets[key], s.finishes[key], o, s.filters)
-		if err != nil {
-			return r, err
+		var matches []Choice
+		if o.Listing.Stack > 1 || o.Item == nil || !price.Capacity(o.Listing.Item).Known {
+			matches = s.resales.evaluate(o, s.filters, f.Now)
+		} else {
+			if markets[key] == nil {
+				markets[key] = p.Stages()
+			}
+			var err error
+			matches, err = f.evaluate(ctx, markets[key], s.finishes[key], o, s.filters)
+			if err != nil {
+				return r, err
+			}
 		}
 		if len(matches) == 0 {
 			r.Below++

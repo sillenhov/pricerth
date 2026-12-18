@@ -16,7 +16,7 @@ func (s *ItemSummary) CraftCopy() *parser.Item {
 	return s.craftCopy
 }
 func listingCraftCopy(d trade.ItemDetails, s *ItemSummary, class string) *parser.Item {
-	if s.Uncertain || class == "" || d.ItemLevel <= 0 || s.BaseType == "" || d.Corrupted || d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable || d.Unidentified {
+	if s.Uncertain || class == "" || d.ItemLevel <= 0 || s.BaseType == "" || s.Corrupted || d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable || d.Unidentified {
 		return nil
 	}
 	it := &parser.Item{Class: class, Rarity: parser.Rarity(d.Rarity), Name: s.Name, BaseType: s.BaseType, Quality: s.Quality, ItemLevel: d.ItemLevel, Advanced: true, RuneSockets: s.Sockets}

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"pricerth/config"
-	"pricerth/internal/gamedata"
 	"pricerth/internal/htc"
 	"pricerth/internal/price"
 	"pricerth/internal/profit"
@@ -166,26 +165,6 @@ func (vm *viewModel) rememberSearch(f profit.Filters) {
 	vm.saveDisplay()
 }
 
-func equipment(input string) (string, string) {
-	input = strings.TrimSpace(input)
-	if input == "" || strings.EqualFold(input, profit.AllTypes) {
-		return profit.AllTypes, ""
-	}
-	for _, class := range gamedata.TradeClasses() {
-		if strings.EqualFold(input, class) {
-			return class, ""
-		}
-	}
-	for _, b := range htc.Bases() {
-		if gamedata.ClassCategory(b.Class) == "" {
-			continue
-		}
-		if strings.EqualFold(input, b.Name) {
-			return b.Class, b.Name
-		}
-	}
-	return "", ""
-}
 func number(text string) (float64, error) {
 	if strings.TrimSpace(text) == "" {
 		return 0, nil
@@ -194,9 +173,13 @@ func number(text string) (float64, error) {
 }
 func (s finderDraft) resolve() (profit.Filters, error) {
 	f := s.filters
-	f.Class, f.Base = equipment(s.target)
+	selected, _ := profit.ResolveItem(s.target)
+	f.Class, f.Base, f.Name = selected.Class, selected.Base, selected.Name
+	if f.Name != "" {
+		f.Rarity = "Unique"
+	}
 	if f.Class == "" {
-		return f, fmt.Errorf("Choose an equipment class or base from Matches.")
+		return f, fmt.Errorf("Choose an item type, base or unique from Matches.")
 	}
 	for _, p := range []struct {
 		text string
@@ -283,7 +266,8 @@ func (vm *viewModel) importOffer(peer bool) {
 		vm.desk.problem = "Enter the league for imported offers."
 	default:
 		now := time.Now()
-		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Divine: v, Amount: v, Currency: "divine"}})
+		unit := v / float64(max(1, it.StackSize))
+		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Stack: it.StackSize, Divine: unit, Amount: unit, Currency: "divine"}})
 		if s.target == "" {
 			s.target = htc.BaseName(it)
 		}
@@ -480,7 +464,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	if s.browsing {
 		return vm.strategyRows()
 	}
-	target := field("Item type or base", &s.target, profit.AllTypes)
+	target := field("Item type, base or unique", &s.target, profit.AllTypes)
 	target.submit = func() { s.choosing = true; redraw() }
 	label := "Strategies"
 	if s.report != nil && !expired(s.report) && len(s.report.Suggestions) > 0 {
@@ -526,30 +510,15 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		left = append(left, buttons(button("+ Add search", func() { s.edit(-1); redraw() })))
 	} else {
 		left = append(left, target, buttons(button("Matches", target.submit), button("All types", func() { s.target = ""; s.choosing = false; redraw() }), button("Any base in class", func() {
-			if class, _ := equipment(s.target); class != "" {
-				s.target = class
+			if choice, ok := profit.ResolveItem(s.target); ok {
+				s.target = choice.Class
 			}
 			redraw()
 		})))
 		if s.choosing {
 			var matches []formRow
-			seen := map[string]bool{}
-			for _, name := range gamedata.TradeClasses() {
-				if strings.Contains(strings.ToLower(name), strings.ToLower(strings.TrimSpace(s.target))) && len(matches) < 8 {
-					seen[name] = true
-					matches = append(matches, buttons(button(name, func() { s.target = name; s.choosing = false; redraw() })))
-				}
-			}
-			for _, b := range htc.Bases() {
-				if gamedata.ClassCategory(b.Class) == "" {
-					continue
-				}
-				for _, name := range []string{b.Class, b.Name} {
-					if !seen[name] && strings.Contains(strings.ToLower(name), strings.ToLower(strings.TrimSpace(s.target))) && len(matches) < 8 {
-						seen[name] = true
-						matches = append(matches, buttons(button(name, func() { s.target = name; s.choosing = false; redraw() })))
-					}
-				}
+			for _, name := range profit.Matches(s.target) {
+				matches = append(matches, buttons(button(name, func() { s.target = name; s.choosing = false; redraw() })))
 			}
 			if len(matches) == 0 {
 				matches = append(matches, hint("No matching base. Try a shorter name."))
@@ -607,14 +576,14 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		if s.editing {
 			left = append(left, heading("Starting item"), buttons(toggle("0% quality", &s.filters.NoQuality), toggle("No augments", &s.filters.Unaugmented), toggle("No sockets", &s.filters.Unsocketed)), field("Exact modifier count", &s.mods, "Any"), field("Exclude modifier", &s.exclude, "Optional"))
 			var rb []formButton
-			for _, name := range []string{"Rare", "Magic", "Any"} {
+			for _, name := range []string{"Rare", "Magic", "Normal", "Unique", "Any"} {
 				r := name
 				if r == "Any" {
 					r = ""
 				}
 				rb = append(rb, formButton{name, func() { s.filters.Rarity = r; redraw() }, s.filters.Rarity == r})
 			}
-			left = append(left, buttons(rb...), field("Minimum open prefixes", &s.prefix, "0"), field("Minimum open suffixes", &s.suffix, "0"), field("Minimum item level", &s.level, "Any"), field("Modifier contains", &s.mod, "maximum Life"), field("Modifier tier or better", &s.tier, "1 is best"), field("Required totals", &s.totals, "Maximum life=80, Energy Shield=300"))
+			left = append(left, buttons(rb[:2]...), buttons(rb[2:]...), field("Minimum open prefixes", &s.prefix, "0"), field("Minimum open suffixes", &s.suffix, "0"), field("Minimum item level", &s.level, "Any"), field("Modifier contains", &s.mod, "maximum Life"), field("Modifier tier or better", &s.tier, "1 is best"), field("Required totals", &s.totals, "Energy Shield=300, Maximum life=80"))
 		} else {
 			left = append(left, hint("Select a search above to edit its modifier requirements."))
 		}

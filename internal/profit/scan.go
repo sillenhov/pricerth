@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/gamedata"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 )
@@ -26,7 +27,7 @@ const (
 // Criteria describe a starting item. Shared budgets and craft choices apply
 // to the entire shortlist, including items matching more than one entry.
 type Criteria struct {
-	Class, Base, Rarity, Mod           string
+	Class, Base, Name, Rarity, Mod     string
 	Prefixes, Suffixes, Level, Tier    int
 	Totals                             price.ItemTotals
 	NoQuality, Unaugmented, Unsocketed bool
@@ -35,6 +36,9 @@ type Criteria struct {
 }
 
 func (c Criteria) Label() string {
+	if c.Name != "" {
+		return strings.TrimSpace(c.Name + " " + c.Base)
+	}
 	if c.Base != "" {
 		return c.Base
 	}
@@ -57,10 +61,17 @@ func (f Filters) Searches() []Criteria {
 	return append([]Criteria{f.Criteria}, f.Others...)
 }
 func (f Criteria) includes(s *price.ItemSummary) bool {
-	return s != nil && (f.Class == AllTypes || strings.EqualFold(s.Class, f.Class)) && (f.Base == "" || strings.EqualFold(s.BaseType, f.Base))
+	if s == nil || f.Base != "" && !strings.EqualFold(s.BaseType, f.Base) || f.Name != "" && !strings.EqualFold(s.Name, f.Name) {
+		return false
+	}
+	if f.Class == AllTypes || strings.EqualFold(s.Class, f.Class) {
+		return true
+	}
+	cat, actual := gamedata.ClassCategory(f.Class), gamedata.ClassCategory(s.Class)
+	return cat != "" && (strings.HasPrefix(actual, cat+".") || f.Class == "Gems" && actual == "gem" || f.Class == "Augment" && slices.Contains([]string{"Runes", "Soul Cores", "Idols"}, s.Class))
 }
 func (f Criteria) Matches(s *price.ItemSummary) bool {
-	if !f.includes(s) || f.Rarity != "" && s.Rarity != f.Rarity || s.ItemLevel < f.Level || s.Rarity != "Rare" && s.Rarity != "Magic" {
+	if !f.includes(s) || f.Rarity != "" && s.Rarity != f.Rarity || s.ItemLevel < f.Level {
 		return false
 	}
 	cap := price.Capacity(s)
@@ -73,7 +84,7 @@ func (f Criteria) Matches(s *price.ItemSummary) bool {
 	}) {
 		return false
 	}
-	if cap.Blocked != "" || !cap.Known || cap.Prefixes < f.Prefixes || cap.Suffixes < f.Suffixes || f.ModCount > 0 && cap.Used != f.ModCount {
+	if (f.Prefixes > 0 || f.Suffixes > 0 || f.ModCount > 0) && (cap.Blocked != "" || !cap.Known || cap.Prefixes < f.Prefixes || cap.Suffixes < f.Suffixes || f.ModCount > 0 && cap.Used != f.ModCount) {
 		return false
 	}
 	if f.Mod != "" || f.Tier > 0 {
@@ -279,15 +290,8 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers f
 	if err != nil {
 		return nil, err
 	}
-	cap := price.Capacity(base.Item)
-	if o.Item == nil || !cap.Known {
-		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Missing advanced affix details. Import a full item copy."}}, nil
-	}
-	if before.Supported && !base.Indexed.IsZero() {
-		age := f.Now.Sub(base.Indexed)
-		if age < price.FreshAge && base.Divine < price.FreshFactor*before.Low || age >= price.StuckAge && base.Divine <= price.StuckFraction*before.Low {
-			return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Unusually low ask. Confirm that the item is still available at this price."}}, nil
-		}
+	if suspect(base, before, f.Now) {
+		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Unusually low ask. Confirm that the item is still available at this price."}}, nil
 	}
 	if !before.Supported {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Need three independent close asks for the unchanged item. " + before.Reason}}, nil

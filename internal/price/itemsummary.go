@@ -192,7 +192,7 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 	if d.BaseType == "" && d.TypeLine == "" && d.Name == "" && len(d.Mods) == 0 && len(d.Properties) == 0 {
 		return nil
 	}
-	s := &ItemSummary{Class: class, BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted,
+	s := &ItemSummary{Class: class, BaseType: stripMarkup(d.BaseType), Rarity: d.Rarity, ItemLevel: d.ItemLevel, Corrupted: d.Corrupted || d.TwiceCorrupted, Mirrored: d.Mirrored || d.Duplicated, Sanctified: d.Sanctified, TwiceCorrupted: d.TwiceCorrupted,
 		Sockets: len(d.Sockets)}
 	s.Fixed = d.Mirrored || d.Duplicated || d.Sanctified || d.Unmodifiable
 	s.Uncertain = d.Unidentified
@@ -212,6 +212,10 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 		}
 		switch {
 		case len(vals) == 0:
+		case name == "Level" && (d.Rarity == "Gem" || strings.Contains(class, "Gem")):
+			s.GemLevel = int(vals[0])
+		case name == "Waystone Tier" || name == "Map Tier":
+			s.WaystoneTier = int(vals[0])
 		case name == "Quality":
 			s.Quality = int(vals[0])
 		case name == "Elemental Damage":
@@ -221,6 +225,11 @@ func listedItemSummaryWith(d trade.ItemDetails, m stats.Matcher, rules *modvalue
 		}
 	}
 	sortProps(s.Props)
+	if s.WaystoneTier == 0 && strings.HasPrefix(s.BaseType, "Waystone (Tier ") {
+		if ns := numbersIn(s.BaseType); len(ns) > 0 {
+			s.WaystoneTier = int(ns[0])
+		}
+	}
 	s.Printed = withDPS(append([]ItemProp(nil), s.Props...))
 	if !s.Fixed && !trade.QualityAsIs(s.Corrupted, false) {
 		atFullQuality(s.Props, s.Quality) // a corrupted listing as it is
@@ -387,7 +396,7 @@ func mineSummaryWith(it *parser.Item, m stats.Matcher, rules *modvalue.Rules) *I
 		return nil
 	}
 	s := &ItemSummary{Class: it.Class, BaseType: it.BaseType, Rarity: string(it.Rarity), ItemLevel: it.ItemLevel,
-		Quality: it.Quality, Corrupted: it.Corrupted || it.TwiceCorrupted, Sockets: it.RuneSockets, Uses: trade.TabletUses(it)}
+		Quality: it.Quality, Corrupted: it.Corrupted || it.TwiceCorrupted, Mirrored: it.Mirrored, Sanctified: it.Sanctified, TwiceCorrupted: it.TwiceCorrupted, Sockets: it.RuneSockets, Uses: trade.TabletUses(it), GemLevel: it.GemLevel, WaystoneTier: it.WaystoneTier}
 	s.Fixed = it.Mirrored || it.Sanctified || it.Unmodifiable
 	s.Uncertain = it.Unidentified || len(it.Dropped) > 0
 	s.SocketContentsKnown = it.RuneSockets == 0 || it.EmptyRuneSockets > 0 && it.EmptyRuneSockets <= it.RuneSockets

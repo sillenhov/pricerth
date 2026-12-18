@@ -51,6 +51,15 @@ func Totals(s *ItemSummary, normalized bool) ItemTotals {
 		t["Sockets"] = float64(s.Sockets)
 	}
 	t["Quality"] = float64(s.Quality)
+	if s.GemLevel > 0 {
+		t["Gem level"] = float64(s.GemLevel)
+	}
+	if s.WaystoneTier > 0 {
+		t["Waystone tier"] = float64(s.WaystoneTier)
+	}
+	if s.Uses > 0 {
+		t["Uses remaining"] = float64(s.Uses)
+	}
 	return t
 }
 
@@ -66,6 +75,7 @@ type TotalStat struct {
 }
 
 var TotalStats = []TotalStat{
+	{"Gem level", "Gem level", false}, {"Waystone tier", "Waystone tier", false}, {"Uses remaining", "Uses remaining", false},
 	{PropTotalDPS, PropTotalDPS, false}, {PropPhysicalDPS, PropPhysicalDPS, false}, {PropElementalDPS, PropElementalDPS, false},
 	{"Energy Shield", "Energy Shield", false}, {"Evasion Rating", "Evasion", false}, {"Armour", "Armour", false},
 	{"Block Chance", "Block chance", true}, {"Block chance", "Block chance", true},

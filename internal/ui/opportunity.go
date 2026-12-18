@@ -202,6 +202,9 @@ func (vm *viewModel) profitCards() []formRow {
 		if len(c.Steps) == 0 && !q.Complete {
 			description = "Check eligibility"
 		}
+		if l.Stack > 1 {
+			description = fmt.Sprintf("%d items · %s each · %s", l.Stack, profitDiv(l.Divine/float64(l.Stack)), description)
+		}
 		gear := summaryTile(l.Item, description)
 		gear.tiles[0].slot = i + 1
 		gear.tiles[0].press = inspect
@@ -247,6 +250,9 @@ func (vm *viewModel) openOfferSearch(c profit.Choice, finished bool) {
 		f.Class = t.Class
 		f.Base = t.BaseType
 		f.Rarity = t.Rarity
+		if t.Rarity == "Unique" {
+			f.Name = t.Name
+		}
 	}
 	vm.browseProfit(profit.TradeURL(s.report.League, f, it))
 }
@@ -255,6 +261,9 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	s := &vm.desk.finder
 	check, q, l := s.report, c.Quote, c.Offer.Listing
 	caption := "Listed for " + profitDiv(l.Divine)
+	if l.Stack > 1 {
+		caption += fmt.Sprintf(" for %d · %s each", l.Stack, profitDiv(l.Divine/float64(l.Stack)))
+	}
 	if c.Offer.Origin != "" && !c.Offer.Seen.IsZero() {
 		caption += " · " + c.Offer.Origin + " " + c.Offer.Seen.Local().Format("15:04")
 	}

@@ -1076,3 +1076,26 @@ func TestLimiterOddVersionIsNewer(t *testing.T) {
 		}
 	}
 }
+
+func TestProfitHeadroom(t *testing.T) {
+	dir, clock := t.TempDir(), newFakeClock()
+	scan, interactive := NewLimiter(dir, clock), NewLimiter(dir, clock)
+	scan.Reserve = 2
+	for range 2 {
+		if e := send(scan, t.Context(), PolicySearch); e != nil {
+			t.Fatal(e)
+		}
+	}
+	var limit *RateLimitError
+	if e := send(scan, t.Context(), PolicySearch); !errors.As(e, &limit) {
+		t.Fatal("scan used reserved requests", e)
+	}
+	for range 2 {
+		if e := send(interactive, t.Context(), PolicySearch); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e := send(interactive, t.Context(), PolicySearch); !errors.As(e, &limit) {
+		t.Fatal("interactive requests bypassed shared limit", e)
+	}
+}

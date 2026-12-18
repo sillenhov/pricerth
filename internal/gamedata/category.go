@@ -15,6 +15,21 @@ func TradeClasses() []string { return slices.Sorted(maps.Keys(classCategories)) 
 // names whose exact clipboard spelling is unconfirmed are left out: an unknown
 // class yields "" and the search simply goes without a category filter.
 var classCategories = map[string]string{
+	"Weapons":             "weapon",
+	"Armour":              "armour",
+	"Accessories":         "accessory",
+	"Gems":                "gem",
+	"Flasks":              "flask",
+	"Endgame":             "map",
+	"Expedition Logbooks": "map.logbook",
+	"Breachstones":        "map.breachstone",
+	"Trial Coins":         "map.barya",
+	"Boss Keys":           "map.bosskey",
+	"Ultimatums":          "map.ultimatum",
+	"Divination Cards":    "card",
+	"Runes":               "currency.rune",
+	"Soul Cores":          "currency.soulcore",
+	"Idols":               "currency.idol",
 	// weapons
 	"Claws":           "weapon.claw",
 	"Daggers":         "weapon.dagger",
