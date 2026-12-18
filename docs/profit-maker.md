@@ -109,7 +109,9 @@ hundred identifiers per query.
 
 The shared trade limiter can stop a scan early. Each all-preset scan
 allows up to 26 searches, 38 fetch batches and 165 seconds of live
-requests. The service can impose lower limits. If it asks the client to
+requests. An isolated gateway error can retry once after eight seconds
+within those limits, up to twice per scan. Explicit maintenance and rate
+limits stop live requests. The service can impose lower limits. If it asks the client to
 wait, the scan keeps completed reads and shows the cooldown. The next
 manual scan prioritizes presets that missed live data. The app does
 not retry in the background. A failed request cannot create a suggested

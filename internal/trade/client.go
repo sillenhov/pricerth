@@ -228,7 +228,9 @@ func (c *Client) do(ctx context.Context, policy, endpoint, method, u string, bod
 		return &RateLimitError{Policy: policy, Wait: wait, Server: true}
 	}
 	if maintenanceStatus[resp.StatusCode] && isHTML(resp.Header.Get("Content-Type"), data) {
-		return &MaintenanceError{Endpoint: endpoint, Status: resp.StatusCode}
+		gateway := (resp.StatusCode == http.StatusBadGateway || resp.StatusCode == http.StatusGatewayTimeout) &&
+			resp.Header.Get("Retry-After") == "" && !bytes.Contains(bytes.ToLower(data), []byte("maintenance"))
+		return &MaintenanceError{Endpoint: endpoint, Status: resp.StatusCode, TemporaryGateway: gateway}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		apiErr := &APIError{Endpoint: endpoint, Status: resp.StatusCode}

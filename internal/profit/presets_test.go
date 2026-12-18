@@ -340,3 +340,72 @@ func TestProfitPresetFullCatalogue(t *testing.T) {
 		t.Fatal(requests, l.Reads)
 	}
 }
+
+type presetClock struct {
+	at   time.Time
+	wait time.Duration
+}
+
+func (c *presetClock) Now() time.Time { return c.at }
+func (c *presetClock) Sleep(ctx context.Context, d time.Duration) error {
+	c.at = c.at.Add(d)
+	c.wait += d
+	return ctx.Err()
+}
+
+func TestProfitTemporaryGateway(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		code     int
+		text     string
+		retry    string
+		requests int
+	}{
+		{"transient", 502, "Bad Gateway", "", 4},
+		{"persistent", 504, "Gateway Timeout", "", 2},
+		{"maintenance", 503, "Maintenance", "", 1},
+		{"explicit", 502, "Scheduled maintenance", "", 1},
+		{"backoff", 502, "Bad Gateway", "600", 1},
+		{"limit", 429, "Too Many Requests", "600", 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			calls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				if calls%2 == 1 || test.name == "persistent" {
+					w.Header().Set("Content-Type", "text/html")
+					if test.retry != "" {
+						w.Header().Set("Retry-After", test.retry)
+					}
+					w.WriteHeader(test.code)
+					fmt.Fprint(w, "<html>"+test.text+"</html>")
+					return
+				}
+				if r.Method == http.MethodPost {
+					json.NewEncoder(w).Encode(trade.SearchResponse{ID: "first", Result: []string{"test"}, Total: 1})
+					return
+				}
+				v := trade.FetchResult{ID: "test", Item: trade.ItemDetails{Rarity: "Rare", BaseType: "Test", Unidentified: true}}
+				v.Listing.Price = &trade.Price{Amount: 4, Currency: "divine"}
+				v.Listing.Account.Name = "seller"
+				json.NewEncoder(w).Encode(map[string]any{"result": []trade.FetchResult{v}})
+			}))
+			defer srv.Close()
+			clock := &presetClock{at: time.Now()}
+			client := trade.NewClient(srv.Client(), "test", "", trade.NewLimiter("", clock))
+			client.BaseURL = srv.URL
+			l := Local{League: "Example", Presets: []Strategy{Ideas()[0]}}
+			l.fetchPresets(t.Context(), liveMarket{client: client}, 0)
+			if calls != test.requests || clock.wait != time.Duration(test.requests/2)*8*time.Second {
+				t.Fatal(calls, clock.wait, l.Coverage)
+			}
+			if test.name == "transient" {
+				if l.Coverage.Incomplete() || len(l.Market) != 1 || l.Coverage.Fetched != 1 {
+					t.Fatal("did not recover", l.Coverage)
+				}
+			} else if !l.Coverage.Incomplete() || len(l.Market) > 0 {
+				t.Fatal("false completion", l.Coverage)
+			}
+		})
+	}
+}

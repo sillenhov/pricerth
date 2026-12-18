@@ -114,6 +114,9 @@ func probeError(err error) string {
 	case errors.Is(err, trade.ErrBadQuery):
 		return "Trade rejected this search. Check its filters on the trade site."
 	case errors.As(err, &maintenance):
+		if maintenance.TemporaryGateway {
+			return fmt.Sprintf("Trade gateway returned HTTP %d. Showing available offers.", maintenance.Status)
+		}
 		return "Trade is under maintenance. Try again later."
 	case errors.As(err, &api):
 		return fmt.Sprintf("Trade returned HTTP %d. Use the filtered trade link.", api.Status)

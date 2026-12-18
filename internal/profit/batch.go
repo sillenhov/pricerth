@@ -37,14 +37,35 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 	var pages []*marketPage
 	shared := map[string]*marketPage{}
 	left := maxPresetBatches
+	searches, retries := maxPresetSearches, 2
 	stopped := ""
+	limited := false
+	// One delayed retry for an isolated gateway failure. Both attempts
+	// spend the same request budget and go through the shared limiter.
+	recoverGateway := func(err error) bool {
+		var outage *trade.MaintenanceError
+		if retries == 0 || ctx.Err() != nil || !errors.As(err, &outage) || !outage.TemporaryGateway || m.client.Limiter == nil {
+			return false
+		}
+		retries--
+		if m.progress != nil {
+			m.progress(Coverage{Scope: "Trade gateway unavailable · retry in 8s"})
+		}
+		return m.client.Limiter.Sleep(ctx, 8*time.Second) == nil
+	}
 	read := func(page *marketPage) {
 		if ctx.Err() != nil || left == 0 || len(page.ids) == 0 || page.coverage.Problem != "" || stopped != "" {
 			return
 		}
 		left--
 		before := page.coverage.Fetched
-		if err := m.read(ctx, l.Rates, page); err != nil {
+		err := m.read(ctx, l.Rates, page)
+		if left > 0 && recoverGateway(err) {
+			left--
+			page.coverage.Problem = ""
+			err = m.read(ctx, l.Rates, page)
+		}
+		if err != nil {
 			stopped = page.coverage.Problem
 		}
 		update(page.coverage.Fetched - before)
@@ -64,8 +85,8 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		if stopped != "" || ctx.Err() != nil {
 			return nil
 		}
-		if len(pages) >= maxPresetSearches {
-			stopped = "Reached the scan limit. Open a preset to check it separately."
+		if searches == 0 {
+			limited = true
 			return nil
 		}
 		label := fmt.Sprintf("%d/%d · %s", i+1, len(starts), st.Name)
@@ -80,7 +101,12 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 			}
 			m.progress(Coverage{Scope: label})
 		}
+		searches--
 		page, err := m.open(ctx, l.League, l.Rates, st.Filters, probe)
+		if searches > 0 && recoverGateway(err) {
+			searches--
+			page, err = m.open(ctx, l.League, l.Rates, st.Filters, probe)
+		}
 		page.coverage.Scope = label
 		shared[key] = page
 		pages = append(pages, page)
@@ -111,7 +137,7 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		starts[i] = open(i, Probe{Criteria: st.Filters.Criteria, Band: band})
 		// Pair explicit targets early, leaving room for all starting
 		// searches even on installations with many custom presets.
-		if len(st.Filters.Finish) > 0 && len(pages)+len(starts)-i <= maxPresetSearches {
+		if len(st.Filters.Finish) > 0 && len(starts)-i <= searches {
 			compare(i)
 		}
 	}
@@ -158,6 +184,8 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		total.Problem = stopped
 	} else if ctx.Err() != nil {
 		total.Problem = "Scan timed out. Showing the offers already read."
+	} else if limited {
+		total.Problem = "Some searches exceeded the scan limit. Open a preset to check it separately."
 	}
 	l.Coverage = total
 	l.merge(offers)

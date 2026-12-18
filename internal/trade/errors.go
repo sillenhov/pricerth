@@ -38,8 +38,11 @@ func (e *RateLimitError) Error() string {
 // 405, 502, 503 or 504 (its maintenance pages: "405 Not Allowed" from the
 // front server for a POST, 503 for the rest). The page itself is not kept.
 type MaintenanceError struct {
-	Endpoint string // "search", "fetch", "exchange"
-	Status   int    // HTTP status
+	// TemporaryGateway distinguishes an isolated upstream error from a
+	// service maintenance page or a server request to wait.
+	TemporaryGateway bool
+	Endpoint         string // "search", "fetch", "exchange"
+	Status           int    // HTTP status
 }
 
 func (e *MaintenanceError) Error() string {
