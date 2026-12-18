@@ -29,7 +29,7 @@ func TestBackupAndRestore(t *testing.T) {
 	if e := s.SaveCheckpoint(Checkpoint{Steps: 12}); e != nil {
 		t.Fatal(e)
 	}
-	lib := Library{Sales: []Sale{{Name: "Cap", League: "A", Received: 2}}}
+	lib := Library{Presets: []Preset{libraryPreset()}}
 	if e := s.SaveLibrary(&lib); e != nil {
 		t.Fatal(e)
 	}
@@ -83,9 +83,6 @@ func TestBackupAndRestore(t *testing.T) {
 	}
 	if rows, err := price.HistorySamples(dir); err != nil || len(rows) != 1 {
 		t.Fatal(rows, err)
-	}
-	if q, e := s.Appraisals(); e != nil || len(q) != 0 {
-		t.Fatal(q, e)
 	}
 	other := Store{Dir: t.TempDir()}
 	p, e := s.ExportProject(restored[0])

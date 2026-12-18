@@ -36,10 +36,8 @@ func TestLibrarySave(t *testing.T) {
 		t.Fatal("empty", err)
 	}
 	p := libraryPreset()
-	sale := Sale{Name: "Bramble Cloak", League: "Test", Class: "Body Armours", Asking: 25, Estimated: 24, Received: 23, Spent: 1, SpentKnown: true}
 	lib.Presets = []Preset{p}
-	lib.Sales = []Sale{sale}
-	if err = s.SaveLibrary(&lib); err != nil || lib.Revision != 1 || lib.Sales[0].At.IsZero() || lib.Presets[0].Goals.LockedRolls != nil || p.Goals.LockedRolls == nil {
+	if err = s.SaveLibrary(&lib); err != nil || lib.Revision != 1 || lib.Presets[0].CreatedAt.IsZero() || lib.Presets[0].Goals.LockedRolls != nil || p.Goals.LockedRolls == nil {
 		t.Fatal("first save", err)
 	}
 	path := filepath.Join(s.Dir, libraryFile)
@@ -56,7 +54,7 @@ func TestLibrarySave(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(saved, lib) {
 		t.Fatal("round-trip", err)
 	}
-	saved.Sales = nil
+	saved.Presets[0].Name = "Changed"
 	if err = s.SaveLibrary(&saved); err != nil || saved.Revision != 2 {
 		t.Fatal("edit", err)
 	}
@@ -66,15 +64,15 @@ func TestLibrarySave(t *testing.T) {
 	if got, e := s.LoadLibrary(); e != nil || !reflect.DeepEqual(got, saved) {
 		t.Fatal("stale save overwrote data", e)
 	}
-	saved.Sales = []Sale{{Name: "Broken", Received: math.Inf(1)}}
+	saved.Presets[0].Costs.Budget = math.Inf(1)
 	if err = s.SaveLibrary(&saved); err == nil || saved.Revision != 2 {
-		t.Fatal("accepted infinite sale")
+		t.Fatal("accepted infinite budget")
 	}
-	saved.Sales[0].Received = -1
+	saved.Presets[0].Costs.Budget = -1
 	if err = s.SaveLibrary(&saved); err == nil || saved.Revision != 2 {
-		t.Fatal("accepted negative sale")
+		t.Fatal("accepted negative budget")
 	}
-	if got, e := s.LoadLibrary(); e != nil || len(got.Sales) != 0 {
+	if got, e := s.LoadLibrary(); e != nil || got.Presets[0].Name != "Changed" {
 		t.Fatal("damaged prior version", e)
 	}
 	if s.SaveLibrary(nil) == nil {

@@ -7,9 +7,9 @@ import (
 
 // Local wall-clock hours. Disabled categories stay in the unread inbox.
 type AlertHours struct {
-	Enabled                                          bool
-	Start, End                                       int
-	MuteGear, MuteExchange, MuteSearch, MuteSupplies bool
+	Enabled                            bool
+	Start, End                         int
+	MuteGear, MuteExchange, MuteSearch bool
 }
 
 func (a AlertHours) valid() bool {
@@ -25,8 +25,6 @@ func (a AlertHours) allows(w Watch, t time.Time) bool {
 		return !a.MuteGear
 	case w.SearchKey != "":
 		return !a.MuteSearch
-	case len(w.Basket) > 0:
-		return !a.MuteSupplies
 	}
 	return !a.MuteExchange
 }

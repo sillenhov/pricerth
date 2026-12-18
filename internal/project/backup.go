@@ -9,11 +9,9 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"time"
 
-	"pricerth/internal/itemstats"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 )
@@ -22,8 +20,7 @@ import (
 // select a destination path or contain a trading session or source cache.
 const maxTransfer = 96 << 20
 
-var profileName = regexp.MustCompile("^character-[a-f0-9]{64}\\.json$")
-var managed = []string{filename, libraryFile, "workbench.json", watchFile, queueFile, "recovery.json"}
+var managed = []string{filename, libraryFile, "workbench.json", watchFile, "recovery.json"}
 
 type portableData struct {
 	Version    int
@@ -31,9 +28,7 @@ type portableData struct {
 	Projects   []CraftSession
 	Items      []WorkItem
 	Library    Library
-	Queue      []Appraisal
 	Watches    Watchlist
-	Profiles   map[string]itemstats.Profile
 	Checkpoint *Checkpoint
 	History    []price.HistorySample
 }
@@ -56,7 +51,7 @@ func (t Transfer) Summary() []string {
 	if b == nil {
 		return nil
 	}
-	return []string{b.At.Local().Format("2 Jan 2006 · 15:04"), fmt.Sprintf("%d projects · %d saved items · %d presets", len(b.Projects), len(b.Items), len(b.Library.Presets)), fmt.Sprintf("%d watches · %d price observations", len(b.essentials().Watches.Rules), len(b.History)), fmt.Sprintf("Archived separately · %d retired records", b.archivedCount())}
+	return []string{b.At.Local().Format("2 Jan 2006 · 15:04"), fmt.Sprintf("%d projects · %d saved items · %d presets", len(b.Projects), len(b.Items), len(b.Library.Presets)), fmt.Sprintf("%d watches · %d price observations", len(b.Watches.Rules), len(b.History))}
 }
 func (s Store) lockedStores(f func() error) error {
 	if s.Dir == "" {
@@ -68,7 +63,7 @@ func (s Store) lockedStores(f func() error) error {
 	var take func(int) error
 	take = func(i int) error {
 		if i == len(managed) {
-			return withDataLock(filepath.Join(s.Dir, "profiles"), f)
+			return f()
 		}
 		return withDataLock(filepath.Join(s.Dir, managed[i]), func() error { return take(i + 1) })
 	}
@@ -105,7 +100,7 @@ func (s Store) rawStores() (localFiles, error) {
 	left := int64(maxTransfer)
 	for _, x := range entries {
 		k := x.Name()
-		if !slices.Contains(managed, k) && !profileName.MatchString(k) {
+		if !slices.Contains(managed, k) {
 			continue
 		}
 		b, e := readLimited(filepath.Join(s.Dir, k), left)
@@ -122,10 +117,10 @@ func (b portableData) files() (localFiles, error) {
 	if b.Projects == nil {
 		b.Projects = []CraftSession{}
 	}
-	values := map[string]any{filename: diskState{formatVersion, b.Projects}, "workbench.json": b.Items, watchFile: b.Watches, queueFile: b.Queue}
+	values := map[string]any{filename: diskState{formatVersion, b.Projects}, "workbench.json": b.Items, watchFile: b.Watches}
 	if b.Library.Revision > 0 {
 		values[libraryFile] = libraryDisk{libraryVersion, &b.Library}
-	} else if len(b.Library.Rolls)+len(b.Library.Presets)+len(b.Library.Sales)+len(b.Library.Owned)+len(b.Library.Wealth)+len(b.Library.Withdrawals)+len(b.Library.Roadmaps) > 0 {
+	} else if len(b.Library.Presets) > 0 {
 		return nil, errors.New("missing library revision")
 	}
 	if b.Checkpoint != nil {
@@ -133,12 +128,6 @@ func (b portableData) files() (localFiles, error) {
 			return nil, errors.New("invalid recovery checkpoint")
 		}
 		values["recovery.json"] = b.Checkpoint
-	}
-	for k, p := range b.Profiles {
-		if !profileName.MatchString(k) || p.Validate() != nil {
-			return nil, errors.New("invalid character profile")
-		}
-		values[k] = p
 	}
 	for k, v := range values {
 		buf, err := json.Marshal(v)
@@ -185,17 +174,8 @@ func decodeStores(data localFiles) (portableData, error) {
 	}
 	defer os.RemoveAll(tmp)
 	s := Store{Dir: tmp}
-	b.Version = 1
-	b.Profiles = map[string]itemstats.Profile{}
+	b.Version = 2
 	for k, v := range data {
-		if profileName.MatchString(k) {
-			var p itemstats.Profile
-			if !strictJSON(v, &p) || p.Validate() != nil {
-				return b, errors.New("invalid profile")
-			}
-			b.Profiles[k] = p
-			continue
-		}
 		if !slices.Contains(managed, k) {
 			return b, errors.New("unexpected store")
 		}
@@ -223,25 +203,12 @@ func decodeStores(data localFiles) (portableData, error) {
 	if b.Items, e = s.Items(); e != nil {
 		return b, e
 	}
-	if b.Queue, e = s.Appraisals(); e != nil {
-		return b, e
-	}
 	if b.Watches, e = s.Watches(); e != nil {
 		return b, e
 	}
 	for _, x := range b.Items {
 		if !sanitized(x.Item) {
 			return b, errors.New("invalid saved item")
-		}
-	}
-	for _, x := range b.Queue {
-		if !sanitized(x.Item) {
-			return b, errors.New("invalid queued item")
-		}
-	}
-	for _, x := range b.Library.Owned {
-		if !sanitized(x.Item) {
-			return b, errors.New("invalid holding")
 		}
 	}
 	return b, nil
@@ -310,7 +277,7 @@ func (s Store) PreviewTransfer(path, dir string) (t Transfer, err error) {
 		return t, nil
 	}
 	b := file.Backup
-	if b.Version != 1 || b.At.IsZero() || b.Projects == nil || b.Profiles == nil || price.ValidateSamples(b.History) != nil {
+	if b.Version != 2 || b.At.IsZero() || b.Projects == nil || price.ValidateSamples(b.History) != nil {
 		return t, errors.New("unsupported backup or invalid price observations")
 	}
 	files, e := b.files()
@@ -378,12 +345,7 @@ func (s Store) Restore(t Transfer, dir string) (path string, err error) {
 		if e != nil {
 			return e
 		}
-		if t.content.Backup.archivedCount() > 0 {
-			if _, e = s.archive(*t.content.Backup); e != nil {
-				return e
-			}
-		}
-		next := t.content.Backup.essentials()
+		next := *t.content.Backup
 		// Invalidate outstanding item and session revisions in other windows.
 		next.Library.Revision = max(cur.Library.Revision, next.Library.Revision) + 1
 		if next.Library.Revision == 0 {

@@ -121,8 +121,7 @@ finds pages and controls, including window layout and running jobs.
 | Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
 Settings includes display, shortcuts, pricing, storage, notifications and
-backup controls. [Upgrading an existing profile](docs/overlay.md#upgrading-and-restoring)
-keeps projects and archives retired records locally.
+backup controls. [Restore](docs/overlay.md#backups) accepts current-format backups.
 
 ## How the price is found
 

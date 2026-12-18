@@ -409,20 +409,12 @@ text, sale notes and listing IDs are excluded. Set `remember_items` to false or
 use `--no-history` to disable automatic saving. Projects and watches are
 separate. Unsaved text fields and hypothetical rolls close with the window.
 
-## Upgrading and restoring
+## Backups
 
-On the first use of a profile with retired records, Pricerth validates the
-saved data and creates a verified `before-cleanup-*.json` backup under
-`projects/exports`. Keep that file private. The archive retains the previous
-version's holdings, sales, appraisals, character profiles, roadmaps, roll
-logs and advanced watches. These records are no longer active. Settings →
-Data → Backup and restore shows the location. Archive files are separate
-from daily backups. An invalid archive or failed write stops the upgrade.
-
-Saved items, craft projects, confirmed costs, presets, history and simple
-price alerts remain available. Restoring a legacy backup previews the
-number of retired records, saves them separately and restores the supported
-records. A project import opens paused. Recheck the item before continuing.
+Settings → Data creates a private backup of saved items, crafts, presets,
+price alerts and price history. Restore accepts only the current backup format.
+An imported project opens paused. Recheck the item before continuing.
+Files from retired features are left alone.
 
 ### Practice and desktop checks
 

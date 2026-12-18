@@ -50,7 +50,7 @@ func (vm *viewModel) toolRows(head []formRow) ([]formRow, []formRow) {
 	case "Notifications":
 		a := &v.rules
 		left := append(head, heading("Quiet hours"), vm.settingToggle("Silence notifications", &a.Enabled), field("From hour · local time", &v.from, "22"), field("Until hour · local time", &v.to, "7"), hint("Hours run from 0 to 23. An interval from 22 to 7 ends the next morning. Muted alerts remain unread in Watch."))
-		right := []formRow{heading("Silence by category"), vm.settingToggle("Gear", &a.MuteGear), vm.settingToggle("Search prices", &a.MuteSearch), vm.settingToggle("Materials and currencies", &a.MuteExchange), vm.settingToggle("Crafting supplies", &a.MuteSupplies), hint("The master mute in Watch overrides these choices."), primary("Save notification rules", func() {
+		right := []formRow{heading("Silence by category"), vm.settingToggle("Gear", &a.MuteGear), vm.settingToggle("Search prices", &a.MuteSearch), vm.settingToggle("Materials and currencies", &a.MuteExchange), hint("The master mute in Watch overrides these choices."), primary("Save notification rules", func() {
 			start, e := strconv.Atoi(strings.TrimSpace(v.from))
 			end, e2 := strconv.Atoi(strings.TrimSpace(v.to))
 			if e != nil || e2 != nil {
@@ -75,7 +75,7 @@ func (vm *viewModel) toolRows(head []formRow) ([]formRow, []formRow) {
 func (vm *viewModel) transferRows(head []formRow) ([]formRow, []formRow) {
 	v := &vm.desk.settings.tools
 	store, dir := vm.sessions.store, config.CacheDir()
-	left := append(head, heading("Local backup"), hint("Includes all leagues, projects, presets, saved items, watches and price history. Excludes credentials and app settings."), hint("Retired records are archived in before-cleanup files under "+store.ArchivePath()+". Keep exports private."), primary("Create backup", func() {
+	left := append(head, heading("Local backup"), hint("Includes all leagues, projects, presets, saved items, watches and price history. Excludes credentials and app settings."), hint("Keep exports private."), primary("Create backup", func() {
 		v.preview = nil
 		vm.runJob("Saving local data…", func(ctx context.Context) (func(), error) {
 			path, e := store.Backup(dir)

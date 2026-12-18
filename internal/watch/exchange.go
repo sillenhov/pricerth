@@ -227,9 +227,6 @@ func alerts(s project.Store, notify func(Notice)) {
 // work until an active exchange watch exists.
 func Run(ctx context.Context, notify func(Notice)) {
 	s := project.Store{Dir: filepath.Join(filepath.Dir(config.Path()), "projects")}
-	if err := s.Upgrade(config.CacheDir()); err != nil {
-		return
-	}
 	timer := time.NewTicker(time.Minute)
 	defer timer.Stop()
 	for {

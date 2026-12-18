@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"pricerth/internal/craft"
 	"reflect"
 	"slices"
 	"strings"
@@ -18,21 +17,12 @@ import (
 	"pricerth/internal/sources"
 )
 
-const watchFile = "watchlist.json"
+const watchFile = "price-alerts.json"
 const maxWatches = 48
-
-// A craft watch freezes the inputs at the time the player opts in. A
-// changed plan cannot silently switch categories or spending assumptions.
-type Projection struct{ Chance, Initial, Replacement float64 }
 
 type WatchRule struct {
 	SearchKey                          string  `json:",omitempty"`
-	BelowOthers                        int     `json:",omitempty"`
 	DropFrom                           float64 `json:",omitempty"`
-	ProjectID                          string
-	Basket                             []craft.RouteMaterial
-	Compare                            *Projection
-	Upgrade                            bool
 	League, Name, Category, ExchangeID string
 	Offer                              *price.OfferRule `json:",omitempty"`
 	Quantity                           int
@@ -41,10 +31,9 @@ type WatchRule struct {
 }
 
 type WatchPoint struct {
-	Reference float64 `json:",omitempty"`
-	At        time.Time
-	Price     float64
-	Source    string
+	At     time.Time
+	Price  float64
+	Source string
 }
 
 type Watch struct {
@@ -77,37 +66,17 @@ func (r WatchRule) validate() error {
 			return errors.New("check the league and item name")
 		}
 	}
-	if r.Upgrade && r.Offer == nil || r.Compare != nil && len(r.Basket) == 0 || len(r.ProjectID) > 64 {
-		return errors.New("invalid watch type")
-	}
-	if r.BelowOthers != 0 && (r.Offer == nil || r.BelowOthers < 1 || r.BelowOthers >= 100) {
-		return errors.New("choose a discount between 1 and 99 percent for gear")
-	}
 	if r.DropFrom != 0 && (!money(r.DropFrom) || r.Above || r.DropFrom <= r.Target) {
 		return errors.New("choose a target below the reference price")
 	}
 	if r.SearchKey != "" {
 		b, err := hex.DecodeString(r.SearchKey)
-		if err != nil || len(b) != 16 || r.DropFrom <= 0 || r.Offer != nil || len(r.Basket) != 0 || r.Quantity != 1 || r.Category != "" || r.ExchangeID != "" {
+		if err != nil || len(b) != 16 || r.DropFrom <= 0 || r.Offer != nil || r.Quantity != 1 || r.Category != "" || r.ExchangeID != "" {
 			return errors.New("invalid search alert")
 		}
 		return nil
 	}
-	if len(r.Basket) > 0 {
-		if r.Offer != nil || r.Above || r.Category != "" || r.ExchangeID != "" || r.Quantity != 1 || len(r.Basket) > 64 {
-			return errors.New("invalid material list")
-		}
-		if c := r.Compare; c != nil && (!(c.Chance > 0 && c.Chance <= 1) || !money(c.Initial) || !money(c.Replacement)) {
-			return errors.New("invalid craft cost assumptions")
-		}
-		seen := map[string]bool{}
-		for _, m := range r.Basket {
-			if m.Name == "" || !libraryLabel(m.Name) || seen[m.Name] || m.Quantity < 1 || m.Quantity > 1000000 || !(m.Mean > 0 && m.Mean <= float64(m.Quantity)+1e-6) {
-				return errors.New("invalid planned material")
-			}
-			seen[m.Name] = true
-		}
-	} else if m := r.Offer; m != nil {
+	if m := r.Offer; m != nil {
 		if r.ExchangeID != "" || r.Category != "" || m.Base != r.Name || !libraryLabel(m.Class) || !libraryLabel(m.Rarity) || m.Class == "" || m.Rarity == "" || r.Above || r.Quantity != 1 || len(m.Required) > 64 {
 			return errors.New("invalid gear watch")
 		}
@@ -125,7 +94,7 @@ func (r WatchRule) validate() error {
 func (r WatchRule) UsesExchange() bool { return r.Offer == nil && r.SearchKey == "" }
 
 func (r WatchRule) matchesPoint(p WatchPoint) bool {
-	return r.Hit(p.Price) && (r.BelowOthers == 0 || p.Reference > 0 && p.Price <= p.Reference*float64(100-r.BelowOthers)/100)
+	return r.Hit(p.Price)
 }
 
 // WithDrop returns a new independent rule. The existing watch and its
@@ -153,9 +122,6 @@ func (w *Watch) observe(p WatchPoint, at time.Time, problem string) bool {
 	}
 	w.Checked, w.Problem = at, problem
 	if problem != "" || p.At.IsZero() || !money(p.Price) || p.Price == 0 || len(w.Recent) > 0 && !p.At.After(w.Recent[0].At) {
-		return true
-	}
-	if w.BelowOthers > 0 && (p.Reference <= 0 || !money(p.Reference)) {
 		return true
 	}
 	if w.matchesPoint(p) && (len(w.Recent) == 0 || !w.matchesPoint(w.Recent[0])) {
@@ -230,9 +196,6 @@ func (s Store) AddWatch(r WatchRule) (Watchlist, error) {
 	return s.AddWatchFor(r, nil)
 }
 func (s Store) AddWatchFor(r WatchRule, origin *WatchOrigin) (Watchlist, error) {
-	if r.archived() {
-		return Watchlist{}, errors.New("retired watch type")
-	}
 	if !origin.valid() {
 		return Watchlist{}, errors.New("invalid saved watch filters")
 	}
@@ -339,7 +302,7 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 	now := time.Now().UTC()
 	var updates []WatchUpdate
 	for _, w := range l.Rules {
-		if w.archived() || w.Paused || w.League != league || w.UsesExchange() {
+		if w.Paused || w.League != league || w.UsesExchange() {
 			continue
 		}
 		if w.SearchKey != "" {

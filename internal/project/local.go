@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"pricerth/internal/filelock"
 )
 
 func saveLocal(path string, value any) error {
@@ -15,7 +16,7 @@ func saveLocal(path string, value any) error {
 	if err = os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(dir, ".profile-*")
+	f, err := os.CreateTemp(dir, ".store-*")
 	if err != nil {
 		return err
 	}
@@ -30,4 +31,17 @@ func saveLocal(path string, value any) error {
 		return err
 	}
 	return os.Rename(f.Name(), path)
+}
+
+func withDataLock(path string, fn func() error) error {
+	f, e := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0600)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	if e = filelock.Exclusive(f); e != nil {
+		return e
+	}
+	defer filelock.Unlock(f)
+	return fn()
 }

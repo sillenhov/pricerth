@@ -6,7 +6,6 @@ import (
 	"os"
 	"time"
 
-	"pricerth/config"
 	"pricerth/internal/craft"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
@@ -144,13 +143,6 @@ func (c Check) model() *viewModel {
 	vm.desk.items.enabled, vm.desk.items.preview = opts.Remember, opts.Stored
 	if opts.Stored {
 		vm.pinned = true
-	}
-	if opts.ProjectDir != "" && !opts.NoHistory {
-		if e := (project.Store{Dir: opts.ProjectDir}).Upgrade(config.CacheDir()); e != nil {
-			opts.ProjectDir = ""
-			vm.desk.items.enabled = false
-			vm.desk.problem = "Saved data unavailable. Upgrade stopped. " + e.Error()
-		}
 	}
 	vm.setupSessions(opts)
 	if c.Home {

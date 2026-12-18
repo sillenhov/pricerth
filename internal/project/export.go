@@ -67,7 +67,6 @@ func (s Store) ExportHistory(league string) (string, error) {
 		Version  int
 		League   string
 		Projects []summary
-		Sales    []Sale
 	}{Version: 1, League: league}
 	list, err := s.List()
 	if err != nil {
@@ -87,15 +86,6 @@ func (s Store) ExportHistory(league string) (string, error) {
 			x.Steps = append(x.Steps, step{reportLabel(e.Action), change, e.Cost, e.Known, e.At})
 		}
 		report.Projects = append(report.Projects, x)
-	}
-	lib, err := s.LoadLibrary()
-	if err != nil {
-		return "", err
-	}
-	for _, sale := range lib.Sales {
-		if sale.League == league {
-			report.Sales = append(report.Sales, sale)
-		}
 	}
 	b, err := json.MarshalIndent(report, "", "  ")
 	if err != nil {

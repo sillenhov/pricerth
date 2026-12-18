@@ -1,8 +1,7 @@
-// Package itemstats extracts item contributions for crafting and validates legacy backup values.
+// Package itemstats extracts item contributions for crafting.
 package itemstats
 
 import (
-	"fmt"
 	"pricerth/internal/parser"
 	"regexp"
 	"slices"
@@ -16,15 +15,6 @@ type Values map[string]float64
 type Gear struct {
 	Name  string
 	Stats Values
-}
-type Profile struct {
-	Label        string
-	Items        map[string]Gear
-	Goals, Build Values
-}
-
-func ValidSlot(slot string) bool {
-	return slices.Contains([]string{"Helmet", "Body Armour", "Gloves", "Boots", "Ring 1", "Ring 2", "Ring 3", "Amulet", "Belt", "Weapon 1", "Weapon 2"}, slot)
 }
 
 var direct = regexp.MustCompile(`^([+-]?[0-9]+(?:\.[0-9]+)?)%? (?:to |increased )(.+)$`)
@@ -94,20 +84,4 @@ func Equipped(it *parser.Item) Gear {
 		lines = append(lines, strings.Split(m.Text, "\n")...)
 	}
 	return ReadGear(it.DisplayName(), lines, it.Properties)
-}
-func (p Profile) Validate() error {
-	if p.Items == nil || p.Goals == nil || len(p.Items) > 12 {
-		return fmt.Errorf("incomplete equipment profile")
-	}
-	for k := range p.Items {
-		if !ValidSlot(k) {
-			return fmt.Errorf("unsupported equipment slot")
-		}
-	}
-	for k, n := range p.Goals {
-		if !slices.Contains(Stats, k) || n <= 0 || n > 1e7 {
-			return fmt.Errorf("invalid equipment target")
-		}
-	}
-	return nil
 }
