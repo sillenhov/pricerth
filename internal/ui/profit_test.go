@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"os"
+	"path/filepath"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 	"pricerth/internal/profit"
@@ -139,5 +141,50 @@ func TestProfitShortlist(t *testing.T) {
 	add()
 	if s.shortlist[0].Mod != "Mana" || len(s.shortlist) != 2 {
 		t.Fatal(s.shortlist)
+	}
+}
+
+func TestProfitShortlistAlert(t *testing.T) {
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.sessions.store.Dir = t.TempDir()
+	vm.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	vm.initializeFinder()
+	s := &vm.desk.finder
+	s.target = "Helmets"
+	s.buy, s.craft, s.chance = "8", ".4", "65"
+	s.filters.Slams = false
+	vm.profitWatchRows()[0].buttons[0].action()
+	if vm.desk.problem != "" {
+		t.Fatal(vm.desk.problem)
+	}
+	peer := newViewModel(nil, "League")
+	peer.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	peer.initializeFinder()
+	rules, err := peer.desk.finder.selectRules()
+	if err != nil || rules.Slams || rules.MaxBuy != 8 || rules.MaxCraft != .4 || rules.MinChance != .65 {
+		t.Fatal("lost watch criteria", rules, err)
+	}
+	now := time.Now()
+	c := profit.Choice{Group: profit.Recommended, Offer: profit.Offer{Listing: price.Listing{ID: "private-offer", Seller: "private-person", Divine: 4, Item: &price.ItemSummary{Class: "Helmets", BaseType: "Ancestral Tiara"}}}, Quote: profit.Quote{Conservative: 3, Known: true, Complete: true}}
+	r := profit.Report{League: "League", At: now, Expires: now.Add(price.ResultTTL), Results: []profit.Choice{c, c}}
+	r.Partial = true
+	vm.publishMatches(r)
+	r.Partial = false
+	vm.desk.noHistory = true
+	vm.publishMatches(r)
+	l, e := vm.sessions.store.Watches()
+	if e != nil || len(l.Rules) != 1 || l.Rules[0].Unread {
+		t.Fatal("published partial or preview", l, e)
+	}
+	vm.desk.noHistory = false
+	vm.publishMatches(r)
+	l, e = vm.sessions.store.Watches()
+	if e != nil || !l.Rules[0].Visible(now) || len(l.Rules[0].Recent) != 1 {
+		t.Fatal(l, e)
+	}
+	buf, e := os.ReadFile(filepath.Join(vm.sessions.store.Dir, "price-alerts.json"))
+	if e != nil || strings.Contains(string(buf), "private-") {
+		t.Fatal("exposed listing or seller")
 	}
 }

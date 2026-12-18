@@ -15,10 +15,10 @@ import (
 )
 
 type deskPrefs struct {
-	ProfitMin, ProfitROI, ProfitBudget string
-	Shortlist                          []profit.Criteria
-	Version, Copies                    int
-	Panels                             map[string]panelLayout
+	ProfitRules     *profit.Filters
+	Shortlist       []profit.Criteria
+	Version, Copies int
+	Panels          map[string]panelLayout
 
 	Companion             string
 	Width, Height         int
@@ -27,6 +27,7 @@ type deskPrefs struct {
 }
 type workspace struct {
 	finder          finderView
+	stopWatchScan   context.CancelFunc
 	inspect         inspection
 	savedNormalized bool
 	nav             navigation

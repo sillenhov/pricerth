@@ -122,7 +122,10 @@ divine. This example uses fictional prices.
 ## Verify the craft and the price
 
 **Simulate** selects the first supported step on a recommended copy.
-Apply each step yourself. A different craft, price change or manual edit
+Apply each step yourself. The simulator checks the actual roll against
+the original prices, subtracts what you spent from the remaining budget,
+and suggests the next step or **Sell now**. If the roll lacks enough
+price evidence it asks you to recheck. A different craft, price change or manual edit
 stops the suggestion. Undo returns to the preceding branch. Quality uses
 an upper bound of one material per point to reach 20%. [Artificer’s Orb](https://poe2db.tw/us/Artificers_Orb) additions
 stop at the ordinary class limit. Only confirmed empty sockets are used.
@@ -147,3 +150,17 @@ result cache. **Recheck cache** reads recent local offers when that live
 check is unavailable. Reimport manual comparisons if prices have changed.
 Confirm the seller's current price, item level, exact modifiers and socket
 contents on the trade site before spending.
+
+## Get shortlist alerts
+
+Choose **Advanced filters → Watch shortlist** for the selected league.
+Saving a search or scanning updates the shared shortlist, material limits
+and craft choices. A relevant price check or import checks a batch against
+fresh local offers and cached material prices. You can also scan manually.
+The applet never polls for equipment listings.
+
+A batch produces one alert for the highest ranked new match or a margin
+improvement above 5%. Alerts expire with the prices. Use **Saved → Watch**
+to pause, snooze or remove the watch. Gear notification settings and quiet
+hours apply. The watch retains up to 128 recent offer fingerprints and
+margins. Listing IDs, seller names and pasted item text stay out of alerts.

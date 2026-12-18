@@ -36,7 +36,9 @@ func (o *WatchOrigin) valid() bool {
 	}
 	return true
 }
-func (w Watch) Visible(now time.Time) bool { return w.Unread && !w.SnoozedUntil.After(now) }
+func (w Watch) Visible(now time.Time) bool {
+	return w.Unread && !w.SnoozedUntil.After(now) && (!w.Profit || now.Before(w.Alert.Expires) && !w.Paused)
+}
 
 // Group only notifications for the same observation and criteria. Different
 // buy limits can be crossed by the same quote. Keep each underlying rule.

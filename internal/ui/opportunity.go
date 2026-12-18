@@ -13,6 +13,7 @@ import (
 	"pricerth/internal/gamedata"
 	"pricerth/internal/htc"
 	"pricerth/internal/numfmt"
+	"pricerth/internal/parser"
 	"pricerth/internal/price"
 	"pricerth/internal/profit"
 )
@@ -146,9 +147,13 @@ func (vm *viewModel) profitCards() []formRow {
 		if q.Complete && q.Coverage > 0 {
 			evidence := fmt.Sprintf("%d+ close sellers · resale depends on a buyer", q.Sellers)
 			if c.Paths() > 1 {
-				evidence = fmt.Sprintf("%d+ sellers · %.1f%% of rolls meet both targets", q.Sellers, 100*q.Target)
+				evidence = fmt.Sprintf("%.1f%% meet both targets · %.1f%% lose money · %d+ sellers", 100*q.Target, 100*q.Loss, q.Sellers)
 			}
-			out = append(out, fact("Buy + max materials", profitDiv(l.Divine)+" + "+profitDiv(q.MaxCost)), fact("Average resale", profitDiv(q.Expected)), fact("Conservative profit · ROI", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), hint(evidence))
+			priceRow := fact("Asking price", profitDiv(l.Divine))
+			if c.Group == profit.Recommended && !expired(r) {
+				priceRow = fact("Ask · buy at most", profitDiv(l.Divine)+" · "+purchaseLimit(q.MaxBuy))
+			}
+			out = append(out, priceRow, fact("Max materials", profitDiv(q.MaxCost)), fact("Conservative profit · ROI", profitGain(q.Conservative)+" · "+profitROI(q.ROI)), hint(evidence))
 		} else {
 			out = append(out, fact("Asking price", profitDiv(l.Divine)))
 		}
@@ -236,10 +241,8 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 	}
 	if c.Offer.Item != nil {
 		left = append(left, buttons(button("Simulate", func() { vm.transferOffer(c, "Sandbox") }), button("Plan", func() { vm.transferOffer(c, "Plan") })))
-		if c.Conditional() {
-			left = append(left, hint("Later costs depend on the roll. Check the item again after each step."))
-		} else if len(c.Steps) > 0 && c.Group == profit.Recommended && !expired(check) {
-			left = append(left, hint("Simulate opens the listed item with the first step selected. You apply each step to the copy."))
+		if len(c.Steps) > 0 && c.Group == profit.Recommended && !expired(check) {
+			left = append(left, hint("Simulate selects the first step. After each roll, it checks whether to continue or sell the copy."))
 		}
 	}
 	search := []formButton{button("Starting offers ↗", func() { vm.openOfferSearch(c, false) })}
@@ -342,8 +345,11 @@ func (vm *viewModel) transferOffer(c profit.Choice, page string) {
 	f <- r
 	close(f)
 	opts := Options{Stored: true, Opportunity: true, NoHistory: true, Workspace: page, League: r.League, Icons: vm.art.icons}
-	if c.Group == profit.Recommended && len(c.Steps) > 0 && !expired(report) && !c.Conditional() {
-		opts.offerGuide = &offerGuide{expires: report.Expires, steps: slices.Clone(c.Steps)}
+	if c.Group == profit.Recommended && len(c.Steps) > 0 && !expired(report) {
+		search, offer := s.search, c.Offer
+		opts.offerGuide = &offerGuide{expires: report.Expires, steps: slices.Clone(c.Steps), after: func(ctx context.Context, item *parser.Item, paid float64) ([]profit.Step, float64) {
+			return search.After(ctx, offer, item, paid)
+		}}
 	}
 	if vm.desk.prefs.CachedArt && vm.art.icons != nil {
 		opts.Icons = gamedata.CachedIcons(vm.art.icons.Dir)

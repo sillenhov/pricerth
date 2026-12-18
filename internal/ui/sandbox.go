@@ -13,6 +13,7 @@ import (
 )
 
 type simulationFrame struct {
+	guide            *offerGuide
 	destroyed        bool
 	state            craft.CraftState
 	planner          *craft.TargetPlanner
@@ -110,6 +111,13 @@ func (vm *viewModel) simulate(a craft.CraftAction, choice int) {
 	}
 	parent := s.current
 	frame := s.frames[parent]
+	guide := frame.guide
+	if parent == 0 {
+		guide = vm.offerGuide
+	}
+	if s.custom || vm.target.selectedCount() != 0 || s.limit != nil || len(s.locks) > 0 {
+		guide = nil
+	}
 	locks, check, val := slices.Clone(s.locks), vm.res, vm.valuer
 	if s.custom {
 		val = nil
@@ -130,6 +138,7 @@ func (vm *viewModel) simulate(a craft.CraftAction, choice int) {
 			f.note = fmt.Sprintf("%s · seed %d", a.Evidence, seed)
 		}
 		if len(next.Pending) == 0 {
+			f.guide = guide.follow(ctx, f)
 			f.planner, err = p.ForItem(ctx, next.Item)
 			if err != nil {
 				f.note += " · No further actions on this result."

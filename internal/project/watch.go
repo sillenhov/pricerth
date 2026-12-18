@@ -21,6 +21,7 @@ const watchFile = "price-alerts.json"
 const maxWatches = 48
 
 type WatchRule struct {
+	Profit                             bool    `json:",omitempty"`
 	SearchKey                          string  `json:",omitempty"`
 	DropFrom                           float64 `json:",omitempty"`
 	League, Name, Category, ExchangeID string
@@ -31,9 +32,11 @@ type WatchRule struct {
 }
 
 type WatchPoint struct {
-	At     time.Time
-	Price  float64
-	Source string
+	Key     string    `json:",omitempty"`
+	Expires time.Time `json:",omitzero"`
+	At      time.Time
+	Price   float64
+	Source  string
 }
 
 type Watch struct {
@@ -58,13 +61,19 @@ type Watchlist struct {
 }
 
 func (r WatchRule) validate() error {
-	if !money(r.Target) || r.Target <= 0 || r.Quantity < 1 || r.Quantity > 1000000 {
+	if !money(r.Target) || (!r.Profit && r.Target <= 0) || r.Quantity < 1 || r.Quantity > 1000000 {
 		return errors.New("enter a positive target and a quantity from 1 to 1,000,000")
 	}
 	for _, v := range []string{r.League, r.Name} {
 		if strings.TrimSpace(v) == "" || !libraryLabel(v) {
 			return errors.New("check the league and item name")
 		}
+	}
+	if r.Profit {
+		if r.Offer != nil || r.SearchKey != "" || r.Target != 0 || !r.Above || r.Quantity != 1 || r.DropFrom != 0 || r.ExchangeID != "" || r.Category != "" || r.Name != "Profit Maker" {
+			return errors.New("invalid shortlist watch")
+		}
+		return nil
 	}
 	if r.DropFrom != 0 && (!money(r.DropFrom) || r.Above || r.DropFrom <= r.Target) {
 		return errors.New("choose a target below the reference price")
@@ -91,7 +100,7 @@ func (r WatchRule) validate() error {
 	return nil
 }
 
-func (r WatchRule) UsesExchange() bool { return r.Offer == nil && r.SearchKey == "" }
+func (r WatchRule) UsesExchange() bool { return !r.Profit && r.Offer == nil && r.SearchKey == "" }
 
 func (r WatchRule) matchesPoint(p WatchPoint) bool {
 	return r.Hit(p.Price)
@@ -117,7 +126,7 @@ func (r WatchRule) Hit(value float64) bool {
 // Only a new crossing or a first qualifying sample raises an alert. Missing
 // quotes, network failures and stale data do not reset the last good sample.
 func (w *Watch) observe(p WatchPoint, at time.Time, problem string) bool {
-	if w.Paused || !at.After(w.Checked) {
+	if w.Profit || w.Paused || !at.After(w.Checked) {
 		return false
 	}
 	w.Checked, w.Problem = at, problem
@@ -170,7 +179,7 @@ func (s Store) watches(edit func(*Watchlist) (bool, error)) (Watchlist, error) {
 		}
 		seen := map[uint64]bool{}
 		for _, w := range l.Rules {
-			if !w.Origin.valid() || w.ID == 0 || w.ID > l.Sequence || seen[w.ID] || w.validate() != nil || len(w.Recent) > 12 {
+			if !w.Origin.valid() || w.ID == 0 || w.ID > l.Sequence || seen[w.ID] || w.validate() != nil || (len(w.Recent) > 12 && !w.Profit || len(w.Recent) > 128) {
 				return empty, errors.New("invalid saved watch")
 			}
 			seen[w.ID] = true
@@ -302,7 +311,7 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 	now := time.Now().UTC()
 	var updates []WatchUpdate
 	for _, w := range l.Rules {
-		if w.Paused || w.League != league || w.UsesExchange() {
+		if w.Paused || w.League != league || w.Profit || w.UsesExchange() {
 			continue
 		}
 		if w.SearchKey != "" {
@@ -331,7 +340,43 @@ func (s Store) WatchOffers(league string, result *price.Result, class string, ma
 	return s.UpdateWatches(updates)
 }
 
-// SummaryGear uses only visible equipment contributions for manual goals.
+// WatchProfits records one alert for a ranked batch, remembering only a
+// fingerprint and the best recent margin per offer across overlapping pages.
+func (s Store) WatchProfits(league string, points []WatchPoint) (Watchlist, error) {
+	return s.watches(func(l *Watchlist) (bool, error) {
+		now := time.Now().UTC()
+		for i := range l.Rules {
+			w := &l.Rules[i]
+			if !w.Profit || w.Paused || w.League != league {
+				continue
+			}
+			changed := false
+			for _, p := range points {
+				key, e := hex.DecodeString(p.Key)
+				if e != nil || len(key) != 16 || !libraryLabel(p.Source) || p.At.IsZero() || p.At.After(now) || !now.Before(p.Expires) || p.Expires.After(p.At.Add(price.ResultTTL)) || !money(p.Price) || p.Price <= 0 {
+					continue
+				}
+				j := slices.IndexFunc(w.Recent, func(x WatchPoint) bool { return x.Key == p.Key })
+				if j >= 0 {
+					old := w.Recent[j]
+					if p.At.Before(old.At) || p.Price <= old.Price*1.05+1e-9 {
+						continue
+					}
+					w.Recent = slices.Delete(w.Recent, j, j+1)
+				}
+				if !changed {
+					w.Alert, w.Unread, w.Pending = p, true, !l.Quiet
+					w.Checked = now
+				}
+				w.Recent = append([]WatchPoint{p}, w.Recent[:min(len(w.Recent), 127)]...)
+				changed = true
+			}
+			return changed, nil
+		}
+		return false, nil
+	})
+}
+
 func (s Store) TakeAlerts() ([]Watch, error) {
 	var batch []Watch
 	_, err := s.watches(func(l *Watchlist) (bool, error) {
@@ -339,7 +384,7 @@ func (s Store) TakeAlerts() ([]Watch, error) {
 		for i := range l.Rules {
 			w := &l.Rules[i]
 			if w.Pending && !w.SnoozedUntil.After(time.Now()) {
-				if !l.Quiet && w.Unread && !w.Paused && l.Hours.allows(*w, time.Now()) && l.Hours.allows(*w, w.Alert.At.Local()) {
+				if !l.Quiet && w.Visible(time.Now()) && !w.Paused && l.Hours.allows(*w, time.Now()) && l.Hours.allows(*w, w.Alert.At.Local()) {
 					batch = append(batch, *w)
 				}
 				w.Pending, changed = false, true

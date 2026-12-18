@@ -51,15 +51,13 @@ func (vm *viewModel) initializeFinder() {
 	s.shortlist = slices.Clone(vm.desk.prefs.Shortlist)
 	s.editing = len(s.shortlist) == 0
 	s.index = -1
-	s.budget = vm.desk.prefs.ProfitBudget
 	s.filters = profit.Default()
-	s.minimum, s.roi = vm.desk.prefs.ProfitMin, vm.desk.prefs.ProfitROI
-	if s.minimum == "" {
-		s.minimum = "1"
+	if p := vm.desk.prefs.ProfitRules; p != nil {
+		s.filters = *p
 	}
-	if s.roi == "" {
-		s.roi = "25"
-	}
+	f := s.filters
+	s.minimum, s.roi = decimal(f.MinProfit), decimal(f.MinROI*100)
+	s.budget, s.buy, s.craft, s.chance = decimal(f.Budget), decimal(f.MaxBuy), decimal(f.MaxCraft), decimal(f.MinChance*100)
 	s.league = vm.leagueName()
 	s.group, s.order = profit.Recommended, "Chance"
 	if vm.item != nil && !vm.home {
@@ -133,7 +131,9 @@ func (vm *viewModel) rememberSearch(f profit.Filters) {
 	vm.desk.problem = ""
 	prefs := &vm.desk.prefs
 	prefs.Shortlist = slices.Clone(s.shortlist)
-	prefs.ProfitMin, prefs.ProfitROI, prefs.ProfitBudget = decimal(f.MinProfit), decimal(f.MinROI*100), s.budget
+	f.Criteria, f.Others = profit.Criteria{}, nil
+	prefs.ProfitRules = &f
+	vm.stopLocalScan()
 	vm.saveDisplay()
 }
 
@@ -233,6 +233,7 @@ func (vm *viewModel) importOffer(peer bool) {
 			s.target = htc.BaseName(it)
 		}
 		s.input, s.ask, s.seller = "", "", ""
+		vm.checkImportedOffer(it.Class)
 		vm.desk.problem = ""
 		s.report = nil
 	}
@@ -303,6 +304,7 @@ func (vm *viewModel) scanProfit(refresh bool) {
 			s.applied = f
 			s.league = report.League
 			s.show(report)
+			vm.publishMatches(report)
 		}, nil
 	})
 }
@@ -349,7 +351,7 @@ func (vm *viewModel) moreOffers() {
 	search, finder, filters := s.search, s.provider, s.applied
 	vm.runJob("Checking more offers…", func(ctx context.Context) (func(), error) {
 		report, err := search.Advance(ctx, vm.scanProgress(ctx, finder, filters))
-		return func() { s.search = search; s.show(report) }, err
+		return func() { s.search = search; s.show(report); vm.publishMatches(report) }, err
 	})
 }
 
@@ -390,6 +392,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			s.edit(-1)
 			s.editing = len(s.shortlist) == 0
 			s.report = nil
+			vm.stopLocalScan()
 			vm.desk.prefs.Shortlist = slices.Clone(s.shortlist)
 			vm.saveDisplay()
 		})))
@@ -470,6 +473,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			s.league = v
 		}
 		left = append(left, league)
+		if s.advanced && vm.sessions.store.Dir != "" && !vm.desk.noHistory {
+			left = append(left, vm.profitWatchRows()...)
+		}
 	}
 	if s.adding {
 		left = append(left, hint("Paste advanced item text or a local file. Use the same seller name for that seller's offers. Imports stay in memory for this league."), field("Item copy or file", &s.input, "Ctrl+Alt+C text or file path"), field("Ask · divine", &s.ask, "5"), field("Seller", &s.seller, "Required for comparable offers"), buttons(button("Add candidate", func() { vm.importOffer(false) }), button("Add comparable", func() { vm.importOffer(true) })))

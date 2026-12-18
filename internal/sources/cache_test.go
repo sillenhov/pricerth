@@ -205,3 +205,32 @@ func TestFetcherMemoryOnly(t *testing.T) {
 		t.Fatalf("calls = %d", calls)
 	}
 }
+
+func TestProfitCacheOnly(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		w.Header().Set("Cache-Control", "max-age=300")
+		_, _ = w.Write([]byte("quotes"))
+	}))
+	defer server.Close()
+	f := NewFetcher(server.Client(), "test", t.TempDir())
+	clock := newTestClock()
+	f.Now = clock.Now
+	if _, e := f.Get(t.Context(), server.URL); e != nil {
+		t.Fatal(e)
+	}
+	f.CacheOnly = true
+	if q, e := f.Get(t.Context(), server.URL); e != nil || !q.FromCache {
+		t.Fatal(e)
+	}
+	clock.Advance(48 * time.Hour)
+	for _, url := range []string{server.URL, server.URL + "/missing"} {
+		if _, e := f.Get(t.Context(), url); e == nil {
+			t.Fatal("stale or missing request")
+		}
+	}
+	if requests.Load() != 1 {
+		t.Fatal("touched network during local check")
+	}
+}

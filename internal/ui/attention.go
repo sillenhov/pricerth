@@ -18,6 +18,19 @@ func (vm *viewModel) snoozeButton(g []project.Watch) formButton {
 }
 
 func (vm *viewModel) watchItemButton(w project.Watch) (formButton, bool) {
+	if w.Profit {
+		return button("Review shortlist", func() {
+			s := &vm.desk.finder
+			if s.league != w.League {
+				s.imports = nil
+			}
+			*s = finderView{imports: s.imports}
+			vm.initializeFinder()
+			s.league = w.League
+			s.editing = len(s.shortlist) == 0
+			vm.goPanel(profitPage)
+		}), true
+	}
 	if w.Origin == nil || vm.desk.items.open == nil {
 		return formButton{}, false
 	}
@@ -75,6 +88,8 @@ func (vm *viewModel) restoreWatchFilters() {
 
 func alertKind(w project.Watch) string {
 	switch {
+	case w.Profit:
+		return "Estimated profit"
 	case w.Offer != nil:
 		return "Matching offer"
 	case w.SearchKey != "":

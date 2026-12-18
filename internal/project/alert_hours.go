@@ -21,7 +21,7 @@ func (a AlertHours) allows(w Watch, t time.Time) bool {
 		return false
 	}
 	switch {
-	case w.Offer != nil:
+	case w.Profit || w.Offer != nil:
 		return !a.MuteGear
 	case w.SearchKey != "":
 		return !a.MuteSearch

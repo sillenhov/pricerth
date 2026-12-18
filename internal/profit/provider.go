@@ -16,15 +16,17 @@ import (
 	"pricerth/internal/price"
 	"pricerth/internal/stats"
 	"pricerth/internal/trade"
+	"pricerth/internal/watch"
 )
 
 type Local struct {
-	Check   *price.Result
-	Imports Snapshot
-	League  string
-	Dir     string
-	Rates   price.Rates
-	Now     time.Time
+	CacheOnly bool
+	Check     *price.Result
+	Imports   Snapshot
+	League    string
+	Dir       string
+	Rates     price.Rates
+	Now       time.Time
 }
 
 func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
@@ -59,7 +61,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 	return list, ctx.Err()
 }
 
-// Load is invoked only by explicit searches. A checked item's exchange rates
+// A checked item's exchange rates
 // stay fixed throughout the evaluation, including every simulated outcome.
 func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	cfg, err := config.Load()
@@ -72,6 +74,9 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	if local.League == "" {
 		local.League = cfg.League
 	}
+	if local.League == "" && local.CacheOnly {
+		return Finder{}, fmt.Errorf("No local league selected.")
+	}
 	if local.League == "" {
 		local.League, err = game.DefaultLeague(ctx)
 		if err != nil {
@@ -81,6 +86,9 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	rules, _ := modvalue.NewFromLists(modvalue.Lists{Key: cfg.Mods.Key, Valuable: cfg.Mods.Valuable, Minor: cfg.Mods.Minor, Trash: cfg.Mods.Trash, Normal: cfg.Mods.Normal, OpenSlotValue: cfg.Mods.OpenSlotValue})
 	deps := price.Deps{Game: game, CacheDir: dir, UserAgent: cfg.UserAgent(), Mods: rules}
 	idx, e := stats.LoadFile(filepath.Join(dir, "data", "stats.json"))
+	if e != nil && local.CacheOnly {
+		return Finder{}, e
+	}
 	if e != nil {
 		idx, e = stats.LoadForAgent(ctx, dir, cfg.UserAgent())
 		if e != nil {
@@ -92,10 +100,10 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	if local.Check != nil && !local.Check.StaleRates && local.Check.League == local.League && time.Since(local.Check.EstimatedAt) < price.ResultTTL {
 		local.Rates = local.Check.Rates
 	}
-	if local.Rates.ExaltedPerDivine == 0 {
+	if !local.CacheOnly && local.Rates.ExaltedPerDivine == 0 {
 		local.Rates = price.ExchangeSnapshot(ctx, deps, opts)
 	}
-	if !opts.DisableNinja {
+	if !local.CacheOnly && !opts.DisableNinja {
 		_ = game.LoadStatic(ctx)
 	}
 	var engine craft.Engine
@@ -108,6 +116,10 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	}
 	local.Now = time.Now()
 	materials := newMaterials(local.League, local.Rates, game, opts.DisableNinja)
+	if local.CacheOnly {
+		materials.game = nil
+		materials.read = watch.Cached
+	}
 	return Finder{Now: local.Now, League: local.League, Source: local, Engine: engine, Rates: local.Rates, Summarize: func(it *parser.Item) *price.ItemSummary {
 		s := price.CandidateSummary(it, deps)
 		if s == nil {

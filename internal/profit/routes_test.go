@@ -207,7 +207,11 @@ func TestProfitMagicFinish(t *testing.T) {
 	f := Default()
 	f.Quality, f.Sockets, f.Runes = false, false, false
 	f.Class = it.Class
-	r, e := p.Scan(t.Context(), f)
+	search, e := p.Begin(t.Context(), f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r, e := search.Next(t.Context())
 	if e != nil || len(r.Results) != 1 {
 		t.Fatal(e, r.Checked, r.Below)
 	}
@@ -222,4 +226,23 @@ func TestProfitMagicFinish(t *testing.T) {
 	if c.Projected == nil || price.Capacity(p.Summarize(c.Projected)).Used != 4 {
 		t.Fatal("expected four modifiers")
 	}
+	search.finder.Cost = func(context.Context, string) (float64, bool) {
+		t.Fatal("fetched prices during a roll")
+		return 0, false
+	}
+	if steps, sale := search.After(t.Context(), c.Offer, rare, .1); len(steps) != 2 || sale != 0 {
+		t.Fatal("did not continue", steps, sale)
+	}
+	if steps, sale := search.After(t.Context(), c.Offer, c.Projected, .3); len(steps) != 0 || sale != 10 {
+		t.Fatal("should sell after the final roll", steps, sale)
+	}
+	search.filters.Budget = 4.25
+	if steps, sale := search.After(t.Context(), c.Offer, rare, .1); len(steps) != 0 || sale != 0 {
+		t.Fatal("spent materials must reduce remaining budget")
+	}
+	search.Report.Expires = time.Now()
+	if steps, sale := search.After(t.Context(), c.Offer, c.Projected, .3); len(steps) != 0 || sale != 0 {
+		t.Fatal("expired sale")
+	}
+
 }

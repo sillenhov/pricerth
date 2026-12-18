@@ -1,7 +1,9 @@
 package ui
 
 import (
+	"context"
 	"math"
+	"pricerth/internal/parser"
 	"strings"
 	"time"
 
@@ -14,6 +16,8 @@ import (
 type offerGuide struct {
 	expires time.Time
 	steps   []profit.Step
+	sale    float64
+	after   func(context.Context, *parser.Item, float64) ([]profit.Step, float64)
 }
 
 func (g *offerGuide) advance(at int, uses []craft.Use) (int, bool) {
@@ -51,31 +55,45 @@ func (g *offerGuide) advance(at int, uses []craft.Use) (int, bool) {
 	return at + n, count == len(uses)
 }
 
+// A frame owns its remaining instructions, so jumping between branches
+// cannot apply the price or advice for a different roll.
+func (g *offerGuide) follow(ctx context.Context, f simulationFrame) *offerGuide {
+	if g == nil || f.unknown > 0 || !time.Now().Before(g.expires) {
+		return nil
+	}
+	n, ok := g.advance(0, f.uses)
+	if !ok {
+		return nil
+	}
+	next := *g
+	next.steps = g.steps[n:]
+	if len(next.steps) == 0 && g.after != nil {
+		next.steps, next.sale = g.after(ctx, f.state.Item, f.paid)
+	}
+	return &next
+}
+
 func (g *offerGuide) selectNext(s *sandboxView) {
-	if s.custom || len(s.frames) == 0 || len(g.steps) == 0 {
+	if s.custom || len(s.frames) == 0 {
 		return
 	}
-	var prev []int
-	for index := s.current; index > 0; index = s.frames[index].parent {
-		if index >= len(s.frames) || len(prev) >= len(g.steps) {
+	if s.current > 0 {
+		g = s.frames[s.current].guide
+		if g == nil {
+			s.caution = "Off the suggested path. Undo or recheck this item before spending."
 			return
 		}
-		prev = append(prev, index)
-	}
-	at := 0
-	for i := len(prev) - 1; i >= 0; i-- {
-		next, ok := g.advance(at, s.frames[prev[i]].uses)
-		if !ok {
-			return
-		}
-		at = next
-	}
-	if at >= len(g.steps) {
-		s.caution = "End of the suggested steps. Check the actual rolls and comparable offers again."
-		return
 	}
 	if !time.Now().Before(g.expires) {
 		s.caution = "Prices have expired. Refresh Profit Maker before following this suggestion."
+		return
+	}
+	if len(g.steps) == 0 {
+		if g.sale > 0 {
+			s.caution = "Sell now · comparable asks around " + profitDiv(g.sale) + ". No further spend suggested."
+		} else {
+			s.caution = "Stop here. Recheck comparable offers for this roll before spending more."
+		}
 		return
 	}
 	for i := range s.actions {
@@ -83,7 +101,7 @@ func (g *offerGuide) selectNext(s *sandboxView) {
 		if !a.Known || a.Evidence != "Verified" && a.Evidence != "Preparation" {
 			continue
 		}
-		if _, ok := g.advance(at, a.Uses); !ok {
+		if _, ok := g.advance(0, a.Uses); !ok {
 			continue
 		}
 		s.selected, s.recommended = a, a

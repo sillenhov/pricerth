@@ -70,6 +70,16 @@ func quotes(ctx context.Context, n *sources.Ninja, key category) ([]Quote, error
 	return out, nil
 }
 
+// Cached reads only fresh local quotes for event-driven equipment watches.
+func Cached(ctx context.Context, league, kind, _ string) ([]Quote, error) {
+	n, err := client()
+	if err != nil {
+		return nil, err
+	}
+	n.Fetcher.CacheOnly = true
+	return quotes(ctx, n, category{league, kind})
+}
+
 func Find(ctx context.Context, league, kind, query string) ([]Quote, error) {
 	n, err := client()
 	if err != nil {
@@ -214,6 +224,9 @@ func alerts(s project.Store, notify func(Notice)) {
 	}
 	first := groups[0][0]
 	msg := fmt.Sprintf("%d × %s · %.5g div · %s", first.Quantity, first.Name, first.Alert.Price, first.League)
+	if first.Profit {
+		msg = fmt.Sprintf("%s · %s · estimated +%.4g div · %s", first.Name, first.Alert.Source, first.Alert.Price, first.League)
+	}
 	if first.DropFrom > 0 {
 		msg += fmt.Sprintf(" · down %.0f%%", 100*(1-first.Alert.Price/first.DropFrom))
 	}

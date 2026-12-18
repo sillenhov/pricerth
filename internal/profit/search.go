@@ -3,8 +3,10 @@ package profit
 import (
 	"cmp"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -23,6 +25,7 @@ type Search struct {
 	queue    []Offer
 	pools    map[string]*price.Result
 	finishes map[string]finishIndex
+	quotes   map[string]craft.Use
 }
 
 func (f Finder) Scan(ctx context.Context, filters Filters) (Report, error) {
@@ -34,6 +37,21 @@ func (f Finder) Scan(ctx context.Context, filters Filters) (Report, error) {
 }
 
 func poolKey(t *price.ItemSummary) string { return t.Class + "\x00" + t.BaseType }
+
+func (o Offer) identity() string {
+	l := o.Listing
+	if l.ID != "" {
+		return l.ID
+	}
+	t := l.Item
+	return fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods)
+}
+
+// WatchKey keeps listing and seller identities out of saved alerts.
+func (o Offer) WatchKey() string {
+	h := sha256.Sum256([]byte(o.identity()))
+	return fmt.Sprintf("%x", h[:16])
+}
 
 func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	if f.Now.IsZero() {
@@ -86,12 +104,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		if l.UnreliableAsk() || banned[strings.ToLower(l.Seller)] || !valid(l.Divine) || l.Stack > 1 || excluded[l.ID] {
 			continue
 		}
-		key := l.ID
-		if key == "" {
-			// Repeated manual copies with no trade ID count as a single offer.
-			t := l.Item
-			key = fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods)
-		}
+		key := o.identity()
 		if seen[key] {
 			continue
 		}
@@ -172,7 +185,10 @@ func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, er
 	r.Partial = false
 	r.Results = slices.Clone(r.Results)
 	cost := f.Cost
-	quotes := map[string]craft.Use{}
+	quotes := maps.Clone(s.quotes)
+	if quotes == nil {
+		quotes = map[string]craft.Use{}
+	}
 	f.Cost = func(ctx context.Context, name string) (float64, bool) {
 		if q, ok := quotes[name]; ok {
 			return q.Each, q.Known
@@ -206,6 +222,7 @@ func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, er
 		r.Skipped--
 		if progress != nil {
 			snapshot := *s
+			snapshot.quotes = maps.Clone(quotes)
 			snapshot.Report = r
 			snapshot.Report.Partial = true
 			snapshot.Report.Results = slices.Clone(r.Results)
@@ -214,6 +231,7 @@ func (s *Search) Advance(ctx context.Context, progress func(Search)) (Report, er
 		}
 	}
 	Sort(r.Results, "Chance")
+	s.quotes = quotes
 	s.Report = r
 	return r, ctx.Err()
 }

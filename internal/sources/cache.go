@@ -43,6 +43,7 @@ func (e *HTTPError) Error() string { return fmt.Sprintf("GET %s: HTTP %d", e.URL
 // honours ETag / Last-Modified revalidation and max-age clamped to
 // [MinTTL, MaxTTL]. Concurrent requests for one URL share a single fetch.
 type Fetcher struct {
+	CacheOnly bool // Never revalidate or fetch missing entries.
 	HTTP      *http.Client
 	UserAgent string
 	Dir       string // e.g. ~/.cache/pricerth/http; "" = memory only
@@ -136,6 +137,9 @@ func (f *Fetcher) get(ctx context.Context, url string) (*Response, error) {
 		return &Response{Body: cached.Body, FromCache: true, Fetched: cached.Fetched}, nil
 	}
 
+	if f.CacheOnly {
+		return nil, errors.New("no fresh cached response")
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err

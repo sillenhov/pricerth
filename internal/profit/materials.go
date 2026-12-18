@@ -46,8 +46,11 @@ func (m *materials) lookup(ctx context.Context, name string) (float64, bool) {
 			return v, true
 		}
 	}
-	id, _ := m.game.ExchangeID(name)
-	kind := sources.NinjaExchangeType(m.game.ExchangeCategory(id), id)
+	var id, kind string
+	if m.game != nil {
+		id, _ = m.game.ExchangeID(name)
+		kind = sources.NinjaExchangeType(m.game.ExchangeCategory(id), id)
+	}
 	if kind == "" {
 		kind = sources.MaterialCategory(name)
 	}

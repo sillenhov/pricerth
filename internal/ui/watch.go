@@ -31,6 +31,9 @@ func (vm *viewModel) recordOffers(r *price.Result, class string, m *price.ItemSu
 		return
 	}
 	l, err := s.WatchOffers(vm.leagueName(), r, class, m, ask)
+	if err == nil {
+		vm.checkProfitWatch(l, r, vm.leagueName(), class, m, ask)
+	}
 	if err == nil && slices.ContainsFunc(l.Rules, func(w project.Watch) bool { return w.Pending }) {
 		watch.Changed()
 	}
@@ -275,7 +278,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.Visible(time.Now()) {
 			label = "New · " + label
 		}
-		if len(w.Recent) > 0 {
+		if len(w.Recent) > 0 && !w.Profit {
 			label += " · " + sessionAmount(w.Recent[0].Price)
 		}
 		rows = append(rows, buttons(formButton{label, func() { v.selected = w.ID; v.removing = 0; v.chart = chartView{}; vm.redraw() }, v.selected == w.ID}))
@@ -286,11 +289,18 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		if w.Above {
 			when = "At or above"
 		}
-		rows = append(rows, fact(when, sessionAmount(w.Target)))
+		if !w.Profit {
+			rows = append(rows, fact(when, sessionAmount(w.Target)))
+		}
 		if w.DropFrom > 0 {
 			rows = append(rows, fact("Saved reference", sessionAmount(w.DropFrom)))
 		}
-		if w.SearchKey != "" {
+		if w.Profit {
+			rows = append(rows, hint(w.League+" · Your saved shortlist. Checks fresh local prices on new checks, imports and scans."))
+			if !w.Alert.Expires.IsZero() && !time.Now().Before(w.Alert.Expires) {
+				rows = append(rows, hint("The last opportunity expired. Scan again for current offers."))
+			}
+		} else if w.SearchKey != "" {
 			rows = append(rows, hint(w.League+" · Median of the same search. Run the same check and filters to refresh it. Requires search history."))
 		} else if w.Offer != nil {
 			scope := " · On check or import"
@@ -301,7 +311,7 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 		} else {
 			rows = append(rows, hint(w.League+" · "+w.Category+" · Hourly in the applet"))
 		}
-		if w.Unread {
+		if w.Unread && (!w.Profit || !w.Paused && time.Now().Before(w.Alert.Expires)) {
 			if w.Visible(time.Now()) {
 				rows = append(rows, callout("Target reached · "+sessionAmount(w.Alert.Price)+" · "+watchTime(w.Alert)), buttons(change(w, project.ReadWatch), vm.snoozeButton([]project.Watch{w})))
 			} else {
@@ -322,6 +332,9 @@ func (vm *viewModel) savedWatches(list project.Watchlist) []formRow {
 			rows = append(rows, warning("Remove this watch and its price history?"), buttons(change(w, project.DeleteWatch), button("Cancel", func() { v.removing = 0; vm.redraw() })))
 		} else {
 			rows = append(rows, buttons(change(w, action), button("Remove…", func() { v.removing = w.ID; vm.redraw() })))
+		}
+		if w.Profit {
+			continue
 		}
 		if len(w.Recent) == 0 {
 			rows = append(rows, hint("Waiting for a matching price."))

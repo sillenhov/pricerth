@@ -5,6 +5,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"time"
 
 	"pricerth/internal/craft"
 	"pricerth/internal/parser"
@@ -62,31 +63,9 @@ func (p *plan) within(spent float64) bool {
 
 func (p *plan) solve(before price.Benchmark) (Choice, error) {
 	root := &position{item: p.offer.Item, summary: p.offer.Listing.Item, ask: before, priority: 1}
-	if err := p.prepare(root); err != nil {
+	if err := p.grow(root); err != nil {
 		return Choice{}, err
 	}
-	p.queue(root)
-	// Limit distinct engine evaluations, never the number of modifiers in
-	// the plan. Unexpanded states retain their real sell/prepare alternatives.
-	deepest := -1
-	for i := 0; i < 12 && len(p.pending) > 0; i++ {
-		best := 0
-		for j, n := range p.pending {
-			// Reserve a pass for the next legal depth, then use best-first
-			// selection. Common first rolls must not crowd out later slots.
-			a, b := n.depth > deepest, p.pending[best].depth > deepest
-			if a && !b || a == b && n.priority > p.pending[best].priority {
-				best = j
-			}
-		}
-		n := p.pending[best]
-		deepest = max(deepest, n.depth)
-		p.pending = slices.Delete(p.pending, best, best+1)
-		if err := p.expand(n); err != nil {
-			return Choice{}, err
-		}
-	}
-	p.limited = len(p.pending) > 0
 	var best Choice
 	for _, m := range append([]move{{}}, root.moves...) {
 		d, ok := p.eval(root, m, 0)
@@ -389,4 +368,72 @@ func (p *plan) expand(n *position) error {
 		n.moves = append(n.moves, m)
 	}
 	return ctx.Err()
+}
+
+func (p *plan) grow(root *position) error {
+	if err := p.prepare(root); err != nil {
+		return err
+	}
+	p.queue(root)
+	// Limit distinct engine evaluations, never the number of modifiers in
+	// the plan. Unexpanded states retain their real sell/prepare alternatives.
+	deepest := -1
+	for i := 0; i < 12 && len(p.pending) > 0; i++ {
+		best := 0
+		for j, n := range p.pending {
+			// Reserve a pass for the next legal depth, then use best-first
+			// selection. Common first rolls must not crowd out later slots.
+			a, b := n.depth > deepest, p.pending[best].depth > deepest
+			if a && !b || a == b && n.priority > p.pending[best].priority {
+				best = j
+			}
+		}
+		n := p.pending[best]
+		deepest = max(deepest, n.depth)
+		p.pending = slices.Delete(p.pending, best, best+1)
+		if err := p.expand(n); err != nil {
+			return err
+		}
+	}
+	p.limited = len(p.pending) > 0
+	return p.ctx.Err()
+}
+
+// After evaluates the actual roll, including all paid steps and the original
+// purchase. Only quotes already observed by this scan are eligible. No
+// comparable ask and no safe continuation means stop for more evidence.
+func (s Search) After(ctx context.Context, o Offer, it *parser.Item, paid float64) ([]Step, float64) {
+	if it == nil || o.Listing.Item == nil || !valid(paid) || !time.Now().Before(s.Report.Expires) {
+		return nil, 0
+	}
+	f := s.finder
+	f.Cost = func(_ context.Context, name string) (float64, bool) {
+		v := s.quotes[name]
+		return v.Each, v.Known
+	}
+	k := poolKey(o.Listing.Item)
+	if s.pools[k] == nil {
+		return nil, 0
+	}
+	o.Item = it
+	p := newPlan(ctx, f, s.filters, o, s.pools[k].Stages(), s.finishes[k])
+	root, err := p.state(it)
+	if err != nil || root == nil || poolKey(root.summary) != k || !p.within(paid) {
+		return nil, 0
+	}
+	root.priority = 1
+	if p.grow(root) != nil {
+		return nil, 0
+	}
+	d := p.choose(root, paid)
+	if ctx.Err() != nil {
+		return nil, 0
+	}
+	if len(d.route.Steps) > 0 && d.quote.Loss <= .5 && d.quote.BreakEven+1e-9 >= s.filters.MinChance && d.quote.Conservative > 0 {
+		return d.route.Steps, 0
+	}
+	if supported(root.ask) && (!p.limited || len(root.moves) > 0) {
+		return nil, root.ask.Fair
+	}
+	return nil, 0
 }
