@@ -758,3 +758,12 @@ func (w *nativeWindow) solveGoals() {
 		})
 	}()
 }
+
+func (w *nativeWindow) openCheckedURL(url string) {
+	if safeURL(url) {
+		if err := windows.ShellExecute(windows.Handle(w.handle), nil, wide(url), nil, nil, 1); err != nil {
+			w.vm.desk.problem = err.Error()
+			w.redraw()
+		}
+	}
+}

@@ -15,7 +15,7 @@ type deskSection struct {
 }
 
 var deskSections = []deskSection{
-	{"Price", []string{"Valuation", "Listings", "Filters", "Details", "Trends"}},
+	{"Price", []string{"Valuation", "Listings", "Filters", "Details", "Trends", profitPage}},
 	{"Craft", []string{"Plan", "Sandbox", "Goals", "Compare", "Recreate", "Progress", "Crafts"}},
 	{"Saved", []string{"Items", "Projects", "Watch"}},
 }
@@ -142,6 +142,9 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 				left = append(left, buttons(button("Simulate", func() { vm.goPanel("Sandbox") }), button("Plan", func() { vm.goPanel("Plan") })))
 			}
 		}
+	}
+	if vm.item != nil && vm.mine() != nil && vm.mine().SlotsKnown {
+		left = append(left, buttons(button("Find similar flips", func() { vm.goPanel(profitPage) })))
 	}
 	right = append(right, vm.recentPrices()...)
 	for _, line := range a.Evidence {

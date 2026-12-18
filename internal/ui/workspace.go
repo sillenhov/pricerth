@@ -14,8 +14,9 @@ import (
 )
 
 type deskPrefs struct {
-	Version, Copies int
-	Panels          map[string]panelLayout
+	ProfitMin, ProfitROI string
+	Version, Copies      int
+	Panels               map[string]panelLayout
 
 	Companion             string
 	Width, Height         int
@@ -23,6 +24,7 @@ type deskPrefs struct {
 	Pages                 [3]string
 }
 type workspace struct {
+	finder          finderView
 	inspect         inspection
 	savedNormalized bool
 	nav             navigation
@@ -116,7 +118,7 @@ func (vm *viewModel) saveDisplay() {
 }
 func (vm *viewModel) deskPages() []string {
 	if vm.home {
-		return []string{"Projects", "Items", "Watch", "Trends", "Display", "Sandbox"}
+		return []string{"Projects", "Items", "Watch", "Trends", "Display", "Sandbox", profitPage}
 	}
 	pages := itemPages(vm.targets && vm.canCraft())
 	if !slices.Contains(pages, "Sandbox") {
@@ -144,7 +146,7 @@ func itemPages(craft bool) []string {
 	if craft {
 		pages = append(pages, "Sandbox", "Recreate")
 	}
-	return append(pages, "Items", "Projects", "Watch", "Trends", "Display")
+	return append(pages, "Items", "Projects", "Watch", "Trends", "Display", profitPage)
 }
 func (vm *viewModel) toggleWorkspace() {
 	vm.cancelKeyTest()
@@ -316,6 +318,8 @@ func (vm *viewModel) deskRows() (left, right []formRow) {
 		return nil, nil
 	case "Filters":
 		left, right = vm.filterRows()
+	case profitPage:
+		left, right = vm.profitRows()
 	case "Valuation":
 		left, right = vm.valuationRows()
 	case "Companion":

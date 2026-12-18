@@ -14,6 +14,7 @@ func (w *nativeWindow) bindModel() {
 		}
 	}
 	vm.workCtx, vm.post = w.ctx, w.post
+	vm.browse = w.openCheckedURL
 }
 
 func (w *nativeWindow) inPlanner() bool {

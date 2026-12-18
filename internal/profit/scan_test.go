@@ -1,0 +1,185 @@
+package profit
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"pricerth/internal/craft"
+	"pricerth/internal/htc"
+	"pricerth/internal/parser"
+	"pricerth/internal/price"
+)
+
+func benchmark(v float64) price.Benchmark {
+	return price.Benchmark{Low: v, Fair: v, High: v, Near: 4, Supported: true, Confidence: price.ConfidenceMedium}
+}
+func TestProfitScoring(t *testing.T) {
+	f := Default()
+	steps := []Step{{Cost: .1, Known: true}, {Cost: .9, Known: true}}
+	q := Score(5, steps, []Outcome{{1, nil, benchmark(10)}}, f)
+	if q.Investment != 6 || q.MaxBuy != 7 || q.Net != 4 || q.ROI != 4./6 || q.BreakEven != 1 || q.Loss > 0 {
+		t.Fatal(q)
+	}
+	f.MinProfit = 4
+	if q := Score(5, steps, []Outcome{{1, nil, benchmark(10)}}, f); q.MaxBuy != 5 {
+		t.Fatal(q)
+	}
+	f.Budget = 5
+	if q := Score(5, steps, []Outcome{{1, nil, benchmark(10)}}, f); q.MaxBuy != 4 {
+		t.Fatal(q)
+	}
+	for _, p := range []float64{.1, 1.1, math.Inf(1), -1, math.NaN()} {
+		if Score(5, steps, []Outcome{{p, nil, benchmark(100)}}, f).Complete {
+			t.Error("accepted incomplete distribution")
+		}
+	}
+	if Score(5, []Step{{Known: false}}, []Outcome{{1, nil, benchmark(100)}}, f).Known {
+		t.Error("unknown cost")
+	}
+	q = Score(5, steps, []Outcome{{.05, nil, benchmark(500)}, {.95, nil, benchmark(3)}}, f)
+	c := Choice{Steps: steps, Quote: q, Before: benchmark(6), Offer: Offer{Listing: price.Listing{Divine: 5}}}
+	classify(&c, Default())
+	if c.Group == Recommended || q.Net <= 0 || q.Loss != .95 || q.WorstLoss != 3 {
+		t.Fatal(c.Group, q)
+	}
+	q = Score(5, steps, []Outcome{{.7, nil, benchmark(100)}, {.3, nil, price.Benchmark{}}}, f)
+	c.Quote = q
+	classify(&c, Default())
+	if c.Group != Missing || q.Loss != .3 || q.Expected != 70 || q.WorstLoss != 6 {
+		t.Fatal(c.Group, q)
+	}
+}
+func market(t testing.TB, prepared float64) (Finder, Filters) {
+	t.Helper()
+	now := time.Now()
+	f := Default()
+	f.Class = "Body Armours"
+	f.Sockets = false
+	f.Runes = false
+	var offers Snapshot
+	for i := range 13 {
+		it := &parser.Item{Class: f.Class, Rarity: parser.RarityRare, ItemLevel: 82, BaseType: "Assassin Garb", Name: fmt.Sprintf("Example %d", i), Advanced: true, Properties: map[string]float64{"Energy Shield": 400}, Mods: []parser.Mod{{Type: parser.ModExplicit, Header: 1, Affix: parser.AffixSuffix, Text: "+20 to Dexterity", Tier: 2}}}
+		ask := 5.
+		if i >= 7 {
+			it.Quality = 20
+			it.Properties["Energy Shield"] = 480
+			ask = prepared
+		}
+		offers = append(offers, Offer{Listing: price.Listing{Divine: ask, Seller: it.Name, Indexed: now}, Item: it, Seen: now, EvidenceOnly: i > 0})
+	}
+	return Finder{League: "Example", Source: offers, Cost: func(context.Context, string) (float64, bool) { return .05, true }, Now: now}, f
+}
+func TestProfitQuality(t *testing.T) {
+	for _, v := range []float64{5, 10} {
+		p, f := market(t, v)
+		r, e := p.Scan(context.Background(), f)
+		if e != nil || len(r.Results) == 0 {
+			t.Fatal(e)
+		}
+		c := r.Results[0]
+		if (v > 5) != (c.Group == Recommended) {
+			t.Fatalf("prepared %.1f · %s %s %.2f", v, c.Group, c.Reason, c.Quote.Conservative)
+		}
+		if v > 5 && (c.Quote.Net != 4 || c.Before.Near != 6 || c.Projected.Quality != 20 || c.Offer.Item.Quality != 0) {
+			t.Fatal(c.Quote)
+		}
+	}
+}
+func TestProfitSockets(t *testing.T) {
+	for _, v := range []float64{5, 10} {
+		p, f := market(t, v)
+		for i, o := range p.Source.(Snapshot) {
+			if i >= 7 {
+				o.Item.Quality = 0
+				o.Item.Properties["Energy Shield"] = 400
+				o.Item.RuneSockets = 1
+			}
+		}
+		f.Quality = false
+		f.Sockets = true
+		r, e := p.Scan(context.Background(), f)
+		if e != nil || len(r.Results) == 0 {
+			t.Fatal(e)
+		}
+		c := r.Results[0]
+		if (v > 5) != (c.Group == Recommended) {
+			t.Fatalf("%v %v", c.Group, c.Quote)
+		}
+	}
+}
+func TestProfitIndependentSellers(t *testing.T) {
+	p, f := market(t, 50)
+	a := p.Source.(Snapshot)
+	a[7].Listing.Status = price.ListingOwn
+	a[8].Listing.Seller = a[0].Listing.Seller
+	a[9].Seen = p.Now.Add(-10 * time.Minute)
+	a[10].Listing.Status = price.ListingBait
+	a[11].Listing.Seller = a[12].Listing.Seller
+	r, e := p.Scan(context.Background(), f)
+	if e != nil || r.Stale != 1 || len(r.Results) == 0 || r.Results[0].Group == Recommended {
+		t.Fatal(r.Stale, e)
+	}
+}
+func TestProfitSlamCatalogue(t *testing.T) {
+	txt, e := os.ReadFile("../htc/testdata/items/ring_skull_whorl.txt")
+	if e != nil {
+		t.Fatal(e)
+	}
+	text, _, _ := strings.Cut(string(txt), "{ Suffix Modifier")
+	text = strings.Replace(text, "{ Prefix Modifier \"Collector's\" (Tier: 2) }\n14(12-15)% increased Rarity of Items found\n", "", 1)
+	it, e := parser.Parse(text)
+	if e != nil {
+		t.Fatal(e)
+	}
+	eng, e := htc.New()
+	if e != nil {
+		t.Fatal(e)
+	}
+	p, e := craft.NewTargetPlanner(context.Background(), craft.Inputs{Engine: eng, Item: it, CurrencyCost: func(context.Context, string) (float64, bool) { return 1, true }})
+	if e != nil {
+		t.Fatal(e)
+	}
+	cap := p.Capacity()
+	if !cap.Verified || len(cap.Families) == 0 || cap.Suffixes != 3 {
+		t.Fatal("missing eligible families", cap)
+	}
+	var directional, ordinary bool
+	for _, a := range p.Slams(context.Background()) {
+		mass := 0.
+		for i, x := range a.Outcomes {
+			mass += x.P
+			if i == 0 {
+				if _, e := p.Preview(a, i); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		if math.Abs(mass-1) > 1e-8 {
+			t.Fatal("incomplete", mass)
+		}
+		if a.Step.OmenName != "" {
+			directional = true
+			if len(a.Uses) != 2 || a.Uses[0].Name != a.Step.OmenName {
+				t.Fatal(a.Uses)
+			}
+		} else {
+			ordinary = true
+		}
+	}
+	if !directional || !ordinary {
+		t.Fatal("missing exalted variants", directional, ordinary)
+	}
+}
+func BenchmarkFinder(b *testing.B) {
+	p, f := market(b, 10)
+	for b.Loop() {
+		if _, e := p.Scan(context.Background(), f); e != nil {
+			b.Fatal(e)
+		}
+	}
+}

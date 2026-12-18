@@ -989,7 +989,9 @@ func (o *overlay) command(cmd keyCommand, unit price.Unit) bool {
 }
 
 func (o *overlay) openTradeSite() {
-	u := o.vm.tradeURL()
+	o.openCheckedURL(o.vm.tradeURL())
+}
+func (o *overlay) openCheckedURL(u string) {
 	if o.urlOpened || !safeURL(u) {
 		return
 	}
@@ -1069,6 +1071,7 @@ func (o *overlay) bindModel() {
 			o.targetCancel()
 		}
 	}
+	vm.browse = o.openCheckedURL
 	vm.post = func(f func()) {
 		glib.IdleAdd(func() {
 			if !o.closed.Load() {

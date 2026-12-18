@@ -16,7 +16,7 @@ func HomeCheck() Check {
 }
 
 func (vm *viewModel) homeRows() ([]formRow, []formRow) {
-	left := []formRow{heading("Workspace overview")}
+	left := []formRow{heading("Workspace overview"), primary("Profit Maker", func() { vm.goPanel(profitPage) })}
 	items, err := vm.sessions.store.Items()
 	if err != nil {
 		left = append(left, warning(err.Error()))
