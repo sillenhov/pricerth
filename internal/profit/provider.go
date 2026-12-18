@@ -243,7 +243,7 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 	if f.Rarity == "Unique" || f.Rarity == "Normal" || f.Rarity == "Rare" || f.Rarity == "Magic" {
 		q.SetFilter(trade.GroupType, "rarity", trade.OptionFilter(strings.ToLower(f.Rarity)))
 	}
-	if it != nil || f.NoQuality || f.Unaugmented || f.Unsocketed || f.Prefixes > 0 || f.Suffixes > 0 || f.ModCount > 0 || len(f.Sequence) > 0 {
+	if it != nil || f.NoQuality || f.Unaugmented || f.Unsocketed || f.Totals["Empty sockets"] > 0 || f.Prefixes > 0 || f.Suffixes > 0 || f.ModCount > 0 || len(f.Sequence) > 0 {
 		for _, k := range []string{"corrupted", "mirrored"} {
 			q.SetFilter(trade.GroupMisc, k, trade.BoolFilter(false))
 		}
@@ -254,10 +254,13 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 		{"Quality", trade.GroupType, "quality"},
 		{"Sockets", trade.GroupMisc, "gem_sockets"},
 	} {
-		if n := f.Totals[v.key]; n > 0 && it == nil {
-			if v.key == "Sockets" && !strings.Contains(f.Class, "Gem") {
-				v.group, v.id = trade.GroupEquipment, "total_augment_sockets"
-			}
+		n := f.Totals[v.key]
+		if v.key == "Sockets" && !strings.Contains(f.Class, "Gem") {
+			// Trade filters the total. Verify the empty count on the listing.
+			n = max(n, f.Totals["Empty sockets"])
+			v.group, v.id = trade.GroupEquipment, "total_augment_sockets"
+		}
+		if n > 0 && it == nil {
 			q.SetFilter(v.group, v.id, trade.RangeFilter(trade.F(n), nil))
 		}
 	}

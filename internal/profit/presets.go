@@ -41,8 +41,20 @@ func AllPresets(shared Filters, saved []Strategy) []Strategy {
 		add(s, true)
 	}
 	ideas := Ideas()
-	// Give narrow finish searches the first comparison requests.
-	slices.SortStableFunc(ideas, func(a, b Strategy) int { return len(b.Filters.Finish) - len(a.Filters.Finish) })
+	// Prioritize single-rune finishes for high returns on a small outlay.
+	// Otherwise narrow finish searches get the first comparison requests.
+	priority := func(f Filters) int {
+		if shared.MinROI >= 1 && shared.Runes && len(f.Sequence) == 1 && f.Totals["Empty sockets"] > 0 {
+			return 1
+		}
+		return 0
+	}
+	slices.SortStableFunc(ideas, func(a, b Strategy) int {
+		if d := priority(b.Filters) - priority(a.Filters); d != 0 {
+			return d
+		}
+		return len(b.Filters.Finish) - len(a.Filters.Finish)
+	})
 	for _, s := range ideas {
 		add(s, false)
 	}

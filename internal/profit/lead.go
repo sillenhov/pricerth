@@ -44,7 +44,7 @@ func (p *plan) considerLead(before price.Benchmark, steps []Step, child *positio
 		totals := price.Totals(peer.Item, false)
 		close := true
 		for k, v := range f.Totals {
-			if totals[k] < v {
+			if k != "Empty sockets" && totals[k] < v {
 				close = false
 			}
 		}

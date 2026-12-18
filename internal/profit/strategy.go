@@ -54,6 +54,7 @@ func Ideas() []Strategy {
 		prep("High ES body armour", "Body Armours", price.ItemTotals{"Energy Shield": 400}),
 		resistantRobe(),
 		highESFinish(),
+		oneRuneRobe(),
 		prep("High ES helmets", "Helmets", price.ItemTotals{"Energy Shield": 200}),
 		prep("Hybrid evasion and ES", "Body Armours", price.ItemTotals{"Energy Shield": 300, "Evasion Rating": 900}),
 		prep("Physical bows", "Bows", price.ItemTotals{price.PropPhysicalDPS: 350}),
@@ -67,6 +68,16 @@ func Ideas() []Strategy {
 		resale("Level 20 gems", Criteria{Class: "Gems", Totals: price.ItemTotals{"Gem level": 20}}),
 		resale("Currency stacks", Criteria{Class: "Stackable Currency"}),
 	}
+}
+
+// Skip quality and socket expenses on starts that only need one rune.
+func oneRuneRobe() Strategy {
+	f := Default()
+	f.Criteria = Criteria{Class: "Body Armours", Base: "Vile Robe", Rarity: "Rare", Totals: price.ItemTotals{"Quality": 20, "Energy Shield": 570, "Sockets": 2, "Empty sockets": 1}}
+	f.Finish = price.ItemTotals{"Quality": 20, "Energy Shield": 600, "Sockets": 2}
+	f.Sequence = []string{"Greater Iron Rune"}
+	f.Quality, f.Sockets, f.Slams = false, false, false
+	return Strategy{"Vile Robe · fill one socket", f}
 }
 
 // Keep the resistance requirements on both sides of the comparison.

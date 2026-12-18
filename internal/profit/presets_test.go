@@ -409,3 +409,73 @@ func TestProfitTemporaryGateway(t *testing.T) {
 		})
 	}
 }
+
+func TestProfitOneRuneOnSmallBudget(t *testing.T) {
+	const ex = 1. / 268.8
+	p, _ := market(t, 1./18.52)
+	f := oneRuneRobe().Filters
+	f.Budget, f.MinROI, f.MinProfit = 10*ex, 1, 0
+	shared := Default()
+	shared.MinROI = 1
+	if first := AllPresets(shared, nil)[0]; first.Name != oneRuneRobe().Name {
+		t.Fatal(first.Name)
+	}
+	items := p.Source.(Snapshot)
+	for i := range items {
+		it := items[i].Item
+		it.BaseType, it.Quality, it.RuneSockets = "Vile Robe", 20, 2
+		n := 1
+		it.Properties["Energy Shield"] = 570
+		if i >= 7 {
+			n = 2
+			it.Properties["Energy Shield"] = 657
+		} else {
+			items[i].Listing.Divine = ex
+		}
+		it.EmptyRuneSockets = 2 - n
+		for _, line := range []string{fmt.Sprintf("%d%% increased Armour, Evasion and Energy Shield", 18*n), fmt.Sprintf("Bonded: +%d to maximum Life", 20*n), fmt.Sprintf("Bonded: +%d to maximum Mana", 20*n)} {
+			it.Mods = append(it.Mods, parser.Mod{Type: parser.ModRune, Text: line})
+		}
+		s := price.CandidateSummary(it, price.Deps{})
+		s.SocketContentsKnown, s.OccupiedSockets = true, n
+		items[i].Listing.Item, items[i].Item = s, nil
+	}
+	p.Cost = func(_ context.Context, name string) (float64, bool) { return .02165, name == "Greater Iron Rune" }
+	finish, ok := comparisonProbe(items, f, f.Criteria)
+	if !ok || !finish.Criteria.Matches(items[7].Listing.Item) || f.Matches(items[7].Listing.Item) {
+		t.Fatal("only the starting item should require an empty socket", finish)
+	}
+	empty := Default()
+	empty.Totals = price.ItemTotals{"Empty sockets": 1}
+	q := marketRequest(empty, nil).Query.Filters[trade.GroupEquipment].Filters["total_augment_sockets"]
+	if q.Min == nil || *q.Min != 1 {
+		t.Fatal("socket filter missing", q)
+	}
+	r, err := p.Scan(t.Context(), f)
+	if err != nil || len(r.Results) != 1 {
+		t.Fatal(err, r.Checked, len(r.Results))
+	}
+	c := r.Results[0]
+	if c.Group != Recommended || !c.Offer.PreparationOnly || len(c.Steps) != 1 || c.Steps[0].Material != "Greater Iron Rune" || c.Quote.ROI < 1.12 || c.Quote.ROI > 1.13 || c.Projected.EmptyRuneSockets != 0 || c.Offer.Item.EmptyRuneSockets != 1 || c.Projected.Properties["Energy Shield"] != 657 {
+		t.Fatal(c.Group, c.Reason, c.Quote, c.Steps, c.Projected)
+	}
+	f.Budget = 6 * ex
+	r, err = p.Scan(t.Context(), f)
+	if err != nil || len(r.Results) > 0 && (r.Results[0].Group == Recommended || r.Results[0].Group == Lead) {
+		t.Fatal("materials exceed budget", err)
+	}
+	s := *items[0].Listing.Item
+	s.SocketContentsKnown = false
+	if f.Matches(&s) || s.PreparationCopy() != nil {
+		t.Fatal("unknown sockets")
+	}
+	s.SocketContentsKnown, s.OccupiedSockets = true, 2
+	if f.Matches(&s) || s.PreparationCopy() != nil {
+		t.Fatal("full sockets")
+	}
+	s.OccupiedSockets = 1
+	s.Mods = append(s.Mods, price.ItemMod{Domain: "rune", Text: "+12 to Strength"})
+	if s.PreparationCopy() != nil {
+		t.Fatal("unaccounted rune")
+	}
+}

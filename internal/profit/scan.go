@@ -87,7 +87,7 @@ func (f Criteria) Matches(s *price.ItemSummary) bool {
 		return false
 	}
 	cap := price.Capacity(s)
-	if (f.NoQuality || f.Unaugmented || f.Unsocketed) && (s.Corrupted || s.Fixed || s.Uncertain) {
+	if (f.NoQuality || f.Unaugmented || f.Unsocketed || f.Totals["Empty sockets"] > 0) && (s.Corrupted || s.Fixed || s.Uncertain) {
 		return false
 	}
 	if (f.NoQuality && s.Quality != 0) || (f.Unsocketed && s.Sockets != 0) ||

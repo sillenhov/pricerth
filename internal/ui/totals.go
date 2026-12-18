@@ -25,8 +25,8 @@ func totalLines(a, b *price.ItemSummary, normalized bool, left, right string) []
 	for _, k := range price.TotalStats {
 		av, ak := x[k.ID]
 		bv, bk := y[k.ID]
-		countSlot := strings.HasPrefix(k.ID, "Open ") || k.ID == "Sockets"
-		if av == 0 && bv == 0 && !(countSlot && (ak || bk)) {
+		countSlot := strings.HasPrefix(k.ID, "Open ") || k.ID == "Sockets" || k.ID == "Empty sockets"
+		if av == 0 && bv == 0 && !(countSlot && k.ID != "Empty sockets" && (ak || bk)) {
 			continue
 		}
 		if k.ID == "pseudo.pseudo_total_life" && x["Life"] == av && y["Life"] == bv || k.ID == "pseudo.pseudo_total_mana" && x["Mana"] == av && y["Mana"] == bv {
@@ -59,6 +59,9 @@ func totalLines(a, b *price.ItemSummary, normalized bool, left, right string) []
 				r.cells[3] = "+" + r.cells[3]
 				r.tint = tipHigher
 			}
+		}
+		if k.ID == "Empty sockets" {
+			r.tint = "" // Filling a socket is not a stat loss.
 		}
 		rows = append(rows, r)
 	}

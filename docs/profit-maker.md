@@ -23,6 +23,12 @@ These example prices are fictional. Both modes keep the same checks for
 independent sellers, roll risk and the extra value gained by crafting.
 Use **Advanced filters** to customize either target.
 
+With runes enabled, **High return** checks **Vile Robe · fill one socket**
+first among the built-in ideas. It looks for a rare robe with 20% quality,
+at least 570 ES, two sockets and room for a Greater Iron Rune. It checks
+whether that one rune reaches 600 ES and comparable sellers support a
+margin after costs. Both prices and availability can change.
+
 The selector sets the unit of numbers typed without a suffix and the unit
 of the scan results. Changing the selector leaves the digits in place.
 Include a suffix to fix an individual amount, such as a `50 ex` budget,
@@ -74,7 +80,9 @@ minimums like `Energy Shield=300, Elemental resistance=60`. It uses the
 printed item. For example, an item whose energy shield could reach 300 at
 20% quality still needs 300 today to pass this filter. You can also use
 `Gem level=20`, `Waystone tier=15`, `Uses remaining=10`, `Quality=20`
-or `Sockets=2`. Open-slot and modifier-count filters require verified
+or `Sockets=2`. For equipment, `Empty sockets=1` requires at least one
+confirmed free socket. Trade filters by the total socket count and
+Profit Maker checks the contents locally. Open-slot and modifier-count filters require verified
 affix details.
 
 Items without a verified craft can qualify for resale unchanged.

@@ -49,6 +49,9 @@ func Totals(s *ItemSummary, normalized bool) ItemTotals {
 	}
 	if trade.ClassMaxSockets(s.Class) > 0 || s.Sockets > 0 {
 		t["Sockets"] = float64(s.Sockets)
+		if (s.SocketContentsKnown || s.Sockets == 0) && s.OccupiedSockets >= 0 && s.OccupiedSockets <= s.Sockets {
+			t["Empty sockets"] = float64(s.Sockets - s.OccupiedSockets)
+		}
 	}
 	t["Quality"] = float64(s.Quality)
 	if s.GemLevel > 0 {
@@ -87,5 +90,5 @@ var TotalStats = []TotalStat{
 	{pseudo + "total_chaos_resistance", "Chaos resistance", true},
 	{pseudo + "total_strength", "Strength", false}, {pseudo + "total_dexterity", "Dexterity", false}, {pseudo + "total_intelligence", "Intelligence", false},
 	{pseudo + "total_energy_shield", "Global energy shield", false}, {pseudo + "increased_energy_shield", "Increased energy shield", true},
-	{"Open prefixes", "Open prefixes", false}, {"Open suffixes", "Open suffixes", false}, {"Quality", "Quality", true}, {"Sockets", "Sockets", false},
+	{"Open prefixes", "Open prefixes", false}, {"Open suffixes", "Open suffixes", false}, {"Quality", "Quality", true}, {"Sockets", "Sockets", false}, {"Empty sockets", "Empty sockets", false},
 }

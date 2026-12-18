@@ -332,7 +332,7 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 	// positive totals. Open affixes may be consumed by the recipe.
 	for k, v := range active.Totals {
 		switch k {
-		case "Quality", "Sockets", "Open prefixes", "Open suffixes":
+		case "Quality", "Sockets", "Empty sockets", "Open prefixes", "Open suffixes":
 		default:
 			other.Totals[k] = v
 		}

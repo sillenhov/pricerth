@@ -101,15 +101,24 @@ func (s *ItemSummary) PreparationCopy() *parser.Item {
 		return nil
 	}
 	c := Capacity(s)
-	if !c.Known || c.Blocked != "" || c.QualityMaterial == "" || c.Used == 0 || !c.EmptyKnown || s.OccupiedSockets > 0 {
+	if !c.Known || c.Blocked != "" || c.QualityMaterial == "" || c.Used == 0 || !c.EmptyKnown {
 		return nil
+	}
+	// With merged rolls, only retain a socketed start when we can account
+	// for its existing local bonus and have a confirmed free socket.
+	allowRune := s.OccupiedSockets == 1 && c.EmptySockets > 0 && c.QualityMaterial == "Armourer's Scrap"
+	if s.OccupiedSockets != 0 {
+		lines := runeLines(s)
+		if !allowRune || len(lines) != 1 || lines[0] != "18% increased armour, evasion and energy shield" {
+			return nil
+		}
 	}
 	it := &parser.Item{Class: s.Class, Rarity: parser.RarityRare, Name: s.Name, BaseType: s.BaseType, ItemLevel: s.ItemLevel, Quality: s.Quality, RuneSockets: s.Sockets, EmptyRuneSockets: c.EmptySockets, Properties: map[string]float64{}}
 	for _, prop := range s.Printed {
 		it.Properties[prop.Name] = prop.Value
 	}
 	for _, m := range s.Mods {
-		if m.Text == "" || !strings.Contains(" implicit explicit fractured desecrated crafted enchant skill ", " "+m.Domain+" ") {
+		if m.Text == "" || !(allowRune && m.Domain == "rune" || strings.Contains(" implicit explicit fractured desecrated crafted enchant skill ", " "+m.Domain+" ")) {
 			return nil
 		}
 		it.Mods = append(it.Mods, parser.Mod{Type: parser.ModType(m.Domain), Text: m.Text, Values: numbersIn(m.Text), ItemClass: s.Class})
