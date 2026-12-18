@@ -40,7 +40,22 @@ func (c Coverage) Summary() string {
 	if c.Inexact {
 		total += "+"
 	}
-	return fmt.Sprintf("%s · %d offers read · %s reported · %d unusable", c.Scope, c.Fetched, total, c.Rejected)
+	if c.Problem != "" && c.Returned == 0 {
+		return "Live search · " + c.Scope
+	}
+	out := fmt.Sprintf("%s · %d read of %s reported", c.Scope, c.Fetched, total)
+	if c.Rejected > 0 {
+		out += fmt.Sprintf(" · %d unusable", c.Rejected)
+	}
+	return out
+}
+
+func (p Probe) band(f Filters) (float64, float64, bool) {
+	n := f.purchaseCap()
+	if p.Example != nil || p.Finished || p.Band < 1 || p.Band > 3 || n <= 0 {
+		return 0, 0, false
+	}
+	return float64(p.Band-1) * n / 3, float64(p.Band) * n / 3, true
 }
 
 func (p Probe) query(f Filters) *trade.SearchRequest {
@@ -53,18 +68,12 @@ func (p Probe) query(f Filters) *trade.SearchRequest {
 	if p.Finished && !p.AsIs && f.Quality && trade.ClassMaxSockets(f.Class) > 0 {
 		req.Query.SetFilter(trade.GroupType, "quality", trade.RangeFilter(trade.F(20), trade.F(20)))
 	}
-	if p.Band >= 1 && p.Band <= 3 && p.Example == nil {
-		if g := req.Query.Filters[trade.GroupTrade]; g != nil {
-			priceRange := g.Filters["price"]
-			if priceRange.Max != nil {
-				size := *priceRange.Max / 3
-				if p.Band > 1 {
-					priceRange.Min = trade.F(float64(p.Band-1) * size)
-				}
-				priceRange.Max = trade.F(float64(p.Band) * size)
-				g.Filters["price"] = priceRange
-			}
+	if low, high, ok := p.band(f); ok {
+		pr := trade.Filter{Option: "divine", Max: trade.F(high)}
+		if low > 0 {
+			pr.Min = trade.F(low)
 		}
+		req.Query.SetFilter(trade.GroupTrade, "price", pr)
 	}
 	return req
 }
@@ -161,12 +170,19 @@ func (m liveMarket) search(ctx context.Context, league string, rates price.Rates
 // Keep recent cohorts for the next deliberate comparison. Re-observing a
 // candidate as evidence must not remove it from the purchase results.
 func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
-	offers, c := m.search(ctx, l.League, l.Rates, f, *l.Request)
-	if p := l.Request; p.Compare && c.Problem == "" && ctx.Err() == nil {
+	var offers Snapshot
+	var c Coverage
+	id := m.exchangeID(l.Request.Criteria)
+	if id != "" {
+		offers, c = m.exchange(ctx, l.League, l.Rates, f, *l.Request, id)
+	} else {
+		offers, c = m.search(ctx, l.League, l.Rates, f, *l.Request)
+	}
+	if p := l.Request; id == "" && p.Compare && c.Problem == "" && ctx.Err() == nil {
 		if follow, ok := comparisonProbe(offers, f, p.Criteria); ok {
 			other, b := m.search(ctx, l.League, l.Rates, f, follow)
 			c.Scope += " + " + b.Scope
-			c.Inexact = c.Incomplete() || b.Incomplete()
+			c.Inexact = c.Inexact || b.Inexact
 			c.Total += b.Total
 			c.Fetched += b.Fetched
 			c.Returned += b.Returned
@@ -207,7 +223,7 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 	resales := map[string]int{}
 	for _, o := range offers {
 		l := o.Listing
-		if !active.Matches(l.Item) || o.EvidenceOnly ||
+		if !active.Matches(l.Item) || o.EvidenceOnly || !l.Indexed.IsZero() && (time.Since(l.Indexed) > 24*time.Hour || time.Until(l.Indexed) > time.Minute) ||
 			f.MaxBuy > 0 && lotPrice(l) > f.MaxBuy || f.Budget > 0 && lotPrice(l) > f.Budget {
 			continue
 		}
@@ -236,7 +252,7 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 		if resale == nil {
 			return Probe{}, false
 		}
-		c := resaleCriteria(resale)
+		c := ResaleCriteria(resale)
 		return Probe{Criteria: c, Finished: true, AsIs: true}, true
 	}
 	other := Criteria{Class: pick.Class, Base: pick.BaseType, Rarity: pick.Rarity, Totals: price.ItemTotals{}}
@@ -244,6 +260,10 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 		other.Rarity = "Rare"
 	}
 	props := price.Totals(pick, true)
+	if !f.Slams {
+		other.Prefixes, other.Suffixes = pick.OpenPrefixes, pick.OpenSuffixes
+		other.ModCount = price.Capacity(pick).Used
+	}
 	for _, key := range []string{"Energy Shield", "Armour", "Evasion Rating", price.PropPhysicalDPS, price.PropTotalDPS} {
 		if v := props[key]; v > 0 {
 			other.Totals[key] = .9 * v

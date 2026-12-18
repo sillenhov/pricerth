@@ -82,7 +82,7 @@ func (vm *viewModel) checkProfitWatch(l project.Watchlist, r *price.Result, leag
 	if class == "" && r != nil && r.Item != nil {
 		class = r.Item.Class
 	}
-	if !slices.ContainsFunc(prefs.Shortlist, func(c profit.Criteria) bool { return c.Class == profit.AllTypes || c.Class == class }) {
+	if !slices.ContainsFunc(prefs.Shortlist, func(c profit.Criteria) bool { return c.IncludesClass(class) }) {
 		return
 	}
 	f := *prefs.ProfitRules
@@ -125,7 +125,7 @@ func (vm *viewModel) checkProfitWatch(l project.Watchlist, r *price.Result, leag
 
 func (vm *viewModel) publishMatches(r profit.Report) {
 	store := vm.sessions.store
-	if vm.desk.noHistory || store.Dir == "" || r.Partial || expired(&r) {
+	if vm.desk.noHistory || store.Dir == "" || r.Partial || r.Coverage.Problem != "" || expired(&r) {
 		return
 	}
 	l, e := store.Watches()

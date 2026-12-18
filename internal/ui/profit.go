@@ -41,7 +41,7 @@ type finderView struct {
 	market                     profit.Snapshot
 	marketLeague               string
 	band                       int
-	probeIndex                 int
+	probeIndex, finishOffset   int
 	advanced, adding, choosing bool
 	report                     *profit.Report
 	applied                    profit.Filters
@@ -73,6 +73,11 @@ func (vm *viewModel) initializeFinder() {
 	if vm.item != nil && !vm.home {
 		s.editing = true
 		s.target = htc.BaseName(vm.item)
+		if vm.item.Rarity == "Unique" {
+			if v, ok := profit.ResolveItem(vm.item.Name + " " + vm.item.BaseType); ok {
+				s.target = v.Label()
+			}
+		}
 		if s.target == "" {
 			s.target = vm.item.Class
 		}
@@ -130,6 +135,11 @@ func (s *finderView) selectRules() (profit.Filters, error) {
 		}
 		if !slices.ContainsFunc(list, func(v profit.Criteria) bool { return reflect.DeepEqual(v, f.Criteria) }) {
 			if s.index < 0 {
+				// A budget-only scan is a starting point. The first
+				// specific filter should actually narrow the results.
+				if len(list) == 1 && broadSearch(list[0]) && !broadSearch(f.Criteria) {
+					list = nil
+				}
 				list = append(list, f.Criteria)
 			} else {
 				list = slices.Insert(list, s.index, f.Criteria)
@@ -143,16 +153,20 @@ func (s *finderView) selectRules() (profit.Filters, error) {
 	return f, nil
 }
 
+func broadSearch(c profit.Criteria) bool {
+	if len(c.Totals) == 0 {
+		c.Totals = nil
+	}
+	return reflect.DeepEqual(c, profit.Criteria{Class: profit.AllTypes})
+}
 func (vm *viewModel) rememberSearch(f profit.Filters) {
 	s := &vm.desk.finder
 	if s.editing {
-		if s.index >= 0 {
-			s.probeIndex = s.index
-		} else {
-			s.probeIndex = len(f.Others)
-		}
+		draft, _ := s.resolve()
+		s.probeIndex = max(0, slices.IndexFunc(f.Searches(), func(c profit.Criteria) bool { return reflect.DeepEqual(c, draft.Criteria) }))
 	}
 	s.shortlist = f.Searches()
+	s.probeIndex = min(s.probeIndex, len(s.shortlist)-1)
 	s.edit(-1)
 	s.editing = false
 	s.clearResults()
@@ -268,8 +282,10 @@ func (vm *viewModel) importOffer(peer bool) {
 		now := time.Now()
 		unit := v / float64(max(1, it.StackSize))
 		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Stack: it.StackSize, Divine: unit, Amount: unit, Currency: "divine"}})
-		if s.target == "" {
-			s.target = htc.BaseName(it)
+		if s.target == "" && len(s.shortlist) == 0 {
+			if v, ok := profit.ResolveItem(htc.BaseName(it)); ok {
+				s.target = v.Label()
+			}
 		}
 		s.input, s.ask, s.seller = "", "", ""
 		vm.checkImportedOffer(it.Class)
@@ -299,6 +315,11 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 	f, err := s.selectRules()
 	if err != nil {
 		vm.desk.problem = err.Error()
+		vm.redraw()
+		return
+	}
+	if !refresh && s.band != 0 && f.Budget == 0 && f.MaxBuy == 0 {
+		vm.desk.problem = "Set a budget or maximum buy price to search one price band."
 		vm.redraw()
 		return
 	}
@@ -363,6 +384,14 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 		}
 		local, _ := finder.Source.(profit.Local)
 		finder.Source = nil
+		queueSize := search.Report.Skipped
+		vm.post(func() {
+			if ctx.Err() == nil {
+				s.market, s.marketLeague = local.Market, local.League
+				vm.desk.job = fmt.Sprintf("Evaluating %d matching offers…", queueSize)
+				vm.redraw()
+			}
+		})
 		report, e := search.Advance(ctx, vm.scanProgress(ctx, finder, f))
 		if e != nil {
 			return nil, e
@@ -448,7 +477,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	}
 	redraw := vm.redraw
 	if vm.desk.job != "" {
-		left := []formRow{hint("Cancel to keep the items already checked.")}
+		left := []formRow{hint("Cancel keeps completed evaluations. A trade request in progress can be stopped at any time.")}
 		if s.report != nil && !expired(s.report) {
 			rows := vm.profitCards()
 			rows = slices.DeleteFunc(rows, func(row formRow) bool { return len(row.buttons) > 0 })
@@ -477,6 +506,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		save := "Save preset"
 		if s.editingName != "" {
 			save = "Update preset"
+			if f, e := s.resolve(); e == nil && s.matchesPreset(vm.desk.prefs.Strategies, f) && vm.desk.problem == "" {
+				save = "Saved"
+			}
 		}
 		left = append(left, buttons(button("‹ Back", vm.leaveStrategy), button(save, vm.saveStrategy)), field("Preset name", &s.name, "My craft"))
 	} else {
@@ -486,6 +518,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	if !s.custom {
 		if len(s.shortlist) > 0 {
 			left = append(left, heading("Your shortlist"))
+			if len(s.shortlist) > 1 && !s.editing {
+				left = append(left, hint("Scan market requests the selected search and checks all recent offers against your shortlist."))
+			}
 		}
 		for i, c := range s.shortlist {
 			label := c.Label()
@@ -495,8 +530,13 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			if c.Tier > 0 {
 				label += " · T" + count(c.Tier) + "+"
 			}
-			left = append(left, buttons(formButton{label, func() { s.edit(i); redraw() }, s.editing && s.index == i}, button("Remove", func() {
+			selectRow := formButton{label, func() { s.probeIndex = i; s.choosing = false; redraw() }, !s.editing && i == s.probeIndex}
+			left = append(left, buttons(selectRow, button("Edit", func() { s.edit(i); redraw() }), button("Remove", func() {
+				if i < s.probeIndex {
+					s.probeIndex--
+				}
 				s.shortlist = slices.Delete(s.shortlist, i, i+1)
+				s.probeIndex = max(0, min(s.probeIndex, len(s.shortlist)-1))
 				s.edit(-1)
 				s.editing = len(s.shortlist) == 0
 				s.clearResults()
@@ -567,12 +607,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		for i, name := range []string{"All prices", "Low", "Mid", "High"} {
 			bands = append(bands, formButton{name, func() { s.band = i; redraw() }, s.band == i})
 		}
-		left = append(left, heading("Live search · price range"), buttons(bands...), hint("Low, mid and high each cover one third of the purchase limit."))
-		if !s.custom && len(s.shortlist) > 1 {
-			for i, c := range s.shortlist {
-				left = append(left, buttons(formButton{c.Label(), func() { s.probeIndex = i; redraw() }, i == s.probeIndex}))
-			}
-		}
+		left = append(left, heading("Live search · price range"), buttons(bands...), hint("Each band covers one third of the lower of your budget and buy limit."))
 		if s.editing {
 			left = append(left, heading("Starting item"), buttons(toggle("0% quality", &s.filters.NoQuality), toggle("No augments", &s.filters.Unaugmented), toggle("No sockets", &s.filters.Unsocketed)), field("Exact modifier count", &s.mods, "Any"), field("Exclude modifier", &s.exclude, "Optional"))
 			var rb []formButton
@@ -587,13 +622,18 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		} else {
 			left = append(left, hint("Select a search above to edit its modifier requirements."))
 		}
-		left = append(left, heading("All searches"), buttons(toggle("Quality", &s.filters.Quality), toggle("Sockets", &s.filters.Sockets), toggle("Runes", &s.filters.Runes), toggle("Rolls", &s.filters.Slams)), field("Maximum buy · divine", &s.buy, "No limit"), field("Maximum materials · divine", &s.craft, "No limit"), field("Minimum break-even chance · %", &s.chance, "0"), buttons(toggle("Require high confidence", &s.filters.HighOnly)), primary("Apply and search", func() { vm.scanProfit(false) }))
+		scope := "All searches"
+		if s.custom {
+			scope = "Crafts and spending limits"
+		}
+		left = append(left, heading(scope), buttons(toggle("Quality", &s.filters.Quality), toggle("Sockets", &s.filters.Sockets), toggle("Runes", &s.filters.Runes), toggle("Rolls", &s.filters.Slams)), field("Maximum buy · divine", &s.buy, "No limit"), field("Maximum materials · divine", &s.craft, "No limit"), field("Minimum break-even chance · %", &s.chance, "0"), buttons(toggle("Require high confidence", &s.filters.HighOnly)), primary("Apply and search", func() { vm.scanProfit(false) }))
 	}
 	if s.advanced || s.adding {
 		league := field("League", &s.league, "Auto-detect on search")
 		league.edit = func(v string) {
 			if s.league != v {
 				s.imports = nil
+				s.market, s.marketLeague = nil, ""
 				s.clearResults()
 			}
 			s.league = v
@@ -604,13 +644,13 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		}
 	}
 	if s.adding {
-		left = append(left, hint("Paste advanced item text or a local file. Use the same seller name for that seller's offers. Imports stay in memory for this league."), field("Item copy or file", &s.input, "Ctrl+Alt+C text or file path"), field("Ask · divine", &s.ask, "5"), field("Seller", &s.seller, "Required for comparable offers"), buttons(button("Add candidate", func() { vm.importOffer(false) }), button("Add comparable", func() { vm.importOffer(true) })))
+		left = append(left, hint("Paste advanced item text or a local file. Use the same seller name for that seller's offers. Imports stay in memory for this league."), field("Item copy or file", &s.input, "Ctrl+Alt+C text or file path"), field("Total ask · divine", &s.ask, "5"), field("Seller", &s.seller, "Required for comparable offers"), buttons(button("Add candidate", func() { vm.importOffer(false) }), button("Add comparable", func() { vm.importOffer(true) })))
 		for i, o := range s.imports {
 			label := "Candidate"
 			if o.EvidenceOnly {
 				label = "Comparable"
 			}
-			left = append(left, fact(label+" · "+o.Item.DisplayName(), decimal(o.Listing.Divine)+" div"), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.clearResults(); redraw() })))
+			left = append(left, fact(label+" · "+o.Item.DisplayName(), profitDiv(o.Listing.Divine*float64(max(1, o.Listing.Stack)))), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.clearResults(); redraw() })))
 		}
 	}
 	right := vm.profitResults()
@@ -645,7 +685,7 @@ func (vm *viewModel) profitResults() []formRow {
 				rows = append(rows, hint(strings.TrimSpace(s.filters.Rarity+" "+s.target)))
 			}
 			if s.totals != "" {
-				rows = append(rows, hint(s.totals))
+				rows = append(rows, hint(strings.ReplaceAll(s.totals, "=", " ≥ ")))
 			}
 			if s.filters.NoQuality {
 				rows = append(rows, hint("0% quality"))
@@ -658,19 +698,26 @@ func (vm *viewModel) profitResults() []formRow {
 			if s.mod != "" {
 				rows = append(rows, hint("Requires "+s.mod))
 			}
-			method := "Optimize the route after materials. Enter exact steps to test just one recipe."
+			method := "Compare selling unchanged with the best craft after material costs."
+			if !s.filters.Quality && !s.filters.Sockets && !s.filters.Runes && !s.filters.Slams {
+				method = "Compare unchanged items of the same variant and stack size."
+			}
 			if s.sequence != "" {
 				method = s.sequence
 			}
 			rows = append(rows, heading("How to finish"), hint(method))
 			if s.finish != "" {
-				rows = append(rows, hint("Target · "+s.finish))
+				rows = append(rows, hint("Target · "+strings.ReplaceAll(s.finish, "=", " ≥ ")))
 			}
 		}
-		rows = append(rows, fact("Minimum profit · return", s.minimum+" div · "+s.roi+"%"), hint("Scan checks asking prices for starting and finished items. No purchases are made."), buttons(button("Open filtered trade search", vm.openProfitSearch)))
+		rows = append(rows, fact("Minimum profit · return", s.minimum+" div · "+s.roi+"%"), hint("Scan compares current asking prices with recent offers. Every matching offer is checked. No purchases are made."), buttons(button("Open filtered trade search", vm.openProfitSearch)))
 		return rows
 	}
-	return vm.profitCards()
+	cards := vm.profitCards()
+	if current, e := s.selectRules(); e != nil || !reflect.DeepEqual(current, s.applied) {
+		cards = append([]formRow{hint("Showing the previous scan. Scan again to apply your changes.")}, cards...)
+	}
+	return cards
 }
 func (vm *viewModel) openProfitSearch() {
 	s := &vm.desk.finder
@@ -691,7 +738,7 @@ func (vm *viewModel) openProfitSearch() {
 }
 func (vm *viewModel) browseProfit(url string) {
 	if url == "" || !safeURL(url) || vm.browse == nil {
-		vm.desk.problem = "Choose a league and an equipment class first."
+		vm.desk.problem = "Choose a league and an item type first."
 		vm.redraw()
 		return
 	}

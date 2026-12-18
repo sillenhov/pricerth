@@ -10,10 +10,14 @@ import (
 	"pricerth/internal/price"
 )
 
+func (o Offer) resaleOnly() bool {
+	return o.Listing.Stack > 1 || o.Item == nil || !price.Capacity(o.Listing.Item).Known
+}
+
 // Snapshot prices are per unit, purchases and all Quote fields are per lot.
 func lotPrice(l price.Listing) float64 { return l.Divine * float64(max(1, l.Stack)) }
 
-func resaleCriteria(s *price.ItemSummary) Criteria {
+func ResaleCriteria(s *price.ItemSummary) Criteria {
 	c := Criteria{Class: s.Class, Base: s.BaseType}
 	switch s.Rarity {
 	case "Unique":

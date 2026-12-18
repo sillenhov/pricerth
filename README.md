@@ -119,14 +119,14 @@ finds pages and controls, including window layout and running jobs.
 | Craft | [Set goals](docs/crafting.md), explore a simulated copy, compare starting bases with Recreate or follow a saved craft. |
 | Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
-**[Profit Maker](docs/profit-maker.md)** is under **Price**. Choose **Find
-similar flips** after a check or select an equipment class from Home. It
-scans a shortlist of starting items and compares reselling unchanged
-with preparation, magic upgrades and successive verified rolls. **Inspect**
-shows the purchase ceiling, material costs, downside and supporting asks.
-**Simulate** works on a copy and checks whether to continue after each roll.
-Use **Advanced filters → Watch shortlist** for alerts from new local checks
-and imports.
+**[Profit Maker](docs/profit-maker.md)** is under **Price**. Enter a
+budget and choose **Scan market** to check current listings and recent
+offers. Use **Strategies** for high Energy Shield armour and other ideas,
+or save a custom starting item, finished targets and recipe. Each scan
+ranks qualifying deals by conservative profit after buying and crafting.
+**Inspect** shows what to pay, how to finish the item and which sellers
+support the estimate. **Simulate** tries the route on a copy. Shortlist
+alerts use new local checks and imports.
 
 Settings includes display, shortcuts, pricing, storage, notifications and
 backup controls. [Restore](docs/overlay.md#backups) accepts current-format backups.

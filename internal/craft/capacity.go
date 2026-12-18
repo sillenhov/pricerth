@@ -58,6 +58,20 @@ func (p *TargetPlanner) Capacity() price.CraftCapacity {
 	return c
 }
 
+var ironRunes = []struct {
+	name         string
+	level, value int
+}{{"Lesser Iron Rune", 1, 14}, {"Iron Rune", 15, 16}, {"Greater Iron Rune", 30, 18}, {"Perfect Iron Rune", 50, 20}}
+
+// IronRunes lists the material names accepted by local preparation previews.
+func IronRunes() []string {
+	names := make([]string, len(ironRunes))
+	for i, r := range ironRunes {
+		names[i] = r.name
+	}
+	return names
+}
+
 type Preparation struct {
 	Action, Material string
 	Count            int
@@ -89,10 +103,7 @@ func Preparations(it *parser.Item, c price.CraftCapacity) []Preparation {
 		out = append(out, Preparation{"Add a socket", "Artificer's Orb", 1, q, false})
 	}
 	if c.EmptySockets > 0 && c.EmptyKnown && c.QualityMaterial != "" {
-		for _, r := range []struct {
-			name         string
-			level, value int
-		}{{"Lesser Iron Rune", 1, 14}, {"Iron Rune", 15, 16}, {"Greater Iron Rune", 30, 18}, {"Perfect Iron Rune", 50, 20}} {
+		for _, r := range ironRunes {
 			if it.ItemLevel < r.level {
 				continue
 			}

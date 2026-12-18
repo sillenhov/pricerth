@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"maps"
 	"math"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
@@ -51,6 +52,7 @@ func Ideas() []Strategy {
 	}
 	return []Strategy{
 		prep("High ES body armour", "Body Armours", price.ItemTotals{"Energy Shield": 400}),
+		highESFinish(),
 		prep("High ES helmets", "Helmets", price.ItemTotals{"Energy Shield": 200}),
 		prep("Hybrid evasion and ES", "Body Armours", price.ItemTotals{"Energy Shield": 300, "Evasion Rating": 900}),
 		prep("Physical bows", "Bows", price.ItemTotals{price.PropPhysicalDPS: 350}),
@@ -66,6 +68,16 @@ func Ideas() []Strategy {
 	}
 }
 
+// This also exercises two empty socket positions and an explicit
+// finished target independent of which grades have a market premium.
+func highESFinish() Strategy {
+	f := Default()
+	f.Criteria = Criteria{Class: "Body Armours", Base: "Vile Robe", Rarity: "Rare", NoQuality: true, Unsocketed: true, Unaugmented: true, Totals: price.ItemTotals{"Energy Shield": 400}}
+	f.Finish = price.ItemTotals{"Energy Shield": 600, "Quality": 20, "Sockets": 2}
+	f.Slams = false
+	return Strategy{"Vile Robe · 400 to 600 ES", f}
+}
+
 // Capture the recipe and a reusable search around the observed property
 // band. A later scan must establish the actual price of each new candidate.
 func FromChoice(c Choice, f Filters) Strategy {
@@ -73,27 +85,34 @@ func FromChoice(c Choice, f Filters) Strategy {
 	if s == nil {
 		return Strategy{}
 	}
+	if choices := f.Searches(); c.Offer.Search >= 0 && c.Offer.Search < len(choices) {
+		f.Criteria = choices[c.Offer.Search]
+	}
+	f.Totals = maps.Clone(f.Totals)
 	f.Others = nil
 	if c.Offer.Item == nil {
-		f.Criteria = resaleCriteria(s)
+		f.Criteria = ResaleCriteria(s)
 		f.Sequence = nil
 		f.Quality, f.Sockets, f.Runes, f.Slams = false, false, false, false
 		return Strategy{f.Label(), f}
 	}
-	f.Criteria = Criteria{Class: s.Class, Base: s.BaseType, Rarity: s.Rarity, NoQuality: s.Quality == 0,
-		Unaugmented: s.Sockets == 0 || s.SocketContentsKnown && s.OccupiedSockets == 0}
+	f.Class, f.Base, f.Rarity = s.Class, s.BaseType, s.Rarity
+	f.NoQuality = s.Quality == 0
+	f.Unaugmented = s.Sockets == 0 || s.SocketContentsKnown && s.OccupiedSockets == 0
 	if a := price.Capacity(s); a.Known {
 		f.ModCount = a.Used
 	}
 	f.Slams = c.Paths() > 1
-	f.Sequence = RecipeNames(c)
+	if len(f.Sequence) == 0 {
+		f.Sequence = RecipeNames(c)
+	}
 	stats := price.Totals(s, false)
 	for _, key := range []string{price.PropPhysicalDPS, "Energy Shield", "Evasion Rating", "Armour"} {
 		if v := stats[key]; v >= 50 {
 			if f.Totals == nil {
 				f.Totals = price.ItemTotals{}
 			}
-			f.Totals[key] = math.Floor(v/50) * 50
+			f.Totals[key] = max(f.Totals[key], math.Floor(v/50)*50)
 		}
 	}
 	label := s.BaseType
@@ -120,7 +139,7 @@ func Discover(r Report, f Filters) []Suggestion {
 			continue
 		}
 		st := FromChoice(c, f)
-		key := fmt.Sprintf("%s/%s/%s/%d/%v/%t/%t/%s", st.Filters.Class, st.Filters.Base, st.Filters.Rarity, st.Filters.ModCount, st.Filters.Totals, st.Filters.NoQuality, st.Filters.Unaugmented, c.Action())
+		key := fmt.Sprintf("%#v/%q/%q", st.Filters.Criteria, st.Filters.Sequence, c.Action())
 		g := groups[key]
 		if g == nil {
 			g = &group{s: Suggestion{Strategy: st, Random: c.Paths() > 1}, sellers: map[string]bool{}}
@@ -148,9 +167,11 @@ func Discover(r Report, f Filters) []Suggestion {
 	return list[:min(len(list), 6)]
 }
 
-// ResearchFinishes enumerates legal before/after search examples even when
-// no finished items have been observed. It does not recommend buying them.
-func ResearchFinishes(o Offer, f Filters) []Finish {
+// Finishes shows what a preparation would cost even when there are too
+// few current asks to estimate its resale value. It only uses the prices
+// observed by this scan, including in an offline preview.
+func (s Search) Finishes(c Choice) []Finish {
+	o, f := c.Offer, s.filters
 	if o.Item == nil || o.Listing.Item == nil {
 		return nil
 	}
@@ -158,27 +179,41 @@ func ResearchFinishes(o Offer, f Filters) []Finish {
 	if !cap.Known || cap.Blocked != "" {
 		return nil
 	}
+	quote := func(_ context.Context, name string) (float64, bool) { v := s.quotes[name]; return v.Each, v.Known }
 	var list []Finish
-	for _, a := range stages(context.Background(), o.Item, cap, f, func(context.Context, string) (float64, bool) { return 0, false }) {
-		if len(a.steps) == 0 {
+	for _, a := range stages(context.Background(), o.Item, cap, f, quote) {
+		if len(a.steps) == 0 || !reaches(a.item, f.Finish) {
 			continue
 		}
-		label := fmt.Sprintf("%d%% quality · %d sockets", a.item.Quality, a.item.RuneSockets)
-		var runes []string
-		for _, s := range a.steps {
-			if strings.HasSuffix(s.Material, " Rune") {
-				runes = append(runes, s.Material)
+		cost, known := cost(a.steps)
+		paid := cost + o.Listing.Divine
+		if known && f.Budget > 0 && paid > f.Budget {
+			continue
+		}
+		finish := Finish{Item: a.item, Label: stepSummary(a.steps), Cost: cost, Known: known}
+		if known {
+			finish.MinimumAsk = max(paid+f.MinProfit, paid*(1+f.MinROI))
+			if supported(c.Before) {
+				finish.MinimumAsk = max(finish.MinimumAsk, c.Before.High+cost)
 			}
 		}
-		if len(runes) > 0 {
-			label += " · " + strings.Join(runes, " + ")
-		}
-		list = append(list, Finish{label, a.item})
+		list = append(list, finish)
 	}
+	slices.SortStableFunc(list, func(a, b Finish) int {
+		if a.Known != b.Known {
+			if a.Known {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Or(cmp.Compare(a.Cost, b.Cost), cmp.Compare(a.Label, b.Label))
+	})
 	return list
 }
 
 type Finish struct {
-	Label string
-	Item  *parser.Item
+	Label            string
+	Item             *parser.Item
+	Cost, MinimumAsk float64
+	Known            bool
 }

@@ -70,6 +70,10 @@ func (vm *viewModel) leaveStrategy() {
 	vm.redraw()
 }
 
+func (s *finderView) matchesPreset(list []profit.Strategy, f profit.Filters) bool {
+	return s.editingName != "" && s.editingName == s.name && slices.ContainsFunc(list, func(st profit.Strategy) bool { return st.Name == s.editingName && reflect.DeepEqual(st.Filters, f) })
+}
+
 func (vm *viewModel) saveStrategy() {
 	s, d := &vm.desk.finder, &vm.desk
 	name := strings.TrimSpace(s.name)
@@ -101,10 +105,15 @@ func (vm *viewModel) saveStrategy() {
 	} else {
 		list = append(list, st)
 	}
+	if !s.matchesPreset(d.prefs.Strategies, f) {
+		d.prefs.Probes = slices.DeleteFunc(slices.Clone(d.prefs.Probes), func(p presetSummary) bool { return p.Name == s.editingName })
+	}
 	d.prefs.Strategies = list
-	d.prefs.Probes = slices.DeleteFunc(slices.Clone(d.prefs.Probes), func(p presetSummary) bool { return p.Name == s.editingName })
 	s.name, s.editingName = name, name
 	d.problem = ""
+	if s.report != nil {
+		vm.recordStrategy(*s.report)
+	}
 	vm.saveDisplay()
 }
 
@@ -113,9 +122,7 @@ func (vm *viewModel) recordStrategy(r profit.Report) {
 	if !s.custom || s.editingName == "" || r.Partial || r.Skipped > 0 || r.Coverage.Problem != "" || expired(&r) || d.noHistory {
 		return
 	}
-	if !slices.ContainsFunc(d.prefs.Strategies, func(st profit.Strategy) bool {
-		return st.Name == s.editingName && reflect.DeepEqual(st.Filters, s.applied)
-	}) {
+	if !s.matchesPreset(d.prefs.Strategies, s.applied) {
 		return
 	}
 	h := presetSummary{Name: s.editingName, League: r.League, At: r.At, Checked: r.Checked}

@@ -57,6 +57,12 @@ type Filters struct {
 func Default() Filters {
 	return Filters{Criteria: Criteria{Class: AllTypes}, MinProfit: 1, MinROI: .25, Quality: true, Sockets: true, Runes: true, Slams: true}
 }
+func (f Filters) purchaseCap() float64 {
+	if f.Budget > 0 && (f.MaxBuy <= 0 || f.Budget < f.MaxBuy) {
+		return f.Budget
+	}
+	return f.MaxBuy
+}
 func (f Filters) Searches() []Criteria {
 	return append([]Criteria{f.Criteria}, f.Others...)
 }
@@ -64,17 +70,23 @@ func (f Criteria) includes(s *price.ItemSummary) bool {
 	if s == nil || f.Base != "" && !strings.EqualFold(s.BaseType, f.Base) || f.Name != "" && !strings.EqualFold(s.Name, f.Name) {
 		return false
 	}
-	if f.Class == AllTypes || strings.EqualFold(s.Class, f.Class) {
+	return f.IncludesClass(s.Class)
+}
+func (f Criteria) IncludesClass(class string) bool {
+	if f.Class == AllTypes || strings.EqualFold(class, f.Class) {
 		return true
 	}
-	cat, actual := gamedata.ClassCategory(f.Class), gamedata.ClassCategory(s.Class)
-	return cat != "" && (strings.HasPrefix(actual, cat+".") || f.Class == "Gems" && actual == "gem" || f.Class == "Augment" && slices.Contains([]string{"Runes", "Soul Cores", "Idols"}, s.Class))
+	cat, actual := gamedata.ClassCategory(f.Class), gamedata.ClassCategory(class)
+	return cat != "" && (strings.HasPrefix(actual, cat+".") || f.Class == "Gems" && actual == "gem" || f.Class == "Augment" && slices.Contains([]string{"Runes", "Soul Cores", "Idols"}, class))
 }
 func (f Criteria) Matches(s *price.ItemSummary) bool {
 	if !f.includes(s) || f.Rarity != "" && s.Rarity != f.Rarity || s.ItemLevel < f.Level {
 		return false
 	}
 	cap := price.Capacity(s)
+	if (f.NoQuality || f.Unaugmented || f.Unsocketed) && (s.Corrupted || s.Fixed || s.Uncertain) {
+		return false
+	}
 	if (f.NoQuality && s.Quality != 0) || (f.Unsocketed && s.Sockets != 0) ||
 		f.Unaugmented && (s.OccupiedSockets > 0 || s.Sockets > 0 && !s.SocketContentsKnown || slices.ContainsFunc(s.Mods, func(m price.ItemMod) bool { return m.Domain == "rune" })) {
 		return false
@@ -107,13 +119,13 @@ func (f Criteria) Matches(s *price.ItemSummary) bool {
 }
 
 type Offer struct {
-	Origin       string
-	potential    float64
-	Search       int
-	Listing      price.Listing
-	Item         *parser.Item
-	EvidenceOnly bool
-	Seen         time.Time
+	Origin, MarketURL string
+	potential         float64
+	Search            int
+	Listing           price.Listing
+	Item              *parser.Item
+	EvidenceOnly      bool
+	Seen              time.Time
 }
 type Source interface {
 	Offers(context.Context, Filters) ([]Offer, error)
@@ -181,9 +193,32 @@ func (c Choice) Action() string {
 	if len(c.Steps) == 0 {
 		return "Resell unchanged"
 	}
-	names := make([]string, len(c.Steps))
-	for i, s := range c.Steps {
-		names[i] = s.Name
+	return stepSummary(c.Steps)
+}
+
+// Group adjacent identical actions only in the overview. The recipe and
+// numbered simulation instructions keep every individual operation.
+func stepSummary(steps []Step) string {
+	names := make([]string, 0, len(steps))
+	for len(steps) > 0 {
+		s, n := steps[0], 1
+		for n < len(steps) && steps[n].Material == s.Material && steps[n].Name == s.Name {
+			n++
+		}
+		name := s.Name
+		switch {
+		case s.Material == "Artificer's Orb":
+			name = fmt.Sprintf("Add %d socket", n)
+			if n != 1 {
+				name += "s"
+			}
+		case strings.HasSuffix(s.Material, " Rune"):
+			name = fmt.Sprintf("%d × %s", n, s.Material)
+		case n > 1:
+			name = fmt.Sprintf("%d × %s", n, s.Name)
+		}
+		names = append(names, name)
+		steps = steps[n:]
 	}
 	return strings.Join(names, " → ")
 }

@@ -79,3 +79,50 @@ func TestProfitSocketAndRune(t *testing.T) {
 		t.Fatal("recommended with missing rune cost", e)
 	}
 }
+
+// A controlled pair of starting sellers and a finished cohort exercise
+// the entire preset, including the premium over selling unchanged.
+func TestProfitVileRobeEndToEnd(t *testing.T) {
+	p, _ := market(t, 15)
+	f := highESFinish().Filters
+	f.Budget = 6.2
+	inputs := p.Source.(Snapshot)
+	inputs[1].EvidenceOnly = false
+	for i, o := range inputs {
+		it := o.Item
+		it.BaseType = f.Base
+		if i >= 7 {
+			it.Properties["Energy Shield"] = 653
+			it.RuneSockets = 2
+			it.Mods = append(it.Mods, parser.Mod{Type: parser.ModRune, Text: "36% increased Armour, Evasion and Energy Shield", ItemClass: it.Class, Values: []float64{36}})
+		}
+	}
+	r, e := p.Scan(t.Context(), f)
+	if e != nil || len(r.Results) != 2 || len(r.Suggestions) != 1 {
+		for _, c := range r.Results {
+			t.Log(c.Group, c.Reason, c.Action(), c.Quote.Conservative)
+		}
+		t.Fatal(e, r.Checked, len(r.Suggestions))
+	}
+	for _, c := range r.Results {
+		if len(c.Steps) != 5 || c.Group != Recommended || c.Projected.RuneSockets != 2 || c.Projected.Quality != 20 || c.Projected.Properties["Energy Shield"] < 600 || math.Abs(c.Quote.Conservative-8.8) > 1e-8 {
+			t.Fatal(c.Group, c.Action(), c.Quote)
+		}
+		if c.Offer.Item.Quality != 0 || c.Offer.Item.RuneSockets != 0 {
+			t.Fatal("changed the original item")
+		}
+	}
+	st := r.Suggestions[0]
+	if st.Random || st.Sellers != 2 || len(st.Filters.Sequence) != 5 {
+		t.Fatal(st)
+	}
+	again, e := p.Scan(t.Context(), st.Filters)
+	if e != nil || len(again.Results) != 2 || again.Results[0].Group != Recommended || again.Results[0].Action() != r.Results[0].Action() {
+		t.Fatal("recipe did not replay", e)
+	}
+	f.Budget = 6.19
+	below, e := p.Scan(t.Context(), f)
+	if e != nil || len(below.Suggestions) > 0 {
+		t.Fatal("suggested above budget", e)
+	}
+}

@@ -1,15 +1,17 @@
 # Profit Maker
 
-Use **F3 → Price → Overview → Find similar flips** on a checked item. From Home,
-choose **Profit Maker** to start with a different class. The
-search compares asking prices. A suggested margin depends on finding a
-buyer at a comparable price.
+Open **F3 → Price → Profit Maker**. Enter a budget in divine orbs and
+press **Scan market**. Leave the item field blank to try all item types.
+From a checked item, **Find similar flips** fills in the base. The app
+compares asking prices. A suggested margin depends on finding a buyer.
 
 ## Find a candidate
 
-1. Enter a base such as **Assassin Garb** or a class such as **Body Armours**.
-   Choose **Matches** for suggestions. Choose **Add to shortlist** to keep
-   a search and **+ Add search** for another. Select a row to edit it.
+1. To narrow the search, enter a class such as **Body Armours**, a base
+   such as **Assassin Garb** or a named unique. **Matches** searches the
+   local catalogue. Use **Add to shortlist** to keep a search, **+ Add
+   search** to add another and **Edit** to change one. Your first specific
+   filter replaces the initial unrestricted search.
 2. Enter your budget per purchase in divine orbs. A blank budget has no
    limit. **Minimum net profit** and **Minimum return** both have to pass.
    They start at **1 divine** and **25%**.
@@ -25,7 +27,7 @@ buyer at a comparable price.
    and **Plan** open separate copies. The price check and recorded spending
    stay unchanged.
 
-Leave the item field blank to search across types. The budget covers the
+The budget covers the
 purchase and the most expensive branch of the craft. Choose **0% quality**,
 **No augments** (including confirmed empty sockets) or **No sockets** to
 find unfinished items. A hybrid counts once for **Exact modifier count**.
@@ -37,7 +39,17 @@ of covering costs. Enter part of a modifier and a tier. A minimum of 3
 accepts tiers 1, 2 and 3. **Required totals** accepts comma-separated
 minimums like `Energy Shield=300, Elemental resistance=60`. It uses the
 printed item. For example, an item whose energy shield could reach 300 at
-20% quality still needs 300 today to pass this filter.
+20% quality still needs 300 today to pass this filter. You can also use
+`Gem level=20`, `Waystone tier=15`, `Uses remaining=10`, `Quality=20`
+or `Sockets=2`. Open-slot and modifier-count filters require verified
+affix details.
+
+Items without a verified craft can qualify for resale unchanged.
+For these items the comparison requires the same base, unique identity
+where applicable, variant, printed rolls, quality, sockets, corruption
+and lot size. The three cheapest independent sellers must be within
+50% of the lowest ask. Missing evidence stays visible under **Needs
+evidence**.
 
 ## Test a crafting strategy
 
@@ -57,22 +69,40 @@ order. An already socketed item may need only quality and the rune. An
 unavailable step or missing price is reported. The app never applies
 crafting currency to a real item.
 
+The **Vile Robe · 400 to 600 ES** idea starts with at least 400 ES,
+zero quality and no sockets. It tests a finish with at least 600 ES,
+20% quality and two sockets. Only a fresh comparison can say whether
+that craft is worth doing. You can adjust the goals or specify your
+own rune grades.
+
 **Test against market** uses this strategy alone. **Save preset** keeps
 the definition locally. **My presets** allows editing, duplication and
 deletion. Its last test is historical. Check again before buying.
 
 ## Where the offers come from
 
-**Scan market** requests starting offers for your chosen filters and, for
-craftable matches, a focused comparison of the most common eligible base.
-The second search has no purchase limit. A broad scan samples the market.
-It reads
-the IDs returned by each search in groups of ten, subject to the shared
-trade limits. A server may report more listings than it returns. The
-coverage line shows the difference and reports refused or incomplete
-searches. Select a shortlist entry and a price range under **Advanced
-filters** to focus that request. Each third uses the smaller of your
-budget and purchase limit. Other fresh offers still participate.
+Select a shortlist row to choose the live search. **Scan market** reads
+that search and checks all recent offers against every shortlist entry.
+When relevant it also requests comparable listings for one commonly
+available base. The comparison has no purchase limit. **Scan next** moves
+to the next shortlist entry, keeping fresh results. You decide when to
+request another search.
+
+A broad search samples the market. The service can report thousands of
+listings while returning only the cheapest hundred. The app reads all
+returned IDs in groups of ten, subject to shared trade limits. **Partial**
+shows the number read and the number reported across both requests.
+An interrupted request keeps the offers already read. A failed request
+cannot create a suggested strategy or a new alert. Set a budget or buy
+limit and choose **Advanced filters → Low**, **Mid** or **High** to try
+a different third of the price range. Each band uses the smaller limit.
+
+An exact stackable currency with a known exchange identifier uses the
+bulk exchange. It checks the direction of the trade, enough seller
+stock to fill one whole lot and the conversion to divine orbs. The
+budget and profit apply to that lot. **Trade site** on a result opens the
+exchange search when available. Broad category searches use regular
+listings. There is no assumed buyer or completed sale.
 
 **Check starting prices** and **Check finished prices** request independent
 comparisons for the selected item without a purchase cap. The app keeps
@@ -87,8 +117,9 @@ materials. Missing material prices stay unknown.
 
 **Find candidates on trade site**, **Starting offers** and **Finished offers**
 open a prefilled search in your browser. A finished search uses the projected
-item, or an example roll for a random craft. Some constraints, including
-open slots, modifier tiers and material budgets, are checked locally.
+item, or an example roll for a random craft. The query includes supported
+open-slot and affix counts. The app verifies the returned items against
+the full filters, including modifier tiers and material budgets.
 These links use the game's trade site. The
 [developer documentation](https://www.pathofexile.com/developer/docs) and
 [API reference](https://www.pathofexile.com/developer/docs/reference)
@@ -98,7 +129,7 @@ shortcut or use **Import offers** to add it. There is no background polling
 of equipment listings, seller contact or automatic purchase.
 
 To import an item, paste its advanced item text or a local file path and
-enter the asking price in divine orbs. **Add candidate** makes the item
+enter the price of the complete item or stack in divine orbs. **Add candidate** makes the item
 eligible for inspection. **Add comparable** supplies evidence only. Use
 the same seller name for that seller's offers. A seller is required for a
 comparable. Imports stay in memory and changing league clears them.
@@ -176,8 +207,12 @@ Rune projections cover Lesser, ordinary, [Greater](https://www.poe2wiki.net/wiki
 [Perfect Iron Runes](https://poe2db.tw/us/Energy_Shield) on compatible
 equipment with enough information to recalculate local properties.
 
-**Inspect → Research other finishes** checks a projected state even when
-the current sample has no comparables for it. **Compare finishes** lists
+**Inspect → Research finishes** lists possible preparations from lowest
+material cost up. The minimum resale is the price needed to cover the
+purchase, materials and both profit targets. It also accounts for the
+upper unchanged asking price when supported. This threshold can be useful
+even when the current sample has no finished comparables. **Compare this
+finish** searches for actual asking prices. **Compare finishes** lists
 supported alternatives including selling unchanged. The step costs are
 charged only for sockets still needed. Unknown socket contents cannot
 qualify for a search that requires empty sockets.

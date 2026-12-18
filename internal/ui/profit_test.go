@@ -346,3 +346,79 @@ func TestProfitPresetEditor(t *testing.T) {
 		t.Fatal("missing preset rows")
 	}
 }
+
+func TestProfitProbeSelectedSearch(t *testing.T) {
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.sessions.store.Dir = t.TempDir()
+	vm.setupWorkspace(Options{ProjectDir: vm.sessions.store.Dir})
+	vm.initializeFinder()
+	s := &vm.desk.finder
+	s.budget = "12"
+	add := func(target string) {
+		s.edit(-1)
+		s.target = target
+		f, e := s.selectRules()
+		if e != nil {
+			t.Fatal(e)
+		}
+		vm.rememberSearch(f)
+	}
+	add("")
+	add("Vile Robe")
+	add("Andvarius")
+	add("Vile Robe")
+	if len(s.shortlist) != 2 || s.shortlist[1].Name != "Andvarius" || s.probeIndex != 0 || s.shortlist[0].Class != "Body Armours" {
+		t.Fatal(s.shortlist, s.probeIndex)
+	}
+	left, _ := vm.profitRows()
+	for _, row := range left {
+		if len(row.buttons) == 3 && strings.HasPrefix(row.buttons[0].label, "Andvarius") {
+			row.buttons[0].action()
+		}
+	}
+	if s.probeIndex != 1 || s.editing {
+		t.Fatal("missing probe selection")
+	}
+	s.edit(1)
+	f, e := s.resolve()
+	if e != nil || f.Name != "Andvarius" || f.Base != "Gold Ring" || f.Rarity != "Unique" {
+		t.Fatal(f, e)
+	}
+	s.edit(-1)
+	s.band = 2
+	s.budget = ""
+	vm.scanProfit(false)
+	if !strings.Contains(vm.desk.problem, "budget") {
+		t.Fatal("unbounded price band", vm.desk.problem)
+	}
+}
+
+func TestProfitPresetIdeasReopen(t *testing.T) {
+	for _, st := range profit.Ideas() {
+		s := finderView{}
+		s.loadStrategy(st, false)
+		f, e := s.selectRules()
+		if e != nil || f.Class != st.Filters.Class || f.Rarity != st.Filters.Rarity || f.Base != st.Filters.Base || len(f.Totals) != len(st.Filters.Totals) || len(f.Finish) != len(st.Filters.Finish) {
+			t.Fatal(st.Name, f, e)
+		}
+		for id, v := range st.Filters.Finish {
+			if f.Finish[id] != v {
+				t.Fatal(st.Name, f.Finish)
+			}
+		}
+	}
+}
+
+func TestProfitRepeatedRunePreview(t *testing.T) {
+	mod := price.ItemMod{Domain: "rune", Text: "18% increased Armour, Evasion and Energy Shield"}
+	before := &price.ItemSummary{}
+	after := &price.ItemSummary{Mods: []price.ItemMod{mod, mod}}
+	if !slices.Equal(addedLines(before, after), []string{"2 × " + mod.Text}) {
+		t.Fatal("did not group identical runes")
+	}
+	before.Mods = []price.ItemMod{mod}
+	if !slices.Equal(addedLines(before, after), []string{mod.Text}) {
+		t.Fatal("adding the same rune again hid the improvement")
+	}
+}

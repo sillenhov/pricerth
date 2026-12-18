@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/gamedata"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
 )
@@ -37,7 +38,19 @@ func (f Finder) Scan(ctx context.Context, filters Filters) (Report, error) {
 	return s.Advance(ctx, nil)
 }
 
-func poolKey(t *price.ItemSummary) string { return t.Class + "\x00" + t.BaseType }
+func poolKey(t *price.ItemSummary) string {
+	class := t.Class
+	// Live data may identify a skill gem by the parent trade category.
+	// Keep an imported skill gem and a listing of that same base together.
+	cat := gamedata.ClassCategory(class)
+	switch {
+	case strings.HasPrefix(cat, "gem"):
+		class = "Gems"
+	case strings.HasPrefix(cat, "currency"):
+		class = "Stackable Currency"
+	}
+	return class + "\x00" + t.BaseType
+}
 
 func (o Offer) identity() string {
 	l := o.Listing
@@ -45,7 +58,10 @@ func (o Offer) identity() string {
 		return l.ID
 	}
 	t := l.Item
-	return fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v/%s", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods, resaleKey(l))
+	if key := resaleKey(l); key != "" {
+		return "copy/" + l.Seller + "/" + t.Name + "/" + key
+	}
+	return fmt.Sprintf("copy/%s/%s/%s/%d/%d/%d/%s/%v/%v", l.Seller, poolKey(t), t.Name, t.ItemLevel, t.Quality, t.Sockets, t.Rarity, t.Printed, t.Mods)
 }
 
 // WatchKey keeps listing and seller identities out of saved alerts.
@@ -74,6 +90,7 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	r := &search.Report
 	*r = Report{Coverage: source.Coverage, League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
 	banned, excluded := map[string]bool{}, map[string]bool{}
+	eligible := map[string]bool{}
 	for _, o := range offers {
 		if o.Seen.After(f.Now) {
 			continue
@@ -82,12 +99,18 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		if l.Status == price.ListingOwn && l.Seller != "" {
 			banned[strings.ToLower(l.Seller)] = true
 		}
-		if l.ID != "" && f.Now.Sub(o.Seen) < price.ResultTTL && l.UnreliableAsk() {
-			excluded[l.ID] = true
+		if l.ID != "" && f.Now.Sub(o.Seen) < price.ResultTTL {
+			if l.UnreliableAsk() {
+				excluded[l.ID] = true
+			}
+			if !o.EvidenceOnly {
+				eligible[l.ID] = true
+			}
 		}
 	}
 	rules := filters.Searches()
 	queues := make([][]Offer, len(rules))
+	needsResale := map[string]bool{}
 	offers = slices.Clone(offers)
 	slices.SortStableFunc(offers, func(a, b Offer) int { return b.Seen.Compare(a.Seen) })
 	seen := map[string]bool{}
@@ -128,14 +151,20 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			search.pools[k] = p
 		}
 		if l.Seller != "" && !l.Item.Uncertain {
-			search.resales.add(l)
 			if !l.Item.Fixed && !l.Item.Corrupted && l.Stack <= 1 {
 				p.Compared = append(p.Compared, l)
+			} else {
+				search.resales.add(l)
 			}
 			r.Offered++
 		}
 		if o.EvidenceOnly {
-			continue
+			// A newer comparable can update an existing candidate's price.
+			// A listing seen only in a comparison stays evidence-only.
+			if !eligible[l.ID] {
+				continue
+			}
+			o.EvidenceOnly = false
 		}
 		if filters.MaxBuy > 0 && l.Divine > filters.MaxBuy || filters.Budget > 0 && l.Divine > filters.Budget {
 			r.OverBudget++
@@ -155,6 +184,9 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		if o.Item == nil {
 			o.Item = l.Item.CraftCopy()
 		}
+		if o.resaleOnly() {
+			needsResale[k] = true
+		}
 		o.Search = n
 		queues[n] = append(queues[n], o)
 	}
@@ -162,6 +194,11 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	search.finishes = indexes
 	for k, p := range search.pools {
 		indexes[k] = finishes(p.Compared)
+		if needsResale[k] {
+			for _, l := range p.Compared {
+				search.resales.add(l)
+			}
+		}
 	}
 	for _, q := range queues {
 		for i := range q {
@@ -237,6 +274,7 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 		return v, ok && valid(v)
 	}
 	markets := map[string]*price.StageMarket{}
+	prepared := map[string]bool{}
 	for _, o := range s.queue[r.Checked:min(len(s.queue), r.Checked+limit)] {
 		if ctx.Err() != nil {
 			return r, ctx.Err()
@@ -244,7 +282,7 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 		key := poolKey(o.Listing.Item)
 		p := s.pools[key]
 		var matches []Choice
-		if o.Listing.Stack > 1 || o.Item == nil || !price.Capacity(o.Listing.Item).Known {
+		if o.resaleOnly() {
 			matches = s.resales.evaluate(o, s.filters, f.Now)
 		} else {
 			if markets[key] == nil {
@@ -255,6 +293,28 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 			if err != nil {
 				return r, err
 			}
+		}
+		// Even an unsupported resale can be researched. Fetch each
+		// applicable material once, without putting network I/O in the UI.
+		if len(matches) == 1 && matches[0].Offer.Item != nil && !prepared[key] && len(s.filters.Sequence) == 0 {
+			cap := price.Capacity(o.Listing.Item)
+			if cap.Known && cap.QualityMaterial != "" {
+				prepared[key] = true
+				if s.filters.Quality {
+					f.Cost(ctx, cap.QualityMaterial)
+				}
+				if s.filters.Sockets {
+					f.Cost(ctx, "Artificer's Orb")
+				}
+				if s.filters.Runes {
+					for _, r := range craft.IronRunes() {
+						f.Cost(ctx, r)
+					}
+				}
+			}
+		}
+		if ctx.Err() != nil {
+			return r, ctx.Err()
 		}
 		if len(matches) == 0 {
 			r.Below++

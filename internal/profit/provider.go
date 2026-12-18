@@ -178,11 +178,7 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 		if f.Unsocketed {
 			q.SetFilter(trade.GroupEquipment, "total_augment_sockets", trade.RangeFilter(nil, trade.F(0)))
 		}
-		max := f.MaxBuy
-		if f.Budget > 0 && (max == 0 || max > f.Budget) {
-			max = f.Budget
-		}
-		if max > 0 {
+		if max := f.purchaseCap(); max > 0 {
 			q.SetFilter(trade.GroupTrade, "price", trade.Filter{Option: "divine", Max: trade.F(max)})
 		}
 	}
@@ -231,6 +227,32 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 		v := max(f.Totals[def.ID], comparable[def.ID]*.85)
 		if v > 0 && strings.HasPrefix(def.ID, "pseudo.") {
 			group.Filters = append(group.Filters, trade.StatFilter{ID: def.ID, Value: &trade.StatValue{Min: trade.F(v)}})
+		}
+	}
+	if it == nil {
+		// Apply selective filters before the site's price-ordered result
+		// limit. Verify counts again against the actual affix identities.
+		for _, n := range []struct {
+			id    string
+			min   float64
+			exact bool
+		}{
+			{"number_of_empty_prefix_mods", max(float64(f.Prefixes), f.Totals["Open prefixes"]), false},
+			{"number_of_empty_suffix_mods", max(float64(f.Suffixes), f.Totals["Open suffixes"]), false},
+			{"number_of_affix_mods", float64(f.ModCount), true},
+			{"number_of_uses_remaining", f.Totals["Uses remaining"], false},
+			{"total_fire_resistance", f.Totals["Fire Resistance"], false},
+			{"total_cold_resistance", f.Totals["Cold Resistance"], false},
+			{"total_lightning_resistance", f.Totals["Lightning Resistance"], false},
+		} {
+			if n.min <= 0 {
+				continue
+			}
+			v := &trade.StatValue{Min: trade.F(n.min)}
+			if n.exact {
+				v.Max = trade.F(n.min)
+			}
+			group.Filters = append(group.Filters, trade.StatFilter{ID: "pseudo.pseudo_" + n.id, Value: v})
 		}
 	}
 	if len(group.Filters) > 0 {
