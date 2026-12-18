@@ -22,33 +22,33 @@ func benchmark(v float64) price.Benchmark {
 func TestProfitScoring(t *testing.T) {
 	f := Default()
 	steps := []Step{{Cost: .1, Known: true}, {Cost: .9, Known: true}}
-	q := Score(5, steps, []Outcome{{1, nil, benchmark(10)}}, f)
+	q := Score(5, steps, []Outcome{{1, nil, benchmark(10), nil}}, f)
 	if q.Investment != 6 || q.MaxBuy != 7 || q.Net != 4 || q.ROI != 4./6 || q.BreakEven != 1 || q.Loss > 0 {
 		t.Fatal(q)
 	}
 	f.MinProfit = 4
-	if q := Score(5, steps, []Outcome{{1, nil, benchmark(10)}}, f); q.MaxBuy != 5 {
+	if q := Score(5, steps, []Outcome{{1, nil, benchmark(10), nil}}, f); q.MaxBuy != 5 {
 		t.Fatal(q)
 	}
 	f.Budget = 5
-	if q := Score(5, steps, []Outcome{{1, nil, benchmark(10)}}, f); q.MaxBuy != 4 {
+	if q := Score(5, steps, []Outcome{{1, nil, benchmark(10), nil}}, f); q.MaxBuy != 4 {
 		t.Fatal(q)
 	}
 	for _, p := range []float64{.1, 1.1, math.Inf(1), -1, math.NaN()} {
-		if Score(5, steps, []Outcome{{p, nil, benchmark(100)}}, f).Complete {
+		if Score(5, steps, []Outcome{{p, nil, benchmark(100), nil}}, f).Complete {
 			t.Error("accepted incomplete distribution")
 		}
 	}
-	if Score(5, []Step{{Known: false}}, []Outcome{{1, nil, benchmark(100)}}, f).Known {
+	if Score(5, []Step{{Known: false}}, []Outcome{{1, nil, benchmark(100), nil}}, f).Known {
 		t.Error("unknown cost")
 	}
-	q = Score(5, steps, []Outcome{{.05, nil, benchmark(500)}, {.95, nil, benchmark(3)}}, f)
+	q = Score(5, steps, []Outcome{{.05, nil, benchmark(500), nil}, {.95, nil, benchmark(3), nil}}, f)
 	c := Choice{Steps: steps, Quote: q, Before: benchmark(6), Offer: Offer{Listing: price.Listing{Divine: 5}}}
 	classify(&c, Default())
 	if c.Group == Recommended || q.Net <= 0 || q.Loss != .95 || q.WorstLoss != 3 {
 		t.Fatal(c.Group, q)
 	}
-	q = Score(5, steps, []Outcome{{.7, nil, benchmark(100)}, {.3, nil, price.Benchmark{}}}, f)
+	q = Score(5, steps, []Outcome{{.7, nil, benchmark(100), nil}, {.3, nil, price.Benchmark{}, nil}}, f)
 	c.Quote = q
 	classify(&c, Default())
 	if c.Group != Missing || q.Loss != .3 || q.Expected != 70 || q.WorstLoss != 6 {

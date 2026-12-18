@@ -103,6 +103,50 @@ type Choice struct {
 	Outcomes      []Outcome
 	Projected     *parser.Item
 	Group, Reason string
+	Limited       bool
+}
+
+func (c Choice) Conditional() bool {
+	return slices.ContainsFunc(c.Outcomes, func(o Outcome) bool { return o.Next != nil })
+}
+
+// ExamplePath follows the projected item. It is illustrative whenever
+// there is more than one possible draw along the way.
+func (c Choice) ExamplePath() ([]Step, price.Benchmark) {
+	var find func(Route) ([]Step, price.Benchmark, bool)
+	find = func(r Route) ([]Step, price.Benchmark, bool) {
+		for _, o := range r.Outcomes {
+			if o.Next != nil {
+				if steps, b, ok := find(*o.Next); ok {
+					return append(slices.Clone(r.Steps), steps...), b, true
+				}
+			} else if c.Projected != nil && o.Item == c.Projected {
+				return r.Steps, o.Market, true
+			}
+		}
+		return nil, price.Benchmark{}, false
+	}
+	steps, b, ok := find(Route{c.Steps, c.Outcomes})
+	if !ok {
+		return c.Steps, price.Benchmark{}
+	}
+	return steps, b
+}
+
+func (c Choice) Paths() int {
+	var count func([]Outcome) int
+	count = func(dist []Outcome) int {
+		n := 0
+		for _, o := range dist {
+			if o.Next == nil {
+				n++
+			} else {
+				n += count(o.Next.Outcomes)
+			}
+		}
+		return n
+	}
+	return count(c.Outcomes)
 }
 
 func (c Choice) Action() string {
@@ -146,8 +190,8 @@ func Sort(list []Choice, order string) {
 				return cmp.Compare(y.Net, x.Net)
 			}
 		case "Chance":
-			if x.BreakEven != y.BreakEven {
-				return cmp.Compare(y.BreakEven, x.BreakEven)
+			if d := cmp.Compare(y.Target, x.Target); d != 0 {
+				return d
 			}
 		case "Downside":
 			if x.WorstLoss != y.WorstLoss {
@@ -158,7 +202,7 @@ func Sort(list []Choice, order string) {
 				return cmp.Compare(y.ROI, x.ROI)
 			}
 		}
-		return cmp.Or(cmp.Compare(y.Conservative, x.Conservative), cmp.Compare(y.ROI, x.ROI), cmp.Compare(y.Sellers, x.Sellers), cmp.Compare(a.Action(), b.Action()))
+		return cmp.Or(cmp.Compare(y.Conservative, x.Conservative), cmp.Compare(x.WorstLoss, y.WorstLoss), cmp.Compare(y.ROI, x.ROI), cmp.Compare(y.Sellers, x.Sellers), cmp.Compare(a.Action(), b.Action()))
 	})
 }
 
@@ -207,31 +251,6 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers [
 	if err != nil {
 		return nil, err
 	}
-	var list []Choice
-	record := func(steps []Step, dist []Outcome) {
-		q := Score(base.Divine, steps, dist, filter)
-		if q.Known && (filter.MaxCraft > 0 && q.Cost > filter.MaxCraft || filter.Budget > 0 && q.Investment > filter.Budget) {
-			return
-		}
-		c := Choice{Offer: o, Steps: steps, Quote: q, Before: before, Outcomes: dist}
-		best := -1.
-		for _, v := range dist {
-			if v.Item == nil {
-				continue
-			}
-			score := v.Probability
-			if v.Market.Supported {
-				score += 1
-			}
-			if score > best {
-				best = score
-				c.Projected = v.Item
-			}
-		}
-		classify(&c, filter)
-		list = append(list, c)
-	}
-	record(nil, []Outcome{{1, o.Item, before}})
 	cap := price.Capacity(base.Item)
 	if o.Item == nil || !cap.Known {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Missing advanced affix details. Import a full item copy."}}, nil
@@ -245,112 +264,15 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers [
 	if !before.Supported {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Need three independent close asks for the unchanged item. " + before.Reason}}, nil
 	}
-	modes := stages(ctx, o.Item, cap, filter, f.Cost)
-	for _, m := range modes {
-		if ctx.Err() != nil {
-			return nil, ctx.Err()
-		}
-		stageSummary := base.Item
-		if len(m.steps) > 0 {
-			stageSummary = f.Summarize(m.item)
-			if stageSummary == nil || stageSummary.Uncertain || !stageSummary.SlotsKnown {
-				continue
-			}
-		}
-		if len(m.steps) > 0 {
-			b, err := market.Benchmark(ctx, base, stageSummary)
-			if err != nil {
-				return nil, err
-			}
-			record(m.steps, []Outcome{{1, m.item, b}})
-		}
-		if !filter.Slams || f.Engine == nil || o.Item.Rarity != parser.RarityRare || cap.Prefixes+cap.Suffixes == 0 {
-			continue
-		}
-		// Do not expand an entire roll table if even the slot counts
-		// rule out three independent finished items.
-		possible := map[string]bool{}
-		for _, l := range peers {
-			t := l.Item
-			if t == nil || l.Seller == "" || strings.EqualFold(l.Seller, base.Seller) || !strings.EqualFold(t.BaseType, base.Item.BaseType) || t.Rarity != "Rare" || !price.SamePreparation(stageSummary, t) || !t.SlotsKnown || t.OpenPrefixes+t.OpenSuffixes != cap.Prefixes+cap.Suffixes-1 {
-				continue
-			}
-			possible[strings.ToLower(l.Seller)] = true
-		}
-		if len(possible) < 3 {
-			continue
-		}
-		p, e := craft.CheckSlams(ctx, craft.Inputs{Engine: f.Engine, Item: m.item, CurrencyCost: f.Cost})
-		if e != nil {
-			if len(m.steps) == 0 {
-				list = append(list, Choice{Offer: o, Group: Missing, Reason: e.Error(), Before: before})
-			}
-			continue
-		}
-		if verified := p.Capacity; !verified.Verified || verified.Prefixes != cap.Prefixes || verified.Suffixes != cap.Suffixes {
-			continue
-		}
-		// Orb grades and directional omens often share the same rolled tier.
-		// Price it once at this preparation stage and preserve each draw's mass.
-		type rollKey struct {
-			id, side, text string
-			tier           int
-		}
-		priced := map[rollKey]Outcome{}
-		for _, a := range p.Actions {
-			steps := slices.Clone(m.steps)
-			for _, u := range a.Uses {
-				steps = append(steps, Step{u.Name, u.Name, 1, u.Each, u.Known, false})
-			}
-			if len(a.Uses) == 0 {
-				continue
-			}
-			dist := make([]Outcome, 0, len(a.Outcomes))
-			for j, x := range a.Outcomes {
-				if ctx.Err() != nil {
-					return nil, ctx.Err()
-				}
-				mkey := rollKey{x.Added.ModID, x.Added.Side, x.Added.Text, x.Added.Tier}
-				if v, ok := priced[mkey]; ok {
-					v.Probability = x.P
-					dist = append(dist, v)
-					continue
-				}
-				v := Outcome{Probability: x.P}
-				if item, e := p.Preview(a, j); e == nil {
-					props, ok := price.ProjectProperties(m.item, item)
-					if ok || cap.QualityMaterial == "" {
-						if ok {
-							item.Properties = props
-						}
-						v.Item = item
-						after := f.Summarize(item)
-						if after != nil && !after.Uncertain && after.SlotsKnown && after.OpenPrefixes+after.OpenSuffixes == cap.Prefixes+cap.Suffixes-1 {
-							v.Market, err = market.Benchmark(ctx, base, after)
-						}
-						if err != nil {
-							return nil, err
-						}
-					}
-				}
-				priced[mkey] = v
-				dist = append(dist, v)
-			}
-			record(steps, dist)
-		}
+	plan := newPlan(ctx, f, filter, o, market, peers)
+	choice, err := plan.solve(before)
+	if err != nil {
+		return nil, err
 	}
-	if len(list) == 0 {
-		return []Choice{{Offer: o, Before: before, Group: Missing, Reason: "No eligible slam with three comparable finished items in budget."}}, nil
+	if choice.Group == "" {
+		return nil, nil
 	}
-	Sort(list, "Profit")
-	for _, g := range []string{Recommended, Risk, Missing} {
-		for _, v := range list {
-			if v.Group == g {
-				return []Choice{v}, ctx.Err()
-			}
-		}
-	}
-	return nil, ctx.Err()
+	return []Choice{choice}, nil
 }
 
 type stage struct {

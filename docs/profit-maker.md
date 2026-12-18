@@ -84,20 +84,26 @@ will pay more. To recommend crafting, the lower estimate after the craft
 must beat the upper unchanged estimate plus materials. Average profit
 must also improve over reselling unchanged.
 
-Results start in descending order of conservative profit, then return and
-seller support. **Sort** can also prioritize return, lowest investment,
+Results start with the highest modeled chance of meeting both targets,
+then higher conservative profit and smaller potential losses. **Sort** can also prioritize return, lowest investment,
 expected profit, chance of covering costs or smallest modeled loss.
 
 ## What the numbers mean
 
-- **Investment** is the purchase price plus all materials, including omens.
+- **Maximum investment** is the purchase price plus the largest possible
+  material bill along the selected route. This is what must fit the budget.
+  **Average materials** weights each bill by its chance of being needed.
+- **Chance of both targets** adds the probabilities of outcomes whose
+  estimated asks clear your profit and ROI targets after their actual costs.
+  A buyer still needs to accept the price.
 - **Expected resale** is the sum of each outcome's estimated resale times
-  its probability. Expected profit subtracts investment.
+  its probability. Expected profit subtracts the purchase and average materials.
 - **Conservative profit** uses the lower end of each supported asking range.
-  Return is conservative profit divided by investment.
+  Return divides this gain by the purchase plus average materials.
 - **Buy at most** takes the smaller of lower resale minus your minimum
   profit and lower resale divided by one plus your minimum return. It then
-  subtracts materials and applies your purchase and total budget limits.
+  subtracts average materials, limits the price to keep enough rolls above
+  break-even, and caps spending using the most expensive branch.
 - **Rolls covering costs** counts the probability of outcomes whose central
   estimate covers investment. **Worst modeled loss** uses the lowest
   modeled recovery. An unpriced outcome keeps its probability and assumes
@@ -119,12 +125,18 @@ stop at the ordinary class limit. Only confirmed empty sockets are used.
 Rune projections cover Lesser, ordinary and [Greater Iron Runes](https://www.poe2wiki.net/wiki/Greater_Iron_Rune) on compatible
 equipment with enough information to recalculate local properties.
 
-A slam uses the available verified modifier and tier weights. Each tier
-uses its midpoint roll. The example in Inspect illustrates one outcome.
-The estimate uses the complete distribution. The search stops after one
-slam and excludes irreversible finishes and unverified interactions.
-Use the [craft workspace](crafting.md#practice-on-a-copy) for longer
-experiments.
+The search can upgrade a magic item using a supported Regal Orb or essence,
+followed by eligible Exalted Orbs and directional omens. The engine
+rechecks the remaining slots, modifier groups, tiers and prices at each
+step. After a roll it compares selling immediately with paying for more
+crafting. Quality, sockets and compatible runes can wait until a good roll.
+A stronger result can make another roll unnecessary.
+
+The search tests a bounded set of continuations, including later slots.
+**Best found** means other continuations remain unexplored. The estimate
+includes every outcome of the chosen actions, including misses. Tier
+values use midpoint rolls. Irreversible finishes and estimated replacement
+weights stay in the [craft workspace](crafting.md#practice-on-a-copy).
 
 **Refresh asks** repeats the compatible price check and bypasses the old
 result cache. **Recheck cache** reads recent local offers when that live

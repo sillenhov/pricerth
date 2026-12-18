@@ -22,7 +22,7 @@ func CheckSlams(ctx context.Context, in Inputs) (SlamPlan, error) {
 	}
 	if fast, ok := in.Engine.(interface {
 		Exaltations(*htc.Item) ([]htc.Distribution, error)
-	}); ok {
+	}); ok && in.Item.Rarity == parser.RarityRare {
 		dist, err := fast.Exaltations(p.it)
 		if err != nil {
 			return SlamPlan{}, err
@@ -52,15 +52,28 @@ func CheckSlams(ctx context.Context, in Inputs) (SlamPlan, error) {
 	if err := ctx.Err(); err != nil {
 		return SlamPlan{}, err
 	}
-	return SlamPlan{p.Capacity(), p.Slams(ctx), p.Preview}, ctx.Err()
+	return SlamPlan{p.Capacity(), p.additions(ctx), p.Preview}, ctx.Err()
 }
 
 // Slams lists only additive single-draw actions with published weights.
 // An omen is armed before the orb, including in the bill of materials.
 func (p *TargetPlanner) Slams(ctx context.Context) []CraftAction {
+	if p.in.Item.Rarity != parser.RarityRare {
+		return nil
+	}
+	return p.additions(ctx)
+}
+
+// Only additions preserve every existing roll on every branch. A magic
+// item pays for its transition to rare even when the new stat is fixed.
+func (p *TargetPlanner) additions(ctx context.Context) []CraftAction {
 	var out []CraftAction
 	for _, a := range p.choices {
-		if a.step.Currency != "exalt" || a.assumed || len(a.outcomes) == 0 {
+		allowed := a.step.Currency == "exalt"
+		if p.in.Item.Rarity == parser.RarityMagic {
+			allowed = (a.step.Currency == "regal" || a.step.Currency == "essence") && a.step.Omen == ""
+		}
+		if !allowed || a.assumed || len(a.outcomes) == 0 {
 			continue
 		}
 		switch a.step.OmenName {

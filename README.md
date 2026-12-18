@@ -121,8 +121,8 @@ finds pages and controls, including window layout and running jobs.
 
 **[Profit Maker](docs/profit-maker.md)** is under **Price**. Choose **Find
 similar flips** after a check or select an equipment class from Home. It
-compares reselling unchanged with quality, sockets, Iron Runes and one
-eligible slam. Inspect the purchase ceiling, material costs, downside and
+scans a shortlist of starting items and compares reselling unchanged
+with preparation, magic upgrades and successive verified rolls. Inspect the purchase ceiling, material costs, downside and
 supporting asks. Try a copy in **Simulate** before spending.
 
 Settings includes display, shortcuts, pricing, storage, notifications and

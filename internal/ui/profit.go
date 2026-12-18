@@ -61,7 +61,7 @@ func (vm *viewModel) initializeFinder() {
 		s.roi = "25"
 	}
 	s.league = vm.leagueName()
-	s.group, s.order = profit.Recommended, "Profit"
+	s.group, s.order = profit.Recommended, "Chance"
 	if vm.item != nil && !vm.home {
 		s.editing = true
 		s.target = htc.BaseName(vm.item)

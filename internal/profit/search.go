@@ -185,7 +185,7 @@ func (s *Search) Next(ctx context.Context) (Report, error) {
 		r.Checked++
 		r.Skipped--
 	}
-	Sort(r.Results, "Profit")
+	Sort(r.Results, "Chance")
 	s.Report = r
 	return r, ctx.Err()
 }

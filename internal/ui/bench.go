@@ -14,6 +14,7 @@ import (
 )
 
 type benchTile struct {
+	slot                              int
 	icon, title, caption, tip, rarity string
 	press                             func()
 	drop                              func()
@@ -69,9 +70,11 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 	}
 	n := t.size()
 	key := fmt.Sprint(n, "/", t.icon)
+	// Multiple offers may have identical titles and captions.
+	listener := fmt.Sprint(t.slot, "/", t.title, t.caption)
 	if entry := a.images[key]; entry != nil {
 		if entry.loading {
-			entry.ready[t.title+t.caption] = ready
+			entry.ready[listener] = ready
 		} else if entry.pixels != nil {
 			ready(entry.pixels)
 		}
@@ -80,7 +83,7 @@ func (vm *viewModel) icon(t benchTile, ready func([]byte)) {
 	if a.images == nil {
 		a.images = map[string]*benchImage{}
 	}
-	im := &benchImage{loading: true, ready: map[string]func([]byte){t.title + t.caption: ready}}
+	im := &benchImage{loading: true, ready: map[string]func([]byte){listener: ready}}
 	a.images[key] = im
 	ctx, post, icons := vm.workCtx, vm.post, a.icons
 	if a.offline {
