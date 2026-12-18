@@ -79,6 +79,7 @@ const (
 // version has more or fewer (the check's stat data and rules). It never
 // changes the Result it was made from. It is safe for concurrent use.
 type Revaluer struct {
+	rates Rates        // same conversion snapshot as the checked headline
 	r     *runner      // the check's setup: client, cache, rates, matcher, rules, league
 	item  *parser.Item // the checked item
 	class string
@@ -164,7 +165,7 @@ func NewRevaluer(ctx context.Context, res *Result, opts Options, deps Deps) (*Re
 	r.plan = trade.BuildQueryAdjusted(item, r.matcher, r.game, r.rules, tuning)
 	r.own = res.OwnListing
 	r.connect(deps)
-	v := &Revaluer{r: r, item: item, class: item.Class, mine: r.mine, pm: profileOf(r.mine, item.Class), pool: slices.Clone(res.Compared),
+	v := &Revaluer{r: r, rates: res.Rates, item: item, class: item.Class, mine: r.mine, pm: profileOf(r.mine, item.Class), pool: slices.Clone(res.Compared),
 		ids: map[string]bool{}, memo: map[string]Valuation{}, costs: map[string]cost{}, at: res.EstimatedAt, sent: ladderSent(res)}
 	if v.at.IsZero() {
 		v.at = r.now()
@@ -801,6 +802,9 @@ func (v *Revaluer) refund() {
 
 // Cost is one unit of the currency name in divine (CurrencyCost), memoised.
 func (v *Revaluer) Cost(ctx context.Context, name string) (divine float64, ok bool) {
+	if val, ok := v.rates.orbCost(name); ok && !v.r.opts.DisableNinja {
+		return val, true
+	}
 	v.mu.Lock()
 	if c, hit := v.costs[name]; hit {
 		v.mu.Unlock()
@@ -903,6 +907,32 @@ func feedsPseudo(fed map[string]bool, text string, armour bool) bool {
 		}
 	}
 	return false
+}
+
+// orbCost ties unit currencies to the rate used for the rest of the
+// check. A newer quote for the same orb can otherwise disagree with it.
+func (r Rates) orbCost(name string) (float64, bool) {
+	var unit Unit
+	switch name {
+	case "Exalted Orb":
+		unit = UnitExalted
+	case "Chaos Orb":
+		unit = UnitChaos
+	default:
+		return 0, false
+	}
+	d, ok := r.ToDivine(Amount{Value: 1, Unit: unit})
+	return d, ok && d > 0
+}
+
+// CheckedCost uses the same units in the craft advisor and the planner.
+func CheckedCost(ctx context.Context, deps Deps, opts Options, res *Result, name string) (float64, bool) {
+	if res != nil && !opts.DisableNinja {
+		if d, ok := res.Rates.orbCost(name); ok {
+			return d, true
+		}
+	}
+	return CurrencyCost(ctx, deps, opts, name)
 }
 
 // CurrencyCost is one unit of the currency named name (the game's name) in

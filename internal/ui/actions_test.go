@@ -216,3 +216,35 @@ func TestPanelStateMachine(t *testing.T) {
 		t.Error("an unavailable panel must change nothing")
 	}
 }
+
+func TestCraftAdviceBesidePrice(t *testing.T) {
+	vm := final(similarResult())
+	vm.crafts, vm.targets = true, true
+	vm.redraw = func() {}
+	if title, body := vm.priceAdvice(); !vm.priceCard() || title != "Check craft value" || body != "" {
+		t.Fatal(title, body)
+	}
+	if got := actionKeys(vm.quickActions()); got != "L Listings 12|P Plan|I Details >" {
+		t.Fatal(got)
+	}
+	vm.desk.open = true
+	calls := 0
+	vm.startAdvice = func() { calls++ }
+	left, _ := vm.valuationRows()
+	if calls != 0 {
+		t.Fatal("automatic craft search")
+	}
+	pressForm(t, left, "Check craft value")
+	if vm.desk.page != "Crafts" || calls != 1 {
+		t.Fatal(vm.desk.page, calls)
+	}
+	run, _ := vm.craftStart()
+	vm.craftDone(run, CraftAdvice{Lines: []CraftLine{{Kind: CraftVerdict, Text: "Try a Regal Orb."}, {Kind: CraftFact, Summary: true, Text: "Expected profit", Cost: "+2 ex"}}})
+	if title, body := vm.priceAdvice(); title != "View craft advice" || body != "Try a Regal Orb.  Expected profit +2 ex" {
+		t.Fatal(title, body)
+	}
+	vm.crafts = false
+	if title, body := vm.priceAdvice(); title != "" || body != "" {
+		t.Fatal(title, body)
+	}
+}

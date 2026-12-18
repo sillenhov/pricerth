@@ -341,7 +341,7 @@ func (o *overlay) startCrafts() {
 			if o.opts.StartCraftPage > 0 {
 				o.vm.selectCraftPage(o.opts.StartCraftPage - 1)
 			}
-			if o.vm.showingCrafts() {
+			if o.vm.showingCrafts() || o.vm.priceCard() || o.vm.desk.open && o.vm.renderPage() == "Valuation" {
 				o.render()
 			}
 			if o.pngAfterCrafts && o.opts.DemoPNGAt <= 0 {

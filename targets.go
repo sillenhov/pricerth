@@ -35,7 +35,7 @@ func targetsFor(item *parser.Item, c *crafter) ui.TargetsFunc {
 				opts.League = res.League
 			}
 			in.CurrencyCost = func(ctx context.Context, name string) (float64, bool) {
-				return price.CurrencyCost(ctx, deps, opts, name)
+				return price.CheckedCost(ctx, deps, opts, res, name)
 			}
 		}
 		return craft.NewTargetPlanner(ctx, in)

@@ -132,6 +132,46 @@ func (vm *viewModel) canCraft() bool {
 	return false
 }
 
+// priceAdvice is shown next to the estimate. The player starts the
+// advisor explicitly because a thin market may require more trade searches.
+func (vm *viewModel) priceAdvice() (action, verdict string) {
+	if !vm.canCraft() || vm.quest() {
+		return "", ""
+	}
+	if vm.craft.run == craftRunning {
+		return "Checking craft value…", ""
+	}
+	if vm.craft.run != craftDone {
+		if !vm.targets {
+			return "Check craft options", ""
+		}
+		return "Check craft value", ""
+	}
+	if vm.craft.advice.Retry || len(vm.craft.advice.Lines) == 0 {
+		return "Retry craft advice", ""
+	}
+	for _, line := range vm.craftLines() {
+		switch line.Kind {
+		case CraftVerdict:
+			if verdict != "" {
+				return "View craft advice", verdict
+			}
+			verdict = line.Text
+		case CraftFact:
+			if verdict != "" && line.Summary && line.Cost != "" {
+				return "View craft advice", verdict + "  " + line.Text + " " + line.Cost
+			}
+		case CraftHeading, CraftStep:
+			return "View craft advice", verdict
+		}
+	}
+	return "View craft advice", verdict
+}
+
+func (vm *viewModel) priceCard() bool {
+	return !vm.desk.open && vm.Panel == panelNone && vm.state() == stateFinal
+}
+
 // craftStart reports whether the advisor must run now (the panel was opened):
 // on the first opening, and again after a run that asked for a retry or
 // returned nothing. It marks the run as started and numbers it: reports and

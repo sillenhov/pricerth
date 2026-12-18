@@ -116,6 +116,12 @@ func (vm *viewModel) valuationRows() ([]formRow, []formRow) {
 	for _, line := range a.Cautions {
 		left = append(left, warning(line))
 	}
+	if title, verdict := vm.priceAdvice(); title != "" {
+		if verdict != "" {
+			left = append(left, callout(verdict))
+		}
+		left = append(left, primary(title, func() { vm.goPanel("Crafts") }))
+	}
 	right := vm.priceBrief(a)
 	if vm.practice {
 		left = append(left, heading("Try a price check"), hint("Require 37% Lightning Resistance in Filters. Preview the change, then use the new result or return to the original."), primary("Compare searches", func() { vm.goPanel("Filters") }))

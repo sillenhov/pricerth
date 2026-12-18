@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"fmt"
 	"pricerth/internal/craft"
 	"strings"
 )
@@ -52,12 +51,37 @@ func essenceEffect(a craft.CraftAction) string {
 	}
 	return label
 }
-func (vm *viewModel) currencyTip(a craft.CraftAction, cost string) string {
-	header := a.Step.Name
-	if a.Step.OmenName != "" {
-		header += " + " + a.Step.OmenName
+
+// Unit prices belong on stash tiles. The spend and selected action use
+// the whole step, which can include a second consumable.
+func (vm *viewModel) unitCaption(a craft.CraftAction, name string) string {
+	for _, u := range a.Uses {
+		if u.Name == name && u.Known {
+			return vm.targetCost(u.Each)
+		}
 	}
-	tip := fmt.Sprintf("%s · %s\n%s", header, cost, currencyEffect(a))
+	if name == a.Step.Name && a.Step.OmenName == "" && a.Known {
+		return vm.targetCost(a.Cost)
+	}
+	return "Unpriced"
+}
+
+func (vm *viewModel) stepCaption(a craft.CraftAction) string {
+	if a.Known {
+		return vm.targetCost(a.Cost)
+	}
+	if a.Cost > 0 {
+		return vm.targetCost(a.Cost) + " + unpriced"
+	}
+	return "Cost unknown"
+}
+
+func (vm *viewModel) currencyTip(a craft.CraftAction, cost string) string {
+	tip := a.Step.Name + " · " + cost
+	if omen := a.Step.OmenName; omen != "" {
+		tip += "\n" + omen + " · " + vm.unitCaption(a, omen) + "\nTotal · " + vm.stepCaption(a)
+	}
+	tip += "\n" + currencyEffect(a)
 	if len(vm.desk.sim.locks) > 0 {
 		tip += " Keep locks are protected."
 	}
@@ -74,14 +98,10 @@ func (vm *viewModel) omenTile(name string) benchTile {
 		if a.Step.OmenName != name {
 			continue
 		}
-		for _, u := range a.Uses {
-			if u.Name == name && u.Known {
-				price = vm.targetCost(u.Each)
-			}
-		}
+		price = vm.unitCaption(a, name)
 		if len(choices) < 3 {
 			choices = append(choices, a.Step.Name)
 		}
 	}
-	return benchTile{icon: name, title: strings.TrimPrefix(name, "Omen of "), caption: price, tip: name + " · " + price + "\nArm first, then use " + strings.Join(choices, " or ") + ". The next tile price includes this omen.", active: s.omen == name, press: func() { s.omen = name; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() }}
+	return benchTile{icon: name, title: strings.TrimPrefix(name, "Omen of "), caption: price, tip: name + " · " + price + "\nArm first, then use " + strings.Join(choices, " or ") + ". The selected step total includes the omen.", active: s.omen == name, press: func() { s.omen = name; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() }}
 }

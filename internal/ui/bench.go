@@ -254,7 +254,7 @@ func (vm *viewModel) stash() []formRow {
 	}
 	rows := []formRow{buttons(tabs...)}
 	if s.omen != "" {
-		rows = append(rows, buttons(button("Disarm · "+s.omen, func() { s.omen = ""; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() })))
+		rows = append(rows, buttons(button("Disarm · "+s.omen+" · "+vm.omenTile(s.omen).caption, func() { s.omen = ""; s.group = "Orbs"; s.selected = nil; s.clearSearch(); vm.redraw() })))
 	}
 	var tiles []benchTile
 	if s.group == "Omens" {
@@ -270,12 +270,7 @@ func (vm *viewModel) stash() []formRow {
 				continue
 			}
 			seen[a.Step.Name] = true
-			cost := "Unpriced"
-			if a.Known {
-				cost = vm.targetCost(a.Cost)
-			} else if a.Cost > 0 {
-				cost = vm.targetCost(a.Cost) + " + unpriced"
-			}
+			cost := vm.unitCaption(*a, a.Step.Name)
 			if a.Step.Currency == "reforge" {
 				cost = "Marks paid"
 			}

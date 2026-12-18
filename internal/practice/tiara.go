@@ -28,6 +28,10 @@ Item Level: 82
 func CurrencyCost(_ context.Context, name string) (float64, bool) {
 	var exalted float64
 	switch name {
+	case "Divine Orb":
+		return 1, true
+	case "Chaos Orb":
+		return 1 / Rates.ChaosPerDivine, true
 	case "Regal Orb":
 		exalted = .71
 	case "Greater Regal Orb":
@@ -55,7 +59,7 @@ func CurrencyCost(_ context.Context, name string) (float64, bool) {
 	case "Essence of the Body":
 		exalted = 7.23
 	default:
-		exalted = 2
+		return 0, false
 	}
 	return exalted / Rates.ExaltedPerDivine, true
 }

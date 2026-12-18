@@ -311,6 +311,14 @@ func (o *overlay) answerWidget() gtk.Widgetter {
 			box.Append(cautionWidget(c))
 		}
 	}
+	if o.vm.priceCard() {
+		if title, verdict := o.vm.priceAdvice(); title != "" {
+			if verdict != "" {
+				box.Append(wrapped(verdict, "evidence"))
+			}
+			box.Append(targetButton("S   "+title, "target-grade", func() { o.command(keyCrafts, "") }))
+		}
+	}
 	return box
 }
 

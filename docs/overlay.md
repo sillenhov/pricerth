@@ -209,7 +209,10 @@ as unreadable listings, search limits or failure to save the rate-limit state.
 
 ## Craft advice
 
-**S** opens on Advice. Read the verdict first. On a magic item with a low
+Choose **Check craft value** under the price or press **S** to open Advice.
+This starts the calculation and may fetch more comparable listings. Returning
+to the price keeps the verdict visible until the active search changes.
+Read the verdict first. On a magic item with a low
 resale ceiling, saving currency may be sensible even when a cheap upgrade
 is available for personal use. **Cost per use** is the price of the materials.
 **Average net** is the average gain or loss in item value after paying for them.

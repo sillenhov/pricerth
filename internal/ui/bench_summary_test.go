@@ -3,6 +3,7 @@ package ui
 import (
 	"pricerth/internal/craft"
 	"pricerth/internal/htc"
+	"pricerth/internal/price"
 	"strings"
 	"testing"
 )
@@ -110,5 +111,28 @@ func TestBenchTiaraReplansThroughBothT1Prefixes(t *testing.T) {
 	}
 	if len(vm.item.Mods) != 2 || len(state.goals) != 2 || len(state.remove) != 1 {
 		t.Fatal("simulation changed the price check or plan")
+	}
+}
+
+func TestBenchTilePricesSeparateArmedOmen(t *testing.T) {
+	vm := deskFixture(t)
+	vm.desk.page = "Sandbox"
+	vm.Rates = price.Rates{ExaltedPerDivine: 200}
+	vm.Unit = price.UnitExalted
+	s := &vm.desk.sim
+	s.group = "Orbs"
+	s.omen = "Omen of Sinistral Exaltation"
+	a := craft.CraftAction{Step: htc.Step{Currency: "exalt", Name: "Exalted Orb", Omen: "sinistral", OmenName: s.omen}, Known: true, Cost: 19.0 / 200, Uses: []craft.Use{{Name: "Exalted Orb", Known: true, Each: 1.0 / 200}, {Name: s.omen, Known: true, Each: 18.0 / 200}}}
+	s.actions = []craft.CraftAction{a}
+	r := vm.stash()
+	tile := r[len(r)-1].tiles[0]
+	if tile.caption != "1 ex" || !strings.Contains(tile.tip, "Total · 19 ex") || !strings.Contains(tile.tip, "18 ex") || vm.omenTile(s.omen).caption != "18 ex" {
+		t.Fatal(tile.caption, tile.tip)
+	}
+	a.Uses[0] = craft.Use{Name: a.Step.Name}
+	a.Known = false
+	a.Cost = 18.0 / 200
+	if vm.unitCaption(a, a.Step.Name) != "Unpriced" || vm.stepCaption(a) != "18 ex + unpriced" {
+		t.Fatal("missing unit price presented as a quote")
 	}
 }

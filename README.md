@@ -196,7 +196,8 @@ the outcome you rolled to follow a branch. Earlier steps stay in order with
 their costs. **Back** revisits a choice and **Start over** keeps your goals.
 The planner changes nothing in the game.
 
-Press **S** to judge whether a craft is worth doing for resale. The first
+Choose **Check craft value** under a price or press **S** to judge whether
+a craft is worth doing for resale. The verdict stays with that price. The first
 tab gives advice. Click a numbered tab or press its number to compare options.
 **Marks** covers league materials and fractures. **Finish** covers permanent
 changes such as sanctification and corruption. On an already corrupted item,

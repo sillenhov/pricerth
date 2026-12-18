@@ -2,14 +2,28 @@ package main
 
 import (
 	"context"
+	"math"
 	"strings"
 	"testing"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/practice"
 	"pricerth/internal/price"
 	"pricerth/internal/project"
 )
 
+func TestPracticeCurrencyPrices(t *testing.T) {
+	for name, unit := range map[string]price.Unit{"Exalted Orb": price.UnitExalted, "Chaos Orb": price.UnitChaos, "Divine Orb": price.UnitDivine} {
+		d, ok := practice.CurrencyCost(t.Context(), name)
+		amount, valid := practice.Rates.FromDivine(d, unit)
+		if !ok || !valid || math.Abs(amount.Value-1) > 1e-10 {
+			t.Fatal(name, d, amount)
+		}
+	}
+	if v, ok := practice.CurrencyCost(t.Context(), "Unquoted material"); ok || v != 0 {
+		t.Fatal("invented quote", v)
+	}
+}
 func TestPracticeJourney(t *testing.T) {
 	c := newCheckRuntime().reopen(t.Context(), project.WorkItem{Practice: true})
 	o := c.Options

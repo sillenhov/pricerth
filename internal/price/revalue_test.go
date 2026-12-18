@@ -321,6 +321,30 @@ func TestRevaluerReplaceable(t *testing.T) {
 	}
 }
 
+func TestCurrencyCostMatchesCheckedUnits(t *testing.T) {
+	api, deps, res, _ := revalueRun(t, 5)
+	res.Rates = Rates{ExaltedPerDivine: 119.6, ChaosPerDivine: 13.9}
+	v, err := NewRevaluer(t.Context(), res, opts(), deps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hits := api.count("ninja")
+	for name, unit := range map[string]Unit{"Exalted Orb": UnitExalted, "Chaos Orb": UnitChaos, "Divine Orb": UnitDivine} {
+		d, ok := CheckedCost(t.Context(), deps, opts(), res, name)
+		other, known := v.Cost(t.Context(), name)
+		amount, valid := res.Rates.FromDivine(d, unit)
+		if !ok || !known || !valid || math.Abs(amount.Value-1) > 1e-10 || d != other {
+			t.Fatal(name, d, other, amount)
+		}
+	}
+	if api.count("ninja") != hits {
+		t.Fatal("refetched a known rate")
+	}
+	if _, ok := res.Rates.orbCost("Greater Exalted Orb"); ok {
+		t.Fatal("higher grade received basic rate")
+	}
+}
+
 func TestCurrencyCost(t *testing.T) {
 	ctx := context.Background()
 	api := newFakeAPI(t)

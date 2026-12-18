@@ -78,7 +78,7 @@ func (c *crafter) advise(ctx context.Context, res *price.Result, report func(str
 			opts.League = res.League
 		}
 		in.CurrencyCost = func(ctx context.Context, name string) (float64, bool) {
-			return price.CurrencyCost(ctx, deps, opts, name)
+			return price.CheckedCost(ctx, deps, opts, res, name)
 		}
 	}
 	if !craft.NeedsEngine(in.Item) {

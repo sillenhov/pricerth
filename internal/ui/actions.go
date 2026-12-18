@@ -110,7 +110,7 @@ func panelFor(cmd keyCommand) panelKind {
 // Keep shortcuts available even when their secondary panels are folded.
 func (vm *viewModel) quickActions() []actionView {
 	all := vm.actions()
-	if vm.Panel != panelNone || vm.state() != stateFinal {
+	if !vm.priceCard() {
 		return all
 	}
 	var out []actionView
@@ -119,11 +119,8 @@ func (vm *viewModel) quickActions() []actionView {
 			if a.Cmd != cmd {
 				continue
 			}
-			if a.Cmd == keyCrafts && vm.targets {
+			if a.Cmd == keyCrafts { // dedicated action under the estimate
 				continue
-			}
-			if a.Cmd == keyTargets || a.Cmd == keyCrafts {
-				a.Label = "Craft"
 			}
 			if a.Cmd == keyDetails && len(out) >= 3 {
 				continue

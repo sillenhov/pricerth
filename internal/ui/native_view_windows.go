@@ -413,6 +413,15 @@ func (c *canvas) header() {
 			c.line(vm.filters.summary(), faceBold, colBrass)
 		}
 	}
+	if vm.priceCard() {
+		if title, verdict := vm.priceAdvice(); title != "" {
+			if verdict != "" {
+				c.line(verdict, faceText, colBone)
+			}
+			c.button(rect{c.x, c.y + 4, c.width, 33}, "S   "+title, false, func() { w.action(keyCrafts, "") })
+			c.y += 41
+		}
+	}
 	acts := vm.quickActions()
 	if len(acts) == 0 {
 		return

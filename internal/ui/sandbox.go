@@ -476,13 +476,11 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		if a == s.recommended {
 			label = "Plan suggests " + a.Name
 		}
-		if a.Known {
-			label += " · " + vm.targetCost(a.Cost)
-		} else if a.Cost > 0 {
-			label += " · " + vm.targetCost(a.Cost) + " + unpriced"
-		} else {
-			label += " · Cost unknown"
+		label += " · "
+		if a.Step.OmenName != "" {
+			label += "Total "
 		}
+		label += vm.stepCaption(*a)
 		l = append(l, callout(label), hint(currencyEffect(*a)))
 		controls := []formButton{button("Apply to copy", vm.useCurrency), button("Cancel", back)}
 		if len(a.Outcomes) > 0 && a.Offers == 1 && a.Step.Currency != "desecrate" {
