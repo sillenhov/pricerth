@@ -65,3 +65,31 @@ func TestProfitResearchHighES(t *testing.T) {
 		}
 	}
 }
+
+func TestProfitCustomRecipe(t *testing.T) {
+	p, f := market(t, 10)
+	f.Finish = price.ItemTotals{"Energy Shield": 480, "Quality": 20}
+	for _, steps := range [][]string{nil, {"Quality"}, {"Armourer's Scrap"}} {
+		f.Sequence = steps
+		r, e := p.Scan(t.Context(), f)
+		if e != nil || len(r.Results) != 1 || r.Results[0].Group != Recommended || r.Results[0].Quote.GoalChance != 1 || r.Results[0].Quote.Cost != 1 {
+			t.Fatal(e, r.Results)
+		}
+	}
+	f.Finish["Energy Shield"] = 481
+	r, e := p.Scan(t.Context(), f)
+	if e != nil || len(r.Results) != 0 {
+		t.Fatal("unmet finish", e)
+	}
+	f.Sequence = []string{"Quality", "Quality"}
+	r, e = p.Scan(t.Context(), f)
+	if e != nil || len(r.Results) != 1 || r.Results[0].Group != Missing {
+		t.Fatal("illegal sequence was replaced", e)
+	}
+	f.Sequence = []string{"Quality"}
+	f.Budget = 5.1
+	r, e = p.Scan(t.Context(), f)
+	if e != nil || len(r.Results) != 1 || r.Results[0].Group != Missing || !strings.Contains(r.Results[0].Reason, "budget") {
+		t.Fatal("overspend", e)
+	}
+}

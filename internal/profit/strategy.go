@@ -72,6 +72,7 @@ func FromChoice(c Choice, f Filters) Strategy {
 		f.ModCount = a.Used
 	}
 	f.Slams = c.Paths() > 1
+	f.Sequence = RecipeNames(c)
 	stats := price.Totals(s, false)
 	for _, key := range []string{price.PropPhysicalDPS, "Energy Shield", "Evasion Rating", "Armour"} {
 		if v := stats[key]; v >= 50 {

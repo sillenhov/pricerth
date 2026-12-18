@@ -62,6 +62,9 @@ func (p *plan) within(spent float64) bool {
 }
 
 func (p *plan) solve(before price.Benchmark) (Choice, error) {
+	if len(p.filters.Sequence) > 0 {
+		return p.recipe(before)
+	}
 	root := &position{item: p.offer.Item, summary: p.offer.Listing.Item, ask: before, priority: 1}
 	if err := p.grow(root); err != nil {
 		return Choice{}, err
@@ -150,6 +153,15 @@ func (p *plan) choose(n *position, spent float64) decision {
 		}
 		if supported(n.ask) && (d.quote.Expected <= n.ask.Fair+d.quote.Cost-spent || d.quote.Low <= n.ask.High+d.quote.Cost-spent) {
 			continue
+		}
+		if len(p.filters.Finish) > 0 {
+			if d.quote.GoalChance == 0 {
+				continue
+			}
+			if best.quote.GoalChance == 0 {
+				best = d
+				continue
+			}
 		}
 		if better(d.quote, best.quote) || !supported(n.ask) && best.quote.Coverage == 0 && d.quote.Conservative > best.quote.Conservative {
 			best = d
@@ -425,6 +437,14 @@ func (s Search) After(ctx context.Context, o Offer, it *parser.Item, paid float6
 	p := newPlan(ctx, f, s.filters, o, s.pools[k].Stages(), s.finishes[k])
 	root, err := p.state(it)
 	if err != nil || root == nil || poolKey(root.summary) != k || !p.within(paid) {
+		return nil, 0
+	}
+	if len(s.filters.Sequence) > 0 {
+		// Recipe guidance consumes known steps in order. Never switch
+		// to an optimizer-selected action after the last named step.
+		if supported(root.ask) && reaches(it, s.filters.Finish) {
+			return nil, root.ask.Fair
+		}
 		return nil, 0
 	}
 	root.priority = 1

@@ -16,6 +16,8 @@ import (
 )
 
 type deskPrefs struct {
+	Strategies      []profit.Strategy
+	Probes          []presetSummary
 	ProfitRules     *profit.Filters
 	Shortlist       []profit.Criteria
 	Version, Copies int

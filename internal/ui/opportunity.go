@@ -263,6 +263,10 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 		left = append(left, warning("Prices expired. Refresh for current opportunities."))
 		return left, []formRow{heading("Comparison expired"), hint("Choose Refresh asks or Recheck cache. For imports, confirm the new asking price and paste the item again.")}
 	}
+	left = append(left, buttons(button("Save as preset", func() { s.loadStrategy(profit.FromChoice(c, s.applied), false); vm.redraw() })))
+	if len(s.applied.Finish) > 0 && q.Complete {
+		left = append(left, fact("Chance of finished targets", targetChance(min(q.GoalChance, 1))))
+	}
 	action := c.Action()
 	steps, after := c.ExamplePath()
 	paths := c.Paths()
@@ -514,7 +518,11 @@ func (vm *viewModel) transferOffer(c profit.Choice, page string) {
 	if c.Group == profit.Recommended && len(c.Steps) > 0 && !expired(report) {
 		offer := c.Offer
 		search := s.search.ForOffer(offer)
-		opts.offerGuide = &offerGuide{expires: report.Expires, steps: slices.Clone(c.Steps), after: func(ctx context.Context, item *parser.Item, paid float64) ([]profit.Step, float64) {
+		instructions := c.Steps
+		if len(s.applied.Sequence) > 0 {
+			instructions, _ = c.ExamplePath()
+		}
+		opts.offerGuide = &offerGuide{expires: report.Expires, steps: slices.Clone(instructions), after: func(ctx context.Context, item *parser.Item, paid float64) ([]profit.Step, float64) {
 			return search.After(ctx, offer, item, paid)
 		}}
 	}

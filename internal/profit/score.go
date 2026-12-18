@@ -29,6 +29,7 @@ type Route struct {
 }
 
 type Quote struct {
+	GoalChance                                                            float64
 	Target, MaxCost                                                       float64
 	Investment, Cost, Expected, Low, High, Net, Conservative, ROI, MaxBuy float64
 	BreakEven, Loss, WorstLoss, Coverage                                  float64
@@ -112,7 +113,11 @@ func score(buy, spent float64, route Route, f Filters) Quote {
 			} else {
 				q.Loss += p
 			}
-			if b.Fair > invested && b.Fair+1e-9 >= max(invested+f.MinProfit, invested*(1+f.MinROI)) {
+			hit := reaches(o.Item, f.Finish)
+			if hit {
+				q.GoalChance += p
+			}
+			if hit && b.Fair > invested && b.Fair+1e-9 >= max(invested+f.MinProfit, invested*(1+f.MinROI)) {
 				q.Target += p
 			}
 			q.WorstLoss = max(q.WorstLoss, invested-b.Low)

@@ -244,5 +244,8 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 			other.Totals[key] = .9 * v
 		}
 	}
+	for k, v := range f.Finish {
+		other.Totals[k] = max(v, other.Totals[k])
+	}
 	return Probe{Criteria: other, Finished: true}, true
 }

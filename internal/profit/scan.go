@@ -42,6 +42,8 @@ func (c Criteria) Label() string {
 }
 
 type Filters struct {
+	Finish   price.ItemTotals
+	Sequence []string
 	Criteria
 	Others                                                 []Criteria
 	Budget, MinProfit, MinROI, MaxBuy, MaxCraft, MinChance float64
@@ -243,6 +245,13 @@ func classify(c *Choice, f Filters) {
 	case len(c.Steps) > 0 && (q.Net <= b.Fair-c.Offer.Listing.Divine || q.Low <= b.High+q.Cost):
 		c.Group = ""
 		c.Reason = "No clear premium over selling unchanged after materials."
+	case len(f.Finish) > 0 && q.GoalChance < 1-1e-8:
+		c.Group = ""
+		c.Reason = "The projected item misses your finished targets."
+		if q.Target > 0 {
+			c.Group = Risk
+			c.Reason = "Only some outcomes reach the finished targets."
+		}
 	case q.BreakEven+1e-9 < f.MinChance:
 		c.Group = ""
 		c.Reason = "Below the required break-even chance."

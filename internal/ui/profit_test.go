@@ -298,3 +298,51 @@ func TestProfitWatchImport(t *testing.T) {
 		t.Fatal("background watch took over foreground")
 	}
 }
+
+func TestProfitPresetEditor(t *testing.T) {
+	dir := t.TempDir()
+	load := func() *viewModel {
+		vm := newViewModel(nil, "League")
+		vm.redraw = func() {}
+		vm.sessions.store.Dir = dir
+		vm.setupWorkspace(Options{ProjectDir: dir})
+		vm.initializeFinder()
+		return vm
+	}
+	vm := load()
+	s := &vm.desk.finder
+	s.budget = "12"
+	s.loadStrategy(profit.Ideas()[0], false)
+	s.finish = "Energy Shield=500, Quality=20"
+	s.sequence = "Quality, Socket, Greater Iron Rune"
+	vm.saveStrategy()
+	if vm.desk.problem != "" {
+		t.Fatal(vm.desk.problem)
+	}
+	peer := load()
+	prefs := &peer.desk.prefs
+	if len(prefs.Strategies) != 1 || len(prefs.Shortlist) != 0 {
+		t.Fatal("lost preset or modified shortlist")
+	}
+	saved := prefs.Strategies[0]
+	if saved.Filters.Budget != 12 || !saved.Filters.Unaugmented || !saved.Filters.NoQuality || saved.Filters.Finish["Energy Shield"] != 500 || len(saved.Filters.Sequence) != 3 {
+		t.Fatal(saved)
+	}
+	s = &peer.desk.finder
+	s.loadStrategy(saved, true)
+	s.name = "ES copy"
+	s.finish = "Energy Shield=520"
+	peer.saveStrategy()
+	if len(prefs.Strategies) != 1 || prefs.Strategies[0].Name != "ES copy" || prefs.Strategies[0].Filters.Finish["Energy Shield"] != 520 {
+		t.Fatal(prefs.Strategies)
+	}
+	peer.leaveStrategy()
+	if s.custom || s.finish != "" || s.sequence != "" || len(s.filters.Sequence) != 0 {
+		t.Fatal("leaked preset")
+	}
+	s.browsing = true
+	left, right := peer.profitRows()
+	if len(left) < 4 || len(right) < 5 {
+		t.Fatal("missing preset rows")
+	}
+}

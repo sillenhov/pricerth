@@ -39,6 +39,28 @@ minimums like `Energy Shield=300, Elemental resistance=60`. It uses the
 printed item. For example, an item whose energy shield could reach 300 at
 20% quality still needs 300 today to pass this filter.
 
+## Test a crafting strategy
+
+Open **Strategies** and select an idea, or use **+ Create preset**. Ideas
+are searches to investigate. A suggestion needs at least two independent
+starting sellers with profitable examples in this scan. Each example
+needs enough close sellers before and after the craft. Selecting a
+suggestion makes an editable copy. **Save as preset** also works from
+an inspected offer.
+
+For **High ES body armour**, start with zero quality, no installed
+augments and at least 400 printed Energy Shield. Adjust those thresholds
+for your league. Set **Finished totals** to `Energy Shield=500, Quality=20`
+for example. Leave **Exact steps** blank to optimize or enter a sequence
+such as `Quality, Socket, Greater Iron Rune`. The app checks each step in
+order. An already socketed item may need only quality and the rune. An
+unavailable step or missing price is reported. The app never applies
+crafting currency to a real item.
+
+**Test against market** uses this strategy alone. **Save preset** keeps
+the definition locally. **My presets** allows editing, duplication and
+deletion. Its last test is historical. Check again before buying.
+
 ## Where the offers come from
 
 **Scan market** requests starting offers for your chosen filters and, for
