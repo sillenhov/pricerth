@@ -1,13 +1,14 @@
 # Profit Maker
 
 Open **F3 → Price → Profit Maker**. Enter a budget in divine orbs and
-press **Scan market**. Leave the item field blank to try all item types.
+press **Scan all presets**. This checks built-in ideas, saved presets and
+your shortlist together. Leave the item field blank to use just the presets.
 From a checked item, **Find similar flips** fills in the base. The app
 compares asking prices. A suggested margin depends on finding a buyer.
 
 ## Find a candidate
 
-1. To narrow the search, enter a class such as **Body Armours**, a base
+1. To add another search, enter a class such as **Body Armours**, a base
    such as **Assassin Garb** or a named unique. **Matches** searches the
    local catalogue. Use **Add to shortlist** to keep a search, **+ Add
    search** to add another and **Edit** to change one. Your first specific
@@ -15,9 +16,12 @@ compares asking prices. A suggested margin depends on finding a buyer.
 2. Enter your budget per purchase in divine orbs. A blank budget has no
    limit. **Minimum net profit** and **Minimum return** both have to pass.
    They start at **1 divine** and **25%**.
-3. Choose **Scan market**. Every matching offer is checked automatically.
-   Offers from overlapping searches count once. **Cancel** keeps a checkpoint.
-   Use **Resume scan** to continue while prices are fresh.
+3. Choose **Scan all presets**. Each matching offer is evaluated under
+   every applicable recipe. One listing appears once, with its best route.
+   The common spending limits and stricter saved limits apply together.
+   **Evaluate offers now** stops reading and evaluates the sample so far.
+   During evaluation, **Cancel** keeps the last completed checkpoint.
+   **Resume scan** continues while prices are fresh.
    Within each search, the app checks offers with room for profit first,
    using asking prices for comparable finishes. This only sets the order.
    Each recommendation still needs a supported craft or resale and a full
@@ -75,27 +79,45 @@ zero quality and no sockets. It tests a finish with at least 600 ES,
 that craft is worth doing. You can adjust the goals or specify your
 own rune grades.
 
+**Vile Robe · ES and chaos resistance** checks a more selective market.
+It starts at 590 ES, 15% chaos resistance and 30% total elemental
+resistance. The finishing search keeps both resistance requirements
+and looks for 850 ES, 20% quality and two sockets. Exact projections
+account for existing local modifiers. Some starts will miss the goal.
+The price comparison still needs independent sellers on both sides.
+
 **Test against market** uses this strategy alone. **Save preset** keeps
 the definition locally. **My presets** allows editing, duplication and
 deletion. Its last test is historical. Check again before buying.
 
 ## Where the offers come from
 
-Select a shortlist row to choose the live search. **Scan market** reads
-that search and checks all recent offers against every shortlist entry.
-When relevant it also requests comparable listings for one commonly
-available base. The comparison has no purchase limit. **Scan next** moves
-to the next shortlist entry, keeping fresh results. You decide when to
-request another search.
+**Scan all presets** checks current trade listings in a single foreground
+scan. Identical searches share requests. It samples each starting market,
+pairs explicit finish targets early and spends remaining requests on
+comparisons and additional groups of ten. Comparison prices have no
+purchase cap. **Scan selected search only** checks one search in depth,
+with a focused comparison when available.
 
-A broad search samples the market. The service can report thousands of
-listings while returning only the cheapest hundred. The app reads all
-returned IDs in groups of ten, subject to shared trade limits. **Partial**
-shows the number read and the number reported across both requests.
-An interrupted request keeps the offers already read. A failed request
-cannot create a suggested strategy or a new alert. Set a budget or buy
-limit and choose **Advanced filters → Low**, **Mid** or **High** to try
-a different third of the price range. Each band uses the smaller limit.
+**Scan details** shows the offers read live for each preset and how many
+matching starts were checked across the shared pool, including imports.
+A listing can contribute to multiple presets. The summary distinguishes
+weak starting prices, missing finish evidence and offers below the targets.
+**Partial** appears if the app could only read a sample. A large market
+can contain thousands of listings while the service returns only a
+hundred identifiers per query.
+
+The shared trade limiter can stop a scan early. Each all-preset scan
+allows up to 26 searches, 38 fetch batches and 165 seconds of live
+requests. The service can impose lower limits. If it asks the client to
+wait, the scan keeps completed reads and shows the cooldown. The next
+manual scan prioritizes presets that missed live data. The app does
+not retry in the background. A failed request cannot create a suggested
+strategy or a new alert.
+
+Set a budget or buy limit and choose **Advanced filters → Low**, **Mid**
+or **High** to try a different third of the price range. Each band uses
+the smaller limit.
 
 An exact stackable currency with a known exchange identifier uses the
 bulk exchange. It checks the direction of the trade, enough seller
@@ -141,6 +163,11 @@ comparable. Imports stay in memory and changing league clears them.
   meet the same standard. They must cover at least 90% of the probability.
   At most half the outcomes can lose money at estimated asks. Your stricter
   settings also apply.
+- **Leads** shows a deterministic preparation whose lowest competing
+  ask covers both profit targets, with at least three close independent
+  finished sellers. The unchanged value or the finished range still
+  lacks support. The displayed gap assumes a buyer at that price.
+  Leads cannot generate alerts or strategy suggestions.
 - **High upside** (**Riskier**) shows a possible gain with a weaker downside or too many
   losing outcomes. These routes can lose money even when the average is
   positive.
@@ -193,6 +220,11 @@ divine. This example uses fictional prices.
 
 ## Verify the craft and the price
 
+The game can combine several defensive rolls into one printed line.
+With verified slot counts, the app can project quality, new sockets and
+Iron Runes from those totals. Merged rolls cannot be split reliably for
+random crafts. The app hides the simulator and planner for such copies.
+
 **Simulate** selects the first supported step on a recommended copy.
 Apply each step yourself. The simulator checks the actual roll against
 the original prices, subtracts what you spent from the remaining budget,
@@ -240,8 +272,9 @@ contents on the trade site before spending.
 ## Get shortlist alerts
 
 Choose **Advanced filters → Watch shortlist** for the selected league.
-Saving a search or scanning updates the shared shortlist, material limits
-and craft choices. A relevant price check or import checks a batch against
+Saving a shortlist search updates its material limits and craft choices.
+Scanning all presets leaves the shortlist watch unchanged. A relevant
+price check or import checks a batch against
 fresh local offers and cached material prices. You can also scan manually.
 The applet never polls for equipment listings.
 

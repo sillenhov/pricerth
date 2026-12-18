@@ -50,9 +50,13 @@ type plan struct {
 	solved  map[remaining]decision
 	limited bool
 	reason  string
+	lead    *Choice
 }
 
 func newPlan(ctx context.Context, f Finder, filter Filters, o Offer, m *price.StageMarket, peers finishIndex) *plan {
+	if o.PreparationOnly {
+		filter.Slams = false
+	}
 	return &plan{ctx: ctx, finder: f, filters: filter, offer: o, market: m, peers: peers, solved: map[remaining]decision{}}
 }
 
@@ -104,10 +108,12 @@ func groupRank(g string) int {
 	switch g {
 	case Recommended:
 		return 0
-	case Risk:
+	case Lead:
 		return 1
-	default:
+	case Risk:
 		return 2
+	default:
+		return 3
 	}
 }
 func better(x, y Quote) bool {
@@ -233,6 +239,28 @@ func (p *plan) queue(n *position) {
 
 func (p *plan) state(it *parser.Item) (*position, error) {
 	s := p.finder.Summarize(it)
+	if s != nil && p.offer.PreparationOnly {
+		// Slots and affix roles come from the original listing, never from
+		// counting the combined lines as individual modifiers.
+		base := p.offer.Listing.Item
+		if len(s.Mods) < len(base.Mods) {
+			return nil, nil
+		}
+		for i, m := range base.Mods {
+			if s.Mods[i].Text != m.Text {
+				return nil, nil
+			}
+		}
+		for _, m := range s.Mods[len(base.Mods):] {
+			if m.Domain != "rune" {
+				return nil, nil
+			}
+		}
+		copy(s.Mods, base.Mods)
+		s.SlotsKnown, s.OpenPrefixes, s.OpenSuffixes = base.SlotsKnown, base.OpenPrefixes, base.OpenSuffixes
+		s.SocketContentsKnown = true
+		s.OccupiedSockets = it.RuneSockets - it.EmptyRuneSockets
+	}
 	if s == nil || !price.Capacity(s).Known {
 		return nil, nil
 	}
@@ -278,6 +306,9 @@ func (p *plan) prepare(n *position) error {
 		}
 		if child == nil {
 			continue
+		}
+		if n.item == p.offer.Item {
+			p.considerLead(n.ask, m.steps, child)
 		}
 		// These local improvements can be deferred until the winning roll.
 		// Also compare paying up front when prepared starting asks exist.
@@ -421,7 +452,8 @@ func (p *plan) grow(root *position) error {
 // purchase. Only quotes already observed by this scan are eligible. No
 // comparable ask and no safe continuation means stop for more evidence.
 func (s Search) After(ctx context.Context, o Offer, it *parser.Item, paid float64) ([]Step, float64) {
-	if it == nil || o.Listing.Item == nil || !valid(paid) || !time.Now().Before(s.Report.Expires) {
+	s.filters = s.Report.FiltersFor(o, s.filters)
+	if it == nil || o.PreparationOnly || o.Listing.Item == nil || !valid(paid) || !time.Now().Before(s.Report.Expires) {
 		return nil, 0
 	}
 	f := s.finder

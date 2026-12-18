@@ -92,3 +92,27 @@ func listingCraftCopy(d trade.ItemDetails, s *ItemSummary, class string) *parser
 	}
 	return it
 }
+
+// PreparationCopy retains the displayed totals of merged rolls. Their
+// individual affix values cannot be reconstructed, so this copy is only
+// suitable for operations that leave every existing modifier untouched.
+func (s *ItemSummary) PreparationCopy() *parser.Item {
+	if s == nil || s.Rarity != "Rare" || s.BaseType == "" || s.ItemLevel <= 0 || len(s.Printed) == 0 {
+		return nil
+	}
+	c := Capacity(s)
+	if !c.Known || c.Blocked != "" || c.QualityMaterial == "" || c.Used == 0 || !c.EmptyKnown || s.OccupiedSockets > 0 {
+		return nil
+	}
+	it := &parser.Item{Class: s.Class, Rarity: parser.RarityRare, Name: s.Name, BaseType: s.BaseType, ItemLevel: s.ItemLevel, Quality: s.Quality, RuneSockets: s.Sockets, EmptyRuneSockets: c.EmptySockets, Properties: map[string]float64{}}
+	for _, prop := range s.Printed {
+		it.Properties[prop.Name] = prop.Value
+	}
+	for _, m := range s.Mods {
+		if m.Text == "" || !strings.Contains(" implicit explicit fractured desecrated crafted enchant skill ", " "+m.Domain+" ") {
+			return nil
+		}
+		it.Mods = append(it.Mods, parser.Mod{Type: parser.ModType(m.Domain), Text: m.Text, Values: numbersIn(m.Text), ItemClass: s.Class})
+	}
+	return it
+}

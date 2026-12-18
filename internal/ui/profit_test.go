@@ -422,3 +422,60 @@ func TestProfitRepeatedRunePreview(t *testing.T) {
 		t.Fatal("adding the same rune again hid the improvement")
 	}
 }
+
+func TestProfitPresetResultsAndLeads(t *testing.T) {
+	vm := newViewModel(nil, "League")
+	vm.redraw = func() {}
+	vm.initializeFinder()
+	s := &vm.desk.finder
+	s.applied = profit.Default()
+	f := profit.Default()
+	f.MaxCraft = .45
+	f.Class = "Body Armours"
+	it := &parser.Item{Class: f.Class, Rarity: parser.RarityRare, BaseType: "Vile Robe", Name: "Sample", Advanced: true, Properties: map[string]float64{"Energy Shield": 633}}
+	end := *it
+	end.Properties = map[string]float64{"Energy Shield": 878}
+	l := price.Listing{Item: price.CandidateSummary(it, price.Deps{}), Divine: 1}
+	c := profit.Choice{Offer: profit.Offer{Item: it, Listing: l, Preset: 1, PreparationOnly: true}, Group: profit.Lead, Steps: []profit.Step{{Name: "Quality", Count: 20, Material: "Armourer's Scrap"}}, Projected: &end, Quote: profit.Quote{Known: true, Cost: .24, Low: 3, Conservative: 1.76, Investment: 1.24, ROI: 1.42}}
+	r := profit.Report{At: time.Now(), League: "League", Offered: 12, Checked: 1, Presets: []profit.PresetResult{{Strategy: profit.Strategy{Name: "Other"}}, {Strategy: profit.Strategy{Name: "My robe", Filters: f}, Checked: 1, Leads: 1}}, Results: []profit.Choice{c}}
+	vm.showOffers(r)
+	if s.group != profit.Lead {
+		t.Fatal(s.group)
+	}
+	rows := vm.profitCards()
+	var preset, lead, details bool
+	for _, row := range rows {
+		preset = preset || row.label == "My robe"
+		lead = lead || strings.Contains(row.label, "Potential gap")
+		for _, b := range row.buttons {
+			if b.label == "Scan details" {
+				details = true
+				b.action()
+			}
+			if b.label == "Simulate" {
+				t.Fatal("merged affixes cannot enter simulator")
+			}
+		}
+	}
+	if !preset || !lead || !details || !s.diagnostics {
+		t.Fatal(preset, lead, details, s.diagnostics)
+	}
+	if !slices.ContainsFunc(vm.profitCards(), func(row formRow) bool { return row.label == "Results by preset" }) {
+		t.Fatal("missing breakdown")
+	}
+	left, _ := vm.opportunityRows(c)
+	for _, row := range left {
+		for _, b := range row.buttons {
+			if b.label == "Simulate" || b.label == "Plan" {
+				t.Fatal("incomplete preview")
+			}
+		}
+	}
+	var preview Check
+	vm.openOffer = func(v Check) { preview = v }
+	c.Offer.PreparationOnly = false
+	vm.transferOffer(c, "Sandbox")
+	if preview.Options.TargetBudget != .45 {
+		t.Fatal("wrong preset budget", preview.Options.TargetBudget)
+	}
+}

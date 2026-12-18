@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"pricerth/internal/craft"
 	"pricerth/internal/gamedata"
 	"pricerth/internal/parser"
 	"pricerth/internal/price"
@@ -65,7 +66,12 @@ func (p Probe) query(f Filters) *trade.SearchRequest {
 		f.MaxBuy = 0
 	}
 	req := marketRequest(f, p.Example)
-	if p.Finished && !p.AsIs && f.Quality && trade.ClassMaxSockets(f.Class) > 0 {
+	if p.Finished && !p.AsIs {
+		for _, k := range []string{"corrupted", "mirrored"} {
+			req.Query.SetFilter(trade.GroupMisc, k, trade.BoolFilter(false))
+		}
+	}
+	if p.Finished && !p.AsIs && f.Quality && (!f.Slams || f.Finish["Quality"] == 20) && trade.ClassMaxSockets(f.Class) > 0 {
 		req.Query.SetFilter(trade.GroupType, "quality", trade.RangeFilter(trade.F(20), trade.F(20)))
 	}
 	if low, high, ok := p.band(f); ok {
@@ -124,69 +130,105 @@ type liveMarket struct {
 	deps     price.Deps
 }
 
-func (m liveMarket) search(ctx context.Context, league string, rates price.Rates, f Filters, p Probe) (Snapshot, Coverage) {
-	c := Coverage{Scope: p.label()}
-	var offers Snapshot
+type marketPage struct {
+	probe    Probe
+	id       string
+	ids      []string
+	coverage Coverage
+	offers   Snapshot
+}
+
+func (m liveMarket) open(ctx context.Context, league string, rates price.Rates, f Filters, p Probe) (*marketPage, error) {
+	page := &marketPage{probe: p, coverage: Coverage{Scope: p.label()}}
+	if id := m.exchangeID(p.Criteria); id != "" {
+		page.offers, page.coverage = m.exchange(ctx, league, rates, f, p, id)
+		if page.coverage.Problem != "" {
+			return page, errors.New(page.coverage.Problem)
+		}
+		return page, nil
+	}
+	// Do not consume a search if its results cannot be fetched during this scan.
+	if lim := m.client.Limiter; lim != nil {
+		if wait := lim.Wait(trade.PolicyFetch); wait > lim.MaxWait {
+			err := &trade.RateLimitError{Policy: trade.PolicyFetch, Wait: wait}
+			page.coverage.Problem = probeError(err)
+			return page, err
+		}
+	}
 	r, err := m.client.Search(ctx, league, p.query(f))
 	if err != nil {
-		c.Problem = probeError(err)
-		return nil, c
+		page.coverage.Problem = probeError(err)
+		return page, err
 	}
+	page.id, page.ids = r.ID, r.Result
+	c := &page.coverage
 	c.Total, c.Returned, c.Inexact = r.Total, len(r.Result), r.Inexact
-	if r.ID == "" && len(r.Result) > 0 {
+	if page.id == "" && len(page.ids) > 0 {
 		c.Problem = "Incomplete trade response."
-		return nil, c
+		return page, errors.New(c.Problem)
 	}
-	for start := 0; start < len(r.Result); start += trade.FetchBatch {
-		if m.progress != nil {
-			m.progress(c)
-		}
-		ids := r.Result[start:min(start+trade.FetchBatch, len(r.Result))]
-		fetched, _, err := m.client.Fetch(ctx, r.ID, ids)
-		if err != nil {
-			c.Problem = probeError(err)
-			break
-		}
-		c.Fetched += len(fetched)
-		c.Rejected += len(ids) - len(fetched)
-		for _, v := range fetched {
-			class := p.Criteria.Class
-			if class == AllTypes || isParent(class) {
-				if c := classOf(v.Item); c != "Other" || class == AllTypes {
-					class = c
-				}
-			}
-			l, ok := price.MarketListing(v, class, m.deps, rates)
-			if !ok || !slices.Contains(ids, v.ID) {
-				c.Rejected++
-				continue
-			}
-			offers = append(offers, Offer{Listing: l, Seen: time.Now(), Origin: "Trade", EvidenceOnly: p.Example != nil || p.Finished})
-		}
+	return page, nil
+}
+
+func (m liveMarket) read(ctx context.Context, rates price.Rates, page *marketPage) error {
+	c := &page.coverage
+	if m.progress != nil {
+		m.progress(*c)
 	}
-	return offers, c
+	ids := page.ids[:min(trade.FetchBatch, len(page.ids))]
+	fetched, _, err := m.client.Fetch(ctx, page.id, ids)
+	if err != nil {
+		c.Problem = probeError(err)
+		return err
+	}
+	page.ids = page.ids[len(ids):]
+	c.Fetched += len(fetched)
+	c.Rejected += len(ids) - len(fetched)
+	for _, v := range fetched {
+		class := page.probe.Criteria.Class
+		if class == AllTypes || isParent(class) {
+			if c := classOf(v.Item); c != "Other" || class == AllTypes {
+				class = c
+			}
+		}
+		l, ok := price.MarketListing(v, class, m.deps, rates)
+		if !ok || !slices.Contains(ids, v.ID) {
+			c.Rejected++
+			continue
+		}
+		page.offers = append(page.offers, Offer{Listing: l, Seen: time.Now(), Origin: "Trade", EvidenceOnly: page.probe.Example != nil || page.probe.Finished})
+	}
+	return nil
+}
+
+func (m liveMarket) search(ctx context.Context, league string, rates price.Rates, f Filters, p Probe) (Snapshot, Coverage) {
+	page, err := m.open(ctx, league, rates, f, p)
+	for err == nil && len(page.ids) > 0 {
+		err = m.read(ctx, rates, page)
+	}
+	return page.offers, page.coverage
+}
+
+func (c *Coverage) add(b Coverage) {
+	c.Inexact = c.Inexact || b.Inexact
+	c.Total += b.Total
+	c.Fetched += b.Fetched
+	c.Returned += b.Returned
+	c.Rejected += b.Rejected
+	if c.Problem == "" {
+		c.Problem = b.Problem
+	}
 }
 
 // Keep recent cohorts for the next deliberate comparison. Re-observing a
 // candidate as evidence must not remove it from the purchase results.
 func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
-	var offers Snapshot
-	var c Coverage
-	id := m.exchangeID(l.Request.Criteria)
-	if id != "" {
-		offers, c = m.exchange(ctx, l.League, l.Rates, f, *l.Request, id)
-	} else {
-		offers, c = m.search(ctx, l.League, l.Rates, f, *l.Request)
-	}
-	if p := l.Request; id == "" && p.Compare && c.Problem == "" && ctx.Err() == nil {
+	offers, c := m.search(ctx, l.League, l.Rates, f, *l.Request)
+	if p := l.Request; p.Compare && m.exchangeID(p.Criteria) == "" && c.Problem == "" && ctx.Err() == nil {
 		if follow, ok := comparisonProbe(offers, f, p.Criteria); ok {
 			other, b := m.search(ctx, l.League, l.Rates, f, follow)
 			c.Scope += " + " + b.Scope
-			c.Inexact = c.Inexact || b.Inexact
-			c.Total += b.Total
-			c.Fetched += b.Fetched
-			c.Returned += b.Returned
-			c.Rejected += b.Rejected
+			c.add(b)
 			if b.Problem != "" {
 				c.Problem = "Comparison unavailable. " + b.Problem
 			}
@@ -194,6 +236,9 @@ func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
 		}
 	}
 	l.Coverage = c
+	l.merge(offers)
+}
+func (l *Local) merge(offers Snapshot) {
 	now := time.Now()
 	byID := map[string]int{}
 	var fresh Snapshot
@@ -218,6 +263,7 @@ func (l *Local) fetch(ctx context.Context, m liveMarket, f Filters) {
 // preparation, actual stats and independent sellers afterwards.
 func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) {
 	grouped := map[string]int{}
+	first := map[string]*price.ItemSummary{}
 	best, bestResale := 0, 0
 	var pick, resale *price.ItemSummary
 	resales := map[string]int{}
@@ -232,7 +278,8 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 		if l.Item.Rarity == "Unique" {
 			k += l.Item.Name
 		}
-		if l.Item.CraftCopy() == nil || !a.Known || !(f.Quality && a.QualityRoom > 0 || f.Sockets && a.SocketRoom > 0 || f.Runes && a.EmptySockets > 0 || f.Slams && (a.Prefixes+a.Suffixes > 0 || l.Item.Rarity == "Magic")) {
+		o.resolveItem()
+		if o.Item == nil || !a.Known || !(f.Quality && a.QualityRoom > 0 || f.Sockets && a.SocketRoom > 0 || f.Runes && a.EmptySockets > 0 || f.Slams && (a.Prefixes+a.Suffixes > 0 || l.Item.Rarity == "Magic")) {
 			if len(f.Sequence) == 0 && !l.Item.Uncertain && (gamedata.ClassCategory(l.Item.Class) != "" || l.Item.BaseType != "") {
 				resales[k]++
 				if resales[k] > bestResale {
@@ -242,9 +289,15 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 			}
 			continue
 		}
+		if !f.Slams {
+			k += fmt.Sprintf("/%d/%d", a.Prefixes, a.Suffixes)
+		}
+		if first[k] == nil {
+			first[k] = l.Item
+		}
 		grouped[k]++
 		if pick == nil || grouped[k] > best {
-			pick = l.Item
+			pick = first[k]
 			best = grouped[k]
 		}
 	}
@@ -260,17 +313,79 @@ func comparisonProbe(offers Snapshot, f Filters, active Criteria) (Probe, bool) 
 		other.Rarity = "Rare"
 	}
 	props := price.Totals(pick, true)
+	if !f.Slams && len(f.Finish) == 0 && len(f.Sequence) == 0 {
+		// On unprepared equipment search around an attainable finish,
+		// instead of filling the result window with weaker stock.
+		if end := typicalFinish(pick, f); end != nil {
+			props = price.Totals(end, true)
+			other.Totals["Sockets"] = float64(end.Sockets)
+		}
+	}
+	if f.Slams && pick.Rarity == "Rare" && active.ModCount > 0 && pick.OpenPrefixes+pick.OpenSuffixes > 0 {
+		other.ModCount = price.Capacity(pick).Used + 1
+	}
+	// Every allowed step preserves the existing resists and other
+	// positive totals. Open affixes may be consumed by the recipe.
+	for k, v := range active.Totals {
+		switch k {
+		case "Quality", "Sockets", "Open prefixes", "Open suffixes":
+		default:
+			other.Totals[k] = v
+		}
+	}
 	if !f.Slams {
 		other.Prefixes, other.Suffixes = pick.OpenPrefixes, pick.OpenSuffixes
 		other.ModCount = price.Capacity(pick).Used
 	}
 	for _, key := range []string{"Energy Shield", "Armour", "Evasion Rating", price.PropPhysicalDPS, price.PropTotalDPS} {
 		if v := props[key]; v > 0 {
-			other.Totals[key] = .9 * v
+			factor := .9
+			if !f.Slams && len(f.Finish) == 0 && len(f.Sequence) == 0 {
+				factor = .97
+			}
+			other.Totals[key] = max(other.Totals[key], factor*v)
 		}
 	}
 	for k, v := range f.Finish {
 		other.Totals[k] = max(v, other.Totals[k])
 	}
 	return Probe{Criteria: other, Finished: true}, true
+}
+
+// This only selects the search window. The evaluator prices every
+// reachable grade and checks materials and the budget independently.
+func typicalFinish(s *price.ItemSummary, f Filters) *price.ItemSummary {
+	o := Offer{Listing: price.Listing{Item: s}}
+	o.resolveItem()
+	if o.Item == nil {
+		return nil
+	}
+	it, c := o.Item, price.Capacity(s)
+	for {
+		next := it
+		for _, p := range craft.Preparations(it, c) {
+			switch {
+			case f.Quality && p.Material == c.QualityMaterial:
+				c.QualityRoom = 0
+			case f.Sockets && p.Material == "Artificer's Orb":
+				c.SocketRoom--
+				c.EmptyKnown = true
+				c.EmptySockets++
+			case f.Runes && p.Material == "Greater Iron Rune":
+				c.EmptySockets--
+			default:
+				continue
+			}
+			next = p.Item
+			break
+		}
+		if it == next {
+			break
+		}
+		it = next
+	}
+	if it == o.Item {
+		return nil
+	}
+	return price.CandidateSummary(it, price.Deps{})
 }

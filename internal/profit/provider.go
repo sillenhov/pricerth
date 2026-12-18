@@ -24,7 +24,11 @@ type Local struct {
 	Check     *price.Result
 	Market    Snapshot
 	Request   *Probe
+	Band      int
+	Presets   []Strategy
+	Reads     []Coverage
 	Progress  func(Coverage)
+	Reading   func(int, context.CancelFunc)
 	Coverage  Coverage
 	Imports   Snapshot
 	League    string
@@ -60,7 +64,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 		}
 	}
 	// Multi-search reads the league once. Candidate rules never constrain comparables.
-	if len(f.Others) > 0 || f.Class == AllTypes || isParent(f.Class) {
+	if len(p.Presets) > 0 || len(f.Others) > 0 || f.Class == AllTypes || isParent(f.Class) {
 		f.Class, f.Base = "", ""
 	}
 	for _, l := range price.CachedOffers(ctx, p.Dir, p.League, f.Class, f.Base, p.Now, p.Rates) {
@@ -122,14 +126,20 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		}
 		engine = e
 	}
-	if !local.CacheOnly && local.Request != nil {
+	if !local.CacheOnly && (local.Request != nil || len(local.Presets) > 0) {
 		limiter := trade.NewLimiter(dir, nil)
 		limiter.Reserve = 2
 		limiter.MaxWait = 15 * time.Second
 		client := trade.NewClient(deps.HTTP, deps.UserAgent, "", limiter)
-		local.fetch(ctx, liveMarket{client: client, deps: deps, progress: local.Progress}, f)
+		market := liveMarket{client: client, deps: deps, progress: local.Progress}
+		if local.Request != nil {
+			local.fetch(ctx, market, f)
+		} else {
+			limiter.MaxWait = time.Minute
+			local.fetchPresets(ctx, market, local.Band)
+		}
 	}
-	local.Progress = nil
+	local.Progress, local.Reading = nil, nil
 	local.Now = time.Now()
 	materials := newMaterials(local.League, local.Rates, game, opts.DisableNinja)
 	if local.CacheOnly {

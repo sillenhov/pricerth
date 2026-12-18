@@ -108,6 +108,15 @@ func runeLines(s *ItemSummary) []string {
 			out = append(out, m.Text)
 		}
 	}
+	// Trade prints the secondary Bonded effects of Iron Runes separately.
+	// A local simulation models only the primary effect. For a pure Iron
+	// setup those secondary lines are implied by the grade and socket count.
+	if len(armour)+len(physical) > 0 && !slices.ContainsFunc(out, func(line string) bool { return !strings.HasPrefix(line, "bonded: ") }) {
+		out = slices.DeleteFunc(out, func(line string) bool {
+			return len(armour) > 0 && (strings.HasSuffix(line, " to maximum life") || strings.HasSuffix(line, " to maximum mana")) ||
+				len(physical) > 0 && strings.HasSuffix(line, "% increased effect of fully broken armour")
+		})
+	}
 	for _, mods := range [][]ItemMod{armour, physical} {
 		if len(mods) > 0 {
 			out = append(out, sumTextNumbers(mods))

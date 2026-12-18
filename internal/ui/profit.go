@@ -33,7 +33,7 @@ type finderView struct {
 	selected                *profit.Choice
 	normalized              bool
 	research, compareRoutes bool
-	sort                    bool
+	sort, diagnostics       bool
 	provider                profit.Finder
 	finderDraft
 	input, ask, seller         string
@@ -43,6 +43,8 @@ type finderView struct {
 	band                       int
 	probeIndex, finishOffset   int
 	advanced, adding, choosing bool
+	stopReading                context.CancelFunc
+	read                       int
 	report                     *profit.Report
 	applied                    profit.Filters
 	group, order               string
@@ -301,16 +303,25 @@ func (vm *viewModel) freshSearch(f profit.Filters) bool {
 	})
 }
 func (vm *viewModel) refreshLabel() string {
+	if r := vm.desk.finder.report; r != nil && len(r.Presets) > 0 {
+		return "Scan again"
+	}
 	if vm.freshSearch(vm.desk.finder.applied) {
 		return "Refresh asks"
 	}
 	return "Recheck cache"
 }
 func (vm *viewModel) scanProfit(refresh bool) {
-	vm.scanWith(refresh, nil)
+	s := &vm.desk.finder
+	all := !s.custom && (!refresh || s.report != nil && len(s.report.Presets) > 0)
+	vm.runProfitScan(refresh && !all, nil, all)
 }
 
 func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
+	vm.runProfitScan(refresh, probe, false)
+}
+
+func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) {
 	s := &vm.desk.finder
 	f, err := s.selectRules()
 	if err != nil {
@@ -323,9 +334,14 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 		vm.redraw()
 		return
 	}
+	previous := s.report
+	s.stopReading, s.read = nil, 0
 	if !refresh {
-		if !s.custom {
+		s.diagnostics = false
+		if !s.custom && !all {
 			vm.rememberSearch(f)
+			f.Criteria = f.Searches()[min(s.probeIndex, len(f.Others))]
+			f.Others = nil
 		} else {
 			s.clearResults()
 		}
@@ -336,9 +352,21 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 	if s.marketLeague == source.League && source.League != "" {
 		source.Market = slices.Clone(s.market)
 	}
-	if probe != nil {
+	if all {
+		source.Presets = profit.AllPresets(f, vm.desk.prefs.Strategies)
+		if previous != nil && previous.League == source.League {
+			previous.PrioritizeUnseen(source.Presets)
+		}
+		source.Band = s.band
+	} else if probe != nil {
 		f = s.applied
 		source.Request = probe
+		if s.report != nil {
+			for _, st := range s.report.Presets {
+				source.Presets = append(source.Presets, st.Strategy)
+				source.Reads = append(source.Reads, st.Coverage)
+			}
+		}
 	} else if !refresh {
 		source.Request = &profit.Probe{Criteria: f.Searches()[min(s.probeIndex, len(f.Others))], Band: s.band, Compare: true}
 	}
@@ -348,7 +376,9 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 		s.report.Expires = time.Now()
 	}
 	job := "Comparing independent asks and material costs…"
-	if source.Request != nil {
+	if all {
+		job = fmt.Sprintf("Checking %d presets within your budget…", len(source.Presets))
+	} else if source.Request != nil {
 		job = "Checking current listings and comparable prices…"
 	}
 	if fresh {
@@ -365,12 +395,24 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 				source.Dir = ""
 			}
 		}
+		source.Reading = func(n int, stop context.CancelFunc) {
+			vm.post(func() {
+				if ctx.Err() != nil {
+					return
+				}
+				s.read, s.stopReading = n, stop
+				vm.redraw()
+			})
+		}
 		source.Progress = func(c profit.Coverage) {
 			vm.post(func() {
 				if ctx.Err() != nil {
 					return
 				}
-				vm.desk.job = fmt.Sprintf("%s · reading %d of %d returned offers", c.Scope, c.Fetched, c.Returned)
+				vm.desk.job = c.Scope + " · checking trade…"
+				if c.Returned > 0 {
+					vm.desk.job = fmt.Sprintf("%s · %d of %d read", c.Scope, c.Fetched, c.Returned)
+				}
 				vm.redraw()
 			})
 		}
@@ -406,7 +448,7 @@ func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 			vm.showOffers(report)
 			if s.custom {
 				vm.recordStrategy(report)
-			} else {
+			} else if len(report.Presets) == 0 {
 				vm.publishMatches(report)
 			}
 		}, nil
@@ -444,6 +486,9 @@ func (vm *viewModel) showOffers(report profit.Report) {
 	s.group = profit.Recommended
 	if len(report.Results) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == s.group }) {
 		s.group = report.Results[0].Group
+		if slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == profit.Lead }) {
+			s.group = profit.Lead
+		}
 	}
 }
 
@@ -462,7 +507,7 @@ func (vm *viewModel) moreOffers() {
 			vm.showOffers(report)
 			if s.custom {
 				vm.recordStrategy(report)
-			} else {
+			} else if len(report.Presets) == 0 {
 				vm.publishMatches(report)
 			}
 		}, err
@@ -478,6 +523,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	redraw := vm.redraw
 	if vm.desk.job != "" {
 		left := []formRow{hint("Cancel keeps completed evaluations. A trade request in progress can be stopped at any time.")}
+		if stop := s.stopReading; stop != nil {
+			left = []formRow{primary(fmt.Sprintf("Evaluate %d offers now", s.read), func() { s.stopReading = nil; stop(); vm.redraw() }), hint("End live searches early and check everything read so far against all presets.")}
+		}
 		if s.report != nil && !expired(s.report) {
 			rows := vm.profitCards()
 			rows = slices.DeleteFunc(rows, func(row formRow) bool { return len(row.buttons) > 0 })
@@ -500,7 +548,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		label += " · " + count(len(s.report.Suggestions)) + " suggested"
 	}
 	var left []formRow
-	scan := "Scan market"
+	scan := "Scan all presets"
 	if s.custom {
 		scan = "Test against market"
 		save := "Save preset"
@@ -516,10 +564,11 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	}
 	left = append(left, field("Budget per deal · buy + craft (div)", &s.budget, "No limit"), primary(scan, func() { vm.scanProfit(false) }))
 	if !s.custom {
+		left = append(left, hint(fmt.Sprintf("%d built-in presets · %d saved · your searches", len(profit.Ideas()), len(vm.desk.prefs.Strategies))))
 		if len(s.shortlist) > 0 {
 			left = append(left, heading("Your shortlist"))
 			if len(s.shortlist) > 1 && !s.editing {
-				left = append(left, hint("Scan market requests the selected search and checks all recent offers against your shortlist."))
+				left = append(left, hint("Select a row to search only that market in depth."))
 			}
 		}
 		for i, c := range s.shortlist {
@@ -584,6 +633,9 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 			}
 			left = append(left, buttons(bs...))
 		}
+	}
+	if !s.custom {
+		left = append(left, buttons(button("Scan selected search only", func() { vm.scanWith(false, nil) })))
 	}
 	if s.custom {
 		left = append(left, field("Finished totals", &s.finish, "Energy Shield=500, Quality=20"), field("Exact steps · optional", &s.sequence, "Quality, Socket, Greater Iron Rune"))
@@ -678,7 +730,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 func (vm *viewModel) profitResults() []formRow {
 	s := &vm.desk.finder
 	if s.report == nil {
-		rows := []formRow{heading("Find a profitable deal"), hint("Choose a strategy or enter a budget to scan across item types. Results are ranked by conservative profit.")}
+		rows := []formRow{heading("Find a profitable deal"), hint("Set a budget and scan all presets. Each listing appears once, with its best route first. Open Leads for possible gains that need verification.")}
 		if s.custom {
 			rows = []formRow{heading("What to buy")}
 			if s.target != "" {
@@ -710,11 +762,16 @@ func (vm *viewModel) profitResults() []formRow {
 				rows = append(rows, hint("Target · "+strings.ReplaceAll(s.finish, "=", " ≥ ")))
 			}
 		}
-		rows = append(rows, fact("Minimum profit · return", s.minimum+" div · "+s.roi+"%"), hint("Scan compares current asking prices with recent offers. Every matching offer is checked. No purchases are made."), buttons(button("Open filtered trade search", vm.openProfitSearch)))
+		rows = append(rows, fact("Minimum profit · return", s.minimum+" div · "+s.roi+"%"), hint("Every matching offer read is evaluated. Trade limits can restrict the sample. Prices are asks and no purchases are made."), buttons(button("Open filtered trade search", vm.openProfitSearch)))
 		return rows
 	}
 	cards := vm.profitCards()
-	if current, e := s.selectRules(); e != nil || !reflect.DeepEqual(current, s.applied) {
+	current, e := s.selectRules()
+	if !s.custom && !s.editing && len(s.report.Presets) == 0 && len(current.Others) > 0 {
+		current.Criteria = current.Searches()[min(s.probeIndex, len(current.Others))]
+		current.Others = nil
+	}
+	if e != nil || !reflect.DeepEqual(current, s.applied) {
 		cards = append([]formRow{hint("Showing the previous scan. Scan again to apply your changes.")}, cards...)
 	}
 	return cards

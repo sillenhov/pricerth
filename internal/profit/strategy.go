@@ -52,6 +52,7 @@ func Ideas() []Strategy {
 	}
 	return []Strategy{
 		prep("High ES body armour", "Body Armours", price.ItemTotals{"Energy Shield": 400}),
+		resistantRobe(),
 		highESFinish(),
 		prep("High ES helmets", "Helmets", price.ItemTotals{"Energy Shield": 200}),
 		prep("Hybrid evasion and ES", "Body Armours", price.ItemTotals{"Energy Shield": 300, "Evasion Rating": 900}),
@@ -66,6 +67,15 @@ func Ideas() []Strategy {
 		resale("Level 20 gems", Criteria{Class: "Gems", Totals: price.ItemTotals{"Gem level": 20}}),
 		resale("Currency stacks", Criteria{Class: "Stackable Currency"}),
 	}
+}
+
+// Keep the resistance requirements on both sides of the comparison.
+// Lower ES starts supply unchanged prices even if they miss the goal.
+func resistantRobe() Strategy {
+	f := highESFinish().Filters
+	f.Totals = price.ItemTotals{"Energy Shield": 590, "pseudo.pseudo_total_chaos_resistance": 15, "pseudo.pseudo_total_elemental_resistance": 30}
+	f.Finish["Energy Shield"] = 850
+	return Strategy{"Vile Robe · ES and chaos resistance", f}
 }
 
 // This also exercises two empty socket positions and an explicit
@@ -138,7 +148,7 @@ func Discover(r Report, f Filters) []Suggestion {
 		if c.Group != Recommended || l.Item == nil || l.Seller == "" || len(c.Steps) == 0 || !supported(c.Before) || !q.Known || !q.Complete || q.Sellers < 3 || q.Coverage < .9-1e-8 || q.Conservative <= 0 || q.Low <= c.Before.High+q.Cost {
 			continue
 		}
-		st := FromChoice(c, f)
+		st := FromChoice(c, r.FiltersFor(c.Offer, f))
 		key := fmt.Sprintf("%#v/%q/%q", st.Filters.Criteria, st.Filters.Sequence, c.Action())
 		g := groups[key]
 		if g == nil {
@@ -171,7 +181,7 @@ func Discover(r Report, f Filters) []Suggestion {
 // few current asks to estimate its resale value. It only uses the prices
 // observed by this scan, including in an offline preview.
 func (s Search) Finishes(c Choice) []Finish {
-	o, f := c.Offer, s.filters
+	o, f := c.Offer, s.Report.FiltersFor(c.Offer, s.filters)
 	if o.Item == nil || o.Listing.Item == nil {
 		return nil
 	}

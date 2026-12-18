@@ -1,0 +1,164 @@
+package profit
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"pricerth/internal/trade"
+)
+
+// A foreground scan shares the ordinary trade limiter. Keep a finite
+// first pass so the early offers are still fresh when evaluation starts.
+// The server's live limits take precedence over both bounds.
+const (
+	maxPresetSearches = 26
+	maxPresetBatches  = 38
+)
+
+func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
+	ctx, cancel := context.WithTimeout(ctx, 165*time.Second)
+	defer cancel()
+	fetched := 0
+	if l.Reading != nil {
+		defer l.Reading(0, nil)
+	}
+	update := func(n int) {
+		fetched += n
+		if n > 0 && l.Reading != nil {
+			l.Reading(fetched, cancel)
+		}
+	}
+
+	l.Reads = make([]Coverage, len(l.Presets))
+	starts := make([]*marketPage, len(l.Presets))
+	ends := make([]*marketPage, len(l.Presets))
+	var pages []*marketPage
+	shared := map[string]*marketPage{}
+	left := maxPresetBatches
+	stopped := ""
+	read := func(page *marketPage) {
+		if ctx.Err() != nil || left == 0 || len(page.ids) == 0 || page.coverage.Problem != "" || stopped != "" {
+			return
+		}
+		left--
+		before := page.coverage.Fetched
+		if err := m.read(ctx, l.Rates, page); err != nil {
+			stopped = page.coverage.Problem
+		}
+		update(page.coverage.Fetched - before)
+	}
+	open := func(i int, probe Probe) *marketPage {
+		st := l.Presets[i]
+		key := probe.URL(l.League, st.Filters)
+		if page := shared[key]; page != nil {
+			if !probe.Finished && page.probe.Finished {
+				page.probe.Finished = false
+				for j := range page.offers {
+					page.offers[j].EvidenceOnly = false
+				}
+			}
+			return page
+		}
+		if stopped != "" || ctx.Err() != nil {
+			return nil
+		}
+		if len(pages) >= maxPresetSearches {
+			stopped = "Reached the scan limit. Open a preset to check it separately."
+			return nil
+		}
+		label := fmt.Sprintf("%d/%d · %s", i+1, len(starts), st.Name)
+		if probe.Finished {
+			label = "Compare · " + st.Name
+		}
+		if m.progress != nil {
+			if lim := m.client.Limiter; lim != nil {
+				if d := lim.Wait(trade.PolicySearch); d > time.Second && d <= lim.MaxWait {
+					label += fmt.Sprintf(" · wait %s", d.Round(time.Second))
+				}
+			}
+			m.progress(Coverage{Scope: label})
+		}
+		page, err := m.open(ctx, l.League, l.Rates, st.Filters, probe)
+		page.coverage.Scope = label
+		shared[key] = page
+		pages = append(pages, page)
+		update(page.coverage.Fetched)
+		if err != nil {
+			if !errors.Is(err, trade.ErrBadQuery) {
+				stopped = page.coverage.Problem
+			}
+		} else {
+			read(page)
+		}
+		return page
+	}
+
+	// Start each distinct search before expanding crowded ones. The same
+	// listing can serve as evidence for every preset, regardless of its cap.
+	compare := func(i int) {
+		page := starts[i]
+		if page == nil || page.coverage.Problem != "" || m.exchangeID(page.probe.Criteria) != "" {
+			return
+		}
+		f := l.Presets[i].Filters
+		if p, ok := comparisonProbe(page.offers, f, f.Criteria); ok {
+			ends[i] = open(i, p)
+		}
+	}
+	for i, st := range l.Presets {
+		starts[i] = open(i, Probe{Criteria: st.Filters.Criteria, Band: band})
+		// Pair explicit targets early, leaving room for all starting
+		// searches even on installations with many custom presets.
+		if len(st.Filters.Finish) > 0 && len(pages)+len(starts)-i <= maxPresetSearches {
+			compare(i)
+		}
+	}
+	for i := range starts {
+		if ends[i] == nil {
+			compare(i)
+		}
+	}
+	for stopped == "" && left > 0 && ctx.Err() == nil {
+		prev := left
+		for _, page := range pages {
+			read(page)
+		}
+		if left == prev {
+			break
+		}
+	}
+	var offers Snapshot
+	total := Coverage{}
+	for _, page := range pages {
+		offers = append(offers, page.offers...)
+		total.add(page.coverage)
+	}
+	completed := 0
+	for i, st := range l.Presets {
+		c := Coverage{Scope: st.Name}
+		if start := starts[i]; start != nil {
+			c.add(start.coverage)
+			if start.coverage.Problem == "" {
+				completed++
+			}
+		} else {
+			c.Problem = "Recent offers only"
+		}
+		if end := ends[i]; end != nil && end != starts[i] {
+			c.add(end.coverage)
+		}
+		l.Reads[i] = c
+	}
+	total.Scope = fmt.Sprintf("%d/%d presets live", completed, len(starts))
+	if ctx.Err() == context.Canceled {
+		total.Problem = "Stopped early. Showing the offers already read."
+	} else if stopped != "" {
+		total.Problem = stopped
+	} else if ctx.Err() != nil {
+		total.Problem = "Scan timed out. Showing the offers already read."
+	}
+	l.Coverage = total
+	l.merge(offers)
+}

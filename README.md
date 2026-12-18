@@ -120,10 +120,11 @@ finds pages and controls, including window layout and running jobs.
 | Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
 **[Profit Maker](docs/profit-maker.md)** is under **Price**. Enter a
-budget and choose **Scan market** to check current listings and recent
-offers. Use **Strategies** for high Energy Shield armour and other ideas,
-or save a custom starting item, finished targets and recipe. Each scan
-ranks qualifying deals by conservative profit after buying and crafting.
+budget and choose **Scan all presets** to test built-in ideas, your saved
+recipes and shortlist together. Each listing appears once, ranked by net
+profit after purchase and crafting. **Scan details** shows live coverage
+and missing evidence by preset. **Leads** separates promising asking-price
+gaps that still need verification.
 **Inspect** shows what to pay, how to finish the item and which sellers
 support the estimate. **Simulate** tries the route on a copy. Shortlist
 alerts use new local checks and imports.

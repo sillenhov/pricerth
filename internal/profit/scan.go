@@ -20,6 +20,7 @@ import (
 const (
 	AllTypes    = "All item types"
 	Recommended = "Recommended"
+	Lead        = "Leads"
 	Risk        = "High upside"
 	Missing     = "Needs evidence"
 )
@@ -119,14 +120,29 @@ func (f Criteria) Matches(s *price.ItemSummary) bool {
 }
 
 type Offer struct {
+	Preset            int
 	Origin, MarketURL string
 	potential         float64
 	Search            int
 	Listing           price.Listing
 	Item              *parser.Item
 	EvidenceOnly      bool
+	PreparationOnly   bool // the listed rolls are merged, so no random affix changes are safe
+	presets           []int
 	Seen              time.Time
 }
+
+func (o *Offer) resolveItem() {
+	if o.Item != nil || o.Listing.Item == nil {
+		return
+	}
+	o.Item = o.Listing.Item.CraftCopy()
+	if o.Item == nil {
+		o.Item = o.Listing.Item.PreparationCopy()
+		o.PreparationOnly = o.Item != nil
+	}
+}
+
 type Source interface {
 	Offers(context.Context, Filters) ([]Offer, error)
 }
@@ -224,6 +240,7 @@ func stepSummary(steps []Step) string {
 }
 
 type Report struct {
+	Presets                                 []PresetResult
 	Coverage                                Coverage
 	Suggestions                             []Suggestion
 	Partial                                 bool
@@ -328,13 +345,27 @@ func (f Finder) evaluate(ctx context.Context, market *price.StageMarket, peers f
 	if suspect(base, before, f.Now) {
 		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Unusually low ask. Confirm that the item is still available at this price."}}, nil
 	}
-	if !before.Supported {
-		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Need three independent close asks for the unchanged item. " + before.Reason}}, nil
-	}
 	plan := newPlan(ctx, f, filter, o, market, peers)
+	if !before.Supported {
+		plan.filters.Slams = false
+		if len(filter.Sequence) == 0 {
+			if err := plan.prepare(&position{item: o.Item, summary: base.Item, ask: before}); err != nil {
+				return nil, err
+			}
+		} else if _, err := plan.recipe(before); err != nil {
+			return nil, err
+		}
+		if plan.lead != nil {
+			return []Choice{*plan.lead}, nil
+		}
+		return []Choice{{Offer: o, Group: Missing, Before: before, Reason: "Unchanged price needs three close sellers and a reliable range. " + before.Reason}}, nil
+	}
 	choice, err := plan.solve(before)
 	if err != nil {
 		return nil, err
+	}
+	if plan.lead != nil && choice.Group != Recommended && choice.Group != Risk {
+		return []Choice{*plan.lead}, nil
 	}
 	if choice.Group == "" {
 		return nil, nil

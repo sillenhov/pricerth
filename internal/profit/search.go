@@ -109,6 +109,18 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		}
 	}
 	rules := filters.Searches()
+	if len(source.Presets) > 0 {
+		rules = nil
+		for i, st := range source.Presets {
+			st.Filters.limitSpend(filters)
+			rules = append(rules, st.Filters.Criteria)
+			record := PresetResult{Strategy: st}
+			if i < len(source.Reads) {
+				record.Coverage = source.Reads[i]
+			}
+			r.Presets = append(r.Presets, record)
+		}
+	}
 	queues := make([][]Offer, len(rules))
 	needsResale := map[string]bool{}
 	offers = slices.Clone(offers)
@@ -173,7 +185,16 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		// Give a more specific base the first chance to claim a shared offer.
 		n := -1
 		for i, c := range rules {
-			if c.Matches(l.Item) && (n < 0 || c.Base != "" && rules[n].Base == "" || c.Base == rules[n].Base && len(queues[i]) < len(queues[n])) {
+			if !c.Matches(l.Item) {
+				continue
+			}
+			if len(r.Presets) > 0 {
+				if cap := r.Presets[i].Filters.purchaseCap(); cap > 0 && l.Divine > cap {
+					continue
+				}
+				o.presets = append(o.presets, i)
+			}
+			if n < 0 || c.Base != "" && rules[n].Base == "" || c.Base == rules[n].Base && len(queues[i]) < len(queues[n]) {
 				n = i
 			}
 		}
@@ -181,13 +202,15 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 			r.Filtered++
 			continue
 		}
-		if o.Item == nil {
-			o.Item = l.Item.CraftCopy()
-		}
+		o.resolveItem()
 		if o.resaleOnly() {
 			needsResale[k] = true
 		}
 		o.Search = n
+		if len(r.Presets) > 0 {
+			o.Search = 0
+			o.Preset = n
+		}
 		queues[n] = append(queues[n], o)
 	}
 	indexes := map[string]finishIndex{}
@@ -234,6 +257,8 @@ func (s Search) ForOffer(o Offer) Search {
 		return Search{}
 	}
 	k := poolKey(o.Listing.Item)
+	s.filters = s.Report.FiltersFor(o, s.filters)
+	s.Report.Presets = nil
 	s.Report.Results, s.queue, s.Report.Suggestions = nil, nil, nil
 	s.resales = nil
 	s.pools = map[string]*price.Result{k: s.pools[k]}
@@ -257,6 +282,7 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 	r, f := s.Report, s.finder
 	r.Partial = false
 	r.Results = slices.Clone(r.Results)
+	r.Presets = slices.Clone(r.Presets)
 	cost := f.Cost
 	quotes := maps.Clone(s.quotes)
 	if quotes == nil {
@@ -282,21 +308,36 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 		key := poolKey(o.Listing.Item)
 		p := s.pools[key]
 		var matches []Choice
-		if o.resaleOnly() {
-			matches = s.resales.evaluate(o, s.filters, f.Now)
-		} else {
-			if markets[key] == nil {
-				markets[key] = p.Stages()
+		// A single purchase can match different recipes. Price every one
+		// against the same evidence, keeping just its best result.
+		for i := 0; i < max(1, len(o.presets)); i++ {
+			if len(o.presets) > 0 {
+				o.Preset = o.presets[i]
 			}
-			var err error
-			matches, err = f.evaluate(ctx, markets[key], s.finishes[key], o, s.filters)
-			if err != nil {
-				return r, err
+			filter := r.FiltersFor(o, s.filters)
+			var choices []Choice
+			if o.resaleOnly() {
+				choices = s.resales.evaluate(o, filter, f.Now)
+			} else {
+				if markets[key] == nil {
+					markets[key] = p.Stages()
+				}
+				var err error
+				choices, err = f.evaluate(ctx, markets[key], s.finishes[key], o, filter)
+				if err != nil {
+					return r, err
+				}
+			}
+			if len(r.Presets) > 0 {
+				r.Presets[o.Preset].record(choices)
+			}
+			if len(choices) > 0 && (len(matches) == 0 || prefer(choices[0], matches[0])) {
+				matches = choices
 			}
 		}
 		// Even an unsupported resale can be researched. Fetch each
 		// applicable material once, without putting network I/O in the UI.
-		if len(matches) == 1 && matches[0].Offer.Item != nil && !prepared[key] && len(s.filters.Sequence) == 0 {
+		if len(matches) == 1 && matches[0].Offer.Item != nil && !prepared[key] && len(r.FiltersFor(matches[0].Offer, s.filters).Sequence) == 0 {
 			cap := price.Capacity(o.Listing.Item)
 			if cap.Known && cap.QualityMaterial != "" {
 				prepared[key] = true
@@ -330,6 +371,7 @@ func (s *Search) advance(ctx context.Context, progress func(Search), limit int) 
 			snapshot.quotes = maps.Clone(quotes)
 			snapshot.Report = r
 			snapshot.Report.Partial = r.Skipped > 0
+			snapshot.Report.Presets = slices.Clone(r.Presets)
 			snapshot.Report.Results = slices.Clone(r.Results)
 			Sort(snapshot.Report.Results, "Profit")
 			progress(snapshot)
