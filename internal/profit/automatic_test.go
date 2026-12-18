@@ -1,6 +1,7 @@
 package profit
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -51,6 +52,112 @@ func TestRankedDeals(t *testing.T) {
 	}
 	if r.Markets.Leads[0].Sell != "Tiny" {
 		t.Fatal("ranking mutated scan")
+	}
+}
+
+func TestAutomaticRechecksIngredientAsks(t *testing.T) {
+	const batch = 5
+	r := forgeRecipes[0]
+	for _, mode := range []string{"fast", "changed", "gone", "cooldown", "error"} {
+		t.Run(mode, func(t *testing.T) {
+			searches, bases, upgrades := 0, 0, 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				if req.Method == http.MethodPost {
+					searches++
+					var q trade.SearchRequest
+					if err := json.NewDecoder(req.Body).Decode(&q); err != nil {
+						t.Error(err)
+					}
+					ids := []string{"a", "b", "c", "d", "e"}
+					if q.Query.Type == r.Upgrade {
+						ids = []string{"u1", "u2", "u3", "u4", "u5"}
+					}
+					json.NewEncoder(w).Encode(trade.SearchResponse{ID: q.Query.Type, Total: batch, Result: ids})
+					return
+				}
+				base := req.URL.Query().Get("query")
+				ask := 4.
+				switch base {
+				case r.Upgrade:
+					upgrades++
+					ask = 70
+				case r.Base:
+					bases++
+					if req.URL.Path != "/api/trade2/fetch/a,b,c,d,e" {
+						t.Error("recheck used different offers")
+					}
+					if bases == 2 && mode == "error" {
+						w.Header().Set("Retry-After", "600")
+						w.WriteHeader(429)
+						return
+					}
+				default:
+					t.Error("wrong query")
+				}
+				var rows []trade.FetchResult
+				for _, id := range strings.Split(strings.TrimPrefix(req.URL.Path, "/api/trade2/fetch/"), ",") {
+					v := trade.FetchResult{ID: id, Item: trade.ItemDetails{Name: r.Name, Rarity: "Unique", BaseType: base, ItemLevel: 80}}
+					v.Listing.Price = &trade.Price{Amount: ask, Currency: "exalted"}
+					v.Listing.Account.Name = "seller " + id
+					if bases == 2 {
+						v.Gone = id == "a" || mode == "gone"
+						if id == "b" {
+							v.Listing.Price.Amount = 20
+						}
+					}
+					rows = append(rows, v)
+				}
+				json.NewEncoder(w).Encode(map[string]any{"result": rows})
+			}))
+			defer srv.Close()
+			clock := &presetClock{at: time.Now()}
+			lim := trade.NewLimiter("", clock)
+			client := trade.NewClient(srv.Client(), "test", "", lim)
+			client.BaseURL = srv.URL
+			m := MarketReview{}
+			m.forges[0] = forgeQuote{ore: 7, crest: 1, start: .02, end: .90}
+			local := Local{League: "Example", Rates: price.Rates{ExaltedPerDivine: 100}, Automatic: true, Markets: &m,
+				recipePlan: []Criteria{r.item(false), r.item(true)}}
+			local.Reading = func(n int, _ context.CancelFunc) {
+				if n != 2*batch || mode == "fast" {
+					return
+				}
+				clock.at = clock.at.Add(time.Minute)
+				if mode == "cooldown" {
+					ticket, err := lim.Acquire(t.Context(), trade.PolicyFetch)
+					if err != nil {
+						t.Fatal(err)
+					}
+					lim.Observe(ticket, http.Header{"Retry-After": {"600"}}, 429)
+				}
+			}
+			local.fetchPresets(t.Context(), liveMarket{client: client}, 0)
+			wantBases, wantDeals := 2, batch
+			switch mode {
+			case "fast", "cooldown":
+				wantBases = 1
+			case "changed":
+				wantDeals = 3
+			case "gone":
+				wantDeals = 0
+			}
+			if searches != 2 || upgrades != 1 || bases != wantBases || (local.Coverage.Problem != "") != (mode == "error") {
+				t.Fatal(searches, upgrades, bases, local.Coverage)
+			}
+			f := Default()
+			f.MinProfit, f.MinROI, f.Budget = 0, 0, .12
+			finder := Finder{Now: time.Now(), League: local.League, Source: local, Rates: local.Rates}
+			report, err := finder.Scan(t.Context(), f)
+			deals := report.Ranked(price.Amount{Value: 12, Unit: price.UnitExalted})
+			if err != nil || len(deals) != wantDeals {
+				t.Fatal(err, len(deals), wantDeals)
+			}
+			for _, d := range deals {
+				if len(d.Buy) != 1 || (mode == "changed" && !slices.Contains([]string{"c", "d", "e"}, d.Buy[0].ID)) {
+					t.Fatal("unavailable or repriced listing", d)
+				}
+			}
+		})
 	}
 }
 

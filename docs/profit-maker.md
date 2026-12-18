@@ -40,6 +40,10 @@ old results until you scan again.
   For a checked Runeforging recipe each eligible base at or below the
   modeled purchase price gets its own rank using its actual ask. For
   The Taming the plan includes one listing for each of the three rings.
+  At the end of a long scan, Profit Maker rechecks ingredient listings
+  that are at least 30 seconds old if the request limit allows it.
+  It drops unavailable offers and recalculates profit at updated prices.
+  An item can still sell between the scan and your visit.
 
 Check prices and gold costs in game. Orders may never fill, and listing
 prices depend on finding a buyer. Pricerth never places orders.
@@ -63,12 +67,19 @@ To travel directly from Pricerth, set up the optional Chrome helper once.
    [English trade site](https://www.pathofexile.com/trade2) and log into
    the game. Select a result in Profit Maker and press **Travel to Hideout**.
 
-The helper looks for the selected listing on the opened page and presses
-its visible travel button once. Keep the tab active while it loads.
-Switching tabs, pressing a key or clicking the page cancels the request.
-If the item is gone, the site asks for confirmation or the page has
-changed, check the page yourself. The helper never confirms a purchase,
-tries another listing or monitors future listings.
+The helper uses a focused search so newer, cheaper offers are less
+likely to push your selection off the first page. It checks the listing
+ID before travelling, even if several offers look identical.
+Keep the tab active while it loads. Switching tabs, pressing a key or
+clicking the page cancels the request.
+
+Look for a **Pricerth** message in the lower left. The helper highlights
+the exact listing and presses its travel button once. A travel request
+can still require confirmation on the site. If the listing is missing,
+try another ranked item or scan again. If there is no message, check
+that Pricerth Travel is enabled in the Chrome profile that opened the link.
+The helper never confirms a purchase, tries another listing or monitors
+future listings.
 
 Each request is signed locally and expires within 15 seconds or sooner
 if the report expires. The helper only runs on the official PoE2 trade

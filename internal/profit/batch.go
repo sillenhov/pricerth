@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"pricerth/internal/trade"
@@ -15,6 +16,7 @@ import (
 const (
 	maxPresetSearches = 26
 	maxPresetBatches  = 38
+	ingredientRecheck = 30 * time.Second
 )
 
 func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
@@ -118,20 +120,22 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 
 	// Recipe evidence shares the ordinary request budget, cooldown and
 	// cancellation. Stop checking a recipe as soon as one side is empty.
+	var ingredients []*marketPage
 	if len(l.recipePlan) > 0 {
 		l.recipeIDs = map[recipeKey][]string{}
-		for _, c := range l.recipePlan {
+		for i, c := range l.recipePlan {
 			p := open(Probe{Criteria: c, Finished: true, recipe: true}, Default(), "Check · "+c.Label())
 			if p == nil || p.coverage.Problem != "" || ctx.Err() != nil {
 				break
 			}
-			ids := make([]string, len(p.offers))
-			for i, o := range p.offers {
-				ids[i] = o.Listing.ID
-			}
-			l.recipeIDs[keyOf(c)] = ids
-			if len(ids) < minRecipeSellers {
+			l.recipeIDs[keyOf(c)] = p.offerIDs()
+			if len(p.offers) < minRecipeSellers {
+				ingredients = nil
 				break
+			}
+			// The last search prices the finished item.
+			if i < len(l.recipePlan)-1 {
+				ingredients = append(ingredients, p)
 			}
 		}
 	}
@@ -162,6 +166,23 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 			compare(i)
 		}
 	}
+	// Reserve existing fetch capacity only after each preset has had
+	// its turn. Cheap ingredients can disappear during a long scan.
+	if !l.Automatic || len(l.recipeIDs) != len(l.recipePlan) {
+		ingredients = nil
+	}
+	now := time.Now
+	if lim := m.client.Limiter; lim != nil {
+		now = lim.Now
+	}
+	due := func(p *marketPage) bool {
+		return len(p.offers) > 0 && now().Sub(p.offers[0].Seen) >= ingredientRecheck
+	}
+	reserve := 0
+	if len(ingredients) > 0 && due(ingredients[0]) {
+		reserve = min(left, len(ingredients))
+		left -= reserve
+	}
 	for stopped == "" && left > 0 && ctx.Err() == nil {
 		prev := left
 		for _, page := range pages {
@@ -171,6 +192,22 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 		}
 		if left == prev {
 			break
+		}
+	}
+	left += reserve
+	for _, p := range ingredients {
+		if stopped != "" || left == 0 || ctx.Err() != nil {
+			break
+		}
+		if !due(p) {
+			continue
+		}
+		if lim := m.client.Limiter; lim != nil && !lim.CanAcquireNow(trade.PolicyFetch) {
+			break
+		}
+		left--
+		if err := l.recheckIngredient(ctx, m, p); err != nil {
+			stopped = probeError(err)
 		}
 	}
 	var offers Snapshot
@@ -207,4 +244,34 @@ func (l *Local) fetchPresets(ctx context.Context, m liveMarket, band int) {
 	}
 	l.Coverage = total
 	l.merge(offers)
+}
+
+func (p *marketPage) offerIDs() []string {
+	ids := make([]string, len(p.offers))
+	for i, o := range p.offers {
+		ids[i] = o.Listing.ID
+	}
+	return ids
+}
+
+// Each ingredient has at most one batch. Refresh only those same offers.
+// A failed request says nothing about availability. A successful response
+// replaces the original asks, including when every listing has gone.
+func (l *Local) recheckIngredient(ctx context.Context, m liveMarket, page *marketPage) error {
+	key := keyOf(page.probe.Criteria)
+	ids := l.recipeIDs[key]
+	fresh := marketPage{id: page.id, ids: ids, probe: page.probe,
+		coverage: Coverage{Scope: "Recheck · " + page.probe.Criteria.Label()}}
+	if err := m.read(ctx, l.Rates, &fresh); err != nil {
+		return err
+	}
+	page.offers = fresh.offers
+	page.coverage.Rejected += fresh.coverage.Rejected
+	l.recipeIDs[key] = fresh.offerIDs()
+	if len(page.offers) < len(ids) {
+		l.Market = slices.DeleteFunc(slices.Clone(l.Market), func(o Offer) bool {
+			return slices.Contains(ids, o.Listing.ID)
+		})
+	}
+	return nil
 }

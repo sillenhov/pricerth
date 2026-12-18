@@ -80,8 +80,13 @@ func TestTravelInChromium(t *testing.T) {
 		t.Fatal(err)
 	}
 	args := []string{"testdata/replay.cjs", t.TempDir(), h.Folder()}
-	for i := range 10 {
-		args = append(args, h.Link("https://www.pathofexile.com/trade2/search/poe2/Example?ask=5", "item"+strconv.Itoa(i), time.Now(), time.Time{}))
+	for i := range 15 {
+		page := "https://www.pathofexile.com/trade2/search/poe2/Example?ask=5"
+		now := time.Now()
+		if i == 11 {
+			now = now.Add(-time.Minute)
+		}
+		args = append(args, h.Link(page, "item"+strconv.Itoa(i), now, time.Time{}))
 	}
 	if out, err := exec.CommandContext(t.Context(), "node", args...).CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)

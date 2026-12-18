@@ -28,7 +28,7 @@ func (vm *viewModel) travelSettings() []formRow {
 			})))
 	}
 	return append(out, hint("In Chrome, open chrome://extensions and enable Developer mode. Choose Load unpacked and select this folder."),
-		hint(h.Folder()), hint("Use Chrome as your default browser and sign in to the English trade site. A missing match leaves the page open."),
+		hint(h.Folder()), hint("Sign in to the English trade site in your default Chrome profile. After updating the files, reload Pricerth Travel in Chrome."),
 		buttons(button("Update helper files", func() {
 			if err := h.Prepare(); err != nil {
 				vm.desk.problem = err.Error()
@@ -97,7 +97,7 @@ func (vm *viewModel) buyButton(r *profit.Report, l price.Listing, label string) 
 
 func travelHint() formRow {
 	if travelHelper().Ready() {
-		return hint("If the helper can’t find this listing, check the page manually. Verify the price and gold fee in game.")
+		return hint("Keep Chrome active and look for the highlighted offer. Verify the price and gold fee in game.")
 	}
 	return hint("Match the item and price, then choose Travel to Hideout on trade. One-click travel is in Settings → Pricing & crafts.")
 }

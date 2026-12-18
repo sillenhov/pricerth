@@ -38,7 +38,7 @@ func TestBuyURLTargetsOriginalListing(t *testing.T) {
 	}
 	q := check()
 	if q.Name != "" || *q.Filters[trade.GroupType].Filters["ilvl"].Max != 80 || *q.Filters[trade.GroupType].Filters["quality"].Min != 18 || *q.Filters[trade.GroupEquipment].Filters["total_augment_sockets"].Max != 2 ||
-		len(q.Stats) != 1 || len(q.Stats[0].Filters) != 1 || *q.Stats[0].Filters[0].Value.Min != 46 {
+		len(q.Stats) != 0 {
 		t.Fatal(q)
 	}
 	l.Item = &price.ItemSummary{Class: "Rings", BaseType: "Two-Stone Ring", Rarity: "Unique", Name: "Berek's Pass"}
@@ -59,6 +59,31 @@ func TestBuyURLTargetsOriginalListing(t *testing.T) {
 	l.Amount = math.NaN()
 	if BuyURL("League", l) != "" {
 		t.Fatal("invalid ask")
+	}
+}
+
+func TestBuyURLDoesNotOverfilterRampartRaptor(t *testing.T) {
+	l := price.Listing{ID: "private-id", Currency: "exalted", Amount: 1,
+		Item: &price.ItemSummary{Class: "Crossbows", BaseType: "Tense Crossbow", Rarity: "Unique", Name: "Rampart Raptor",
+			ItemLevel: 53, Mods: []price.ItemMod{{StatID: "explicit.stat_123", Value: 52}, {StatID: "explicit.stat_456", Value: 39}}}}
+	link := BuyURL("League 2", l)
+	if link == "" || strings.Contains(link, "quality") || strings.Contains(link, "augment_sockets") || strings.Contains(link, "explicit.stat") {
+		t.Fatal(link)
+	}
+	u, err := url.Parse(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var req trade.SearchRequest
+	if err := json.Unmarshal([]byte(u.Query().Get("q")), &req); err != nil {
+		t.Fatal(err)
+	}
+	q := req.Query
+	ask := q.Filters[trade.GroupTrade].Filters["price"]
+	level := q.Filters[trade.GroupType].Filters["ilvl"]
+	if q.Name != "Rampart Raptor" || q.Type != "Tense Crossbow" || ask.Option != "exalted" ||
+		*ask.Min != 1 || *ask.Max != 1 || *level.Min != 53 || *level.Max != 53 {
+		t.Fatal(q)
 	}
 }
 
