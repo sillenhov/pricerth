@@ -172,6 +172,9 @@ func TestProfitMergedRollsAndBondedRunes(t *testing.T) {
 	if c.Offer.Item.Advanced || c.Offer.Item.Quality != 0 {
 		t.Fatal("fabricated or changed original")
 	}
+	if next := c.ProjectedSummary(); !next.SlotsKnown || next.OpenPrefixes != 0 || !next.SocketContentsKnown || next.OccupiedSockets != 2 {
+		t.Fatal("preparation lost verified slots", next)
+	}
 	for _, o := range items[7:] {
 		o.Listing.Item.Mods = append(o.Listing.Item.Mods, price.ItemMod{Domain: "rune", Text: "+12 to Strength"})
 	}

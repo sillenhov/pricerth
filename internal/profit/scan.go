@@ -168,6 +168,35 @@ func (c Choice) Conditional() bool {
 	return slices.ContainsFunc(c.Outcomes, func(o Outcome) bool { return o.Next != nil })
 }
 
+func (c Choice) preparationOnly() bool {
+	return len(c.Steps) > 0 && !c.Conditional() && !slices.ContainsFunc(c.Steps, func(s Step) bool {
+		return !preparationMaterial(s.Material)
+	})
+}
+
+// ProjectedSummary keeps verified slot counts for preparation. Merged
+// trade rolls lack individual affix headers, and zero empty sockets in
+// clipboard text alone cannot distinguish full sockets from unknown ones.
+func (c Choice) ProjectedSummary() *price.ItemSummary {
+	if c.Projected == nil {
+		return nil
+	}
+	next := price.CandidateSummary(c.Projected, price.Deps{})
+	base := c.Offer.Listing.Item
+	if base == nil || !c.preparationOnly() {
+		return next
+	}
+	if base.SlotsKnown {
+		next.SlotsKnown, next.OpenPrefixes, next.OpenSuffixes = true, base.OpenPrefixes, base.OpenSuffixes
+	}
+	empty := c.Projected.EmptyRuneSockets
+	next.SocketContentsKnown = (base.SocketContentsKnown || base.Sockets == 0) && empty >= 0 && empty <= next.Sockets
+	if next.SocketContentsKnown {
+		next.OccupiedSockets = next.Sockets - empty
+	}
+	return next
+}
+
 // ExamplePath follows the projected item. It is illustrative whenever
 // there is more than one possible draw along the way.
 func (c Choice) ExamplePath() ([]Step, price.Benchmark) {

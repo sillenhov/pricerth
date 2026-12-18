@@ -451,7 +451,7 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 		right = append(right, summaryTile(peer.Item, "Cheapest close match · "+money.amount(peer.Divine)+" asking"))
 		right = append(right, vm.totalsRows(l.Item, peer.Item, &s.normalized, "Offer", "Peer")...)
 	} else if c.Projected != nil {
-		next := price.CandidateSummary(c.Projected, price.Deps{})
+		next := c.ProjectedSummary()
 		label := "After preparation"
 		if paths > 1 {
 			label = "Example roll · midpoint of its tier"

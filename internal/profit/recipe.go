@@ -45,8 +45,7 @@ func (p *plan) recipe(before price.Benchmark) (Choice, error) {
 	c.Projected = example(r.Outcomes)
 	c.Quote = score(o.Listing.Divine, 0, r, p.filters)
 	classify(&c, p.filters)
-	if len(c.Outcomes) == 1 && c.Outcomes[0].Next == nil && c.Outcomes[0].Probability == 1 && c.Projected != nil &&
-		!slices.ContainsFunc(c.Steps, func(s Step) bool { return !preparationMaterial(s.Material) }) {
+	if len(c.Outcomes) == 1 && c.Outcomes[0].Probability == 1 && c.Projected != nil && c.preparationOnly() {
 		child, err := p.state(c.Projected)
 		if err != nil {
 			return Choice{}, err
