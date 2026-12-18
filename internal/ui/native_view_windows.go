@@ -109,6 +109,8 @@ func (w *nativeWindow) paint() {
 	transparent.Call(dc, 1)
 	brush, _, _ := getStock.Call(18) // DC_BRUSH
 	w.hits = w.hits[:0]
+	w.dropItem = rect{}
+	w.currencyHits = w.currencyHits[:0]
 	for i := range w.scroll {
 		w.scroll[i].rect = rect{}
 	}
@@ -161,6 +163,9 @@ func (w *nativeWindow) paint() {
 			fmt.Fprintf(os.Stderr, "overlay %dx%d at %d,%d\n", width, height, x, y)
 		}
 		moveWindow.Call(w.handle, 0, uintptr(x), uintptr(y), uintptr(width), uintptr(height), 0x14) // keep z-order and activation
+	}
+	if drag := w.drag; drag != nil {
+		c.drawIcon(drag.tile, w.mouseX-26, w.mouseY-26)
 	}
 	bitBlt.Call(screen, 0, 0, uintptr(width), uintptr(height), dc, 0, 0, 0xCC0020)
 }

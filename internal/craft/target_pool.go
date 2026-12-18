@@ -17,7 +17,7 @@ import (
 func (p *TargetPlanner) unoccupied(ctx context.Context) ([]targetAction, error) {
 	h := *p.in.Item
 	if h.Rarity == parser.RarityMagic {
-		h.BaseType = h.MagicBaseType()
+		h.BaseType = htc.BaseName(&h)
 	}
 	h.Advanced, h.Note = true, nil
 	h.Mods = slices.DeleteFunc(slices.Clone(h.Mods), func(m parser.Mod) bool { return m.Affix == parser.AffixPrefix || m.Affix == parser.AffixSuffix })

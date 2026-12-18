@@ -9,10 +9,12 @@ import (
 	"time"
 
 	"pricerth/internal/craft"
+	"pricerth/internal/htc"
 	"pricerth/internal/price"
 )
 
 type simulationFrame struct {
+	destroyed        bool
 	state            craft.CraftState
 	planner          *craft.TargetPlanner
 	parent, depth    int
@@ -22,6 +24,8 @@ type simulationFrame struct {
 	next             craft.TargetResult
 }
 type sandboxView struct {
+	finish                                 string
+	edit                                   *modEditor
 	frames                                 []simulationFrame
 	current                                int
 	locks                                  []string
@@ -34,6 +38,8 @@ type sandboxView struct {
 }
 
 func (s *sandboxView) jump(index int) {
+	s.edit = nil
+	s.finish = ""
 	s.current = index
 	s.actions = nil
 	s.omen = ""
@@ -135,7 +141,7 @@ func (vm *viewModel) loadSimulationActions() {
 		var actions []craft.CraftAction
 		var err error
 		if len(f.state.Pending) == 0 {
-			actions, err = f.planner.Actions(ctx, locks)
+			actions, err = f.planner.SimulationActions(ctx, locks)
 			if err != nil {
 				return nil, err
 			}
@@ -221,7 +227,22 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	if frame.unknown > 0 {
 		spend += " + " + plural(frame.unknown, "unpriced step", "unpriced steps")
 	}
+	if frame.destroyed {
+		undo := func() { s.jump(frame.parent); vm.redraw() }
+		if !s.picker {
+			l = []formRow{buttons(button("Change base", vm.pickBase), button("Undo", undo))}
+		}
+		return l, []formRow{warning("Item destroyed · example"), hint("The copy and all its modifiers are gone. Undo to explore another branch."), fact("Simulated spend", spend)}
+	}
 	detail := "Simulated copy"
+	switch {
+	case frame.state.Item.Sanctified:
+		detail = "Sanctified · estimated rolls"
+	case frame.state.Item.TwiceCorrupted:
+		detail = "Double corruption · survival example"
+	case frame.state.Item.Corrupted:
+		detail = "Corrupted · unchanged example"
+	}
 	var press func()
 	if a := s.selected; a != nil && !s.picker {
 		detail = "Apply " + a.Step.Name
@@ -231,6 +252,9 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		press = vm.useCurrency
 	}
 	r = []formRow{itemTile(frame.state.Item, detail, press), fact("Spent · "+plural(frame.depth, "step", "steps"), spend)}
+	if stats := benchStats(frame.state.Item); stats != "" {
+		r = append(r, hint(stats))
+	}
 	if frame.price > 0 {
 		r = append(r, fact("Projected asking price", vm.targetCost(frame.price)))
 		if frame.unknown == 0 && frame.low > 0 {
@@ -294,7 +318,12 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 			} else if slices.Contains(s.locks, m.Side+"|"+m.Text) {
 				status += " · Keep"
 			}
-			r = append(r, fact(label, status))
+			if frame.parent >= 0 && !slices.ContainsFunc(s.frames[frame.parent].state.Affixes, func(old htc.Placed) bool {
+				return old.Header == m.Header && old.Tier == m.Tier && old.Text == m.Text && slices.Equal(old.Lines, m.Lines)
+			}) {
+				status += " · New"
+			}
+			r = append(r, fact(label, strings.TrimPrefix(status, " · ")))
 		}
 		for _, m := range frame.state.Pending {
 			if m.Side == side {
@@ -319,7 +348,18 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 	if s.picker {
 		return l, r
 	}
-	l = []formRow{buttons(button("Change base", vm.pickBase), formButton{"Options", func() { s.details = !s.details; vm.redraw() }, s.details})}
+	if s.finish != "" {
+		return vm.finishingRows(frame), r
+	}
+	if s.edit != nil {
+		return vm.editorRows(), r
+	}
+	bar := []formButton{button("Change base", vm.pickBase)}
+	if frame.planner != nil && len(frame.state.Pending) == 0 {
+		bar = append(bar, button("Edit mods", func() { vm.openModEditor("", 0) }))
+	}
+	bar = append(bar, formButton{"Options", func() { s.details = !s.details; vm.redraw() }, s.details})
+	l = []formRow{buttons(bar...)}
 	if s.details {
 		l = append(l, hint("Currency is unlimited. Your saved item and spending stay unchanged."), field("Random seed", &s.seed, "Whole number"))
 		if vm.plannerForItem() != nil {
@@ -327,6 +367,9 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		}
 	}
 	if frame.planner == nil {
+		if frame.state.Item.Corrupted && !frame.state.Item.TwiceCorrupted {
+			return append(l, heading("Double corruption · Architect’s Orb"), warning("A second corruption can destroy the item. These branches have no assigned probability."), hint("The survival example retains the existing modifiers. New corruption enchantments are not modeled."), buttons(button("Preview survival", func() { vm.previewFinish("Architect's Orb", false) }), button("Preview destruction", func() { vm.previewFinish("Architect's Orb", true) }))), r
+		}
 		return append(l, warning("No further modeled steps. Undo to try a different outcome.")), r
 	}
 	if s.actions == nil {
@@ -371,9 +414,13 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		}
 		l = append(l, buttons(controls...))
 	} else {
-		l = append(l, hint("Select a currency, then click the item. Unlimited uses."))
+		l = append(l, hint("Drag currency to the item or select it and press Enter."))
 	}
-	return append(l, vm.stash()...), r
+	l = append(l, vm.stash()...)
+	if len(frame.state.Pending) == 0 {
+		l = append(l, buttons(button("Irreversible finishes…", func() { s.finish = "choose"; s.selected = nil; s.omen = ""; vm.redraw() })))
+	}
+	return l, r
 }
 
 type simulationOption struct {
@@ -386,6 +433,9 @@ func (vm *viewModel) simulationOptions(opts []simulationOption, title string) []
 	rows := []formRow{field(title, &s.query, "Type part of the name"), buttons(button("Find", func() { s.search = s.query; s.offset = 0; vm.redraw() }))}
 	if s.search != "" {
 		opts = slices.DeleteFunc(opts, func(o simulationOption) bool {
+			if s.edit != nil {
+				return targetScore(craft.TargetMod{Text: o.label}, targetTerms(s.search)) == 0
+			}
 			return !strings.Contains(strings.ToLower(o.label), strings.ToLower(s.search))
 		})
 	}

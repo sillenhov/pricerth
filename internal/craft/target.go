@@ -337,7 +337,7 @@ func (p *TargetPlanner) continuation(ctx context.Context, step htc.Step, o htc.O
 	// A Magic copy includes its affix names. A Rare lookup requires
 	// the original base, even after an affix has been removed.
 	if p.in.Item.Rarity == parser.RarityMagic && key.rarity == parser.RarityRare {
-		h.BaseType = p.in.Item.MagicBaseType()
+		h.BaseType = htc.BaseName(p.in.Item)
 	}
 	it, err := p.in.Engine.Read(h)
 	if err != nil || it == nil || it.BaseID != p.it.BaseID || it.Craftable() != nil {

@@ -30,13 +30,15 @@ const windowTitle = "pricerth"
 // overlay is one overlay window. vm and the widgets are only touched on the
 // GTK main loop.
 type overlay struct {
-	title   string
-	release func() // non-nil on windows owned by the resident application
-	detach  func()
-	opts    Options
-	vm      *viewModel
-	hypr    *hyprland // nil when not running under Hyprland
-	place   placement
+	dropItem   *gtk.Button
+	cancelDrag func()
+	title      string
+	release    func() // non-nil on windows owned by the resident application
+	detach     func()
+	opts       Options
+	vm         *viewModel
+	hypr       *hyprland // nil when not running under Hyprland
+	place      placement
 
 	startX, startY int  // cursor position when the overlay opened
 	haveStart      bool // startX/startY are valid
@@ -461,6 +463,26 @@ func (o *overlay) build() {
 	palette.SetPropagationPhase(gtk.PhaseCapture)
 	palette.ConnectKeyPressed(func(keyval, keycode uint, state gdk.ModifierType) bool {
 		if state&chordMods == 0 {
+			if keyval == gdk.KEY_Escape && o.cancelDrag != nil {
+				o.cancelDrag()
+				return true
+			}
+			if keyval == gdk.KEY_Escape && o.vm.benchKey(27) {
+				return true
+			}
+			if o.vm.renderPage() == "Sandbox" && o.vm.desk.open {
+				switch w.Focus().(type) {
+				case *gtk.Entry, *gtk.Text:
+				default:
+					k := int(keyval)
+					if keyval == gdk.KEY_Return || keyval == gdk.KEY_KP_Enter {
+						k = 13
+					}
+					if o.vm.benchKey(k) {
+						return true
+					}
+				}
+			}
 			if keyval == gdk.KEY_F1 {
 				o.vm.toggleCommands()
 				return true
@@ -557,7 +579,11 @@ func (o *overlay) build() {
 
 	click := gtk.NewGestureClick()
 	click.SetButton(gdk.BUTTON_SECONDARY) // right-click closes; other buttons only reach widgets
-	click.ConnectReleased(func(nPress int, x, y float64) { o.dismiss() })
+	click.ConnectReleased(func(nPress int, x, y float64) {
+		if !o.vm.benchKey(27) {
+			o.dismiss()
+		}
+	})
 	w.AddController(click)
 
 	realize := w.ConnectRealize(func() {

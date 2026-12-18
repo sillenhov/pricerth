@@ -7,6 +7,7 @@ import (
 )
 
 func (o *overlay) workspaceView(root *gtk.Box) int {
+	o.dropItem = nil
 	vm := o.vm
 	o.deskPage = vm.renderPage()
 	if o.pages == nil {

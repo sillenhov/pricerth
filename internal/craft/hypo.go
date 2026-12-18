@@ -32,6 +32,9 @@ func hypothetical(p *parser.Item, it *htc.Item, kind Kind, o htc.Outcome) (hyp *
 }
 
 func hypotheticalWith(cache rollCache, p *parser.Item, it *htc.Item, kind Kind, o htc.Outcome) (*parser.Item, string, string, bool) {
+	return hypotheticalValues(cache, p, it, kind, o, middle)
+}
+func hypotheticalValues(cache rollCache, p *parser.Item, it *htc.Item, kind Kind, o htc.Outcome, pick rollValue) (*parser.Item, string, string, bool) {
 	h := *p
 	h.Mods = make([]parser.Mod, 0, len(p.Mods)+2)
 	var removed string
@@ -58,7 +61,12 @@ func hypotheticalWith(cache rollCache, p *parser.Item, it *htc.Item, kind Kind, 
 	if o.Added == nil {
 		return &h, removed, "", true
 	}
-	a := parseRoll(cache, p, kind, o.Added)
+	var a addedRoll
+	if cache != nil {
+		a = parseRoll(cache, p, kind, o.Added)
+	} else {
+		a = parseWithValues(p, kind, o.Added, pick)
+	}
 	if !a.ok {
 		return nil, removed, "", false
 	}
@@ -88,7 +96,10 @@ func parseRoll(cache rollCache, p *parser.Item, kind Kind, r *htc.Roll) addedRol
 }
 
 func parseRollText(p *parser.Item, kind Kind, r *htc.Roll) addedRoll {
-	lines, ok := rollLines(r)
+	return parseWithValues(p, kind, r, middle)
+}
+func parseWithValues(p *parser.Item, kind Kind, r *htc.Roll, pick rollValue) addedRoll {
+	lines, ok := rolledLines(r, pick)
 	if !ok {
 		return addedRoll{}
 	}

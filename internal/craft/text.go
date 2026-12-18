@@ -71,12 +71,17 @@ func fill(template string, ranges [][2]float64, write func(sign byte, lo, hi flo
 
 // rollLines renders a roll's lines as the game's advanced copy writes them: each value as
 // "{mid}({min}-{max})", a fixed range as its number alone ("+28(26-30)% to Fire Resistance").
-func rollLines(r *htc.Roll) (lines []string, ok bool) {
+func rollLines(r *htc.Roll) (lines []string, ok bool) { return rolledLines(r, middle) }
+
+type rollValue func(lo, hi float64) float64
+
+func rolledLines(r *htc.Roll, pick rollValue) ([]string, bool) {
 	s, ok := fill(r.Text, r.Ranges, func(sign byte, lo, hi float64) string {
+		v := pick(lo, hi)
 		if lo == hi {
-			return signed(sign, lo)
+			return signed(sign, v)
 		}
-		return signed(sign, middle(lo, hi)) + "(" + hint(lo, hi, "-") + ")"
+		return signed(sign, v) + "(" + hint(lo, hi, "-") + ")"
 	})
 	if !ok {
 		return nil, false

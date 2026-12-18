@@ -154,3 +154,160 @@ func TestBenchCustomBaseAndReturnToChecked(t *testing.T) {
 		t.Fatal("checked item was not restored")
 	}
 }
+
+func TestBenchManualNumbersAndFinishes(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.desk.open = true
+	vm.desk.page = "Sandbox"
+	wait := jobQueue(vm)
+	vm.enterBench()
+	wait(t)
+	s := &vm.desk.sim
+	vm.openModEditor("prefix", 1)
+	e := s.edit
+	if e.family == "" || len(e.values) != 1 || e.values[0] != "96" {
+		t.Fatalf("missing current roll %q %v", e.family, e.values)
+	}
+	p := s.frames[0].planner
+	locked := []string{e.family}
+	if _, err := p.Edit(t.Context(), 1, nil, nil, locked); err == nil {
+		t.Fatal("removed locked mod")
+	}
+	if _, err := p.Edit(t.Context(), 1, &e.options[e.index], []float64{101}, nil); err == nil {
+		t.Fatal("accepted out-of-tier value")
+	}
+	e.values[0] = "99"
+	vm.saveEdit(false)
+	wait(t)
+	wait(t)
+	if s.current != 1 || s.frames[1].paid != 0 || !strings.Contains(s.frames[1].state.Affixes[1].Lines[0], "99%") && !strings.Contains(s.frames[1].state.Affixes[0].Lines[0], "99%") {
+		t.Fatal("edit failed", s.frames[1].state.Affixes)
+	}
+	vm.openModEditor("suffix", 2)
+	vm.saveEdit(true)
+	wait(t)
+	wait(t)
+	if len(s.frames[2].state.Affixes) != 1 || len(vm.item.Mods) != 2 {
+		t.Fatal("remove failed")
+	}
+	vm.openModEditor("prefix", 0)
+	e = s.edit
+	found := false
+	for i, opt := range e.options {
+		if opt.ID == locked[0] {
+			t.Fatal("duplicate family")
+		}
+		if opt.ID == "prefix|+# to maximum Energy Shield" && opt.Tier == 1 {
+			e.choose(i)
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("missing eligible T1 energy shield")
+	}
+	vm.saveEdit(false)
+	wait(t)
+	wait(t)
+	f := s.frames[s.current]
+	if f.state.Item.Rarity != parser.RarityRare || f.paid > 0 || f.unknown > 0 || len(f.state.Affixes) != 2 {
+		t.Fatal("new prefix failed")
+	}
+	if _, err := p.PreviewFinish(t.Context(), f.state, locked, "Vaal Orb", false, 0); err == nil {
+		t.Fatal("finish ignored locks")
+	}
+	vm.previewFinish("Omen of Sanctification", false)
+	wait(t)
+	if !s.frames[s.current].state.Item.Sanctified || s.frames[s.current].paid != 2 {
+		t.Fatal("sanctification")
+	}
+	s.jump(3)
+	vm.previewFinish("Vaal Orb", false)
+	wait(t)
+	if !s.frames[s.current].state.Item.Corrupted || f.state.Item.Corrupted {
+		t.Fatal("corruption")
+	}
+	vm.previewFinish("Architect's Orb", true)
+	wait(t)
+	if !s.frames[s.current].destroyed || s.frames[s.current].paid != 2 {
+		t.Fatal("architect")
+	}
+	l, _ := vm.deskRows()
+	pressForm(t, l, "Undo")
+	if !s.frames[s.current].state.Item.Corrupted || s.frames[s.current].paid != 1 {
+		t.Fatal("undo")
+	}
+	vm.previewFinish("Architect's Orb", false)
+	wait(t)
+	if !s.frames[s.current].state.Item.TwiceCorrupted || vm.item.Corrupted {
+		t.Fatal("survival")
+	}
+}
+
+func TestBenchKeyboardAndStaleDrop(t *testing.T) {
+	vm := simulationFixture(t)
+	vm.desk.open = true
+	vm.desk.page = "Sandbox"
+	wait := jobQueue(vm)
+	vm.enterBench()
+	wait(t)
+	s := &vm.desk.sim
+	if !vm.benchKey('1') || s.selected == nil || !vm.benchKey(27) || s.selected != nil {
+		t.Fatal("select/cancel")
+	}
+	var drop func()
+	for _, r := range vm.stash() {
+		for _, tile := range r.tiles {
+			if tile.icon == "Regal Orb" {
+				drop = tile.drop
+			}
+		}
+	}
+	if drop == nil {
+		t.Fatal("missing drag target")
+	}
+	drop()
+	wait(t)
+	wait(t)
+	drop()
+	if vm.desk.job != "" || s.current != 1 || s.frames[1].paid != 1 || s.selected != nil {
+		t.Fatal("stale drop repeated")
+	}
+}
+
+func TestBenchRerollAndLocks(t *testing.T) {
+	vm := simulationFixture(t)
+	p := vm.plannerForItem()
+	base := p.State()
+	actions, err := p.SimulationActions(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range actions {
+		if a.Step.Currency != "divine" {
+			continue
+		}
+		changed := false
+		for seed := range uint64(4) {
+			rolled, err := p.Simulate(t.Context(), base, nil, a, -1, seed)
+			if err != nil || len(rolled.Affixes) != 2 {
+				t.Fatal(err)
+			}
+			for i, m := range rolled.Affixes {
+				if m.Tier != base.Affixes[i].Tier || m.ModID != base.Affixes[i].ModID {
+					t.Fatal("reroll changed tier")
+				}
+				if m.Lines[0] != base.Affixes[i].Lines[0] {
+					changed = true
+				}
+			}
+		}
+		if !changed {
+			t.Fatal("all rerolls identical")
+		}
+		if _, err := p.Simulate(t.Context(), base, []string{"prefix|#% increased Energy Shield"}, a, -1, 1); err == nil {
+			t.Fatal("reroll changed a lock")
+		}
+		return
+	}
+	t.Fatal("missing Divine Orb")
+}

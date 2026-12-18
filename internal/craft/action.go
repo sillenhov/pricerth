@@ -86,6 +86,9 @@ func (p *TargetPlanner) Actions(ctx context.Context, keep []string) ([]CraftActi
 // Preview keeps the exact current rolls and uses representative midpoints
 // only for the rolled tier. The simulator never changes the checked item.
 func (p *TargetPlanner) Preview(a CraftAction, index int) (*parser.Item, error) {
+	return p.previewValues(a, index, middle)
+}
+func (p *TargetPlanner) previewValues(a CraftAction, index int, pick rollValue) (*parser.Item, error) {
 	if index < 0 || index >= len(a.Outcomes) {
 		return nil, errors.New("select an outcome")
 	}
@@ -97,7 +100,7 @@ func (p *TargetPlanner) Preview(a CraftAction, index int) (*parser.Item, error) 
 	if a.Step.Currency == "essence" {
 		kind = KindEssence
 	}
-	item, _, _, ok := hypothetical(p.in.Item, p.it, kind, o)
+	item, _, _, ok := hypotheticalValues(nil, p.in.Item, p.it, kind, o, pick)
 	if !ok {
 		return nil, errors.New("this result cannot be reconstructed")
 	}
@@ -107,7 +110,7 @@ func (p *TargetPlanner) Preview(a CraftAction, index int) (*parser.Item, error) 
 		item.Rarity = parser.RarityMagic
 	case "regal", "essence":
 		if item.Rarity == parser.RarityMagic {
-			item.BaseType = p.in.Item.MagicBaseType()
+			item.BaseType = htc.BaseName(p.in.Item)
 		}
 		item.Rarity = parser.RarityRare
 	}
@@ -117,6 +120,9 @@ func (p *TargetPlanner) Preview(a CraftAction, index int) (*parser.Item, error) 
 // Reforge resolves every ordinary mark together. The callback chooses a
 // roll from each conditional pool, allowing deterministic replay of a run.
 func (p *TargetPlanner) Reforge(s CraftState, pick func([]htc.Outcome) int) (CraftState, error) {
+	return p.reforgeValues(s, pick, middle)
+}
+func (p *TargetPlanner) reforgeValues(s CraftState, pick func([]htc.Outcome) int, draw rollValue) (CraftState, error) {
 	fail := errors.New("cannot establish the replacement pool for every mark")
 	if s.Item == nil || len(s.Pending) == 0 || s.Fractured() || pick == nil {
 		return s, fail
@@ -158,7 +164,7 @@ func (p *TargetPlanner) Reforge(s CraftState, pick func([]htc.Outcome) int) (Cra
 			return s, fail
 		}
 		r := candidates[choice].Added
-		a := parseRollText(&item, KindExalt, r)
+		a := parseWithValues(&item, KindExalt, r, draw)
 		if !a.ok {
 			return s, fail
 		}

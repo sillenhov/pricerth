@@ -92,6 +92,9 @@ type scrollRegion struct {
 }
 
 type nativeWindow struct {
+	currencyHits      []currencyHit
+	dropItem          rect
+	drag              *currencyHit
 	dock              int
 	vm                *viewModel
 	owner             *WindowSet
@@ -270,7 +273,23 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 	w := active.lookup(h)
 	if w != nil {
 		switch id {
+		case 0x0215: // WM_CAPTURECHANGED
+			w.drag = nil
+			w.refresh()
+			return 0
+		case 0x0202: // WM_LBUTTONUP
+			if w.drag != nil {
+				w.releaseCurrency(int(int16(lp)), int(int16(lp>>16)))
+				return 0
+			}
 		case wmRightDown:
+			if w.drag != nil {
+				w.cancelCurrency()
+				return 0
+			}
+			if w.vm.benchKey(27) {
+				return 0
+			}
 			if !w.vm.pinned && !w.vm.desk.open {
 				w.close()
 			}
@@ -324,9 +343,16 @@ func nativeProc(h, id, wp, lp uintptr) uintptr {
 			return 0
 		case wmMouseMove, wmLeftDown:
 			w.mouseX, w.mouseY = int(int16(lp)), int(int16(lp>>16))
+			if id == wmMouseMove && w.drag != nil {
+				w.refresh()
+				return 0
+			}
 			if id == wmLeftDown && w.input.edit != nil {
 				w.input = nativeInput{}
 				w.refresh()
+			}
+			if id == wmLeftDown && w.grabCurrency() {
+				return 0
 			}
 			for i := len(w.hits) - 1; i >= 0; i-- {
 				hit := w.hits[i]
@@ -453,6 +479,13 @@ func (w *nativeWindow) key(k uintptr) {
 }
 
 func (w *nativeWindow) handleKey(k uintptr) {
+	if w.drag != nil {
+		w.cancelCurrency()
+		return
+	}
+	if w.input.edit == nil && w.vm.benchKey(int(k)) {
+		return
+	}
 	// Win32 virtual key F2 shares the codepoint for lowercase q. Resolve
 	// it before routing ordinary commands or planner search keystrokes.
 	if k == vkF2-1 {

@@ -33,6 +33,15 @@ func (c *canvas) tileRow(tiles []benchTile) {
 		if t.active || gear {
 			border = colBrass
 		}
+		if t.gear && c.w.vm.renderPage() == "Sandbox" {
+			c.w.dropItem = c.visibleSlot(r)
+			if c.w.drag != nil && c.w.dropItem.contains(c.w.mouseX, c.w.mouseY) {
+				border = colVerdigris
+			}
+		}
+		if t.drop != nil {
+			c.w.currencyHits = append(c.w.currencyHits, currencyHit{rect: c.visibleSlot(r), tile: t})
+		}
 		c.fill(r, border)
 		c.fill(rect{r.X + 2, r.Y + 2, r.W - 4, r.H - 4}, colSlate)
 		c.hit(r, t.press)
@@ -51,21 +60,7 @@ func (c *canvas) tileRow(tiles []benchTile) {
 				}
 			}
 		}
-		var pixels []byte
-		w := c.w
-		pending := true
-		w.vm.icon(t, func(b []byte) {
-			if pending {
-				pixels = b
-			} else {
-				w.redraw()
-			}
-		})
-		pending = false
-		if len(pixels) > 0 {
-			header := [10]uint32{40, uint32(n), uint32(-n), 1 | 32<<16}
-			stretchDIBits.Call(c.dc, uintptr(x), uintptr(y), uintptr(n), uintptr(n), 0, 0, uintptr(n), uintptr(n), uintptr(unsafe.Pointer(&pixels[0])), uintptr(unsafe.Pointer(&header[0])), 0, 0xcc0020)
-		}
+		c.drawIcon(t, x, y)
 		th := c.text(title, t.title, faceBold, color, flags)
 		if t.caption != "" {
 			title.Y += th + 4
@@ -74,4 +69,61 @@ func (c *canvas) tileRow(tiles []benchTile) {
 		}
 	}
 	c.y += h + 7
+}
+
+type currencyHit struct {
+	rect
+	tile benchTile
+	x, y int
+}
+
+func (c *canvas) visibleSlot(r rect) rect {
+	top, bottom := max(r.Y, c.clip.Y), min(r.Y+r.H, c.clip.Y+c.clip.H)
+	r.Y, r.H = top, max(0, bottom-top)
+	return r
+}
+func (w *nativeWindow) grabCurrency() bool {
+	for _, h := range w.currencyHits {
+		if h.contains(w.mouseX, w.mouseY) {
+			h.x, h.y = w.mouseX, w.mouseY
+			w.drag = &h
+			user.NewProc("SetCapture").Call(w.handle)
+			return true
+		}
+	}
+	return false
+}
+func (w *nativeWindow) cancelCurrency() {
+	w.drag = nil
+	user.NewProc("ReleaseCapture").Call()
+	w.refresh()
+}
+func (w *nativeWindow) releaseCurrency(x, y int) {
+	h := w.drag
+	w.cancelCurrency()
+	dx, dy := x-h.x, y-h.y
+	if h.contains(x, y) && dx*dx+dy*dy < 36 {
+		h.tile.press()
+	} else if w.dropItem.contains(x, y) {
+		h.tile.drop()
+	}
+}
+
+func (c *canvas) drawIcon(t benchTile, x, y int) {
+	n := t.size()
+	var pixels []byte
+	w := c.w
+	pending := true
+	w.vm.icon(t, func(b []byte) {
+		if pending {
+			pixels = b
+		} else {
+			w.redraw()
+		}
+	})
+	pending = false
+	if len(pixels) > 0 {
+		header := [10]uint32{40, uint32(n), uint32(-n), 1 | 32<<16}
+		stretchDIBits.Call(c.dc, uintptr(x), uintptr(y), uintptr(n), uintptr(n), 0, 0, uintptr(n), uintptr(n), uintptr(unsafe.Pointer(&pixels[0])), uintptr(unsafe.Pointer(&header[0])), 0, 0xcc0020)
+	}
 }

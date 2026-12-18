@@ -14,6 +14,7 @@ import (
 
 	"pricerth/internal/htc"
 	"pricerth/internal/parser"
+	"pricerth/internal/price"
 )
 
 // ForItem rebuilds the catalogue after a simulated step. While marks are
@@ -104,6 +105,16 @@ func (p *TargetPlanner) MarkActions(ctx context.Context, s CraftState, keep []st
 	return actions, ctx.Err()
 }
 
+// SimulationActions adds value rerolls, which cannot satisfy a new
+// modifier family and therefore do not belong in the route solver.
+func (p *TargetPlanner) SimulationActions(ctx context.Context, keep []string) ([]CraftAction, error) {
+	a, e := p.Actions(ctx, keep)
+	if e == nil && len(keep) == 0 && slices.ContainsFunc(p.in.Item.Mods, rerolled) {
+		a = append(a, CraftAction{Name: "Divine Orb", Evidence: "Reroll values within tiers", Step: htc.Step{Currency: "divine", Name: "Divine Orb"}, Known: true, Offers: 1, Cost: 1})
+	}
+	return a, e
+}
+
 // sandboxDraw rejects partial probability tables. Failed draws never turn
 // into an implicit retry or a guaranteed result from the remaining rows.
 func sandboxDraw(rng *rand.Rand, outcomes []htc.Outcome) int {
@@ -146,7 +157,7 @@ func (p *TargetPlanner) Simulate(ctx context.Context, s CraftState, keep []strin
 		if len(s.Pending) > 0 || !reflect.DeepEqual(s, p.State()) {
 			return s, errors.New("finish the current marks or reload the simulated item")
 		}
-		actions, err = p.Actions(ctx, keep)
+		actions, err = p.SimulationActions(ctx, keep)
 	}
 	if err != nil {
 		return s, err
@@ -155,6 +166,8 @@ func (p *TargetPlanner) Simulate(ctx context.Context, s CraftState, keep []strin
 		return s, errors.New("this step is unavailable for the current item and Keep locks")
 	}
 	rng := rand.New(rand.NewPCG(seed, ^seed))
+	values := rand.New(rand.NewPCG(^seed, seed))
+	draw := func(lo, hi float64) float64 { return uniform(parser.Range{Min: lo, Max: hi}, 0, values) }
 	switch a.Step.Currency {
 	case "forgemark":
 		header, err := strconv.Atoi(a.Step.Variant)
@@ -163,8 +176,23 @@ func (p *TargetPlanner) Simulate(ctx context.Context, s CraftState, keep []strin
 		}
 		// The validated action list already excluded all locked headers.
 		return s.Mark(header, a.Step.Name, nil)
+	case "divine":
+		h, ok := reroll(s.Item, values)
+		if !ok {
+			return s, errors.New("cannot separate all roll ranges on this item")
+		}
+		h.Raw, h.Note = "", nil
+		h.Properties, _ = price.ProjectProperties(s.Item, h)
+		it, err := p.in.Engine.Read(h)
+		if err != nil || it == nil || it.Craftable() != nil || len(it.Mods) != len(s.Affixes) {
+			return s, errors.New("could not validate the rerolled item")
+		}
+		return Inspect(h, it), ctx.Err()
 	case "reforge":
-		next, err := p.Reforge(s, func(pool []htc.Outcome) int { return sandboxDraw(rng, pool) })
+		next, err := p.reforgeValues(s, func(pool []htc.Outcome) int { return sandboxDraw(rng, pool) }, draw)
+		if err == nil {
+			next.Item.Properties, _ = price.ProjectProperties(p.in.Item, next.Item)
+		}
 		if ctx.Err() != nil {
 			return s, ctx.Err()
 		}
@@ -182,10 +210,11 @@ func (p *TargetPlanner) Simulate(ctx context.Context, s CraftState, keep []strin
 	if a.Outcomes[choice].P <= 0 || !finite(a.Outcomes[choice].P) {
 		return s, errors.New("this roll is unavailable")
 	}
-	it, err := p.Preview(a, choice)
+	it, err := p.previewValues(a, choice, draw)
 	if err != nil {
 		return s, err
 	}
+	it.Properties, _ = price.ProjectProperties(p.in.Item, it)
 	read, err := p.in.Engine.Read(it)
 	if ctx.Err() != nil {
 		return s, ctx.Err()

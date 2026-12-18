@@ -237,7 +237,12 @@ func (vm *viewModel) stash() []formRow {
 			title := strings.Replace(a.Step.Name, "Essence of ", "", 1)
 			active := s.selected != nil && s.selected.Step.Name == a.Step.Name
 			selectTile := func() { s.clearSearch(); s.selected = a; vm.redraw() }
-			tiles = append(tiles, benchTile{icon: a.Step.Name, title: title, caption: cost, tip: a.Name + " · " + a.Evidence, active: active, press: selectTile, drop: func() { s.selected = a; vm.useCurrency() }})
+			tiles = append(tiles, benchTile{icon: a.Step.Name, title: title, caption: cost, tip: a.Name + " · " + a.Evidence, active: active, press: selectTile, drop: func() {
+				if vm.canDrop(a) {
+					s.selected = a
+					vm.useCurrency()
+				}
+			}})
 		}
 	}
 	for len(tiles) > 0 {
@@ -260,4 +265,75 @@ func (vm *viewModel) useCurrency() {
 		return
 	}
 	vm.simulate(*a, -1)
+}
+
+func (vm *viewModel) canDrop(a *craft.CraftAction) bool {
+	s := &vm.desk.sim
+	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.job != "" || s.finish != "" || s.edit != nil || s.picker || s.inspect || a.Step.OmenName != s.omen || s.group != benchGroup(*a) {
+		return false
+	}
+	for i := range s.actions {
+		if &s.actions[i] == a {
+			return true
+		}
+	}
+	return false
+}
+
+func (vm *viewModel) benchKey(key int) bool {
+	if !vm.desk.open || vm.renderPage() != "Sandbox" || vm.desk.job != "" {
+		return false
+	}
+	s := &vm.desk.sim
+	if key == 27 {
+		switch {
+		case s.finish != "":
+			s.finish = ""
+		case s.edit != nil:
+			s.edit = nil
+		case s.picker && len(s.frames) > 0:
+			s.picker = false
+		case s.selected != nil:
+			s.selected = nil
+			s.inspect = false
+		case s.omen != "":
+			s.omen = ""
+		default:
+			return false
+		}
+		s.clearSearch()
+		vm.desk.problem = ""
+		vm.redraw()
+		return true
+	}
+	if s.finish != "" || s.edit != nil || s.picker || s.inspect || len(s.actions) == 0 {
+		return false
+	}
+	if key == 13 && s.selected != nil {
+		vm.useCurrency()
+		return true
+	}
+	if key >= '1' && key <= '9' {
+		n := key - '1'
+		for _, row := range vm.stash() {
+			for _, tile := range row.tiles {
+				if n == 0 {
+					tile.press()
+					return true
+				}
+				n--
+			}
+		}
+	}
+	return false
+}
+
+func benchStats(it *parser.Item) string {
+	var parts []string
+	for _, k := range []string{"Armour", "Evasion Rating", "Energy Shield", "Spirit", "Total DPS"} {
+		if n := it.Properties[k]; n > 0 {
+			parts = append(parts, fmt.Sprintf("%s %.0f", k, n))
+		}
+	}
+	return strings.Join(parts, "   ·   ")
 }
