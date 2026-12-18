@@ -175,6 +175,7 @@ func (c Choice) Action() string {
 }
 
 type Report struct {
+	Coverage                                Coverage
 	Partial                                 bool
 	Results                                 []Choice
 	Checked, Offered, Stale, Skipped, Below int

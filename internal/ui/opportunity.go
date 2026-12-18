@@ -96,6 +96,15 @@ func (vm *viewModel) profitCards() []formRow {
 		title = count(1+len(s.applied.Others)) + " searches"
 	}
 	out := []formRow{heading(fmt.Sprintf("%s · %d checked", title, r.Checked)), hint(fmt.Sprintf("%s · %s · %d asks · min %s + %s%%", r.League, r.At.Local().Format("15:04"), r.Offered, profitDiv(s.applied.MinProfit), formatNum(s.applied.MinROI*100)))}
+	if note := r.Coverage.Summary(); note != "" {
+		if r.Coverage.Incomplete() {
+			note = "Partial coverage · " + note
+		}
+		out = append(out, hint(note))
+		if r.Coverage.Problem != "" {
+			out = append(out, warning(r.Coverage.Problem))
+		}
+	}
 	if r.Partial {
 		text := "Scan paused"
 		if r.Skipped == 0 {
@@ -229,6 +238,7 @@ func (vm *viewModel) openOfferSearch(c profit.Choice, finished bool) {
 	f := s.applied
 	f.Criteria = f.Searches()[c.Offer.Search]
 	if t := c.Offer.Listing.Item; t != nil {
+		f.Class = t.Class
 		f.Base = t.BaseType
 		f.Rarity = t.Rarity
 	}
@@ -311,6 +321,16 @@ func (vm *viewModel) opportunityRows(c profit.Choice) ([]formRow, []formRow) {
 		if len(c.Steps) > 0 && c.Group == profit.Recommended && !expired(check) {
 			left = append(left, hint("Simulate selects the first step. After each roll, it checks whether to continue or sell the copy."))
 		}
+	}
+	if c.Offer.Item != nil {
+		probe := func(item *parser.Item) {
+			vm.scanWith(true, &profit.Probe{Criteria: profit.Criteria{Class: item.Class, Base: l.Item.BaseType}, Example: item})
+		}
+		actions := []formButton{button("Check starting prices", func() { probe(c.Offer.Item) })}
+		if c.Projected != nil && len(c.Steps) > 0 {
+			actions = append(actions, button("Check finished prices", func() { probe(c.Projected) }))
+		}
+		left = append(left, buttons(actions...))
 	}
 	search := []formButton{button("Starting offers ↗", func() { vm.openOfferSearch(c, false) })}
 	if len(c.Steps) > 0 && c.Projected != nil {

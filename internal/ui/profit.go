@@ -36,6 +36,10 @@ type finderView struct {
 	finderDraft
 	input, ask, seller         string
 	imports                    profit.Snapshot
+	market                     profit.Snapshot
+	marketLeague               string
+	band                       int
+	probeIndex                 int
 	advanced, adding, choosing bool
 	report                     *profit.Report
 	applied                    profit.Filters
@@ -137,6 +141,13 @@ func (s *finderView) selectRules() (profit.Filters, error) {
 
 func (vm *viewModel) rememberSearch(f profit.Filters) {
 	s := &vm.desk.finder
+	if s.editing {
+		if s.index >= 0 {
+			s.probeIndex = s.index
+		} else {
+			s.probeIndex = len(f.Others)
+		}
+	}
 	s.shortlist = f.Searches()
 	s.edit(-1)
 	s.editing = false
@@ -271,6 +282,10 @@ func (vm *viewModel) refreshLabel() string {
 	return "Recheck cache"
 }
 func (vm *viewModel) scanProfit(refresh bool) {
+	vm.scanWith(refresh, nil)
+}
+
+func (vm *viewModel) scanWith(refresh bool, probe *profit.Probe) {
 	s := &vm.desk.finder
 	f, err := s.selectRules()
 	if err != nil {
@@ -284,12 +299,24 @@ func (vm *viewModel) scanProfit(refresh bool) {
 		f = s.applied
 	}
 	source := profit.Local{League: strings.TrimSpace(s.league), Check: vm.res, Imports: slices.Clone(s.imports), Dir: config.CacheDir()}
+	if s.marketLeague == source.League && source.League != "" {
+		source.Market = slices.Clone(s.market)
+	}
+	if probe != nil {
+		f = s.applied
+		source.Request = probe
+	} else if !refresh {
+		source.Request = &profit.Probe{Criteria: f.Searches()[min(s.probeIndex, len(f.Others))], Band: s.band}
+	}
 	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
-	fresh := refresh && vm.freshSearch(f)
-	if refresh && s.report != nil {
+	fresh := refresh && probe == nil && vm.freshSearch(f)
+	if refresh && probe == nil && s.report != nil {
 		s.report.Expires = time.Now()
 	}
 	job := "Comparing independent asks and material costs…"
+	if source.Request != nil {
+		job = "Checking current listings and comparable prices…"
+	}
 	if fresh {
 		job = "Refreshing your price search and checking material costs…"
 	}
@@ -312,12 +339,14 @@ func (vm *viewModel) scanProfit(refresh bool) {
 		if e != nil {
 			return nil, e
 		}
+		local, _ := finder.Source.(profit.Local)
 		finder.Source = nil
 		report, e := search.Advance(ctx, vm.scanProgress(ctx, finder, f))
 		if e != nil {
 			return nil, e
 		}
 		return func() {
+			s.market, s.marketLeague = local.Market, report.League
 			s.selected = nil
 			s.provider = finder
 			s.search = search
@@ -475,6 +504,16 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	toggle := func(label string, v *bool) formButton { return formButton{label, func() { *v = !*v; redraw() }, *v} }
 	left = append(left, buttons(toggle("Advanced filters", &s.advanced), toggle("Import offers", &s.adding)))
 	if s.advanced {
+		var bands []formButton
+		for i, name := range []string{"All prices", "Low", "Mid", "High"} {
+			bands = append(bands, formButton{name, func() { s.band = i; redraw() }, s.band == i})
+		}
+		left = append(left, heading("Live search · price range"), buttons(bands...), hint("Low, mid and high each cover one third of the purchase limit."))
+		if len(s.shortlist) > 1 {
+			for i, c := range s.shortlist {
+				left = append(left, buttons(formButton{c.Label(), func() { s.probeIndex = i; redraw() }, i == s.probeIndex}))
+			}
+		}
 		if s.editing {
 			left = append(left, heading("Starting item"), buttons(toggle("0% quality", &s.filters.NoQuality), toggle("No augments", &s.filters.Unaugmented), toggle("No sockets", &s.filters.Unsocketed)), field("Exact modifier count", &s.mods, "Any"), field("Exclude modifier", &s.exclude, "Optional"))
 			var rb []formButton
@@ -528,7 +567,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 				}
 				f.Criteria = c
 				s.choosing = false
-				vm.browseProfit(profit.TradeURL(s.league, f, nil))
+				vm.browseProfit((profit.Probe{Criteria: f.Criteria, Band: s.band}).URL(s.league, f))
 				redraw()
 			})))
 		}
@@ -540,7 +579,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 func (vm *viewModel) profitResults() []formRow {
 	s := &vm.desk.finder
 	if s.report == nil {
-		return []formRow{heading("Profit Maker"), hint("Start with a price check or import an asking price. Add independent comparable items before and after the craft."), hint("Searches use the current check and local offers cached in the last five minutes. All values are asking prices. Nothing is purchased."), buttons(button("Find candidates on trade site", vm.openProfitSearch))}
+		return []formRow{heading("Profit Maker"), hint("Set a budget and scan all types, or choose a specific item. Results start with the largest conservative profit."), hint("Scan runs one live search and evaluates every available match across the shortlist, recent checks and imports. Prices are asks. Nothing is purchased."), buttons(button("Find candidates on trade site", vm.openProfitSearch))}
 	}
 	return vm.profitCards()
 }
@@ -559,7 +598,7 @@ func (vm *viewModel) openProfitSearch() {
 		vm.redraw()
 		return
 	}
-	vm.browseProfit(profit.TradeURL(s.league, f, nil))
+	vm.browseProfit((profit.Probe{Criteria: f.Criteria, Band: s.band}).URL(s.league, f))
 }
 func (vm *viewModel) browseProfit(url string) {
 	if url == "" || !safeURL(url) || vm.browse == nil {

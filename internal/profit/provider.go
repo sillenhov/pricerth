@@ -22,6 +22,9 @@ import (
 type Local struct {
 	CacheOnly bool
 	Check     *price.Result
+	Market    Snapshot
+	Request   *Probe
+	Coverage  Coverage
 	Imports   Snapshot
 	League    string
 	Dir       string
@@ -34,6 +37,7 @@ func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
 	for i := range list {
 		list[i].Origin = "Import"
 	}
+	list = append(list, p.Market...)
 	if r := p.Check; r != nil && r.League == p.League {
 		if r.OwnListing != nil {
 			own := *r.OwnListing
@@ -117,6 +121,10 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		}
 		engine = e
 	}
+	if !local.CacheOnly && local.Request != nil {
+		client := trade.NewClient(deps.HTTP, deps.UserAgent, "", trade.NewLimiter(dir, nil))
+		local.fetch(ctx, liveMarket{client, deps}, f)
+	}
 	local.Now = time.Now()
 	materials := newMaterials(local.League, local.Rates, game, opts.DisableNinja)
 	if local.CacheOnly {
@@ -138,12 +146,16 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	}, Cost: materials.lookup}, ctx.Err()
 }
 
-// TradeURL opens the site's search editor. Profit Maker never polls a trade
-// endpoint. Unsupported local constraints stay in the results filter.
+// TradeURL and the explicit market probe share the same query. Always
+// verify the remaining constraints against the item that was returned.
 func TradeURL(league string, f Filters, it *parser.Item) string {
 	if league == "" || f.Class != AllTypes && gamedata.ClassCategory(f.Class) == "" {
 		return ""
 	}
+	return trade.SearchURLForQuery(league, marketRequest(f, it))
+}
+
+func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 	q := trade.Query{Type: f.Base, Status: &trade.Option{Option: trade.StatusSecurable}}
 	var comparable price.ItemTotals
 	if it != nil {
@@ -155,6 +167,12 @@ func TradeURL(league string, f Filters, it *parser.Item) string {
 		}
 		comparable = price.Totals(price.CandidateSummary(it, price.Deps{}), true)
 	} else {
+		if f.NoQuality {
+			q.SetFilter(trade.GroupType, "quality", trade.RangeFilter(nil, trade.F(0)))
+		}
+		if f.Unsocketed {
+			q.SetFilter(trade.GroupEquipment, "total_augment_sockets", trade.RangeFilter(nil, trade.F(0)))
+		}
 		max := f.MaxBuy
 		if f.Budget > 0 && (max == 0 || max > f.Budget) {
 			max = f.Budget
@@ -192,5 +210,5 @@ func TradeURL(league string, f Filters, it *parser.Item) string {
 	if len(group.Filters) > 0 {
 		q.Stats = []trade.StatGroup{group}
 	}
-	return trade.SearchURLForQuery(league, &trade.SearchRequest{Query: q})
+	return &trade.SearchRequest{Query: q, Sort: trade.Sort{Price: "asc"}}
 }

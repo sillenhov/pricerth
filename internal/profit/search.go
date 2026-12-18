@@ -67,10 +67,11 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 	if f.Summarize == nil {
 		f.Summarize = func(it *parser.Item) *price.ItemSummary { return price.CandidateSummary(it, price.Deps{}) }
 	}
+	source, _ := f.Source.(Local)
 	f.Source = nil
 	search := Search{finder: f, filters: filters, pools: map[string]*price.Result{}}
 	r := &search.Report
-	*r = Report{League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
+	*r = Report{Coverage: source.Coverage, League: f.League, Rates: f.Rates, At: f.Now, Expires: f.Now.Add(price.ResultTTL)}
 	banned, excluded := map[string]bool{}, map[string]bool{}
 	for _, o := range offers {
 		if o.Seen.After(f.Now) {

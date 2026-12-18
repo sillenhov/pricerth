@@ -41,7 +41,20 @@ printed item. For example, an item whose energy shield could reach 300 at
 
 ## Where the offers come from
 
-The search uses your current check, complete local queries from the same
+**Scan market** requests one live search for your chosen filters. It reads
+the IDs returned by that search in groups of ten, subject to the shared
+trade limits. A server may report more listings than it returns. The
+coverage line shows the difference and reports refused or incomplete
+searches. Select a shortlist entry and a price range under **Advanced
+filters** to focus that request. Each third uses the smaller of your
+budget and purchase limit. Other fresh offers still participate.
+
+**Check starting prices** and **Check finished prices** request independent
+comparisons for the selected item without a purchase cap. The app keeps
+this evidence in memory for up to five minutes. These requests only run
+when you click. A failed request never counts as proof of a quiet market.
+
+The scan also uses your current check, complete local queries from the same
 league saved within five minutes and your imports. It skips offers last
 indexed more than a day ago. Reopening cached results keeps their original
 age. A new search can use the enabled price feeds for conversion rates and

@@ -3,6 +3,7 @@ package price
 import (
 	"context"
 	"os"
+	"pricerth/internal/trade"
 	"strings"
 	"time"
 )
@@ -82,4 +83,23 @@ func ExchangeSnapshot(ctx context.Context, deps Deps, opts Options) Rates {
 		return Rates{}
 	}
 	return rates
+}
+
+// MarketListing shares the ordinary check's affix, quality and price decoding
+// with Profit Maker. The client already replaced the seller name with a key.
+func MarketListing(v trade.FetchResult, class string, deps Deps, rates Rates) (Listing, bool) {
+	p := v.Listing.Price
+	if p == nil || v.Gone || v.ID == "" || p.Currency == "" || !validPrice(p.Amount) || v.Listing.Account.Name == "" {
+		return Listing{}, false
+	}
+	t := listedItemSummaryWith(v.Item, deps.Stats, deps.Mods, class)
+	if t == nil || t.BaseType == "" {
+		return Listing{}, false
+	}
+	unit := Unit(normalizeCurrency(p.Currency))
+	value, ok := rates.ToDivine(Amount{Value: p.Amount, Unit: unit})
+	if !ok || !validPrice(value) {
+		return Listing{}, false
+	}
+	return Listing{ID: v.ID, Amount: p.Amount, Currency: p.Currency, Divine: value, Indexed: parseIndexed(v.Listing.Indexed), Seller: v.Listing.Account.Name, Stack: v.Item.StackSize, Item: t}, true
 }
