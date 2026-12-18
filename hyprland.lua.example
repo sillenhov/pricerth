@@ -21,6 +21,14 @@ hl.bind("SUPER + F", function()
     hl.exec_cmd("pricerth check")
 end, { release = true, description = "pricerth: price check hovered item" })
 
+-- Keep Find available to the focused application. Only launch in PoE2.
+hl.bind("CTRL + F", function()
+    local w = hl.get_active_window()
+    if w and (w.class == "steam_app_2694490" or w.title == "Path of Exile 2") then
+        hl.exec_cmd("pricerth runeshapes")
+    end
+end, { release = true, non_consuming = true, description = "pricerth: Runeshape stack values" })
+
 -- Window rules for the overlay (window class com.pricerth.overlay).
 hl.window_rule({
     name        = "pricerth-overlay",

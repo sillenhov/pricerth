@@ -132,6 +132,11 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 	if l.autoUpdate {
 		l.beginUpdate()
 	}
+	// Observe Ctrl+F without reserving the system-wide Find shortcut.
+	runeTimer, _, _ := winUser.NewProc("SetTimer").Call(0, 0, 35, 0)
+	if runeTimer != 0 {
+		defer winUser.NewProc("KillTimer").Call(0, runeTimer)
+	}
 	var msg windowsMessage
 	for {
 		status, _, err := winUser.NewProc("GetMessageW").Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
@@ -145,6 +150,10 @@ func listenHotkey(key shortcut, override, standalone bool) error {
 			if !l.paused && msg.WParam == l.keyID && msg.LParam>>16 == l.key.vk && !l.windows.TestShortcut() {
 				l.beginCheck()
 			}
+			continue
+		}
+		if msg.ID == 0x113 && msg.Window == 0 && runeTimer != 0 && msg.WParam == runeTimer {
+			l.windows.PollRuneshapes(ctx, !l.paused && !(l.key.mods == 2 && l.key.vk == 'F'))
 			continue
 		}
 		if msg.ID == 0x113 && msg.Window == 0 && l.request != nil && msg.WParam == l.request.timer {

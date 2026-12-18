@@ -54,6 +54,19 @@ Drag a tile onto the item or select it and press **Enter**. Keys **1** through *
 select the first nine tiles outside text fields. Use **Edit mods** to set a roll
 directly. From Home choose **Craft** to start with a blank base.
 
+## Runeshape Combinations
+
+Install Tesseract with English data in `%ProgramFiles%\Tesseract-OCR`
+or put `tesseract.exe` on your PATH and restart the applet.
+Use a windowed or borderless game with the English interface.
+Open **Runeshape Combinations** and press **Ctrl+F** for
+[stack values](../README.md#runeshape-combinations). Close the panel or
+press the same keys to stop. This leaves Find available in other apps.
+
+If **Ctrl+F** is your configured item check shortcut, that binding takes
+priority. Choose a different item shortcut such as **Ctrl+Shift+F**
+to enable the Runeshape overlay.
+
 ## Keep checks in one window
 
 Right-click the tray icon and choose **Price check window**. Drag its

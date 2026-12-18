@@ -67,6 +67,27 @@ pricerth help                  # flags, config path and cache path
 
 Everything the overlay can show, state by state, is in [docs/overlay.md](docs/overlay.md).
 
+## Runeshape Combinations
+
+Open **Runeshape Combinations** in the English game and press **Ctrl+F**.
+Scroll normally, including over a badge. The number beside each reward is
+the **whole stack** at the current league's poe.ninja exchange rate.
+The green badge marks the highest visible total. A tilde marks an older
+cached quote. A dash means no exact exchange price was available.
+Covered, clipped or unreadable rewards can have no badge.
+
+Close the panel or press **Ctrl+F** again to stop. Changing focus, moving
+or resizing the game also stops tracking. Press the shortcut again to restart.
+The app reads the title and reward area locally while tracking. It keeps
+images in memory only and requests exchange categories as needed.
+It never scrolls, clicks or chooses a combination.
+
+On Hyprland, add the Ctrl+F binding from [the Lua example](hyprland.lua.example)
+or [the legacy example](hyprland.conf.example). It calls
+`pricerth runeshapes` and leaves Find available in other apps.
+Install `grim`, Tesseract and its English language data for this feature.
+See [Windows setup](docs/windows.md#runeshape-combinations) for Windows.
+
 ## Resident app
 
 On Hyprland, run `pricerth applet` or use the [release binding](#hyprland-setup).
@@ -320,11 +341,12 @@ the Windows x64 executable. On Linux x64, `just package` prepares
 | What | Why | Arch package |
 |---|---|---|
 | Hyprland | the overlay is positioned with `hyprctl`. 0.57+ with a Lua config and older hyprlang configs both work | `hyprland` |
-| GTK 4 | the overlay window | `gtk4` |
+| GTK 4 and GTK4 Layer Shell | overlay windows and click-through Runeshape prices | `gtk4 gtk4-layer-shell` |
+| grim and English Tesseract | optional Runeshape recognition | `grim tesseract tesseract-data-eng` |
 | wl-clipboard | `wl-paste` after a Wayland data-control event | `wl-clipboard` |
 | ydotool + a running `ydotoold` | sends Ctrl+C to the game | `ydotool` |
 | xdg-utils | "Open on trade site" | `xdg-utils` |
-| Go ≥ 1.26, a C compiler, GTK 4 and Wayland headers | building (cgo: gotk4, go-sqlite3). cgo is on by default | `go gcc pkgconf gtk4 wayland` |
+| Go ≥ 1.26, a C compiler, GTK 4 and Wayland headers | building (cgo: gotk4, go-sqlite3). cgo is on by default | `go gcc pkgconf gtk4 gtk4-layer-shell wayland` |
 
 `ydotoold` must be running and you need access to its socket. pricerth uses
 `$YDOTOOL_SOCKET` if set; otherwise `$XDG_RUNTIME_DIR/.ydotool_socket` when that socket

@@ -92,6 +92,7 @@ func buildCSS() string {
 }
 
 const baseCSS = `
+window.rune-layer, window.rune-layer > * { background: transparent; box-shadow: none; border: 0; }
 window.pricerth { background-color: transparent; }
 scrolledwindow.clamp, scrolledwindow.clamp > viewport { background: none; }
 scrolledwindow undershoot, scrolledwindow overshoot { background: none; }

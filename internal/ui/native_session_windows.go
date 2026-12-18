@@ -14,6 +14,7 @@ import (
 // WindowSet belongs to the calling Win32 message loop. Register one class
 // per process and route callbacks by HWND, including hidden workspaces.
 type WindowSet struct {
+	runes         runeLayer
 	PriceShortcut func() (string, bool)
 	Reopen        Reopen
 	links         projectWindows
@@ -63,6 +64,7 @@ func (set *WindowSet) Close() {
 	if set == nil || set != active {
 		return
 	}
+	set.runes.close()
 	for _, w := range slices.Clone(set.windows) {
 		w.close()
 	}
@@ -174,6 +176,7 @@ func (set *WindowSet) ShowPrices(parent context.Context) error {
 // HideAll dismisses a temporary check and parks every persistent window.
 // The listener cancels any in-flight clipboard request first.
 func (set *WindowSet) HideAll() {
+	set.runes.close()
 	if !set.tray {
 		return
 	}

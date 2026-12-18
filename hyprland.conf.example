@@ -15,6 +15,9 @@ bindr = SUPER, F, exec, pricerth check
 # exec-once = pricerth applet
 # bindr = SUPER, F, global, pricerth:check
 
+# Optional Runeshape overlay. Pass Find through and only run in the game.
+bindrn = CTRL, F, exec, hyprctl activewindow -j | grep -Eq '"(class|title)"[[:space:]]*:[[:space:]]*"(steam_app_2694490|Path of Exile 2)"' && pricerth runeshapes
+
 # Window rules for the overlay (window class com.pricerth.overlay).
 # pricerth moves the window to the cursor itself, so no move rule is needed.
 # Hyprland 0.53 - 0.56 syntax ("effect value, match:prop regex"):

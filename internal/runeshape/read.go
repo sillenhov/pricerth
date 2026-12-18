@@ -1,0 +1,161 @@
+// Package runeshape reads visible rewards from the English Runeshape
+// Combinations panel. All geometry is in game client coordinates.
+package runeshape
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"image"
+	"strconv"
+	"strings"
+	"time"
+
+	"golang.org/x/image/draw"
+)
+
+// Scale converts a distance in the reference layout into client pixels.
+func Scale(height, v int) int { return (v*height + 692) / 1385 }
+
+// Region excludes the inventory, chat and the space used for price labels.
+func Region(height int) image.Rectangle {
+	return image.Rect(Scale(height, 240), Scale(height, 138), Scale(height, 655), Scale(height, 837))
+}
+
+type strip struct {
+	y          int
+	mask, gray *image.Gray
+}
+
+type frame struct {
+	title strip
+	rows  []strip
+}
+
+func inspect(img image.Image, h int) frame {
+	area := Region(h)
+	if img == nil || img.Bounds().Size() != area.Size() || h < 540 {
+		return frame{}
+	}
+	s := func(i int) int { return Scale(h, i) }
+	offset := img.Bounds().Min.Sub(area.Min)
+	green := func(x, y int) uint32 {
+		_, g, _, _ := img.At(x+offset.X, y+offset.Y).RGBA()
+		return g >> 8
+	}
+	switch raw := img.(type) {
+	case *image.RGBA:
+		green = func(x, y int) uint32 { return uint32(raw.RGBAAt(x+offset.X, y+offset.Y).G) }
+	case *image.Gray:
+		green = func(x, y int) uint32 { return uint32(raw.GrayAt(x+offset.X, y+offset.Y).Y) }
+	}
+	cut := func(x0, x1, y, half, black, contrast int) strip {
+		start := s(x0)
+		w := s(x1) - start
+		m := image.NewGray(image.Rect(0, 0, w, half*2+1))
+		gray := image.NewGray(m.Rect)
+		dark, light := 0, 0
+		for i := range m.Pix {
+			g := green(start+i%w, y-half+i/w)
+			gray.Pix[i] = byte(min(255, max(0, int(g)-black)*contrast))
+			if g < 90 {
+				dark++
+			} else {
+				m.Pix[i] = 255
+			}
+			if g > 135 {
+				light++
+			}
+		}
+		// Drop tooltip backgrounds, empty areas and dark game scenes.
+		if dark < len(m.Pix)/80 || dark > len(m.Pix)/4 || light < len(m.Pix)/3 {
+			return strip{}
+		}
+		return strip{y, m, gray}
+	}
+	f := frame{title: cut(245, 460, s(158), s(14), 65, 4)}
+	if f.title.mask == nil {
+		return f
+	}
+	// Project ink near the aligned right edge. Separators span the full row,
+	// while letters always have light parchment between them.
+	first, last := 0, 0
+	for y := s(180); y < s(836); y++ {
+		ink, paper := 0, 0
+		for x := s(540); x < s(650); x++ {
+			g := green(x, y)
+			if g < 90 {
+				ink++
+			} else if g > 135 {
+				paper++
+			}
+		}
+		if ink >= s(2) && paper > s(52) {
+			if first == 0 {
+				first = y
+			}
+			last = y
+		} else if first != 0 && y-last > s(3) {
+			if last-first+1 >= s(12) && last-first+1 <= s(24) && first > s(181) {
+				line := cut(326, 652, (first+last)/2, s(13), 30, 2)
+				if line.mask != nil {
+					f.rows = append(f.rows, line)
+				}
+			}
+			first = 0
+		}
+	}
+	return f
+}
+
+// OCR uses a single in-memory page. Position each word by its actual bounding
+// box so a skipped or illegible line cannot shift another price up a row.
+func page(lines []strip) ([]byte, int) {
+	const width, pitch, height, margin = 900, 100, 62, 16
+	var buf bytes.Buffer
+	fmt.Fprintf(&buf, "P5\n%d %d\n255\n", width, len(lines)*pitch)
+	data := bytes.Repeat([]byte{255}, width*len(lines)*pitch)
+	target := &image.Gray{Pix: data, Stride: width, Rect: image.Rect(0, 0, width, len(lines)*pitch)}
+	for i, line := range lines {
+		b := line.gray.Bounds()
+		top := i*pitch + margin
+		right := margin + min(width-2*margin, b.Dx()*height/b.Dy())
+		draw.CatmullRom.Scale(target, image.Rect(margin, top, right, top+height), line.gray, b, draw.Src, nil)
+	}
+	buf.Write(data)
+	return buf.Bytes(), pitch
+}
+
+func read(ctx context.Context, lines []strip) ([]string, error) {
+	data, pitch := page(lines)
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	cmd := tesseract(ctx, "stdin", "stdout", "-l", "eng", "--psm", "6", "-c", "tessedit_create_tsv=1")
+	cmd.Env = append(cmd.Environ(), "OMP_THREAD_LIMIT=1")
+	cmd.Stdin = bytes.NewReader(data)
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("read Runeshape rewards with English Tesseract: %w", err)
+	}
+	return unpack(string(out), len(lines), pitch), nil
+}
+
+func unpack(tsv string, count, pitch int) []string {
+	text := make([]string, count)
+	for line := range strings.SplitSeq(tsv, "\n") {
+		cols := strings.SplitN(line, "\t", 12)
+		if len(cols) != 12 || cols[0] != "5" {
+			continue
+		}
+		top, e1 := strconv.Atoi(cols[7])
+		h, e2 := strconv.Atoi(cols[9])
+		if e1 != nil || e2 != nil || top < 0 || h <= 0 || h >= pitch {
+			continue
+		}
+		i := (top + h/2) / pitch
+		if i < count {
+			text[i] = strings.TrimSpace(text[i] + " " + cols[11])
+		}
+	}
+	return text
+}

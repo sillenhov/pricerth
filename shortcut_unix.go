@@ -3,7 +3,8 @@
 package main
 
 /*
-#cgo pkg-config: wayland-client
+// Layer Shell needs to resolve Wayland calls before libwayland-client.
+#cgo pkg-config: gtk4-layer-shell-0 wayland-client
 #include <wayland-client.h>
 #include <string.h>
 #include <stdlib.h>

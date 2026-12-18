@@ -28,6 +28,7 @@ type DesktopCommand struct {
 }
 
 type desktop struct {
+	runes       *runeLayer
 	reopen      Reopen
 	links       projectWindows
 	app         *gtk.Application
@@ -75,6 +76,7 @@ func (d *desktop) stop() {
 		return
 	}
 	d.stopped = true
+	d.stopRunes()
 	if d.pending != nil {
 		d.pending()
 	}
@@ -100,7 +102,12 @@ func (d *desktop) command(c DesktopCommand) {
 	switch c.Action {
 	case "quit":
 		d.stop()
+	case "runeshapes":
+		if !d.paused {
+			d.toggleRunes()
+		}
 	case "pause":
+		d.stopRunes()
 		d.paused = true
 		if d.pending != nil {
 			d.pending()
@@ -128,6 +135,7 @@ func (d *desktop) command(c DesktopCommand) {
 		home.Options.AlertID = c.AlertID
 		d.present(0, home, func() {}, false)
 	case "hide":
+		d.stopRunes()
 		if d.pending != nil {
 			d.pending()
 			d.pending = nil

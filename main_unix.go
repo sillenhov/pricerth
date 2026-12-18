@@ -25,6 +25,7 @@ const (
   pricerth applet prices   open or restore the persistent price check window
   pricerth applet status | home | workspace | hide | pause | resume | quit
   pricerth applet open PATH   send a copied item file to the running applet
+  pricerth runeshapes      toggle live prices on Runeshape Combinations
   pricerth check           check the hovered item on key release`
 	setupDoc   = "README.md"
 	appletName = "com.pricerth.Applet"
@@ -57,7 +58,7 @@ func (a *applet) Command(action, text string) (string, *dbus.Error) {
 			return "paused", nil
 		}
 		return "ready", nil
-	case "check":
+	case "check", "runeshapes":
 		if a.paused {
 			return "paused", nil
 		}
@@ -83,13 +84,13 @@ func (a *applet) Command(action, text string) (string, *dbus.Error) {
 
 func appletRequest(args []string) (action, text string, err error) {
 	switch {
-	case len(args) == 1 && args[0] == "check":
-		return "check", "", nil
+	case len(args) == 1 && (args[0] == "check" || args[0] == "runeshapes"):
+		return args[0], "", nil
 	case len(args) == 1:
 		return "start", "", nil
 	case len(args) == 2:
 		switch args[1] {
-		case "status", "prices", "home", "hide", "workspace", "pause", "resume", "quit":
+		case "status", "runeshapes", "prices", "home", "hide", "workspace", "pause", "resume", "quit":
 			return args[1], "", nil
 		}
 	case len(args) == 3 && args[1] == "open" && args[2] != "":
@@ -104,7 +105,7 @@ func appletRequest(args []string) (action, text string, err error) {
 
 func platformCommand(args []string) (int, bool) {
 	// Keep file-based checks, scripts, diagnostics and non-Hyprland sessions independent.
-	direct := len(args) == 1 && args[0] == "check" && os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != ""
+	direct := len(args) == 1 && (args[0] == "check" || args[0] == "runeshapes") && os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != ""
 	if !direct && (len(args) == 0 || args[0] != "applet") {
 		return 0, false
 	}
@@ -119,20 +120,23 @@ func platformCommand(args []string) (int, bool) {
 	}
 	bus, err := dbus.ConnectSessionBus()
 	if err != nil {
-		if direct {
+		if direct && action == "check" {
 			return 0, false
 		}
 		fmt.Fprintln(os.Stderr, "pricerth: no desktop session bus:", err)
 		return 1, true
 	}
 	defer bus.Close()
-	if action == "start" || action == "check" {
+	if action == "start" || action == "check" || action == "runeshapes" {
 		a := newApplet()
 		if err = bus.Export(a, appletPath, appletName); err == nil {
 			var reply dbus.RequestNameReply
 			reply, err = bus.RequestName(appletName, dbus.NameFlagDoNotQueue)
 			if err == nil && reply == dbus.RequestNameReplyPrimaryOwner {
-				return a.run(bus, action == "check"), true
+				if action != "start" {
+					a.Command(action, "")
+				}
+				return a.run(bus), true
 			}
 		}
 		if err != nil {
@@ -157,13 +161,10 @@ func platformCommand(args []string) (int, bool) {
 	return 0, true
 }
 
-func (a *applet) run(bus *dbus.Conn, first bool) int {
+func (a *applet) run(bus *dbus.Conn) int {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	go func() { <-ctx.Done(); a.Command("quit", "") }()
-	if first {
-		a.Command("check", "")
-	}
 	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != "" {
 		stopped := make(chan struct{})
 		go func() {
