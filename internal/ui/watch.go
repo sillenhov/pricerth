@@ -123,11 +123,14 @@ func (vm *viewModel) watchRows() ([]formRow, []formRow) {
 		if vm.lookup != nil {
 			left = append(left, buttons(button("Check current search", vm.findCandidates)))
 		}
-		left = append(left, field("Alert at or below (divine)", &v.ceiling, "Maximum asking price"),
+		left = append(left, field("Alert at or below · div, ex or chaos", &v.ceiling, "Maximum asking price"),
 			primary("Watch matching gear", func() {
-				amount, e := readAmount(v.ceiling)
+				amount, e := vm.readCost(v.ceiling)
 				if e != nil || amount <= 0 {
-					vm.desk.problem = "Enter a positive price in divine."
+					vm.desk.problem = "Enter a positive price."
+					if e != nil {
+						vm.desk.problem = e.Error()
+					}
 					vm.redraw()
 					return
 				}
@@ -182,16 +185,21 @@ func (vm *viewModel) materialRows() []formRow {
 	q := v.picked
 	return append(rows, heading(q.Name+" · "+v.foundLeague), fact("Per item", sessionAmount(q.Unit)),
 		field("Quantity", &v.quantity, "1"), buttons(formButton{"At or below", func() { v.above = false; vm.redraw() }, !v.above}, formButton{"At or above", func() { v.above = true; vm.redraw() }, v.above}),
-		field("Total price in divine", &v.target, "Target for the whole quantity"),
+		field("Total price · div, ex or chaos", &v.target, "Target for the whole quantity"),
 		primary("Watch this material", func() {
 			qty, e := strconv.Atoi(strings.TrimSpace(v.quantity))
-			amount, err := readAmount(v.target)
+			amount, err := vm.leagueCost(v.target, v.foundLeague)
 			if v.foundLeague != strings.TrimSpace(v.league) || v.foundKind != v.kind {
 				vm.desk.problem = "Find prices again for your new league or category."
 				vm.redraw()
 				return
 			}
-			if e != nil || qty < 1 || qty > 1000000 || err != nil || amount <= 0 {
+			if err != nil {
+				vm.desk.problem = err.Error()
+				vm.redraw()
+				return
+			}
+			if e != nil || qty < 1 || qty > 1000000 || amount <= 0 {
 				vm.desk.problem = "Enter a whole quantity from 1 to 1,000,000 and a positive target."
 				vm.redraw()
 				return

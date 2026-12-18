@@ -14,6 +14,7 @@ import (
 // A recommendation follows the active simulation branch. A different craft,
 // manual edit or changed price ends the suggestion without limiting practice.
 type offerGuide struct {
+	money   profitMoney
 	expires time.Time
 	steps   []profit.Step
 	sale    float64
@@ -90,7 +91,11 @@ func (g *offerGuide) selectNext(s *sandboxView) {
 	}
 	if len(g.steps) == 0 {
 		if g.sale > 0 {
-			s.caution = "Sell now · comparable asks around " + profitDiv(g.sale) + ". No further spend suggested."
+			amount := profitDiv(g.sale)
+			if g.money.rate > 0 {
+				amount = g.money.amount(g.sale)
+			}
+			s.caution = "Sell now · comparable asks around " + amount + ". No further spend suggested."
 		} else {
 			s.caution = "Stop here. Recheck comparable offers for this roll before spending more."
 		}

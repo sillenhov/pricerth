@@ -248,8 +248,14 @@ replacement prices leave currency-only estimates and one-copy budget odds.
 
 ## Continue on the same item
 
-Choose **Plan → Track this craft** and enter a budget in divine. Zero removes
-the limit. Different projects can stay active together. Saving pauses a
+Choose **Plan → Track this craft** and enter a budget. Zero removes
+the limit. Craft budgets and costs accept `0.5 div`, `25 ex` or `2 chaos`.
+Numbers without a unit use divine. The app converts amounts using fresh
+rates from an item check or Profit Maker scan in the same league.
+Saved expenses keep their converted value when rates change. This also
+works for practice budgets, base prices, replacement costs and simulations.
+
+Different projects can stay active together. Saving pauses a
 previous project only if the league, item class, base and item level all
 match. Pause all but one before opening your project file with a version
 that supports only one active project.
@@ -340,7 +346,7 @@ Hover a tile to see the effect and price. An orb tile always shows its own
 price. The armed omen has a separate price. Select the orb to see the
 combined cost for one step. **Unpriced** means no usable quote was found. **Options** shows how many of each
 material you used, why some currency is unavailable and the practice
-budget in divine. The budget starts at the available project or plan limit
+budget. The budget starts at the available project or plan limit
 for checked copies. Set it to zero for unlimited practice. You can continue
 past a warning without spending real currency or changing a saved budget.
 An unpriced material leaves the total uncertain. Known costs still count.
@@ -448,7 +454,7 @@ cannot account for inaccurate prices or estimated weights.
 ## Plan from final stats
 
 In **Craft → More → Goals**, reserve any empty prefixes and suffixes first. Choose **Plan from final stats**.
-Enter up to eight totals on the checked item and a crafting budget in divine. For example,
+Enter up to eight totals on the checked item and a crafting budget. For example,
 use 1,400 evasion, 450 energy shield and 80 combined elemental resistance. The latter
 adds fire, cold and lightning resistance. It does not impose a separate floor on each.
 

@@ -74,7 +74,7 @@ func (vm *viewModel) readTrials(v *trialView) (trialInputs, error) {
 		if input.raw == "" {
 			continue
 		}
-		n, err := readAmount(input.raw)
+		n, err := vm.readCost(input.raw)
 		if err != nil {
 			return trialInputs{}, err
 		}
@@ -114,8 +114,8 @@ func (vm *viewModel) trialRows(left []formRow) ([]formRow, []formRow) {
 	action, _, _ := strings.Cut(r.Steps[0], "\n")
 	left = append(left, heading("Budget simulation"), callout(action), fact("All goals on one copy", targetOdds(r.Chance)),
 		fact("Reserve for materials", vm.reserveCost(r.MaxCost)),
-		hint("Amounts in divine. A zero budget removes the trial limit."),
-		field("Budget in divine", &v.budget, "0 means no limit"), field("First item cost", &v.base, "0 if already owned"))
+		hint("Use div, ex or chaos. Numbers without a unit use divine."),
+		field("Budget · div, ex or chaos", &v.budget, "0 means no limit"), field("First item cost", &v.base, "0 if already owned"))
 	var limits []formButton
 	for _, n := range []int{1, 10, 100} {
 		label := fmt.Sprintf("Up to %d", n)

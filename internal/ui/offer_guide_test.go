@@ -55,7 +55,7 @@ func TestProfitGuide(t *testing.T) {
 }
 func TestProfitLimit(t *testing.T) {
 	for _, v := range []float64{.000134599, .99, 1., 1.00001, 1.99999, 10.102, 105.99, 3000, 24598.76} {
-		n, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSuffix(purchaseLimit(v), " div"), ",", ""), 64)
+		n, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSuffix((profitMoney{rate: 1, unit: "divine"}).ceiling(v), " div"), ",", ""), 64)
 		if err != nil || n > v || n < .999*v {
 			t.Fatal(v, n, err)
 		}

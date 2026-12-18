@@ -312,7 +312,7 @@ func TestProfitPresetEditor(t *testing.T) {
 	vm := load()
 	s := &vm.desk.finder
 	s.budget = "12"
-	s.loadStrategy(profit.Ideas()[0], false)
+	s.loadIdea(profit.Ideas()[0])
 	s.finish = "Energy Shield=500, Quality=20"
 	s.sequence = "Quality, Socket, Greater Iron Rune"
 	vm.saveStrategy()

@@ -87,7 +87,7 @@ func (vm *viewModel) addCandidate() {
 	it, raw, err := candidateCopy(d.input)
 	if err == nil {
 		var cost float64
-		cost, err = readAmount(d.ask)
+		cost, err = vm.readCost(d.ask)
 		if err == nil {
 			d.manual = append(d.manual, candidate{raw: raw, name: it.DisplayName(), item: it, cost: cost})
 			d.input, d.ask, d.notice = "", "", "Added "+it.DisplayName()
@@ -183,7 +183,7 @@ func (vm *viewModel) candidateRows() []formRow {
 	if vm.lookup != nil {
 		rows = append(rows, buttons(button("Search with current filters", vm.findCandidates)))
 	}
-	rows = append(rows, field("Advanced item text or local file", &d.input, "Ctrl+Alt+C item text or path"), field("Asking price in divine", &d.ask, "0 if already owned"), buttons(button("Add candidate", vm.addCandidate)))
+	rows = append(rows, field("Advanced item text or local file", &d.input, "Ctrl+Alt+C item text or path"), field("Asking price · div, ex or chaos", &d.ask, "0 if already owned"), buttons(button("Add candidate", vm.addCandidate)))
 	if d.notice != "" {
 		rows = append(rows, hint(d.notice))
 	}

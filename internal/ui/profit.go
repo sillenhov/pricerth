@@ -71,7 +71,7 @@ func (vm *viewModel) initializeFinder() {
 	}
 	s.setLimits()
 	s.league = vm.leagueName()
-	s.group, s.order = profit.Recommended, "Profit"
+	s.group = profit.Recommended
 	if vm.item != nil && !vm.home {
 		s.editing = true
 		s.target = htc.BaseName(vm.item)
@@ -87,14 +87,19 @@ func (vm *viewModel) initializeFinder() {
 }
 func (s *finderView) setLimits() {
 	f := s.filters
-	s.minimum, s.roi = decimal(f.MinProfit), decimal(f.MinROI*100)
-	optional := func(v float64) string {
+	s.minimum, s.roi = amountText(f.MinProfit, f.Units.MinProfit), decimal(f.MinROI*100)
+	s.order = "Profit"
+	if f.MinProfit == 0 && f.MinROI == 1 {
+		s.order = "ROI"
+	}
+	optional := func(v float64, u price.Unit) string {
 		if v == 0 {
 			return ""
 		}
-		return decimal(v)
+		return amountText(v, u)
 	}
-	s.budget, s.buy, s.craft, s.chance = optional(f.Budget), optional(f.MaxBuy), optional(f.MaxCraft), optional(f.MinChance*100)
+	s.budget, s.buy, s.craft = optional(f.Budget, f.Units.Budget), optional(f.MaxBuy, f.Units.MaxBuy), optional(f.MaxCraft, f.Units.MaxCraft)
+	s.chance = optional(f.MinChance*100, "")
 }
 func (s *finderView) edit(i int) {
 	c := profit.Criteria{}
@@ -197,10 +202,13 @@ func (s finderDraft) resolve() (profit.Filters, error) {
 	if f.Class == "" {
 		return f, fmt.Errorf("Choose an item type, base or unique from Matches.")
 	}
+	if err := s.readLimits(&f); err != nil {
+		return f, err
+	}
 	for _, p := range []struct {
 		text string
 		v    *float64
-	}{{s.minimum, &f.MinProfit}, {s.roi, &f.MinROI}, {s.budget, &f.Budget}, {s.buy, &f.MaxBuy}, {s.craft, &f.MaxCraft}, {s.chance, &f.MinChance}} {
+	}{{s.roi, &f.MinROI}, {s.chance, &f.MinChance}} {
 		n, e := number(p.text)
 		if e != nil {
 			return f, fmt.Errorf("Use nonnegative amounts and percentages.")
@@ -269,12 +277,14 @@ func parseTotals(input string) (price.ItemTotals, error) {
 func (vm *viewModel) importOffer(peer bool) {
 	s := &vm.desk.finder
 	it, _, e := candidateCopy(s.input)
-	v, err := readAmount(s.ask)
+	v, currency, err := readCurrency(s.ask)
 	seller := trade.SellerKey(strings.TrimSpace(s.seller))
 	switch {
 	case e != nil:
 		vm.desk.problem = e.Error()
-	case err != nil || v <= 0:
+	case err != nil:
+		vm.desk.problem = err.Error()
+	case v <= 0:
 		vm.desk.problem = "Enter an asking price greater than zero."
 	case peer && seller == "":
 		vm.desk.problem = "Enter a seller for an independent comparison."
@@ -282,8 +292,9 @@ func (vm *viewModel) importOffer(peer bool) {
 		vm.desk.problem = "Enter the league for imported offers."
 	default:
 		now := time.Now()
-		unit := v / float64(max(1, it.StackSize))
-		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Stack: it.StackSize, Divine: unit, Amount: unit, Currency: "divine"}})
+		unit := s.filters.Units.Unit(currency)
+		amount := v / float64(max(1, it.StackSize))
+		s.imports = append(s.imports, profit.Offer{Item: it, Seen: now, EvidenceOnly: peer, Listing: price.Listing{Seller: seller, Stack: it.StackSize, Amount: amount, Currency: string(unit)}})
 		if s.target == "" && len(s.shortlist) == 0 {
 			if v, ok := profit.ResolveItem(htc.BaseName(it)); ok {
 				s.target = v.Label()
@@ -353,9 +364,9 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 		source.Market = slices.Clone(s.market)
 	}
 	if all {
-		source.Presets = profit.AllPresets(f, vm.desk.prefs.Strategies)
+		source.Batch = &profit.PresetBatch{Saved: slices.Clone(vm.desk.prefs.Strategies)}
 		if previous != nil && previous.League == source.League {
-			previous.PrioritizeUnseen(source.Presets)
+			source.Batch.Previous = slices.Clone(previous.Presets)
 		}
 		source.Band = s.band
 	} else if probe != nil {
@@ -377,7 +388,7 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 	}
 	job := "Comparing independent asks and material costs…"
 	if all {
-		job = fmt.Sprintf("Checking %d presets within your budget…", len(source.Presets))
+		job = "Checking all presets within your budget…"
 	} else if source.Request != nil {
 		job = "Checking current listings and comparable prices…"
 	}
@@ -560,9 +571,11 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		}
 		left = append(left, buttons(button("‹ Back", vm.leaveStrategy), button(save, vm.saveStrategy)), field("Preset name", &s.name, "My craft"))
 	} else {
-		left = append(left, buttons(button(label, func() { s.browsing = true; redraw() }), button("+ Create preset", func() { s.loadStrategy(profit.Strategy{Filters: profit.Default()}, false); redraw() })))
+		left = append(left, buttons(button(label, func() { s.browsing = true; redraw() }), button("+ Create preset", func() { s.loadIdea(profit.Strategy{Filters: profit.Default()}); redraw() })))
 	}
-	left = append(left, field("Budget per deal · buy + craft (div)", &s.budget, "No limit"), primary(scan, func() { vm.scanProfit(false) }))
+	left = append(left, s.budgetRows(redraw)...)
+	left = append(left, primary(scan, func() { vm.scanProfit(false) }))
+	unit := shortUnit(s.filters.Units.Unit(""))
 	if !s.custom {
 		left = append(left, hint(fmt.Sprintf("%d built-in presets · %d saved · your searches", len(profit.Ideas()), len(vm.desk.prefs.Strategies))))
 		if len(s.shortlist) > 0 {
@@ -654,7 +667,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	toggle := func(label string, v *bool) formButton { return formButton{label, func() { *v = !*v; redraw() }, *v} }
 	left = append(left, buttons(toggle("Advanced filters", &s.advanced), toggle("Import offers", &s.adding)))
 	if s.advanced {
-		left = append(left, heading("Profit targets"), field("Minimum net profit · divine", &s.minimum, "1"), field("Minimum return · %", &s.roi, "25"))
+		left = append(left, heading("Profit targets"), field("Minimum net profit · "+unit, &s.minimum, "0"), field("Minimum return · %", &s.roi, "0"))
 		var bands []formButton
 		for i, name := range []string{"All prices", "Low", "Mid", "High"} {
 			bands = append(bands, formButton{name, func() { s.band = i; redraw() }, s.band == i})
@@ -678,7 +691,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		if s.custom {
 			scope = "Crafts and spending limits"
 		}
-		left = append(left, heading(scope), buttons(toggle("Quality", &s.filters.Quality), toggle("Sockets", &s.filters.Sockets), toggle("Runes", &s.filters.Runes), toggle("Rolls", &s.filters.Slams)), field("Maximum buy · divine", &s.buy, "No limit"), field("Maximum materials · divine", &s.craft, "No limit"), field("Minimum break-even chance · %", &s.chance, "0"), buttons(toggle("Require high confidence", &s.filters.HighOnly)), primary("Apply and search", func() { vm.scanProfit(false) }))
+		left = append(left, heading(scope), buttons(toggle("Quality", &s.filters.Quality), toggle("Sockets", &s.filters.Sockets), toggle("Runes", &s.filters.Runes), toggle("Rolls", &s.filters.Slams)), field("Maximum buy · "+unit, &s.buy, "No limit"), field("Maximum materials · "+unit, &s.craft, "No limit"), field("Minimum break-even chance · %", &s.chance, "0"), buttons(toggle("Require high confidence", &s.filters.HighOnly)), primary("Apply and search", func() { vm.scanProfit(false) }))
 	}
 	if s.advanced || s.adding {
 		league := field("League", &s.league, "Auto-detect on search")
@@ -696,13 +709,13 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 		}
 	}
 	if s.adding {
-		left = append(left, hint("Paste advanced item text or a local file. Use the same seller name for that seller's offers. Imports stay in memory for this league."), field("Item copy or file", &s.input, "Ctrl+Alt+C text or file path"), field("Total ask · divine", &s.ask, "5"), field("Seller", &s.seller, "Required for comparable offers"), buttons(button("Add candidate", func() { vm.importOffer(false) }), button("Add comparable", func() { vm.importOffer(true) })))
+		left = append(left, hint("Paste advanced item text or a local file. Use the same seller name for that seller's offers. Imports stay in memory for this league."), field("Item copy or file", &s.input, "Ctrl+Alt+C text or file path"), field("Total ask · "+unit, &s.ask, "5"), field("Seller", &s.seller, "Required for comparable offers"), buttons(button("Add candidate", func() { vm.importOffer(false) }), button("Add comparable", func() { vm.importOffer(true) })))
 		for i, o := range s.imports {
 			label := "Candidate"
 			if o.EvidenceOnly {
 				label = "Comparable"
 			}
-			left = append(left, fact(label+" · "+o.Item.DisplayName(), profitDiv(o.Listing.Divine*float64(max(1, o.Listing.Stack)))), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.clearResults(); redraw() })))
+			left = append(left, fact(label+" · "+o.Item.DisplayName(), fmtNum(o.Listing.Amount*float64(max(1, o.Listing.Stack)), 4)+" "+shortUnit(price.Unit(o.Listing.Currency))), buttons(button("Remove offer "+count(i+1), func() { s.imports = slices.Delete(s.imports, i, i+1); s.clearResults(); redraw() })))
 		}
 	}
 	right := vm.profitResults()
@@ -718,7 +731,7 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 				}
 				f.Criteria = c
 				s.choosing = false
-				vm.browseProfit((profit.Probe{Criteria: f.Criteria, Band: s.band}).URL(s.league, f))
+				vm.openBudgetSearch(f)
 				redraw()
 			})))
 		}
@@ -762,7 +775,7 @@ func (vm *viewModel) profitResults() []formRow {
 				rows = append(rows, hint("Target · "+strings.ReplaceAll(s.finish, "=", " ≥ ")))
 			}
 		}
-		rows = append(rows, fact("Minimum profit · return", s.minimum+" div · "+s.roi+"%"), hint("Every matching offer read is evaluated. Trade limits can restrict the sample. Prices are asks and no purchases are made."), buttons(button("Open filtered trade search", vm.openProfitSearch)))
+		rows = append(rows, heading("Small budget"), hint("High return looks for deals that could double your total spend. It ranks the largest percentage gains first."), hint("Choose a currency for numbers and results. You can mix units by typing 30 ex, 2 chaos or 0.5 div in any price field."), hint("Trade limits can restrict the sample. Prices are asks and no purchases are made."), buttons(button("Open filtered trade search", vm.openProfitSearch)))
 		return rows
 	}
 	cards := vm.profitCards()
@@ -791,7 +804,7 @@ func (vm *viewModel) openProfitSearch() {
 		vm.redraw()
 		return
 	}
-	vm.browseProfit((profit.Probe{Criteria: f.Criteria, Band: s.band}).URL(s.league, f))
+	vm.openBudgetSearch(f)
 }
 func (vm *viewModel) browseProfit(url string) {
 	if url == "" || !safeURL(url) || vm.browse == nil {

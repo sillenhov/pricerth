@@ -426,7 +426,7 @@ func (vm *viewModel) sandboxRows() ([]formRow, []formRow) {
 		l = append(l, warning("Keep locks changed. This copy still uses the original locks."), buttons(button("Restart with current locks", vm.startSimulation)))
 	}
 	if s.details {
-		l = append(l, hint("Currency is unlimited. This budget only guides practice."), field("Practice budget in divine", &s.budgetInput, "0 for unlimited"), buttons(button("Set practice budget", vm.applyPracticeBudget)), field("Random seed", &s.seed, "Whole number"))
+		l = append(l, hint("Currency is unlimited. This budget only guides practice."), field("Practice budget · div, ex or chaos", &s.budgetInput, "0 for unlimited"), buttons(button("Set practice budget", vm.applyPracticeBudget)), field("Random seed", &s.seed, "Whole number"))
 		l = append(l, s.consumption(vm.targetCost)...)
 		l = append(l, heading("Currency availability"), hint(s.limitsHint()))
 		l = append(l, hint("Numeric rolls use an even distribution across each supported range. The true distribution may differ. Unreadable rolls are unavailable."))

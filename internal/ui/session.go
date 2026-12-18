@@ -194,7 +194,7 @@ func (vm *viewModel) savePlan() {
 		return
 	}
 	d := &vm.sessions
-	budget, err := readAmount(d.budget)
+	budget, err := vm.readCost(d.budget)
 	if err != nil {
 		d.problem = err.Error()
 		vm.refresh()
@@ -276,7 +276,7 @@ func (vm *viewModel) confirmStep() {
 	var cost float64
 	if d.cost != "" {
 		var err error
-		cost, err = readAmount(d.cost)
+		cost, err = vm.readCost(d.cost)
 		if err != nil {
 			d.problem = err.Error()
 			vm.refresh()
@@ -318,7 +318,7 @@ func (vm *viewModel) sessionRows() []formRow {
 			if !d.editing {
 				rows = append(rows, buttons(button("Track this craft", func() { d.editing = true; vm.refresh() })))
 			} else {
-				rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Save and start", vm.savePlan), button("Cancel", func() { d.editing = false; vm.refresh() })))
+				rows = append(rows, field("Session budget · div, ex or chaos", &d.budget, "0 means no limit"), buttons(button("Save and start", vm.savePlan), button("Cancel", func() { d.editing = false; vm.refresh() })))
 			}
 		}
 		for _, old := range d.list {
@@ -393,7 +393,7 @@ func (vm *viewModel) sessionRows() []formRow {
 				vm.confirmStep()
 			}
 		}
-		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost in divine", &d.cost, "Blank if unknown"), buttons(button("Confirm step", confirm), button("Different item", vm.differentCopy)))
+		rows = append(rows, field("Action performed", &d.action, "Currency or step"), field("Actual cost · div, ex or chaos", &d.cost, "Blank if unknown"), buttons(button("Confirm step", confirm), button("Different item", vm.differentCopy)))
 		if !d.review {
 			rows = append(rows, buttons(button("Cancel", func() { d.editing = false; vm.refresh() })))
 		}
@@ -438,8 +438,8 @@ func (vm *viewModel) sessionRows() []formRow {
 			}
 			rows = append(rows, fact(count(i+1)+". "+step.Action, v), hint(step.Change))
 			if !step.Known {
-				rows = append(rows, field("Step "+count(i+1)+" cost in divine", &d.cost, "Actual amount"), buttons(button("Set cost", func() {
-					cost, err := readAmount(d.cost)
+				rows = append(rows, field("Step "+count(i+1)+" cost · div, ex or chaos", &d.cost, "Actual amount"), buttons(button("Set cost", func() {
+					cost, err := vm.readCost(d.cost)
 					if err != nil {
 						d.problem = err.Error()
 						vm.refresh()
@@ -456,7 +456,7 @@ func (vm *viewModel) sessionRows() []formRow {
 				break
 			}
 		}
-		rows = append(rows, field("Session budget in divine", &d.budget, "0 means no limit"), buttons(button("Update budget", func() { d.browse = false; vm.savePlan() })))
+		rows = append(rows, field("Session budget · div, ex or chaos", &d.budget, "0 means no limit"), buttons(button("Update budget", func() { d.browse = false; vm.savePlan() })))
 	}
 	return append(rows, buttons(button("Pause", status(project.Paused)), button("Finish", status(project.Finished))))
 }

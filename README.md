@@ -119,10 +119,12 @@ finds pages and controls, including window layout and running jobs.
 | Craft | [Set goals](docs/crafting.md), explore a simulated copy, compare starting bases with Recreate or follow a saved craft. |
 | Saved | Reopen an item, track spending in Projects or create a [price alert](docs/pricing.md#price-alerts). |
 
-**[Profit Maker](docs/profit-maker.md)** is under **Price**. Enter a
-budget and choose **Scan all presets** to test built-in ideas, your saved
-recipes and shortlist together. Each listing appears once, ranked by net
-profit after purchase and crafting. **Scan details** shows live coverage
+**[Profit Maker](docs/profit-maker.md)** is under **Price**. Choose Divine,
+Exalted or Chaos, enter your budget per deal and press **Scan all presets**.
+It checks built-in ideas, your saved recipes and the shortlist together.
+**Standard** ranks by net profit after purchase and crafting. **High return**
+looks for deals that could double your total spend and ranks by percentage
+gain. Each listing appears once. **Scan details** shows live coverage
 and missing evidence by preset. **Leads** separates promising asking-price
 gaps that still need verification.
 **Inspect** shows what to pay, how to finish the item and which sellers

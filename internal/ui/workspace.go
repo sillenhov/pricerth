@@ -471,7 +471,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 		}
 	}
 	left := []formRow{buttons(formButton{"Compare routes", mode(false), !v.visible}, formButton{"Recover from misses", mode(true), v.visible})}
-	left = append(left, heading("Costs in divine · 0 budget means unlimited"), field("Available budget in divine", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"))
+	left = append(left, heading("Costs · div, ex or chaos"), hint("Numbers without a unit use divine."), field("Available budget", &d.budget, "0 means no limit"), field("First item cost", &d.base, "0 if already owned"))
 	if v.visible {
 		if !vm.canSpend() {
 			return left, []formRow{warning("Review the project budget and Keep locks before spending.")}
@@ -491,7 +491,7 @@ func (vm *viewModel) compareRows() ([]formRow, []formRow) {
 				if raw == "" {
 					continue
 				}
-				v, err := readAmount(raw)
+				v, err := vm.readCost(raw)
 				if err != nil {
 					d.problem = err.Error()
 					vm.redraw()

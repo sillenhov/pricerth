@@ -1,10 +1,40 @@
 # Profit Maker
 
-Open **F3 → Price → Profit Maker**. Enter a budget in divine orbs and
-press **Scan all presets**. This checks built-in ideas, saved presets and
+Open **F3 → Price → Profit Maker**. Choose **Divine**, **Exalted** or
+**Chaos**, enter a budget and press **Scan all presets**. This checks built-in ideas, saved presets and
 your shortlist together. Leave the item field blank to use just the presets.
 From a checked item, **Find similar flips** fills in the base. The app
 compares asking prices. A suggested margin depends on finding a buyer.
+
+## Start with a small budget
+
+Choose **Exalted**, enter `10`, then choose **High return** and **Scan all
+presets**. The 10 ex covers both the item and the most expensive crafting
+branch. A 5 ex item needs to leave room for every material.
+
+| Target | Minimum net profit | Minimum return on total cost | First results |
+| --- | --- | --- | --- |
+| Standard | 1 of the selected currency | 25% | Largest net profit |
+| High return | No fixed amount | 100% | Largest percentage gain |
+
+For example, buying for 5 ex and spending 4 ex on materials costs 9 ex.
+A lower resale estimate of 20 ex gives 11 ex net, or about 122% return.
+These example prices are fictional. Both modes keep the same checks for
+independent sellers, roll risk and the extra value gained by crafting.
+Use **Advanced filters** to customize either target.
+
+The selector sets the unit of numbers typed without a suffix and the unit
+of the scan results. Changing the selector leaves the digits in place.
+Include a suffix to fix an individual amount, such as a `50 ex` budget,
+`20 ex` maximum buy and `2 chaos` maximum materials. Minimum net profit
+and imported asking prices accept the same units. The tighter purchase
+cap sets the currency of the live search. Comparisons have no price cap.
+**Inspect** also shows the original asking currency if different.
+
+Saved presets keep the entered units. Each scan converts limits, listings
+and materials with a single set of league rates. A missing required rate
+stops the search and explains which currency needs refreshing. Previous
+results keep the rates and currency of their scan.
 
 ## Find a candidate
 
@@ -13,9 +43,8 @@ compares asking prices. A suggested margin depends on finding a buyer.
    local catalogue. Use **Add to shortlist** to keep a search, **+ Add
    search** to add another and **Edit** to change one. Your first specific
    filter replaces the initial unrestricted search.
-2. Enter your budget per purchase in divine orbs. A blank budget has no
-   limit. **Minimum net profit** and **Minimum return** both have to pass.
-   They start at **1 divine** and **25%**.
+2. Set your budget per deal. Leave a spending limit blank for no limit.
+   **Minimum net profit** and **Minimum return** both have to pass.
 3. Choose **Scan all presets**. Each matching offer is evaluated under
    every applicable recipe. One listing appears once, with its best route.
    The common spending limits and stricter saved limits apply together.
@@ -153,7 +182,7 @@ shortcut or use **Import offers** to add it. There is no background polling
 of equipment listings, seller contact or automatic purchase.
 
 To import an item, paste its advanced item text or a local file path and
-enter the price of the complete item or stack in divine orbs. **Add candidate** makes the item
+enter the price of the complete item or stack. **Add candidate** makes the item
 eligible for inspection. **Add comparable** supplies evidence only. Use
 the same seller name for that seller's offers. A seller is required for a
 comparable. Imports stay in memory and changing league clears them.

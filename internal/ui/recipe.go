@@ -92,12 +92,12 @@ func (vm *viewModel) copilotControls(s project.CraftSession) []formRow {
 		choices = append(choices, formButton{count(n), func() { v.steps = n; vm.redraw() }, v.steps == n})
 	}
 	return []formRow{heading("Recovery limit · actions"), buttons(choices...), hint("Longer searches can take more time. Keep locks, protected tiers and the remaining budget still apply."),
-		field("Consider selling at this many divine", &v.sell, "Optional low asking price"),
+		field("Consider selling at · div, ex or chaos", &v.sell, "Optional low asking price"),
 		buttons(button("Update copilot", func() {
 			n := 0.
 			var err error
 			if v.sell != "" {
-				n, err = readAmount(v.sell)
+				n, err = vm.readCost(v.sell)
 			}
 			if err != nil {
 				vm.desk.problem = err.Error()

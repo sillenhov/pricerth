@@ -41,7 +41,7 @@ func (vm *viewModel) retryRows() []formRow {
 		var e craft.Economics
 		for x, raw := range map[*float64]string{&e.Initial: d.base, &e.Budget: d.budget} {
 			if raw != "" {
-				n, err := readAmount(raw)
+				n, err := vm.readCost(raw)
 				if err != nil {
 					return e, err
 				}

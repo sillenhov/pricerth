@@ -71,7 +71,7 @@ func (vm *viewModel) recreateFrom(only *candidate) {
 	if only != nil {
 		options = []candidate{*only}
 	} else if d.blank != "" {
-		price, err := readAmount(d.blank)
+		price, err := vm.readCost(d.blank)
 		if err != nil {
 			vm.desk.problem = err.Error()
 			vm.redraw()
@@ -163,7 +163,7 @@ func (vm *viewModel) reverseRows() ([]formRow, []formRow) {
 	if d.offset >= len(options) {
 		d.offset = 0
 	}
-	l = append(l, field("Price of a clean base in divine", &d.blank, "Blank to skip, 0 if owned"), hint("Budget and replacement terms come from Compare. Each candidate price counts toward the budget."), fact("Candidates with usable affix data", count(len(options))))
+	l = append(l, field("Clean base price · div, ex or chaos", &d.blank, "Blank to skip, 0 if owned"), hint("Budget and replacement terms come from Compare. Each candidate price counts toward the budget."), fact("Candidates with usable affix data", count(len(options))))
 	if skipped > 0 {
 		l = append(l, hint(plural(skipped, "candidate needs", "candidates need")+" an advanced copy or a matching class."))
 	}

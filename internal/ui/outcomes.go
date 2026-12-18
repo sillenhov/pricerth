@@ -38,7 +38,7 @@ func (vm *viewModel) outcomeRequest() (craft.OutcomeRequest, error) {
 		req.Minimum[k] = n
 	}
 	if v.budget != "" {
-		n, e := readAmount(v.budget)
+		n, e := vm.readCost(v.budget)
 		if e != nil {
 			return req, e
 		}
@@ -60,7 +60,7 @@ func (vm *viewModel) outcomeRows() ([]formRow, []formRow) {
 			v.values[k] = new(string)
 		}
 	}
-	l := []formRow{buttons(button("Back to modifiers", func() { vm.cancelJob(); v.open = false; vm.redraw() })), heading("Minimum totals on this item"), hint("Choose up to eight. Keep, Remove and reserved slots still apply. A blank field leaves that stat unconstrained."), field("Crafting budget · div", &v.budget, "0 means no limit")}
+	l := []formRow{buttons(button("Back to modifiers", func() { vm.cancelJob(); v.open = false; vm.redraw() })), heading("Minimum totals on this item"), hint("Choose up to eight. Keep, Remove and reserved slots still apply. A blank field leaves that stat unconstrained."), field("Crafting budget · div, ex or chaos", &v.budget, "0 means no limit")}
 	if vm.item.Quality < 20 {
 		l = append(l, buttons(formButton{"Project at 20% quality", func() { v.quality = !v.quality; vm.redraw() }, v.quality}))
 	}

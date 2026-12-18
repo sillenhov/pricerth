@@ -98,7 +98,7 @@ func (vm *viewModel) practiceBudget() practiceLimit {
 
 func (vm *viewModel) applyPracticeBudget() {
 	s := &vm.desk.sim
-	limit, err := readAmount(s.budgetInput)
+	limit, err := vm.readCost(s.budgetInput)
 	if err != nil {
 		vm.desk.problem = err.Error()
 		vm.redraw()

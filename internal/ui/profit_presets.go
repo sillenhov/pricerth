@@ -12,6 +12,8 @@ import (
 )
 
 type presetView struct {
+	previous                      *finderDraft
+	previousOrder                 string
 	browsing, custom              bool
 	name, editingName, removeName string
 }
@@ -32,17 +34,29 @@ func totalsText(t price.ItemTotals) string {
 	return strings.Join(rows, ", ")
 }
 
+// A new idea inherits the current budget and targets. Opening a saved
+// strategy uses its own limits, even if it is in a different currency.
+func (s *finderView) loadIdea(st profit.Strategy) {
+	draft := s.finderDraft
+	s.loadStrategy(st, false)
+	s.filters.Units = draft.filters.Units
+	s.budget, s.buy, s.craft = draft.budget, draft.buy, draft.craft
+	s.minimum, s.roi, s.chance = draft.minimum, draft.roi, draft.chance
+	s.order = s.previousOrder
+}
+
 func (s *finderView) loadStrategy(st profit.Strategy, editing bool) {
-	budget := s.budget
-	s.presetView = presetView{custom: true, name: st.Name}
+	previous, order := s.previous, s.previousOrder
+	if previous == nil {
+		draft := s.finderDraft
+		previous, order = &draft, s.order
+	}
+	s.presetView = presetView{custom: true, name: st.Name, previous: previous, previousOrder: order}
 	if editing {
 		s.editingName = st.Name
 	}
 	s.filters = st.Filters
 	s.setLimits()
-	if !editing && st.Filters.Budget == 0 {
-		s.budget = budget
-	}
 	s.setCriteria(st.Filters.Criteria)
 	s.finish = totalsText(st.Filters.Finish)
 	s.sequence = strings.Join(st.Filters.Sequence, ", ")
@@ -56,15 +70,14 @@ func (s *finderView) loadStrategy(st profit.Strategy, editing bool) {
 
 func (vm *viewModel) leaveStrategy() {
 	s := &vm.desk.finder
-	s.presetView = presetView{}
 	s.edit(-1)
-	s.filters = profit.Default()
-	if vm.desk.prefs.ProfitRules != nil {
-		s.filters = *vm.desk.prefs.ProfitRules
+	if s.previous != nil {
+		league := s.league
+		s.finderDraft, s.order = *s.previous, s.previousOrder
+		s.league = league
 	}
-	s.setLimits()
-	s.finish, s.sequence = "", ""
-	s.editing = len(s.shortlist) == 0
+	s.presetView = presetView{}
+	s.editing = len(s.shortlist) == 0 || s.target != ""
 	s.clearResults()
 	vm.desk.problem = ""
 	vm.redraw()
@@ -140,7 +153,8 @@ func (vm *viewModel) recordStrategy(r profit.Report) {
 func (vm *viewModel) strategyRows() ([]formRow, []formRow) {
 	s, d := &vm.desk.finder, &vm.desk
 	open := func(st profit.Strategy, edit bool) { s.loadStrategy(st, edit); d.problem = ""; vm.redraw() }
-	left := []formRow{buttons(button("‹ Back", func() { s.browsing = false; vm.redraw() })), heading("My presets"), primary("+ Create preset", func() { open(profit.Strategy{Filters: profit.Default()}, false) })}
+	idea := func(st profit.Strategy) { s.loadIdea(st); d.problem = ""; vm.redraw() }
+	left := []formRow{buttons(button("‹ Back", func() { s.browsing = false; vm.redraw() })), heading("My presets"), primary("+ Create preset", func() { idea(profit.Strategy{Filters: profit.Default()}) })}
 	if len(d.prefs.Strategies) == 0 {
 		left = append(left, hint("Save your own rules or copy a strategy to try it with your budget."))
 	}
@@ -175,12 +189,12 @@ func (vm *viewModel) strategyRows() ([]formRow, []formRow) {
 			if v.Random {
 				tag = "Random craft"
 			}
-			right = append(right, buttons(button(v.Name, func() { open(v.Strategy, false) })), hint(fmt.Sprintf("%s · %d sellers · up to %s", tag, v.Sellers, profitGain(v.Best))))
+			right = append(right, buttons(button(v.Name, func() { open(s.forEditing(v.Strategy), false) })), hint(fmt.Sprintf("%s · %d sellers · up to %s", tag, v.Sellers, s.money().gain(v.Best))))
 		}
 	}
 	right = append(right, heading("Ideas to test"), hint("Choose an idea to edit its filters. A fresh scan checks whether it pays."))
 	for _, st := range profit.Ideas() {
-		right = append(right, buttons(button(st.Name, func() { open(st, false) })))
+		right = append(right, buttons(button(st.Name, func() { idea(st) })))
 	}
 	return left, right
 }

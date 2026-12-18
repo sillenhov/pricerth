@@ -132,10 +132,10 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 			units = append(units, formButton{label, func() { s.unit = u; s.notice = ""; vm.redraw() }, s.unit == u})
 		}
 		left = append(left, buttons(units[:2]...), buttons(units[2:]...), heading("Additional price sources"), vm.settingToggle("poe.ninja", &s.ninja), vm.settingToggle("PoE2 Scout", &s.scout))
-		right = []formRow{heading("New craft plans"), field("Budget in divine", &s.budget, "0 means no limit"), vm.settingToggle("Check craft prices", &s.market), hint("Changes apply to new checks. Existing projects keep their budgets."), primary("Save pricing settings", func() {
-			n, err := readAmount(s.budget)
+		right = []formRow{heading("New craft plans"), field("Budget · div, ex or chaos", &s.budget, "0 means no limit"), vm.settingToggle("Check craft prices", &s.market), hint("New budgets are saved in divine at the current rate. Existing projects keep their budgets."), primary("Save pricing settings", func() {
+			n, err := vm.readCost(s.budget)
 			if err != nil {
-				vm.desk.problem = "Enter a nonnegative budget in divine."
+				vm.desk.problem = err.Error()
 			} else if err = config.SavePricingPreferences(s.unit, n, s.market, s.ninja, s.scout); err != nil {
 				vm.desk.problem = err.Error()
 			} else {
