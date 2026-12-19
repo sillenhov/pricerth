@@ -45,12 +45,16 @@ import "C"
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
-	"image/png"
+	"io"
 	"math"
+	"net"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/cairo"
@@ -96,15 +100,60 @@ func (d *desktop) toggleRunes() {
 	}
 }
 
+// Check focus without spawning hyprctl for each sample. Use the same
+// bounded JSON request as hyprctl and close the connection immediately.
+func runeWindow() (clientWindow, error) {
+	const wait = 250 * time.Millisecond
+	dir, instance := os.Getenv("XDG_RUNTIME_DIR"), os.Getenv("HYPRLAND_INSTANCE_SIGNATURE")
+	if dir == "" || instance == "" {
+		return activeWindow(wait)
+	}
+	var w clientWindow
+	path := filepath.Join(dir, "hypr", instance, ".socket.sock")
+	conn, err := net.DialTimeout("unix", path, wait)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return activeWindow(wait)
+		}
+		return w, err
+	}
+	defer conn.Close()
+	if err = conn.SetDeadline(time.Now().Add(wait)); err != nil {
+		return w, err
+	}
+	if _, err = io.WriteString(conn, "j/activewindow"); err != nil {
+		return w, err
+	}
+	err = json.NewDecoder(io.LimitReader(conn, 1<<20)).Decode(&w)
+	return w, err
+}
+
+// grim's raw P6 output needs only the green channel. Reuse the same
+// allocation for the capture and grayscale pixels. Never retain the frame.
+func runePixels(data []byte, size image.Point) (*image.Gray, error) {
+	header := fmt.Sprintf("P6\n%d %d\n255\n", size.X, size.Y)
+	pix, ok := bytes.CutPrefix(data, []byte(header))
+	if !ok || size.X < 1 || size.Y < 1 || len(pix) != size.X*size.Y*3 {
+		return nil, fmt.Errorf("unexpected Runeshape capture dimensions")
+	}
+	for i := range len(pix) / 3 {
+		pix[i] = pix[3*i+1]
+	}
+	return &image.Gray{Pix: pix[:len(pix)/3], Stride: size.X, Rect: image.Rectangle{Max: size}}, nil
+}
+
 func foregroundRunes() runeshape.Game {
-	game, err := activeWindow(250 * time.Millisecond)
+	game, err := runeWindow()
 	if err != nil || game.Address == "" || !gameFocused(game.Class, game.Title) {
 		return runeshape.Game{}
 	}
 	origin := image.Pt(game.At[0], game.At[1])
 	bounds := image.Rect(0, 0, game.Size[0], game.Size[1]).Add(origin)
+	// Grabs are sequential and inspect copies only the strips it needs.
+	// Reuse the backing buffer while this panel is being tracked.
+	var data bytes.Buffer
 	grab := func(ctx context.Context, area image.Rectangle) (image.Image, error) {
-		current, err := activeWindow(250 * time.Millisecond)
+		current, err := runeWindow()
 		if err != nil || current.Address != game.Address || current.At != game.At || current.Size != game.Size {
 			return nil, err
 		}
@@ -112,11 +161,14 @@ func foregroundRunes() runeshape.Game {
 		geometry := fmt.Sprintf("%d,%d %dx%d", crop.Min.X, crop.Min.Y, crop.Dx(), crop.Dy())
 		ctx, cancel := context.WithTimeout(ctx, time.Second)
 		defer cancel()
-		data, err := exec.CommandContext(ctx, "grim", "-g", geometry, "-s", "1", "-l", "0", "-").Output()
-		if err != nil {
+		data.Reset()
+		data.Grow(crop.Dx()*crop.Dy()*3 + 1024)
+		cmd := exec.CommandContext(ctx, "grim", "-g", geometry, "-s", "1", "-t", "ppm", "-")
+		cmd.Stdout = &data
+		if err := cmd.Run(); err != nil {
 			return nil, err
 		}
-		return png.Decode(bytes.NewReader(data))
+		return runePixels(data.Bytes(), crop.Size())
 	}
 	return runeshape.Game{Bounds: bounds, Grab: grab}
 }
@@ -132,16 +184,16 @@ func (d *desktop) watchRunes(mode runeshape.Mode) {
 	ctx, cancel := context.WithCancel(context.Background())
 	l := &runeLayer{cancel: cancel}
 	d.runes = l
-	go runeshape.Watch(ctx, mode, foregroundRunes, func(bounds image.Rectangle, labels []runeshape.Label) {
+	go runeshape.Watch(ctx, mode, foregroundRunes, func(panel runeshape.Panel, labels []runeshape.Label) {
 		glib.IdleAdd(func() {
 			if d.runes != l {
 				return
 			}
-			if bounds.Empty() {
+			if panel.Height == 0 {
 				l.clear()
 				return
 			}
-			if l.window == nil && !l.init(bounds) {
+			if l.window == nil && !l.init(panel) {
 				d.stopRunes()
 				return
 			}
@@ -151,20 +203,19 @@ func (d *desktop) watchRunes(mode runeshape.Mode) {
 	})
 }
 
-func (l *runeLayer) init(bounds image.Rectangle) bool {
-	h := bounds.Dy()
-	s := func(i int) int { return runeshape.Scale(h, i) }
+func (l *runeLayer) init(panel runeshape.Panel) bool {
+	s := panel.Scale
 	l.window = gtk.NewWindow()
 	l.window.SetDecorated(false)
 	l.window.AddCSSClass("rune-layer")
-	if C.runes_layer(C.uintptr_t(coreglib.InternObject(l.window).Native()), C.int(bounds.Min.X+s(60)), C.int(bounds.Min.Y+s(138))) == 0 {
+	if C.runes_layer(C.uintptr_t(coreglib.InternObject(l.window).Native()), C.int(panel.Origin.X+s(60)), C.int(panel.Origin.Y+s(138))) == 0 {
 		return false
 	}
 	l.area = gtk.NewDrawingArea()
 	l.area.SetContentWidth(s(runeLayerWidth))
 	l.area.SetContentHeight(s(700))
 	l.area.SetDrawFunc(func(_ *gtk.DrawingArea, cr *cairo.Context, _, _ int) {
-		scale := float64(h) / 1385
+		scale := float64(panel.Height) / 1385
 		cr.SelectFontFace("Noto Sans", cairo.FontSlantNormal, cairo.FontWeightBold)
 		drawBadge(cr, scale, 8*scale, 20*scale, 150*scale, "Stack value", false)
 		for _, label := range l.labels {

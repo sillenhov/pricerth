@@ -84,8 +84,13 @@ resumes when you reopen the panel or return to the game. Use **Pause**
 in the tray to stop detection, or set `ui.auto_runeshapes` to `false`
 and restart the applet for manual control.
 
-Automatic detection checks a small heading area about once a second while
-PoE2 has focus. It reads rewards only after recognizing the heading.
+While PoE2 has focus, automatic detection checks a small area for the
+heading about once a second. It measures the heading to fit the badges
+to the game's UI scale in windowed and fullscreen layouts. Only after
+recognizing the heading does it read the rewards. It reuses readings
+as you scroll and checks for changes about three times a second when
+the list is still.
+
 Recognition runs locally in memory. Only exchange categories and the
 league are needed for pricing. The app never scrolls or selects a reward.
 

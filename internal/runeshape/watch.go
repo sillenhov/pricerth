@@ -16,9 +16,17 @@ type Game struct {
 	Grab   func(context.Context, image.Rectangle) (image.Image, error)
 }
 
-// A zero rectangle closes the window. An empty set of labels during a scroll
-// clears the badges without destroying the surface.
-type Display func(image.Rectangle, []Label)
+// Panel uses the game client's screen origin and the measured parchment
+// scale. Screen capture and overlay placement must use the same scale.
+type Panel struct {
+	Origin image.Point
+	Height int
+}
+
+func (p Panel) Scale(v int) int { return Scale(p.Height, v) }
+
+// A zero panel closes the window. Empty labels clear badges during scrolling.
+type Display func(Panel, []Label)
 
 type Mode int
 
@@ -63,44 +71,45 @@ func (d *detector) inspectGame(ctx context.Context, g Game, show Display) error 
 	h := g.Bounds.Dy()
 	mode := d.mode
 	d.mode = Automatic
-	if g.Grab == nil || h < 540 || g.Bounds.Dx() < h {
+	client := image.Rectangle{Max: g.Bounds.Size()}
+	if g.Grab == nil || h < 540 || !headerRegion(h).In(client) {
 		return nil
 	}
 	r := reader{ocr: d.ocr, open: d.open}
-	if mode != Manual {
-		img, err := g.Grab(ctx, headerRegion(h))
+	img, err := g.Grab(ctx, headerRegion(h))
+	if err != nil || img == nil {
+		return err
+	}
+	probe := inspect(img, h)
+	title := probe.title
+	if title.mask == nil || mode != Manual && !plausible(title) || !Region(probe.height).In(client) {
+		return nil
+	}
+	if mode == Dismissed {
+		d.mode = Dismissed
+		return nil
+	}
+	h = probe.height
+	if mode == Manual || !sameTitle(d.previous, title) {
+		words, err := d.ocr(ctx, []strip{title})
 		if err != nil {
 			return err
 		}
-		title := inspect(img, h).title
-		if !plausible(title) {
-			return nil
-		}
-		if mode == Dismissed {
-			d.mode = Dismissed
-			return nil
-		}
-		if !sameTitle(d.previous, title) {
-			words, err := d.ocr(ctx, []strip{title})
-			if err != nil {
-				return err
-			}
-			d.previous = title
-			d.accepted = len(words) == 1 && isTitle(words[0])
-		}
-		if !d.accepted {
-			return nil
-		}
-		r.verifiedTitle = title
+		d.previous = title
+		d.accepted = len(words) == 1 && isTitle(words[0])
 	}
+	if !d.accepted {
+		return nil
+	}
+	r.verifiedTitle = title
 	grab := func(ctx context.Context) (image.Image, error) { return g.Grab(ctx, Region(h)) }
 	visible := false
-	err := r.track(ctx, h, grab, func(labels []Label) {
+	err = r.track(ctx, h, grab, func(labels []Label) {
 		visible = true
-		show(g.Bounds, labels)
+		show(Panel{Origin: g.Bounds.Min, Height: h}, labels)
 	}, d.interval)
 	if visible {
-		show(image.Rectangle{}, nil)
+		show(Panel{}, nil)
 	}
 	return err
 }
@@ -123,7 +132,7 @@ func Watch(ctx context.Context, mode Mode, foreground func() Game, show Display)
 	}
 	d := detector{mode: mode, ocr: read, open: newMarket, interval: 100 * time.Millisecond}
 	for ctx.Err() == nil && (auto || d.mode == Manual) {
-		delay := 750 * time.Millisecond
+		delay := time.Second
 		if err := d.inspectGame(ctx, foreground(), show); err != nil {
 			delay = 5 * time.Second
 		}

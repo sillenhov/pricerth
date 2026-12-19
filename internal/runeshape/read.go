@@ -19,8 +19,9 @@ func Scale(height, v int) int { return (v*height + 692) / 1385 }
 
 // headerRegion is the only area sampled until the English panel is recognized.
 func headerRegion(h int) image.Rectangle {
-	mid, half := Scale(h, 158), Scale(h, 14)
-	return image.Rect(Scale(h, 245), mid-half, Scale(h, 460), mid+half+1)
+	// Cover the possible heading positions in one small capture. The
+	// game's UI scale can differ from its window scale.
+	return image.Rect(Scale(h, 185), Scale(h, 113), Scale(h, 570), Scale(h, 210))
 }
 
 // Region contains the panel title and the reward column.
@@ -34,8 +35,9 @@ type strip struct {
 }
 
 type frame struct {
-	title strip
-	rows  []strip
+	height int
+	title  strip
+	rows   []strip
 }
 
 func inspect(img image.Image, h int) frame {
@@ -50,7 +52,6 @@ func inspect(img image.Image, h int) frame {
 	if img.Bounds().Size() != area.Size() {
 		return frame{}
 	}
-	s := func(i int) int { return Scale(h, i) }
 	offset := img.Bounds().Min.Sub(area.Min)
 	green := func(x, y int) uint32 {
 		_, g, _, _ := img.At(x+offset.X, y+offset.Y).RGBA()
@@ -62,22 +63,29 @@ func inspect(img image.Image, h int) frame {
 	case *image.Gray:
 		green = func(x, y int) uint32 { return uint32(raw.GrayAt(x+offset.X, y+offset.Y).Y) }
 	}
+	if headerOnly {
+		h = headingScale(h, green)
+	}
+	s := func(i int) int { return Scale(h, i) }
 	cut := func(x0, x1, y, half, black, contrast int) strip {
 		start := s(x0)
 		w := s(x1) - start
 		m := image.NewGray(image.Rect(0, 0, w, half*2+1))
 		gray := image.NewGray(m.Rect)
 		dark, light := 0, 0
-		for i := range m.Pix {
-			g := green(start+i%w, y-half+i/w)
-			gray.Pix[i] = byte(min(255, max(0, int(g)-black)*contrast))
-			if g < 90 {
-				dark++
-			} else {
-				m.Pix[i] = 255
-			}
-			if g > 135 {
-				light++
+		for row := range m.Rect.Dy() {
+			for col := range w {
+				i := row*w + col
+				g := green(start+col, y-half+row)
+				gray.Pix[i] = byte(min(255, max(0, int(g)-black)*contrast))
+				if g < 90 {
+					dark++
+				} else {
+					m.Pix[i] = 255
+				}
+				if g > 110 {
+					light++
+				}
 			}
 		}
 		// Drop tooltip backgrounds, empty areas and dark game scenes.
@@ -86,7 +94,7 @@ func inspect(img image.Image, h int) frame {
 		}
 		return strip{y, m, gray}
 	}
-	f := frame{title: cut(245, 460, s(158), s(14), 65, 4)}
+	f := frame{height: h, title: cut(245, 460, s(158), s(14), 65, 4)}
 	if headerOnly || f.title.mask == nil {
 		return f
 	}
@@ -99,7 +107,7 @@ func inspect(img image.Image, h int) frame {
 			g := green(x, y)
 			if g < 90 {
 				ink++
-			} else if g > 135 {
+			} else if g > 110 {
 				paper++
 			}
 		}

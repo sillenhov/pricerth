@@ -16,7 +16,6 @@ import (
 type runeLayer struct {
 	held      bool
 	window    uintptr
-	client    image.Rectangle
 	cancel    context.CancelFunc
 	updates   chan runeUpdate
 	dismissed bool
@@ -51,7 +50,7 @@ func clientBounds(game windows.HWND) image.Rectangle {
 }
 
 type runeUpdate struct {
-	bounds image.Rectangle
+	panel  runeshape.Panel
 	labels []runeshape.Label
 }
 
@@ -97,21 +96,20 @@ func (set *WindowSet) PollRuneshapes(parent context.Context, enabled, allowToggl
 		ctx, cancel := context.WithCancel(parent)
 		updates := make(chan runeUpdate, 1)
 		l.cancel, l.updates = cancel, updates
-		go runeshape.Watch(ctx, mode, foregroundRunes, func(bounds image.Rectangle, labels []runeshape.Label) {
+		go runeshape.Watch(ctx, mode, foregroundRunes, func(panel runeshape.Panel, labels []runeshape.Label) {
 			select {
-			case updates <- runeUpdate{bounds, labels}:
+			case updates <- runeUpdate{panel, labels}:
 			case <-ctx.Done():
 			}
 		})
 	}
 	select {
 	case u := <-l.updates:
-		if u.bounds.Empty() || !clipboard.GameWindow(windows.GetForegroundWindow()) {
+		if u.panel.Height == 0 || !clipboard.GameWindow(windows.GetForegroundWindow()) {
 			l.clear()
 			return
 		}
-		l.client = u.bounds
-		if !l.paint(u.labels) {
+		if !l.paint(u.panel, u.labels) {
 			l.clear()
 		}
 	default:
@@ -162,8 +160,8 @@ func grabRunes(crop image.Rectangle) (image.Image, error) {
 	return pixels, nil
 }
 
-func (l *runeLayer) paint(labels []runeshape.Label) bool {
-	s := func(i int) int { return runeshape.Scale(l.client.Dy(), i) }
+func (l *runeLayer) paint(panel runeshape.Panel, labels []runeshape.Label) bool {
+	s := panel.Scale
 	w, h := s(runeLayerWidth), s(700)
 	if l.window == 0 {
 		// WS_EX_NOACTIVATE | LAYERED | TOOLWINDOW | TRANSPARENT | TOPMOST.
@@ -194,7 +192,7 @@ func (l *runeLayer) paint(labels []runeshape.Label) bool {
 		for _, label := range labels {
 			badge(rect{s(runePriceX), label.Y - s(154), s(104), s(32)}, label.Text, label.Best)
 		}
-		to := [2]int32{int32(l.client.Min.X + s(60)), int32(l.client.Min.Y + s(138))}
+		to := [2]int32{int32(panel.Origin.X + s(60)), int32(panel.Origin.Y + s(138))}
 		size := [2]int32{int32(w), int32(h)}
 		var from [2]int32
 		// ULW_COLORKEY removes the black background between badges.

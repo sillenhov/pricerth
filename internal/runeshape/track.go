@@ -1,6 +1,7 @@
 package runeshape
 
 import (
+	"bytes"
 	"context"
 	"image"
 	"slices"
@@ -93,6 +94,12 @@ func sameInk(a, b string, width int) bool {
 
 type readings map[string]quote
 
+// A whole-row jump can leave each line at exactly the same Y position.
+func sameRow(a, b strip) bool {
+	return a.y == b.y && (bytes.Equal(a.mask.Pix, b.mask.Pix) ||
+		sameInk(a.key(), b.key(), a.mask.Rect.Dx()))
+}
+
 func (cache readings) visible(rows []strip) ([]Label, []strip) {
 	var labels []Label
 	var missing []strip
@@ -146,23 +153,12 @@ type result struct {
 	err    error
 }
 
-// Only one batch runs at a time. The first must verify the title before
-// looking up a league or making any market requests.
-func (r *reader) lookup(ctx context.Context, title strip, rows []strip) result {
-	lines := rows
-	checkTitle := r.prices == nil && r.verifiedTitle.mask == nil
-	if checkTitle {
-		lines = append([]strip{title}, rows...)
-	}
-	text, err := r.ocr(ctx, lines)
-	if err != nil || len(text) != len(lines) {
+// The detector has already verified the heading. Only new reward
+// masks are sent to OCR, with at most one batch in flight.
+func (r *reader) lookup(ctx context.Context, rows []strip) result {
+	text, err := r.ocr(ctx, rows)
+	if err != nil || len(text) != len(rows) {
 		return result{err: err}
-	}
-	if checkTitle {
-		if !isTitle(text[0]) {
-			return result{}
-		}
-		text = text[1:]
 	}
 	if r.prices == nil {
 		r.prices, err = r.open(ctx)
@@ -178,26 +174,20 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 	defer cancel()
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
-	title := r.verifiedTitle
 	ready := make(chan result, 1)
-	busy, verified := false, false
+	busy := false
 	known := make(readings)
 	var previous []Label
 	var last []strip
-	moving := false
+	first := true
+	poll, still := interval, 0
 	for {
 		img, err := grab(ctx)
 		if err != nil || img == nil {
 			return err
 		}
 		f := inspect(img, height)
-		if title.mask == nil {
-			title = f.title
-		}
-		if !verified && !busy {
-			last = f.rows
-		}
-		if !sameTitle(title, f.title) {
+		if !sameTitle(r.verifiedTitle, f.title) {
 			return nil
 		}
 		select {
@@ -212,34 +202,45 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 			for k, q := range res.quotes {
 				known[k] = q
 			}
-			busy, verified = false, true
+			busy = false
 		default:
 		}
 		// A fast wheel movement passes through intermediate rows. Clear the
-		// previous prices immediately, and require two matching positions before
-		// drawing again or spending time on OCR. Check faster while moving.
-		changed := !slices.EqualFunc(last, f.rows, func(a, b strip) bool { return a.y == b.y })
-		last = f.rows
-		if changed != moving {
-			moving = changed
-			if moving {
-				ticker.Reset(min(interval, 50*time.Millisecond))
-			} else {
-				ticker.Reset(interval)
-			}
-		}
+		// previous prices immediately, and require two matching frames before
+		// drawing again or spending time on OCR.
+		changed := !first && !slices.EqualFunc(last, f.rows, sameRow)
+		first, last = false, f.rows
 		var labels []Label
 		var missing []strip
-		if !moving {
+		if !changed {
 			labels, missing = known.visible(f.rows)
 		}
 		if !slices.Equal(labels, previous) {
 			show(labels)
 			previous = labels
 		}
-		if !moving && !busy && (!verified && r.verifiedTitle.mask == nil || len(missing) > 0) {
+		if !busy && len(missing) > 0 {
 			busy = true
-			go func() { ready <- r.lookup(ctx, title, missing) }()
+			go func() { ready <- r.lookup(ctx, missing) }()
+		}
+		// Follow a single wheel step quickly. Sustained movement stays
+		// at the regular rate and a settled list needs only occasional checks.
+		next := interval
+		switch {
+		case changed && still > 0:
+			still = 0
+			next = min(interval, 50*time.Millisecond)
+		case changed || busy:
+			still = 0
+		default:
+			still++
+			if still >= 6 {
+				next = 3 * interval
+			}
+		}
+		if poll != next {
+			ticker.Reset(next)
+			poll = next
 		}
 		select {
 		case <-ctx.Done():

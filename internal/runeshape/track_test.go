@@ -23,7 +23,7 @@ func sample(h int, heading bool, rows ...[2]int) *image.Gray {
 		}
 	}
 	if heading {
-		bars(252, 450, 158, 12)
+		bars(249, 455, 158, 12)
 	}
 	for _, row := range rows {
 		bars(460+row[1], 648, row[0], 13)
@@ -80,7 +80,7 @@ func TestScrollDuringReadAndClose(t *testing.T) {
 	calls := 0
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
 	defer cancel()
-	r := reader{open: fakeMarket, ocr: func(ctx context.Context, lines []strip) ([]string, error) {
+	r := reader{verifiedTitle: inspect(sample(1385, true), 1385).title, open: fakeMarket, ocr: func(ctx context.Context, lines []strip) ([]string, error) {
 		calls++
 		if calls == 1 {
 			close(inFlight)
@@ -89,7 +89,7 @@ func TestScrollDuringReadAndClose(t *testing.T) {
 			case <-ctx.Done():
 				return nil, ctx.Err()
 			}
-			return []string{"Runeshape Combinations", "1x Divine Orb", "3x Artificer's Orb"}, nil
+			return []string{"1x Divine Orb", "3x Artificer's Orb"}, nil
 		}
 		if len(lines) != 1 || lines[0].y != 633 {
 			t.Errorf("re-read cached row or missed new row")
@@ -126,7 +126,7 @@ func TestScrollDuringReadAndClose(t *testing.T) {
 
 func TestCloseCancelsPendingRead(t *testing.T) {
 	started, stopped := make(chan struct{}), make(chan struct{})
-	r := reader{ocr: func(ctx context.Context, _ []strip) ([]string, error) {
+	r := reader{verifiedTitle: inspect(sample(1385, true), 1385).title, ocr: func(ctx context.Context, _ []strip) ([]string, error) {
 		close(started)
 		<-ctx.Done()
 		close(stopped)
@@ -139,7 +139,7 @@ func TestCloseCancelsPendingRead(t *testing.T) {
 		case <-started:
 			return sample(1385, false), nil
 		default:
-			return sample(1385, true), nil
+			return sample(1385, true, [2]int{600, 0}), nil
 		}
 	}
 	if err := r.track(ctx, 1385, grab, func([]Label) { t.Error("unexpected labels") }, time.Millisecond); err != nil {
@@ -153,12 +153,14 @@ func TestCloseCancelsPendingRead(t *testing.T) {
 }
 
 func TestUnrelatedScreenNeverLooksUpPrices(t *testing.T) {
-	r := reader{ocr: func(context.Context, []strip) ([]string, error) {
-		return []string{"Inventory", "3x Artificer's Orb"}, nil
+	d := detector{ocr: func(context.Context, []strip) ([]string, error) { return []string{"Inventory"}, nil }}
+	g := Game{Bounds: image.Rect(0, 0, 1800, 1385), Grab: func(ctx context.Context, rect image.Rectangle) (image.Image, error) {
+		if rect != headerRegion(1385) {
+			t.Fatal("read rewards without verifying heading")
+		}
+		return probeImage(sample(1385, true, [2]int{550, 1}), 1385), nil
 	}}
-	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
-	defer cancel()
-	err := r.track(ctx, 1385, func(context.Context) (image.Image, error) { return sample(1385, true, [2]int{550, 1}), nil }, func([]Label) { t.Error("unexpected prices") }, time.Millisecond)
+	err := d.inspectGame(t.Context(), g, func(Panel, []Label) { t.Error("unexpected prices") })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -192,8 +194,8 @@ func TestSmallBackgroundVariationCannotReplaceADigit(t *testing.T) {
 }
 
 func TestRapidScrollSuppressesIntermediatePositions(t *testing.T) {
-	r := reader{open: fakeMarket, ocr: func(ctx context.Context, lines []strip) ([]string, error) {
-		return []string{"Runeshape Combinations", "3x Artificer's Orb"}, nil
+	r := reader{verifiedTitle: inspect(sample(1385, true), 1385).title, open: fakeMarket, ocr: func(ctx context.Context, lines []strip) ([]string, error) {
+		return []string{"3x Artificer's Orb"}, nil
 	}}
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
 	defer cancel()
@@ -222,5 +224,78 @@ func TestRapidScrollSuppressesIntermediatePositions(t *testing.T) {
 	}, time.Millisecond)
 	if err != nil || !slices.Equal(seen, []int{600, 0, 403}) {
 		t.Fatal(err, seen)
+	}
+}
+
+func TestStillPanelReadsEachRewardOnce(t *testing.T) {
+	const h = 1385
+	menu := sample(h, true, [2]int{600, 0})
+	calls, paints := 0, 0
+	r := reader{verifiedTitle: inspect(menu, h).title, open: fakeMarket, ocr: func(ctx context.Context, lines []strip) ([]string, error) {
+		calls++
+		return []string{"3x Artificer's Orb"}, nil
+	}}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	still := 0
+	err := r.track(ctx, h, func(context.Context) (image.Image, error) {
+		if paints > 0 {
+			still++
+			if still == 15 {
+				return nil, nil
+			}
+		}
+		return menu, nil
+	}, func(labels []Label) {
+		paints++
+		if len(labels) != 1 || labels[0].Text != "3 ex" {
+			t.Errorf("unexpected labels %v", labels)
+		}
+	}, time.Millisecond)
+	if err != nil || calls != 1 || paints != 1 {
+		t.Fatalf("error %v, OCR calls %d, redraws %d", err, calls, paints)
+	}
+}
+
+func TestScrollAtSameHeightSkipsTransientRewards(t *testing.T) {
+	const h = 1385
+	start := sample(h, true, [2]int{600, 0})
+	end := sample(h, true, [2]int{600, 8})
+	reads := 0
+	r := reader{verifiedTitle: inspect(start, h).title, open: fakeMarket, ocr: func(ctx context.Context, lines []strip) ([]string, error) {
+		reads++
+		if reads == 1 {
+			return []string{"1x Divine Orb"}, nil
+		}
+		if lines[0].key() != inspect(end, h).rows[0].key() {
+			t.Error("read an intermediate reward")
+		}
+		return []string{"3x Artificer's Orb"}, nil
+	}}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	var events []string
+	step := 0
+	err := r.track(ctx, h, func(context.Context) (image.Image, error) {
+		if len(events) == 0 {
+			return start, nil
+		}
+		if len(events) >= 3 {
+			return nil, nil
+		}
+		step++
+		if step < 4 {
+			return sample(h, true, [2]int{600, step * 2}), nil
+		}
+		return end, nil
+	}, func(labels []Label) {
+		if len(labels) == 0 {
+			events = append(events, "clear")
+		} else {
+			events = append(events, labels[0].Text)
+		}
+	}, time.Millisecond)
+	if err != nil || reads != 2 || !slices.Equal(events, []string{"1 div", "clear", "3 ex"}) {
+		t.Fatal(err, reads, events)
 	}
 }
