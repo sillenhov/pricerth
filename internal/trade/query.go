@@ -315,7 +315,7 @@ func ilvlBandMin(ilvl int) int {
 }
 
 // gearQuery fills q for magic / rare / normal gear and returns how the mods
-// became stat filters (empty for an unidentified item).
+// became stat filters. Unidentified items can still show belt charm slots.
 func gearQuery(q *Query, item *parser.Item, matcher stats.Matcher, game GameData, opt statOptions) (statSelection, []parser.Mod, StatSummary) {
 	cat := game.Category(item.Class)
 	if cat != "" {
@@ -356,6 +356,10 @@ func gearQuery(q *Query, item *parser.Item, matcher stats.Matcher, game GameData
 		opt.tuning.applyMinima(q)
 		sel, unmatched, sum = selectStats(item, matcher, opt, totals)
 		q.Stats = statGroupsOf(sel.keys, sel.and, opt.factor)
+	} else if c := beltCharmKey(item); c != nil {
+		sel.keys = []*statCandidate{c}
+		sum.Required = []string{c.id}
+		q.Stats = statGroupsOf(sel.keys, nil, opt.factor)
 	}
 	usesFilter(q, item, opt.factor)
 
@@ -474,12 +478,15 @@ func apsBound(aps, factor float64) float64 {
 	return math.Floor(aps*(1-(1-factor)/2)*100+1e-6) / 100
 }
 
-// hasValueFilters reports whether q filters on rolled values (stats, defence
-// or DPS totals) rather than only on the base. The socket minimum
-// (socketFilter) is not one: it is part of what the item is, like a key.
+// Sockets and belt charm slots alone must not lower a crafting base's
+// item-level requirement or allow a fallback across unrelated bases.
 func hasValueFilters(q *Query) bool {
-	if len(q.Stats) > 0 {
-		return true
+	for _, group := range q.Stats {
+		for _, f := range group.Filters {
+			if f.ID != beltCharmStat {
+				return true
+			}
+		}
 	}
 	if g := q.Filters[GroupEquipment]; g != nil {
 		for id := range g.Filters {
@@ -489,6 +496,27 @@ func hasValueFilters(q *Query) bool {
 		}
 	}
 	return false
+}
+
+const beltCharmStat = "implicit.stat_1416292992"
+
+var beltCharmLine = regexp.MustCompile(`^Has \+?([1-9]) Charm Slots?$`)
+
+// BeltCharmSlots reads the roll on the item. Bonuses from the character,
+// other gear and socketed runes do not change this implicit.
+func BeltCharmSlots(item *parser.Item) int {
+	if item == nil || item.Class != "Belts" {
+		return 0
+	}
+	for _, mod := range item.Mods {
+		if mod.Type == parser.ModImplicit {
+			if match := beltCharmLine.FindStringSubmatch(mod.Text); match != nil {
+				n, _ := strconv.Atoi(match[1])
+				return n
+			}
+		}
+	}
+	return 0
 }
 
 // Sockets above the class maximum: a weapon or armour class takes at most one or two sockets; a

@@ -59,10 +59,9 @@ var (
 	strictStats = statOptions{factor: StatMinFactor}
 )
 
-// searchedModTypes are the mod types that become stat filters. Implicits are
-// fixed by the base type (already filtered), runes can be swapped and skills
-// come with the base, so they are left out. (The total elemental resistance
-// pseudo still counts implicit and rune resistances, as the trade site does.)
+// Implicits normally follow the base type. Belt charm slots vary on the
+// same base and get a separate filter. The resistance pseudo also includes
+// implicit and rune resistances.
 var searchedModTypes = map[parser.ModType]bool{
 	parser.ModExplicit:   true,
 	parser.ModFractured:  true,
@@ -568,6 +567,9 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 	}
 
 	var keys, and []*statCandidate
+	if c := beltCharmKey(item); c != nil {
+		keys = append(keys, c)
+	}
 	for _, c := range cands {
 		if c.key {
 			keys = append(keys, c)
@@ -598,6 +600,13 @@ func selectStats(item *parser.Item, matcher stats.Matcher, opt statOptions, tota
 	return statSelection{keys: keys, and: and, totals: totals}, unmatched, sum
 }
 
+func beltCharmKey(item *parser.Item) *statCandidate {
+	if slots := BeltCharmSlots(item); slots > 0 {
+		return &statCandidate{id: beltCharmStat, key: true, value: float64(slots)}
+	}
+	return nil
+}
+
 // factor is the share of the rolled value c asks for: key mods always use the
 // strict factor, also in the loose fallback rung.
 func (c *statCandidate) factor(f float64) float64 {
@@ -614,6 +623,13 @@ func (c *statCandidate) factor(f float64) float64 {
 func (c *statCandidate) filter(factor float64) StatFilter {
 	f := StatFilter{ID: c.id}
 	switch {
+	case c.id == beltCharmStat:
+		// The belt's own roll survives every relaxation. A one-slot
+		// belt needs an upper bound or it also finds two-slot belts.
+		f.Value = &StatValue{Min: F(2)}
+		if c.value == 1 {
+			f.Value = &StatValue{Min: F(1), Max: F(1)}
+		}
 	case c.option != 0:
 		f.Value = &StatValue{Option: c.option}
 	case c.required && c.value > 0:

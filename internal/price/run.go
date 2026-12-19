@@ -80,6 +80,7 @@ type runner struct {
 	// extraSocket: an item search for an item with a socket above its class maximum; the
 	// aggregators price the ordinary item, so their price is a floor, in the updates too.
 	extraSocket bool
+	beltSlots   int      // the unique belt's roll, which aggregators do not distinguish
 	own         *Listing // one matching id across all searches of this check
 }
 
@@ -207,6 +208,9 @@ func run(ctx context.Context, item *parser.Item, opts Options, deps Deps, update
 		return res
 	}
 	r.extraSocket = r.plan.Kind == trade.KindSearch && trade.ExtraSockets(item.Class, item.RuneSockets) > 0
+	if item.IsUnique() {
+		r.beltSlots = trade.BeltCharmSlots(item)
+	}
 	res.Warnings = append(res.Warnings, r.plan.Warnings...)
 	// Without stat data every mod is unmatched; the warning about the failed
 	// load (above, or the caller's when it passes an empty index) says so once.
@@ -292,6 +296,9 @@ func (r *runner) runSources(ctx context.Context, updates chan<- Update) []outcom
 			u.Basis, u.ConfidenceReason = BasisAbove, extraSocketReason
 			u.BoundKind, u.BoundReason = BoundAggregator, fmt.Sprintf(extraSocketCaution, o.res.Source)
 			u.Source.Confidence = capConfidence(u.Source.Confidence, ConfidenceLow)
+		} else if r.beltSlots > 0 && o.res.Source != SourceTrade && !o.res.Estimate.IsZero() {
+			u.ConfidenceReason = beltSlotReason
+			u.Source.Confidence = capConfidence(u.Source.Confidence, ConfidenceLow)
 		}
 		send(u)
 	}
@@ -328,7 +335,8 @@ func (r *runner) runSources(ctx context.Context, updates chan<- Update) []outcom
 // MediumConfidenceListings listings, else poe.ninja, else poe2scout, else
 // whatever the trade search found. An item with a socket above its
 // class maximum: the trade search with any estimate first, and an
-// aggregator's price (the ordinary item's) is a floor.
+// aggregator's price (the ordinary item's) is a floor. A unique belt
+// also prefers a slot-matched estimate over a mixed aggregate.
 // - Exchange items (currency): poe.ninja (any listings), else poe2scout,
 // else the bulk exchange with at least MediumConfidenceListings offers,
 // else whatever the exchange found.
@@ -359,10 +367,8 @@ func (r *runner) combine(res *Result, outs []outcome) {
 	// asks are the market for gear and uniques.
 	order := []choice{{primary, MediumConfidenceListings}, {SourceNinja, 0}, {SourceScout, 0}, {primary, 0}}
 	extraSocket := r.extraSocket
-	if extraSocket {
-		// The aggregators price the ordinary item, not one with a socket above its class
-		// maximum.
-		order = []choice{{primary, MediumConfidenceListings}, {primary, 0}, {SourceNinja, 0}, {SourceScout, 0}}
+	if extraSocket || r.beltSlots > 0 {
+		order = []choice{{primary, 0}, {SourceNinja, 0}, {SourceScout, 0}}
 	}
 	if r.plan.Kind == trade.KindExchange {
 		// Currency: poe.ninja reflects trades that happened on the in-game
@@ -439,6 +445,13 @@ func (r *runner) combine(res *Result, outs []outcome) {
 		res.Confidence, res.ConfidenceReason = capConfidence(res.Confidence, ConfidenceLow), ownStuckReason
 	}
 	res.Cautions = facts.cautions()
+	if pick != nil && r.beltSlots > 0 && pick.res.Source != primary {
+		res.Confidence = capConfidence(res.Confidence, ConfidenceLow)
+		if !extraSocket {
+			res.ConfidenceReason = beltSlotReason
+		}
+		res.Cautions = append(res.Cautions, fmt.Sprintf("%s groups belts with different charm slot counts.", pick.res.Source))
+	}
 
 	if o := by[primary]; o != nil {
 		res.TradeURL = o.res.URL
@@ -485,6 +498,7 @@ func (o *outcome) boundOf() (BoundKind, string) {
 // The reason and the bound's sentence of an aggregator's price for an item with a socket above
 // its class maximum; the sentence takes the source's name ("poe.ninja", "poe2scout").
 const (
+	beltSlotReason     = "charm slot count not matched"
 	extraSocketReason  = "priced without its extra socket"
 	extraSocketCaution = "%s prices this item without its extra socket: treat it as a floor."
 )

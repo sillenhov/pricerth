@@ -193,8 +193,10 @@ backup controls. [Restore](docs/overlay.md#backups) accepts current-format backu
 
 - **Sources.** Rare and magic gear use trade listings. For uniques, trade generally
   leads with at least three usable listings. Otherwise pricerth tries poe.ninja, then
-  poe2scout, then any available trade estimate. A socket above the class maximum gives
-  trade priority even with one listing. Currency and other stackables use poe.ninja,
+  poe2scout, then any available trade estimate. Trade takes priority even with one
+  listing for an extra socket or a belt with a known charm slot count. Belt searches
+  group one slot separately from two or more, using the number on the belt before
+  character bonuses. Currency and other stackables use poe.ninja,
   poe2scout and the bulk exchange. Waystones and gems use asking prices.
 - **Instant buyout only.** Item searches look only at listings you can buy at once in the
   seller's hideout, the trade site's default. Old-style whisper listings are never used.

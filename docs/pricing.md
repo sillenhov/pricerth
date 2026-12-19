@@ -70,6 +70,13 @@ Some items are asked for by more than their mods:
   is a floor ("over …"). Such an item is never headlined by poe.ninja or poe2scout while
   the trade site has any price for it: they price the ordinary item, so when they are all
   there is, their price is a floor too.
+- **Belts.** Every search keeps the belt's own charm slot group. A belt with
+  one slot matches exactly one. A belt with two or more matches at least two.
+  The campaign bonus belongs to the character, so it does not change the
+  item's filter. Comparisons still use the actual roll. For a unique belt,
+  even a single matching trade estimate takes priority over an aggregate
+  that combines different slot counts. An aggregate used on its own carries
+  a low-confidence warning.
 - **Tablets.** A tablet, unique ones included, is searched by its own type and its uses
   left on every search, never by item level. The match percentage is multiplied by
   the smaller use count divided by the larger one if both are known. With identical
@@ -348,8 +355,9 @@ on a recorded calibration directory to repeat it.
 
 Waystones and gems use the cheapest matching asks. For a unique, the trade
 estimate normally takes priority at three usable listings. With fewer, market
-sources take priority if available. An extra socket changes that order as described
-above. Currency and other stackables prefer market prices to bulk-exchange asks.
+sources take priority if available. An extra socket or a known belt charm slot
+roll changes that order as described above. Currency and other stackables prefer
+market prices to bulk-exchange asks.
 
 ## Price alerts
 
