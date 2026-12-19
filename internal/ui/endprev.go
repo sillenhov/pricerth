@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"pricerth/internal/deskenv"
 )
 
 // EndPrevious ends the overlay a previous check left open, before this check
@@ -112,6 +114,9 @@ func activeWindowClass(timeout time.Duration) (string, error) {
 }
 
 func activeWindow(timeout time.Duration) (clientWindow, error) {
+	if deskenv.X11() {
+		return activeWindowX11(timeout)
+	}
 	var w clientWindow
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()

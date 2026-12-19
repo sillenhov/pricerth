@@ -1,7 +1,8 @@
 //go:build !windows
 
-// Package clipboard copies the hovered item in game (Ctrl+C via ydotool) and
-// reads the item text back from the Wayland clipboard (wl-clipboard).
+// Package clipboard copies the hovered item in game and reads the item text
+// back: under Hyprland with ydotool and the Wayland clipboard (wl-clipboard),
+// on GNOME and other X11/XWayland desktops with xdotool and xsel.
 package clipboard
 
 import (
@@ -13,6 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"pricerth/internal/deskenv"
 )
 
 const pollTimeout = 600 * time.Millisecond
@@ -21,11 +24,18 @@ const pollTimeout = 600 * time.Millisecond
 // arrived: no item was hovered, or the game was too slow.
 var ErrNoText = errors.New("no item text on the clipboard after Ctrl+C (hover an item in game; make the hotkey fire on key release; is ydotoold running?)")
 
-// CopyError is CopyAndRead's error when Ctrl+C could not be sent with
-// ydotool (ydotool missing, ydotoold not running) and no new text arrived.
-type CopyError struct{ Err error }
+// CopyError is CopyAndRead's error when Ctrl+C could not be sent (ydotool
+// missing or ydotoold not running; xdotool missing on X11 desktops) and no new
+// text arrived.
+type CopyError struct {
+	Tool string // "ydotool" (default) or "xdotool"
+	Err  error
+}
 
 func (e *CopyError) Error() string {
+	if e.Tool == "xdotool" {
+		return "sending Ctrl+C with xdotool failed (does the game window have focus?): " + e.Err.Error()
+	}
 	return "sending Ctrl+C with ydotool failed (is ydotoold running?): " + e.Err.Error()
 }
 
@@ -48,9 +58,13 @@ func (e *ReadError) Error() string {
 
 func (e *ReadError) Unwrap() error { return e.Err }
 
-// Read reads the current clipboard text using wl-paste. An empty clipboard
-// (or one without text) is "" with no error.
+// Read reads the current clipboard text: with xsel on X11 desktops (see
+// package deskenv), otherwise with wl-paste. An empty clipboard (or one
+// without text) is "" with no error.
 func Read() (string, error) {
+	if deskenv.X11() {
+		return readX11()
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 

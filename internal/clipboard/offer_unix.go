@@ -106,11 +106,17 @@ import "C"
 import (
 	"errors"
 	"time"
+
+	"pricerth/internal/deskenv"
 )
 
 // CopyAndRead requests one copy per press. Waiting for a selection event
 // handles two copies of identical text without clearing or scraping the clipboard.
+// On X11 desktops (see package deskenv) it uses xdotool and xsel instead.
 func CopyAndRead() (string, error) {
+	if deskenv.X11() {
+		return copyAndReadX11()
+	}
 	w := C.watch_selection()
 	if w == nil {
 		return "", &ReadError{Tool: "Wayland", Err: errors.New("data control unavailable")}

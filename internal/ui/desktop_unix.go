@@ -17,6 +17,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
+	"pricerth/internal/deskenv"
 	"pricerth/internal/project"
 	"pricerth/internal/runeshape"
 )
@@ -232,7 +233,10 @@ func (d *desktop) request(c DesktopCommand) {
 }
 
 func (o *overlay) rememberPosition() {
-	if c, ok := o.hypr.client(os.Getpid()); ok {
+	if o.wm == nil {
+		return
+	}
+	if c, ok := o.wm.client(os.Getpid()); ok {
 		o.setWinRect(c)
 	}
 }
@@ -257,9 +261,9 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc, live bo
 			// and jobs also fences off any updates waiting on the GTK loop.
 			old.rememberPosition()
 			previous, o.window, o.place = old.vm, old.window, old.place
-			if r, ok, _, _, _ := old.windowState(); ok && o.hypr != nil {
+			if r, ok, _, _, _ := old.windowState(); ok && o.wm != nil {
 				o.place.fixed, o.place.anchorX, o.place.anchorY = true, r.X, r.Y
-				if ms, err := o.hypr.monitors(); err == nil {
+				if ms, err := o.wm.monitors(); err == nil {
 					o.place.area, o.place.haveArea = monitorFor(ms, r.X+r.W/2, r.Y+r.H/2)
 				}
 			}
@@ -269,7 +273,7 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc, live bo
 	}
 	o.vm.openOffer = func(copy Check) { d.present(uint64(time.Now().UnixNano()), copy, func() {}, false) }
 	if d.reopen != nil && !c.Options.Practice {
-		o.vm.priceKey = func() (string, bool) { return "Hyprland binding", d.paused }
+		o.vm.priceKey = func() (string, bool) { return shortcutName(), d.paused }
 		o.vm.desk.items.open = func(w project.WorkItem) {
 			ctx, stop := context.WithCancel(context.Background())
 			d.present(uint64(time.Now().UnixNano()), d.reopen(ctx, w), stop, false)
@@ -295,8 +299,8 @@ func (d *desktop) present(id uint64, c Check, cancel context.CancelFunc, live bo
 			return rows
 		}
 	}
-	if o.hypr != nil {
-		o.hypr.title = o.title
+	if o.wm != nil {
+		o.wm.setTitle(o.title)
 	}
 	d.links.join(o.vm, func() { o.window.Present() })
 	o.vm.retireCompanion = o.close
@@ -352,4 +356,13 @@ func WaitForGame() error {
 func gameStillActive() bool {
 	w, err := activeWindow(150 * time.Millisecond)
 	return err == nil && gameFocused(w.Class, w.Title)
+}
+
+// shortcutName names the price shortcut in the setup page: the Hyprland
+// binding, or a desktop shortcut running `pricerth check` elsewhere.
+func shortcutName() string {
+	if deskenv.X11() {
+		return "desktop shortcut"
+	}
+	return "Hyprland binding"
 }
