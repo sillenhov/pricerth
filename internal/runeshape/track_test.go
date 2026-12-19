@@ -299,3 +299,42 @@ func TestScrollAtSameHeightSkipsTransientRewards(t *testing.T) {
 		t.Fatal(err, reads, events)
 	}
 }
+
+// A five-tile recipe leaves little space before "3x Greater Orb of
+// Transmutation". Changing only the quantity must invalidate its cached price.
+func TestLongRewardIncludesCountAndExcludesFifthTile(t *testing.T) {
+	for _, h := range []int{760, 954, 1143, 1385, 1525, 2287} {
+		s := func(i int) int { return Scale(h, i) }
+		img := sample(h, true)
+		ink := func(left, right int) {
+			draw.Draw(img, image.Rect(s(left), s(259), s(right), s(270)), image.Black, image.Point{}, draw.Src)
+		}
+		ink(266, 306)
+		ink(332, 335)
+		for x := 346; x < 648; x += 11 {
+			ink(x, x+3)
+		}
+		readRow := func() strip {
+			t.Helper()
+			f := inspect(img, h)
+			if len(f.rows) != 1 {
+				t.Fatalf("height %d found %d lines", h, len(f.rows))
+			}
+			return f.rows[0]
+		}
+		first := readRow()
+		start := s(652) - first.mask.Rect.Dx()
+		if start <= s(306) || start >= s(332) {
+			t.Errorf("height %d started at %d, want gap between glyphs and count", h, start)
+		}
+		ink(337, 340)
+		second := readRow()
+		if sameRow(first, second) {
+			t.Errorf("height %d missed a changed quantity", h)
+		}
+		cache := readings{first.key(): quote{"3 ex", .01}}
+		if labels, missing := cache.visible([]strip{second}); len(labels) != 0 || len(missing) != 1 {
+			t.Errorf("height %d reused a stale quote", h)
+		}
+	}
+}

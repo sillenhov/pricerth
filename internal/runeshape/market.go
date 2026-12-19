@@ -16,6 +16,10 @@ import (
 
 var stackLine = regexp.MustCompile(`(?i)^([1-9][0-9]{0,3}|[il|])\s*(?:x{1,2}|×)\s*(.+)$`)
 
+// The underlined label names a random reward, not a quoted item. These
+// common OCR variants can only produce a nonnumeric badge.
+var randomUnique = regexp.MustCompile(`(?i)^rare\s+u(?:ni|m)qu[ec]\s+[il]tem$`)
+
 type reward struct {
 	name  string
 	count int
@@ -181,7 +185,9 @@ func (m *market) lookup(ctx context.Context, lines []strip, text []string) map[s
 	out := make(map[string]quote)
 	for i, r := range rewards {
 		var q quote
-		if r.count > 0 {
+		if r.count == 0 && randomUnique.MatchString(strings.TrimSpace(text[i])) {
+			q.text = "Varies"
+		} else if r.count > 0 {
 			key := strings.ToLower(r.name)
 			u, present := m.byType[category(r.name)][key]
 			if !present && strings.Contains(r.name, "'s ") {

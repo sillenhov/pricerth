@@ -86,3 +86,19 @@ func TestQuotesPreferCoreRateForDuplicatedCurrency(t *testing.T) {
 		}
 	}
 }
+
+func TestRandomUniqueAndUndiscoveredNeverGetExchangePrices(t *testing.T) {
+	m, _ := fakeMarket(t.Context())
+	m.get = func(context.Context, string, string) (*sources.NinjaExchangeOverview, *sources.Response, error) {
+		t.Error("requested prices for a random or undiscovered reward")
+		return nil, nil, context.Canceled
+	}
+	rows := inspect(sample(1385, true, [2]int{255, 0}, [2]int{353, 2}), 1385).rows
+	for _, text := range []string{"Rare Unique Item", "Rare Unique ltem", "Rare Umque Item", "Rare Uniquc ltem"} {
+		prices := readings(m.lookup(t.Context(), rows, []string{text, "8 Undiscovered"}))
+		labels, missing := prices.visible(rows)
+		if len(missing) != 0 || len(labels) != 1 || labels[0].Text != "Varies" || labels[0].Y != rows[0].y || labels[0].Best {
+			t.Errorf("%s got %v", text, labels)
+		}
+	}
+}

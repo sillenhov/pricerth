@@ -189,11 +189,12 @@ func (d *desktop) watchRunes(mode runeshape.Mode) {
 			if d.runes != l {
 				return
 			}
-			if panel.Height == 0 {
+			column := runeColumn(panel)
+			if column.Empty() {
 				l.clear()
 				return
 			}
-			if l.window == nil && !l.init(panel) {
+			if l.window == nil && !l.init(panel, column) {
 				d.stopRunes()
 				return
 			}
@@ -203,23 +204,24 @@ func (d *desktop) watchRunes(mode runeshape.Mode) {
 	})
 }
 
-func (l *runeLayer) init(panel runeshape.Panel) bool {
+func (l *runeLayer) init(panel runeshape.Panel, column image.Rectangle) bool {
 	s := panel.Scale
 	l.window = gtk.NewWindow()
 	l.window.SetDecorated(false)
 	l.window.AddCSSClass("rune-layer")
-	if C.runes_layer(C.uintptr_t(coreglib.InternObject(l.window).Native()), C.int(panel.Origin.X+s(60)), C.int(panel.Origin.Y+s(138))) == 0 {
+	if C.runes_layer(C.uintptr_t(coreglib.InternObject(l.window).Native()), C.int(column.Min.X), C.int(column.Min.Y)) == 0 {
 		return false
 	}
 	l.area = gtk.NewDrawingArea()
-	l.area.SetContentWidth(s(runeLayerWidth))
-	l.area.SetContentHeight(s(700))
+	l.area.SetContentWidth(column.Dx())
+	l.area.SetContentHeight(column.Dy())
 	l.area.SetDrawFunc(func(_ *gtk.DrawingArea, cr *cairo.Context, _, _ int) {
 		scale := float64(panel.Height) / 1385
 		cr.SelectFontFace("Noto Sans", cairo.FontSlantNormal, cairo.FontWeightBold)
-		drawBadge(cr, scale, 8*scale, 20*scale, 150*scale, "Stack value", false)
+		width := float64(column.Dx()) - 6*scale
+		drawBadge(cr, scale, 3*scale, 20*scale, width, "Stack value", false)
 		for _, label := range l.labels {
-			drawBadge(cr, scale, runePriceX*scale, float64(label.Y-s(138)), 104*scale, label.Text, label.Best)
+			drawBadge(cr, scale, 3*scale, float64(label.Y-s(138)), width, label.Text, label.Best)
 		}
 	})
 	l.window.SetChild(l.area)

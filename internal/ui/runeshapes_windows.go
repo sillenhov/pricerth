@@ -162,7 +162,11 @@ func grabRunes(crop image.Rectangle) (image.Image, error) {
 
 func (l *runeLayer) paint(panel runeshape.Panel, labels []runeshape.Label) bool {
 	s := panel.Scale
-	w, h := s(runeLayerWidth), s(700)
+	column := runeColumn(panel)
+	if column.Empty() {
+		return false
+	}
+	w, h := column.Dx(), column.Dy()
 	if l.window == 0 {
 		// WS_EX_NOACTIVATE | LAYERED | TOOLWINDOW | TRANSPARENT | TOPMOST.
 		l.window, _, _ = createWindow.Call(0x080800A8, uintptr(unsafe.Pointer(wide("STATIC"))), 0, 0x80000000, 0, 0, uintptr(w), uintptr(h), 0, 0, 0, 0)
@@ -188,11 +192,11 @@ func (l *runeLayer) paint(panel runeshape.Panel, labels []runeshape.Label) bool 
 			c.fill(box, fill)
 			c.text(box, text, faceBold, ink, singleLine|alignCenter)
 		}
-		badge(rect{s(8), s(4), s(150), s(32)}, "Stack value", false)
+		badge(rect{s(3), s(4), w - 2*s(3), s(32)}, "Stack value", false)
 		for _, label := range labels {
-			badge(rect{s(runePriceX), label.Y - s(154), s(104), s(32)}, label.Text, label.Best)
+			badge(rect{s(3), label.Y - s(154), w - 2*s(3), s(32)}, label.Text, label.Best)
 		}
-		to := [2]int32{int32(panel.Origin.X + s(60)), int32(panel.Origin.Y + s(138))}
+		to := [2]int32{int32(column.Min.X), int32(column.Min.Y)}
 		size := [2]int32{int32(w), int32(h)}
 		var from [2]int32
 		// ULW_COLORKEY removes the black background between badges.

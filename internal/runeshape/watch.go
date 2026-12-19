@@ -19,8 +19,9 @@ type Game struct {
 // Panel uses the game client's screen origin and the measured parchment
 // scale. Screen capture and overlay placement must use the same scale.
 type Panel struct {
-	Origin image.Point
-	Height int
+	Origin      image.Point
+	Height      int
+	ClientWidth int
 }
 
 func (p Panel) Scale(v int) int { return Scale(p.Height, v) }
@@ -106,7 +107,7 @@ func (d *detector) inspectGame(ctx context.Context, g Game, show Display) error 
 	visible := false
 	err = r.track(ctx, h, grab, func(labels []Label) {
 		visible = true
-		show(Panel{Origin: g.Bounds.Min, Height: h}, labels)
+		show(Panel{Origin: g.Bounds.Min, Height: h, ClientWidth: g.Bounds.Dx()}, labels)
 	}, d.interval)
 	if visible {
 		show(Panel{}, nil)

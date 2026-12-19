@@ -67,9 +67,8 @@ func inspect(img image.Image, h int) frame {
 		h = headingScale(h, green)
 	}
 	s := func(i int) int { return Scale(h, i) }
-	cut := func(x0, x1, y, half, black, contrast int) strip {
-		start := s(x0)
-		w := s(x1) - start
+	cut := func(start, end, y, half, black, contrast int) strip {
+		w := end - start
 		m := image.NewGray(image.Rect(0, 0, w, half*2+1))
 		gray := image.NewGray(m.Rect)
 		dark, light := 0, 0
@@ -94,7 +93,7 @@ func inspect(img image.Image, h int) frame {
 		}
 		return strip{y, m, gray}
 	}
-	f := frame{height: h, title: cut(245, 460, s(158), s(14), 65, 4)}
+	f := frame{height: h, title: cut(s(245), s(460), s(158), s(14), 65, 4)}
 	if headerOnly || f.title.mask == nil {
 		return f
 	}
@@ -117,8 +116,10 @@ func inspect(img image.Image, h int) frame {
 			}
 			last = y
 		} else if first != 0 && y-last > s(3) {
-			if last-first+1 >= s(12) && last-first+1 <= s(24) && first > s(181) {
-				line := cut(376, 652, (first+last)/2, s(13), 30, 2)
+			// At 720p the body of a word without descenders can be six pixels tall.
+			if last-first+1 >= s(11) && last-first+1 <= s(24) && first > s(181) {
+				start := rewardStart(h, first, last, green)
+				line := cut(start, s(652), (first+last)/2, s(13), 30, 2)
 				if line.mask != nil {
 					f.rows = append(f.rows, line)
 				}
@@ -127,6 +128,25 @@ func inspect(img image.Image, h int) frame {
 		}
 	}
 	return f
+}
+
+// Rewards are right-aligned. Trace ink back to the gap before the quantity.
+// Long names can start left of the usual text column. Stop before the
+// rune tiles, whose number and position vary from row to row.
+func rewardStart(h, first, last int, green func(x, y int) uint32) int {
+	left, edge, gap := 0, Scale(h, 240), Scale(h, 16)
+	for x := Scale(h, 650); x >= edge; x-- {
+		for y := first; y <= last; y++ {
+			if green(x, y) < 90 {
+				left = x
+				break
+			}
+		}
+		if left != 0 && left-x >= gap {
+			break
+		}
+	}
+	return max(edge, min(Scale(h, 376), left-Scale(h, 6)))
 }
 
 // OCR uses a single in-memory page. Position each word by its actual bounding

@@ -70,13 +70,15 @@ Everything the overlay can show, state by state, is in [docs/overlay.md](docs/ov
 ## Runeshape Combinations
 
 With the applet running, open **Runeshape Combinations** in the English
-game. Prices appear automatically. Scroll normally, including over a badge.
-Badges clear during fast scrolling and return when the rows settle.
+game. Prices appear beside the list, leaving the runes and reward names
+visible. Scroll normally in the list. Badges clear during fast scrolling
+and return when the rows settle.
 
 Each badge shows the **whole stack** at the current league's poe.ninja
 exchange rate. Green marks the highest visible total. A tilde marks an
-older cached quote. A dash means no exact exchange price was available.
-Covered, clipped or unreadable rewards can have no badge.
+older cached quote. **Varies** means the specific unique item is still
+unknown. A dash means no exact exchange price was available.
+Undiscovered, covered, clipped or unreadable rewards can have no badge.
 
 Close the panel or switch away from the game to clear the overlay.
 **Ctrl+F** hides or restores prices while the panel is open. Detection
