@@ -263,9 +263,12 @@ gems and unique equipment, have only finishing advice. See the
 [crafting guide](docs/crafting.md) for examples and the limits of each estimate.
 
 On rare equipment, the price card previews a socket or quality upgrade
-without another search. **S** shows the materials and total cost. When a
-suffix is open, it also compares eligible rolls such as an Exalted Orb and
-desecration. A worthwhile upgrade can still be a poor bet for resale.
+without another search. Press **S** to compare selling now with upgrading
+first. **Advice** shows material costs, the break-even sale price and the
+estimated net gain or loss. Optional quality has a separate total for the
+whole craft. **Rolls** compares other rune grades. When a suffix is open,
+the advisor also compares eligible rolls such as an Exalted Orb and
+desecration.
 
 After adding a modifier, check the item again. The search can now require
 that modifier and return a different set of sellers. A **Wide estimate**

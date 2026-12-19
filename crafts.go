@@ -99,11 +99,8 @@ func (c *crafter) advise(ctx context.Context, res *price.Result, report func(str
 	}
 	a, err := craft.Advise(ctx, in)
 	if err == nil && a != nil && c.deps != nil && !(a.Verdict.ID == craft.VNoAdvice && a.Verdict.Reason == craft.EngineTimeout) {
-		var market *price.Revaluer
-		if pv, ok := v.(priceValuer); ok && c.market {
-			market = pv.rv
-		}
-		a.AddPreparation(ctx, res, deps, in.CurrencyCost, market)
+		pv, _ := v.(priceValuer)
+		a.AddPreparation(ctx, res, deps, in.CurrencyCost, pv.rv, c.market)
 	}
 	return a, err
 }

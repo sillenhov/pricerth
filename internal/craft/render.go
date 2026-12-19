@@ -28,7 +28,7 @@ func (l Line) SummaryFact() bool {
 		return false
 	}
 	switch l.Text {
-	case factProfit, factAhead, factAheadNoCost, factBehind:
+	case factProfit, factAhead, factAheadNoCost, factBehind, prepNet, prepModelNet, prepMaxNet:
 		return true
 	}
 	return false

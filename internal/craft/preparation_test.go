@@ -24,7 +24,7 @@ func TestEmpyreanCoatPreparation(t *testing.T) {
 		t.Fatal(hint)
 	}
 	a := &Advice{Verdict: Verdict{ID: VNoGain}}
-	a.AddPreparation(t.Context(), res, price.Deps{}, prepCostTest, nil)
+	a.AddPreparation(t.Context(), res, price.Deps{}, prepCostTest, nil, false)
 	q := examplePrep(a.Preparation, 0)
 	if q == nil || q.Sockets != 2 || q.Count != 2 || !q.Known || math.Abs(q.Cost-.048) > 1e-8 || q.Supported() || q.Item.EmptyRuneSockets != 0 || q.Item.RuneSockets != 2 || q.Item.Mods[len(q.Item.Mods)-1].Text != "36% increased Armour, Evasion and Energy Shield" {
 		t.Fatalf("%+v", q)
@@ -94,7 +94,7 @@ func TestPreparationEvidenceAndMissingCost(t *testing.T) {
 			return 0, false
 		}
 		return prepCostTest(ctx, n)
-	}, nil)
+	}, nil, false)
 	q := examplePrep(a.Preparation, 0)
 	q.Current = price.Benchmark{Fair: 1, High: 1.2, Supported: true}
 	q.After = price.Benchmark{Fair: 2, Low: 1.9, Supported: true}

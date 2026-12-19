@@ -147,7 +147,11 @@ func (vm *viewModel) priceAdvice() (action, verdict string) {
 		if !vm.targets {
 			return "Check craft options", ""
 		}
-		return "Check craft value", craft.PreparationHint(vm.item, vm.mine())
+		preview := craft.PreparationHint(vm.item, vm.mine())
+		if preview != "" {
+			preview = "Preview · " + preview
+		}
+		return "Check craft value", preview
 	}
 	if vm.craft.advice.Retry || len(vm.craft.advice.Lines) == 0 {
 		return "Retry craft advice", ""

@@ -152,6 +152,7 @@ type Advice struct {
 	OpenPrefixes, OpenSuffixes int
 
 	Preparation   []PrepQuote
+	prepPrice     float64 // sell-as-is estimate in divines for break-even comparisons
 	Strategies    []Strategy
 	Finishes      []Finish // irreversible choices kept separate from expected-profit rankings
 	Prep          []string // preparation still available before an item is locked

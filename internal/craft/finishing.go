@@ -101,10 +101,10 @@ func (ad *advisor) finishing(a *Advice) error {
 	if !gem && !jewel {
 		slots := trade.ClassMaxSockets(p.Class)
 		if slots > p.RuneSockets {
-			a.Prep = append(a.Prep, fmt.Sprintf("Check sockets first · %d of %d", p.RuneSockets, slots))
+			a.Prep = append(a.Prep, fmt.Sprintf("Optional sockets · %d of %d", p.RuneSockets, slots))
 		}
 		if a.QualityNote || p.Quality < 20 && strings.HasPrefix(gamedata.ClassCategory(p.Class), "armour.") && p.Class != "Quivers" {
-			a.Prep = append(a.Prep, fmt.Sprintf("Check quality first · %d%% of 20%%", p.Quality))
+			a.Prep = append(a.Prep, fmt.Sprintf("Optional quality · %d%% of 20%%", p.Quality))
 		}
 	}
 	if p.Rarity == parser.RarityRare && !gem {

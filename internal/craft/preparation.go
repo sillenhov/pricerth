@@ -20,6 +20,11 @@ type PrepQuote struct {
 	Known, SocketKnown, MaterialKnown bool
 	Change                            string
 	Preview                           price.CraftPreview
+	// The model uses the original check's price and comparison weights.
+	// Neither a model estimate nor a separate search qualifies a recommendation.
+	modeled float64
+	// Optional follow-up. Cost covers the entire route, including the runes.
+	withQuality *PrepQuote
 }
 
 func (q PrepQuote) Net() float64    { return q.After.Fair - q.Current.Fair - q.Cost }
@@ -146,8 +151,7 @@ func CheckPreparation(ctx context.Context, r *price.Result, deps price.Deps, cos
 	base := price.Listing{Item: r.Mine}
 	stages := r.Stages()
 	start, _ := stages.Benchmark(ctx, base, r.Mine)
-	var orb float64
-	var orbKnown bool
+	var quality, socket *PrepQuote
 	for i := range out {
 		if ctx.Err() != nil {
 			return out[:i]
@@ -156,26 +160,44 @@ func CheckPreparation(ctx context.Context, r *price.Result, deps price.Deps, cos
 		q.Current = start
 		if cost != nil {
 			unit, ok := cost(ctx, q.Material)
-			q.Cost = unit * float64(q.Count)
-			q.Known = ok && q.Cost > 0 && finite(q.Cost)
-			q.MaterialKnown = q.Known
-			if q.Material == socketOrb {
-				orb, orbKnown = q.Cost, q.Known
-			}
-			if q.Sockets > 0 {
-				q.SocketCost, q.SocketKnown = orb*float64(q.Sockets), orbKnown
-				q.Known = q.Known && orbKnown
-				q.Cost += q.SocketCost
+			if total := unit * float64(q.Count); ok && total > 0 && finite(total) {
+				q.Cost, q.MaterialKnown = total, true
 			}
 		}
+		switch {
+		case q.UpperBound:
+			quality = q
+		case q.Material == socketOrb:
+			socket = q
+		case q.Sockets > 0 && socket != nil:
+			q.SocketCost, q.SocketKnown = socket.Cost*float64(q.Sockets), socket.Known
+			q.Cost += q.SocketCost
+		}
+		q.Known = q.MaterialKnown && (q.Sockets == 0 || q.SocketKnown) && finite(q.Cost)
 		q.After, _ = stages.Benchmark(ctx, base, price.CandidateSummary(q.Item, deps))
+		if q.UpperBound || quality == nil || q.Change == "" {
+			continue
+		}
+		// Project from the original printed stats to avoid rounding twice.
+		full := *q.Item
+		full.Quality = quality.Item.Quality
+		if props, ok := price.ProjectProperties(r.Item, &full); ok {
+			full.Properties = props
+			f := *quality
+			f.Item, f.Change = &full, statChange(r.Item, &full)
+			f.Action = q.Action + " + 20% quality"
+			f.Cost += q.Cost
+			f.Known = f.Known && q.Known && finite(f.Cost)
+			f.After, _ = stages.Benchmark(ctx, base, price.CandidateSummary(&full, deps))
+			q.withQuality = &f
+		}
 	}
 	return out
 }
 
 // AddPreparation is invoked only by the price-check advisor. A missing
 // quote, timeout or rate limit still leaves the local stat projections.
-func (a *Advice) AddPreparation(ctx context.Context, r *price.Result, deps price.Deps, cost func(context.Context, string) (float64, bool), market *price.Revaluer) {
+func (a *Advice) AddPreparation(ctx context.Context, r *price.Result, deps price.Deps, cost func(context.Context, string) (float64, bool), model *price.Revaluer, checkMarket bool) {
 	if r == nil || r.Item == nil || r.Item.Rarity != parser.RarityRare {
 		return
 	}
@@ -187,8 +209,26 @@ func (a *Advice) AddPreparation(ctx context.Context, r *price.Result, deps price
 		a.OpenPrefixes, a.OpenSuffixes = c.Prefixes, c.Suffixes
 	}
 	a.Preparation = CheckPreparation(ctx, r, deps, cost)
+	a.prepPrice, _ = r.Rates.ToDivine(r.Headline)
+	if a.Now.Unpriced == Valued && a.Now.Divine > 0 && finite(a.Now.Divine) {
+		a.prepPrice = a.Now.Divine
+	}
+	if !finite(a.prepPrice) {
+		a.prepPrice = 0
+	}
+	for i := range a.Preparation {
+		q := &a.Preparation[i]
+		if q.UpperBound {
+			// Ordinary trade comparisons already normalize quality to 20%.
+			q.modeled = a.prepPrice
+		} else if model != nil && a.PriceBound == BoundNone && ctx.Err() == nil {
+			if v := model.Value(q.Item); v.Unpriced == "" && finite(v.Divine) && v.Divine > 0 {
+				q.modeled = v.Divine
+			}
+		}
+	}
 	q := examplePrep(a.Preparation, a.BudgetDivine)
-	if market != nil && q != nil && !q.UpperBound && !q.Supported() && ctx.Err() == nil && a.profitablePrep() == nil {
-		q.Preview, _ = market.PreviewPreparation(ctx, q.Item)
+	if checkMarket && model != nil && q != nil && !q.UpperBound && !q.Supported() && ctx.Err() == nil && a.profitablePrep() == nil {
+		q.Preview, _ = model.PreviewPreparation(ctx, q.Item)
 	}
 }

@@ -110,7 +110,8 @@ On Windows, click the row. The amount on the right follows the heading.
   [Forgemark rules](https://poe2db.tw/us/Forgemarks) and
   [Bloodmark rules](https://poe2db.tw/us/Bloodmarks).
 - **Finish** covers sanctification, corruption and eligible quality options.
-  Check sockets and quality first. On an already corrupted item the first
+  Review the resale costs in **Advice** before spending on sockets or quality.
+  On an already corrupted item the first
   tab can show double corruption and the value at risk. Equipment and skill
   gems use different currencies. See [corruption](https://poe2db.tw/us/Corrupted_Items)
   and [sanctification](https://poe2db.tw/us/Sanctified_Items).
@@ -119,16 +120,33 @@ On Windows, click the row. The amount on the right follows the heading.
 
 ### Reading a rare equipment preview
 
-The price card shows a local stat preview. **S** includes the cost of the
-Artificer's Orbs needed to open sockets and one rune for each new or
-confirmed empty socket. Existing augments stay in place. The example uses
-Greater Iron Runes when eligible and within budget. **Rolls** shows the
-other grades with their total costs.
+The price card previews the stat change. Press **S** to compare the
+projected sale with selling the item as it is. The **break-even sale**
+is the current value plus all materials. The **net** is the projected
+sale minus that break-even price. A negative number means selling now
+looks better.
 
-For example, a robe with 521 ES and 105% increased ES can reach 612 ES
-with two Greater Iron Runes and 735 ES with 20% quality. Quality is an
-optional extra. The ordinary trade comparison already scales modifiable
-gear to 20% quality.
+For example, suppose an armour piece is worth 1 ex and its projected
+sale after runes is 2 ex. These example costs illustrate both choices.
+
+| Upgrade | Materials | Break-even sale | Estimated net |
+|---|---:|---:|---:|
+| Two sockets and two Greater Iron Runes | 12.6 ex | 13.6 ex | −11.6 ex |
+| Same upgrade plus 20% quality at full cost | 59.3 ex | 60.3 ex | −58.3 ex |
+
+The second row includes up to 46.7 ex of Armourer's Scrap. The advisor
+counts only the remaining quality points, allowing one material per point.
+The ordinary comparison already assumes 20% quality. The advisor counts
+an extra resale premium only when comparable listings support it.
+
+The socket cost includes Artificer's Orbs for new sockets and one rune
+per new or confirmed empty socket. Existing augments stay in place.
+**Rolls** compares the cost, break-even sale and net for other grades.
+
+When matched listings are scarce, the advisor can estimate the upgrade
+using the same price model as the original item. A positive estimate
+alone cannot earn a resale recommendation. Missing costs or a price
+that is only a floor or ceiling leave the net unknown.
 
 With market checks enabled, **S** can use up to two searches from its
 existing allowance to estimate the runed item. This separate estimate
