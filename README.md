@@ -74,22 +74,18 @@ game. Prices appear beside the list, leaving the runes and reward names
 visible. Scroll normally in the list. Badges clear during fast scrolling
 and return when the rows settle.
 
-For stackable rewards, the badge shows the **whole stack** at the
-current league's poe.ninja exchange rate. Green marks the highest
-visible exchange total. A tilde marks an older cached quote.
+Each price covers the **whole stack**. Green marks the highest visible
+total. A tilde marks an older cached quote. Runeshape uses only **poe.ninja
+and poe2scout**, including for automatic league detection. It prefers a
+fresh poe.ninja price and checks Scout for missing or stale quotes. Either
+provider can work alone.
 
-For a **named skill or support**, hover its shortcut badge beside the
-list and press your usual price key (**Super+F** in the Hyprland example).
-The badge changes to **Checking…** and then shows the estimated asking
-price with **≈**. A level 20 skill uses the normal level 20 or higher
-gem search. A skill with no level shown has no level filter. Recent
-matching searches appear automatically. Results follow the gem as you
-scroll, and you can check a badge again to refresh it.
-
-**Varies** means the item or amount is unknown, as with a unique reward
-or Verisium Pile. **Quest item** marks a boon. **No quote** means no
-reliable price was available. **Retry** means the check failed.
-Undiscovered, covered, clipped or unreadable rewards can have no badge.
+**No quote** means the enabled providers have no exact price. Named skills
+and supports often have no exchange quote. An uncut gem or a different
+level cannot stand in for them. **Varies** means the item or amount is
+unknown, as with a unique reward or Verisium Pile. **Quest item** marks
+a boon. Undiscovered, covered, clipped or unreadable rewards can have no
+badge. At very small UI scales the handwritten heading may be unreadable.
 
 Close the panel or switch away from the game to clear the overlay.
 **Ctrl+F** hides or restores prices while the panel is open. Detection
@@ -104,10 +100,10 @@ recognizing the heading does it read the rewards. It reuses readings
 as you scroll and checks for changes about three times a second when
 the list is still.
 
-Recognition runs locally in memory. Automatic pricing uses the local
-cache and requests exchange categories by league. Only a price-key press
-over a gem badge starts a trade search for that gem. Screenshots and raw
-OCR text stay local. The app never scrolls or selects a reward.
+Recognition runs locally in memory. The overlay requests only public
+league and market overviews. It never uses the PoE2 trade API, account
+credentials or cached trade listings. Screenshots and OCR text stay local.
+The app never scrolls or selects a reward.
 
 On Hyprland, install `grim`, Tesseract and its English language data.
 The [Lua example](hyprland.lua.example) starts the applet when PoE2 opens.
@@ -493,7 +489,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `league` | auto | Trade league id, e.g. `"Conquerors of Wraeclast"`, `"HC Conquerors of Wraeclast"`, `"Standard"`. Empty = the current challenge league from the trade API's league list (cached; a list older than 6 h is refreshed in the background, so only the very first check waits for it). |
+| `league` | auto | League id, e.g. `"Conquerors of Wraeclast"`, `"HC Conquerors of Wraeclast"`, `"Standard"`. When empty, Runeshape detects the challenge league through poe.ninja or poe2scout. Ordinary item checks use the trade league list, which refreshes in the background after 6 hours. |
 | `unit` | auto | Force the headline unit: `"divine"`, `"exalted"` or `"chaos"`. Auto = exalted below 1 divine, divine from 1 divine up. |
 | `contact` | none | Appended to the User-Agent (`pricerth/2.0 (PoE2 price checker for Linux; contact: …)`) so API operators can reach you. Recommended. |
 | `history` | `true` | Read and record [local estimate history](docs/pricing.md#local-estimate-history) and enable automatic draft saves. |
@@ -502,8 +498,8 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 | `remember_items` | `true` | Remember pinned items and unfinished drafts when history is on. |
 | `crafts.budget_divine` | `0` | Maximum total cost in divines for any path. Zero means unlimited. Unknown costs cannot earn a recommendation. |
 | `crafts.check_market` | `true` | Check one possible roll and the runed item against trade listings. |
-| `sources.poe_ninja` | `true` | Use poe.ninja (currency, uniques, exchange rates, and the craft advisor's currency prices). |
-| `sources.poe2scout` | `true` | Use poe2scout as a fallback for currency and uniques. |
+| `sources.poe_ninja` | `true` | Use poe.ninja for currency, uniques, exchange rates, craft costs and Runeshape rewards. |
+| `sources.poe2scout` | `true` | Use poe2scout for Runeshape rewards and as a fallback for currency and uniques. |
 | `ui.auto_runeshapes` | `true` | Automatically show [Runeshape prices](#runeshape-combinations) when the English panel opens. Restart the applet after changing this setting. |
 | `ui.close_on_mouse_move` | `true` | Close the overlay once the cursor is more than `close_distance` px away from both where it opened and the overlay window, so the overlay can be inspected with the mouse. Turn it off to disable movement dismissal for all checks, or press **F2** to pin one. |
 | `ui.close_distance` | `50` | Pixels the cursor may be away from the opening spot and from the overlay before it closes. |

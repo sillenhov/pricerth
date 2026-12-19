@@ -3,15 +3,17 @@ package runeshape
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"pricerth/config"
-	"pricerth/internal/gamedata"
+
 	"pricerth/internal/numfmt"
-	"pricerth/internal/price"
+
 	"pricerth/internal/sources"
 )
 
@@ -20,6 +22,7 @@ var stackLine = regexp.MustCompile(`(?i)^([1-9][0-9]{0,3}|[il|])\s*(?:x{1,2}|×)
 type reward struct {
 	name  string
 	count int
+	gem   string
 }
 
 func parse(text string) reward {
@@ -33,7 +36,7 @@ func parse(text string) reward {
 		count = 1
 	}
 	name := strings.ReplaceAll(m[2], "’", "'")
-	return reward{strings.ReplaceAll(name, "''", "'"), count}
+	return reward{name: strings.ReplaceAll(name, "''", "'"), count: count}
 }
 
 func category(name string) string {
@@ -75,10 +78,11 @@ func (u unit) label(n int) string {
 
 type overview func(context.Context, string, string) (*sources.NinjaExchangeOverview, *sources.Response, error)
 type market struct {
-	league    string
-	get       overview
-	byType    map[string]map[string]unit
-	cachedAsk func(Gem) string
+	league   string
+	get      overview
+	byType   map[string]map[string]unit
+	scout    *sources.Scout
+	snapshot map[string]unit
 }
 
 func newMarket(ctx context.Context) (*market, error) {
@@ -86,28 +90,74 @@ func newMarket(ctx context.Context) (*market, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !config.Enabled(cfg.Sources.PoeNinja) {
-		return nil, fmt.Errorf("enable poe.ninja for Runeshape prices")
-	}
-	league := cfg.League
-	if league == "" {
-		league, err = gamedata.New(config.CacheDir()).DefaultLeague(ctx)
-		if err != nil {
-			return nil, err
+	client := &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	return openMarket(ctx, cfg, sources.NewFetcher(client, cfg.UserAgent(), config.CacheDir()))
+}
+
+// Runeshape uses only public aggregator data, including league discovery.
+// It never loads an account, game trade metadata or past listing searches.
+func openMarket(ctx context.Context, cfg *config.Config, fetcher *sources.Fetcher) (*market, error) {
+	m := &market{league: cfg.League, byType: make(map[string]map[string]unit)}
+	if config.Enabled(cfg.Sources.PoeNinja) {
+		n := &sources.Ninja{Fetcher: fetcher}
+		m.get = n.ExchangeOverview
+		if m.league == "" {
+			m.league, _ = n.CurrentLeague(ctx)
 		}
 	}
-	api := &sources.Ninja{Fetcher: sources.NewFetcher(nil, cfg.UserAgent(), config.CacheDir())}
-	rates := sync.OnceValue(func() *sources.Rates {
-		r, _ := api.Rates(ctx, league)
-		return r
-	})
-	cachedAsk := func(g Gem) string {
-		if d := price.CachedGemAsk(config.CacheDir(), league, g.Name, g.Level, rates); d > 0 {
-			return "≈" + (unit{divine: d, exPerDivine: rates().ExaltedPerDivine}).label(1)
+	if config.Enabled(cfg.Sources.Poe2Scout) {
+		m.scout = &sources.Scout{Fetcher: fetcher}
+		if m.league == "" {
+			m.league, _ = m.scout.CurrentLeague(ctx)
 		}
-		return ""
 	}
-	return &market{league: league, get: api.ExchangeOverview, byType: make(map[string]map[string]unit), cachedAsk: cachedAsk}, nil
+	if m.get == nil && m.scout == nil {
+		return nil, fmt.Errorf("enable poe.ninja or poe2scout for Runeshape prices")
+	}
+	// If neither provider knows the league we can still label the rows.
+	return m, nil
+}
+
+func (r reward) category() string {
+	switch r.gem {
+	case "skill":
+		return "" // no named skill category on the Ninja exchange
+	case "support":
+		return "LineageSupportGems"
+	}
+	return category(r.name)
+}
+
+// Fetch Scout once on the first missing or stale Ninja quote. Only exact
+// names in the same reward class qualify. Never price a named skill as an
+// uncut gem, or use a price for a different level.
+func (m *market) fallback(ctx context.Context, r reward) unit {
+	if m.scout == nil || m.league == "" {
+		return unit{}
+	}
+	if m.snapshot == nil {
+		m.snapshot = make(map[string]unit)
+		items, _ := m.scout.ExchangeQuotes(ctx, m.league)
+		ambiguous := make(map[string]bool)
+		for _, q := range items {
+			group := ""
+			switch q.Category {
+			case "skillgems":
+				group = "skill"
+			case "supportgems", "lineagesupportgems":
+				group = "support"
+			}
+			key := group + ":" + strings.ToLower(q.Name)
+			if prev, ok := m.snapshot[key]; ok && prev.divine != q.Divine {
+				ambiguous[key] = true
+			}
+			m.snapshot[key] = unit{q.Divine, q.ExaltedPerDivine, q.Stale}
+		}
+		for k := range ambiguous {
+			delete(m.snapshot, k)
+		}
+	}
+	return m.snapshot[r.gem+":"+strings.ToLower(r.name)]
 }
 
 func quotes(ov *sources.NinjaExchangeOverview, stale bool) map[string]unit {
@@ -159,15 +209,13 @@ func (m *market) lookup(ctx context.Context, lines []strip, text []string) map[s
 		r, q := identify(line)
 		rewards[i] = r
 		if r.count == 0 {
-			if q.gem.Name != "" && m.cachedAsk != nil {
-				if ask := m.cachedAsk(q.gem); ask != "" {
-					q.text = ask
-				}
-			}
 			out[lines[i].key()] = q
 			continue
 		}
-		typ := category(r.name)
+		typ := r.category()
+		if typ == "" || m.get == nil || m.league == "" {
+			continue
+		}
 		need[typ] = true
 		// Named runes such as Aldur's Legacy lack a "Rune" suffix.
 		if typ == "Currency" && strings.Contains(r.name, "'s ") {
@@ -203,9 +251,14 @@ func (m *market) lookup(ctx context.Context, lines []strip, text []string) map[s
 			continue
 		}
 		key := strings.ToLower(r.name)
-		u, present := m.byType[category(r.name)][key]
-		if !present && strings.Contains(r.name, "'s ") {
+		u, present := m.byType[r.category()][key]
+		if !present && r.gem == "" && strings.Contains(r.name, "'s ") {
 			u = m.byType["Runes"][key]
+		}
+		if u.divine <= 0 || u.stale {
+			if alt := m.fallback(ctx, r); alt.divine > 0 && (u.divine <= 0 || !alt.stale) {
+				u = alt
+			}
 		}
 		out[lines[i].key()] = quote{text: u.label(r.count), value: u.divine * float64(r.count)}
 	}

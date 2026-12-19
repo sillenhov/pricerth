@@ -38,7 +38,6 @@ const (
 )
 
 type detector struct {
-	requests <-chan Request
 	mode     Mode
 	previous strip
 	accepted bool
@@ -77,7 +76,7 @@ func (d *detector) inspectGame(ctx context.Context, g Game, show Display) error 
 	if g.Grab == nil || h < 540 || !headerRegion(h).In(client) {
 		return nil
 	}
-	r := reader{ocr: d.ocr, open: d.open, requests: d.requests}
+	r := reader{ocr: d.ocr, open: d.open}
 	img, err := g.Grab(ctx, headerRegion(h))
 	if err != nil || img == nil {
 		return err
@@ -119,9 +118,9 @@ func (d *detector) inspectGame(ctx context.Context, g Game, show Display) error 
 // Watch belongs to one resident applet. Manual invocation still works when
 // automatic discovery is disabled. A dismissed panel stays hidden until it
 // closes or the game loses focus.
-func Watch(ctx context.Context, mode Mode, foreground func() Game, requests <-chan Request, show Display) {
+func Watch(ctx context.Context, mode Mode, foreground func() Game, show Display) {
 	cfg, err := config.Load()
-	if err != nil || !config.Enabled(cfg.Sources.PoeNinja) {
+	if err != nil || !config.Enabled(cfg.Sources.PoeNinja) && !config.Enabled(cfg.Sources.Poe2Scout) {
 		return
 	}
 	auto := config.Enabled(cfg.UI.AutoRuneshapes)
@@ -132,7 +131,7 @@ func Watch(ctx context.Context, mode Mode, foreground func() Game, requests <-ch
 	if _, err := os.Stat(cmd.Path); err != nil {
 		return
 	}
-	d := detector{mode: mode, requests: requests, ocr: read, open: newMarket, interval: 100 * time.Millisecond}
+	d := detector{mode: mode, ocr: read, open: newMarket, interval: 100 * time.Millisecond}
 	for ctx.Err() == nil && (auto || d.mode == Manual) {
 		delay := time.Second
 		if err := d.inspectGame(ctx, foreground(), show); err != nil {

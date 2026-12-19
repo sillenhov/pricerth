@@ -4,10 +4,6 @@ import (
 	"context"
 	"testing"
 	"time"
-
-	"pricerth/internal/parser"
-	"pricerth/internal/sources"
-	"pricerth/internal/trade"
 )
 
 func TestProfitCacheIsolation(t *testing.T) {
@@ -43,41 +39,5 @@ func TestProfitRefresh(t *testing.T) {
 	c.put("query", &queryResult{Saved: time.Now()})
 	if c.get("query") == nil {
 		t.Fatal("refresh should share newer requests")
-	}
-}
-
-func TestCachedGemAskUsesOnlyMatchingFreshSearch(t *testing.T) {
-	dir := t.TempDir()
-	cache := newResultCache(dir, nil)
-	const name = "Repulsion"
-	it := &parser.Item{Class: "Skill Gems", Rarity: parser.RarityGem, BaseType: name, GemLevel: 20}
-	key := cacheKey("search", "A", trade.BuildQuery(it, nil, nil).Search)
-	summary := &ItemSummary{Class: it.Class, BaseType: name, GemLevel: 20}
-	q := &queryResult{League: "A", Saved: time.Now(), Listings: []listing{
-		{Amount: 2, Currency: "regal", Item: summary},
-		{Amount: 4, Currency: "exalted", Item: summary},
-		{Amount: 1, Currency: "divine", Item: summary, Checked: true},
-		{Amount: 1, Currency: "divine", Item: &ItemSummary{BaseType: name, GemLevel: 18}},
-		{Amount: 1, Currency: "divine", Item: &ItemSummary{BaseType: name, Corrupted: true}},
-		{Amount: 1, Currency: "divine", Item: &ItemSummary{BaseType: "Skyfall"}},
-	}}
-	cache.put(key, q)
-	never := func() *sources.Rates { t.Error("resolved rates for a cache miss"); return nil }
-	if CachedGemAsk(dir, "A", name, 0, never) != 0 || CachedGemAsk(dir, "B", name, 20, never) != 0 || CachedGemAsk(dir, "A", "Skyfall", 20, never) != 0 {
-		t.Fatal("used the wrong cache entry")
-	}
-	r := &sources.Rates{ExaltedPerDivine: 200, Values: map[string]float64{"regal": .005}}
-	rates := func() *sources.Rates { return r }
-	if got := CachedGemAsk(dir, "A", name, 20, rates); got != .015 {
-		t.Fatal(got)
-	}
-	r.Stale = true
-	if got := CachedGemAsk(dir, "A", name, 20, rates); got != 0 {
-		t.Fatal("used stale rates", got)
-	}
-	q.Saved = time.Now().Add(-2 * ResultTTL)
-	cache.put(key, q)
-	if got := CachedGemAsk(dir, "A", name, 20, never); got != 0 {
-		t.Fatal("used stale search", got)
 	}
 }

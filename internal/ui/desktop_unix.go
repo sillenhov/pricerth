@@ -173,11 +173,6 @@ func (d *desktop) command(c DesktopCommand) {
 		if c.Action == "check" && (d.paused || d.links.consumeShortcutTest()) {
 			return
 		}
-		if l := d.runes; c.Action == "check" && l != nil && len(l.labels) != 0 && gameStillActive() {
-			if x, y, err := newHyprland(false).cursorPos(); err == nil && l.checkAt(x, y, d.check) {
-				return
-			}
-		}
 		d.request(c)
 	}
 }

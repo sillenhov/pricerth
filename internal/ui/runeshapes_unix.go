@@ -69,7 +69,7 @@ type runeLayer struct {
 	cancel context.CancelFunc
 	window *gtk.Window
 	area   *gtk.DrawingArea
-	runeTargets
+	labels []runeshape.Label
 }
 
 func (l *runeLayer) clear() {
@@ -82,7 +82,6 @@ func (l *runeLayer) clear() {
 		l.window = nil
 	}
 	l.labels = nil
-	l.panel = runeshape.Panel{}
 }
 
 func (d *desktop) stopRunes() {
@@ -183,10 +182,9 @@ func (d *desktop) watchRunes(mode runeshape.Mode) {
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	requests := make(chan runeshape.Request, 1)
-	l := &runeLayer{cancel: cancel, runeTargets: runeTargets{requests: requests}}
+	l := &runeLayer{cancel: cancel}
 	d.runes = l
-	go runeshape.Watch(ctx, mode, foregroundRunes, requests, func(panel runeshape.Panel, labels []runeshape.Label) {
+	go runeshape.Watch(ctx, mode, foregroundRunes, func(panel runeshape.Panel, labels []runeshape.Label) {
 		glib.IdleAdd(func() {
 			if d.runes != l {
 				return
@@ -200,38 +198,13 @@ func (d *desktop) watchRunes(mode runeshape.Mode) {
 				d.stopRunes()
 				return
 			}
-			l.panel, l.labels = panel, labels
+			l.labels = labels
 			l.area.QueueDraw()
 		})
 	})
 }
 
-// Read the shortcut description from the sample Hyprland binding. Custom
-// bindings without that description keep a generic price-key hint.
-func runeShortcut() string {
-	h := newHyprland(false)
-	if h == nil {
-		return "Price key"
-	}
-	out, err := h.run("-j", "binds")
-	var binds []struct {
-		Description, Key string
-		Modmask          int
-	}
-	if err == nil && json.Unmarshal([]byte(out), &binds) == nil {
-		for _, b := range binds {
-			if b.Description == "pricerth: price check hovered item" && b.Modmask == 64 && b.Key != "" {
-				return "Super+" + b.Key
-			}
-		}
-	}
-	return "Price key"
-}
-
 func (l *runeLayer) init(panel runeshape.Panel, column image.Rectangle) bool {
-	if l.key == "" {
-		l.key = runeShortcut()
-	}
 	s := panel.Scale
 	l.window = gtk.NewWindow()
 	l.window.SetDecorated(false)
@@ -246,9 +219,9 @@ func (l *runeLayer) init(panel runeshape.Panel, column image.Rectangle) bool {
 		scale := float64(panel.Height) / 1385
 		cr.SelectFontFace("Noto Sans", cairo.FontSlantNormal, cairo.FontWeightBold)
 		width := float64(column.Dx()) - 6*scale
-		drawBadge(cr, scale, 3*scale, 20*scale, width, l.title(), false)
+		drawBadge(cr, scale, 3*scale, 20*scale, width, "Reward value", false)
 		for _, label := range l.labels {
-			drawBadge(cr, scale, 3*scale, float64(label.Y-s(138)), width, l.text(label), label.Best)
+			drawBadge(cr, scale, 3*scale, float64(label.Y-s(138)), width, label.Text, label.Best)
 		}
 	})
 	l.window.SetChild(l.area)

@@ -15,12 +15,10 @@ type Label struct {
 	Y    int
 	Text string
 	Best bool
-	Gem  Gem
 }
 type quote struct {
 	text  string
 	value float64
-	gem   Gem
 }
 
 func (s strip) key() string { return string(s.mask.Pix) }
@@ -132,7 +130,7 @@ func (cache readings) visible(rows []strip) ([]Label, []strip) {
 			best = len(labels)
 			bestValue = q.value
 		}
-		labels = append(labels, Label{Y: row.y, Text: q.text, Gem: q.gem})
+		labels = append(labels, Label{Y: row.y, Text: q.text})
 	}
 	if best >= 0 {
 		labels[best].Best = true
@@ -144,7 +142,6 @@ type capture func(context.Context) (image.Image, error)
 type recognize func(context.Context, []strip) ([]string, error)
 
 type reader struct {
-	requests      <-chan Request
 	verifiedTitle strip
 	ocr           recognize
 	open          func(context.Context) (*market, error)
@@ -180,7 +177,6 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 	ready := make(chan result, 1)
 	busy := false
 	known := make(readings)
-	var checks gemChecks
 	var previous []Label
 	var last []strip
 	first := true
@@ -219,7 +215,6 @@ func (r *reader) track(ctx context.Context, height int, grab capture, show func(
 		if !changed {
 			labels, missing = known.visible(f.rows)
 		}
-		checks.update(ctx, r.requests, labels)
 		if !slices.Equal(labels, previous) {
 			show(labels)
 			previous = labels
