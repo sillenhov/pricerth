@@ -15,12 +15,12 @@ func TestBeltComparisonUsesActualCharmSlots(t *testing.T) {
 		t.Fatal(err)
 	}
 	belt := &parser.Item{Class: "Belts", Rarity: parser.RarityRare, BaseType: "Heavy Belt"}
-	belt.Mods = []parser.Mod{{Type: parser.ModImplicit, Text: "Has 2 Charm Slots"}}
+	belt.Mods = []parser.Mod{{Type: parser.ModImplicit, Text: "Has 1 Charm Slot"}}
+	one := mineSummary(belt, ix)
+	belt.Mods[0].Text = "Has 2 Charm Slots"
 	two := mineSummary(belt, ix)
-	belt.Mods[0].Text = "Has 3 Charm Slots"
-	three := mineSummary(belt, ix)
-	if Compare(two, three).Surplus <= 0 || Compare(three, two).Deficit <= 0 {
-		t.Fatal("two and three slots share a search but should compare differently")
+	if Compare(one, two).Surplus <= 0 || Compare(two, one).Deficit <= 0 {
+		t.Fatal("a second charm slot should increase the comparison score")
 	}
 }
 

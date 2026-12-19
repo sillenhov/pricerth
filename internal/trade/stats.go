@@ -624,12 +624,8 @@ func (c *statCandidate) filter(factor float64) StatFilter {
 	f := StatFilter{ID: c.id}
 	switch {
 	case c.id == beltCharmStat:
-		// The belt's own roll survives every relaxation. A one-slot
-		// belt needs an upper bound or it also finds two-slot belts.
-		f.Value = &StatValue{Min: F(2)}
-		if c.value == 1 {
-			f.Value = &StatValue{Min: F(1), Max: F(1)}
-		}
+		// Match the printed count even when other rolls are relaxed.
+		f.Value = &StatValue{Min: F(c.value), Max: F(c.value)}
 	case c.option != 0:
 		f.Value = &StatValue{Option: c.option}
 	case c.required && c.value > 0:

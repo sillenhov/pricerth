@@ -70,10 +70,10 @@ Some items are asked for by more than their mods:
   is a floor ("over …"). Such an item is never headlined by poe.ninja or poe2scout while
   the trade site has any price for it: they price the ordinary item, so when they are all
   there is, their price is a floor too.
-- **Belts.** Every search keeps the belt's own charm slot group. A belt with
-  one slot matches exactly one. A belt with two or more matches at least two.
-  The campaign bonus belongs to the character, so it does not change the
-  item's filter. Comparisons still use the actual roll. For a unique belt,
+- **Belts.** Every search matches the belt's exact charm slot roll, including
+  broader searches. In Conquerors of Wraeclast, one-slot belts match one slot
+  and two-slot belts match two. The campaign bonus belongs to the character,
+  so it does not change the item's filter. For a unique belt,
   even a single matching trade estimate takes priority over an aggregate
   that combines different slot counts. An aggregate used on its own carries
   a low-confidence warning.
