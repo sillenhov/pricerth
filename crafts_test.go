@@ -200,6 +200,7 @@ func TestCraftMoneyCheapItem(t *testing.T) {
 		{"exalted headline", exalted, 0.0051, 3, "0.999 ex"},
 		{"exalted headline, under 0.01 ex", exalted, 0.00001, 3, "511 per ex"},
 		{"divine headline, quoted", divine, 0.004, 3, "0.123 chaos"},
+		{"one exalt on a divine headline", divine, 1 / rates.ExaltedPerDivine, 3, "1 ex"},
 		{"divine headline, estimate", divine, 0.004, 2, "0.12 chaos"},
 		{"divine headline, over 1", divine, 1.1, 2, "1.1 div"},
 		{"no headline", none, 1.1, 2, "1.1 div"},

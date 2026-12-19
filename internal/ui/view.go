@@ -75,6 +75,10 @@ func (o *overlay) render() {
 			if vm.Panel == panelTargets {
 				width = o.targetsWidth()
 			}
+			// The full action row can be wider than the panel's default
+			// width with the selected desktop font.
+			minWidth, _, _, _ := root.Measure(gtk.OrientationHorizontal, -1)
+			width = max(width, minWidth)
 			_, header, _, _ := root.Measure(gtk.OrientationVertical, width)
 			root.Append(o.panelWidget(panelHeight(o.place, header)))
 		}

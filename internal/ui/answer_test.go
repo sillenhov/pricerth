@@ -572,3 +572,22 @@ func TestNoDuplicateConfidenceExplanation(t *testing.T) {
 		t.Errorf("lost reason: %q", got)
 	}
 }
+
+func TestWideEquipmentRangeAndLocalCraftHint(t *testing.T) {
+	r := similarResult()
+	r.Mine = &price.ItemSummary{Class: "Body Armours", Rarity: "Rare", ItemLevel: 78}
+	r.Low, r.High = div(4.16), div(9.17)
+	vm := final(r)
+	vm.crafts, vm.targets = true, true
+	vm.item = &parser.Item{Class: "Body Armours", Rarity: parser.RarityRare, ItemLevel: 78, Properties: map[string]float64{"Energy Shield": 521}}
+	if got := vm.answer().Trust.Reason; got != "Wide estimate · 4.2–9.2 div" {
+		t.Fatal(got)
+	}
+	vm.Unit = price.UnitExalted
+	if got := vm.answer().Trust.Reason; !strings.Contains(got, "ex") || strings.Contains(got, "div") {
+		t.Fatal(got)
+	}
+	if title, hint := vm.priceAdvice(); title != "Check craft value" || !strings.Contains(hint, "Greater Iron Rune") || !strings.Contains(hint, "521 →") {
+		t.Fatal(title, hint)
+	}
+}

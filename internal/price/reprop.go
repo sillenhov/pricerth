@@ -158,6 +158,13 @@ func backOut(it *parser.Item) (itemBases, bool) {
 				return b, false
 			}
 			if printed > 0 {
+				// The printed total is rounded. Recover the whole base when it
+				// reproduces that total, so a later quality or rune change does
+				// not multiply the rounding error too.
+				whole := math.Round(base)
+				if math.Round((whole+s.flatDef[d])*(1+s.incDef[d]/100)*q) == printed {
+					base = whole
+				}
 				b.Def[d] = base
 			}
 		}

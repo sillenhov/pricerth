@@ -59,19 +59,17 @@ func (c *crafter) advise(ctx context.Context, res *price.Result, report func(str
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	// Pressing S may widen a thin pool (spec Revision 7), with at most price.MaxWidenSearches
-	// (2) trade searches, price's own bound; the targeted searches of §6.2 stay off
-	// (TargetedSearches 0), so the first pass is the advice. The advisor is told what the
-	// headline above it is (a ceiling or a floor) and whether the currency price source is
-	// switched off in the config (C2).
+	// One revaluer shares the search limit across widening, the outcome
+	// check and the independent rune preview.
 	in := craft.Inputs{Plan: true, CheckMarket: c.market, BudgetDivine: c.budget, Report: report, Widen: true, CostSourceOff: c.opts.DisableNinja}
 	if res != nil {
 		in.Item = res.Item
 		in.HeadlineDivine, _ = res.Rates.ToDivine(res.Headline)
 		in.PriceBound = priceBound(res.Basis)
 	}
+	var deps price.Deps
 	if c.deps != nil {
-		deps := c.deps()
+		deps = c.deps()
 		in.Rules = deps.Mods
 		opts := c.opts
 		if opts.League == "" && res != nil {
@@ -99,7 +97,15 @@ func (c *crafter) advise(ctx context.Context, res *price.Result, report func(str
 	} else {
 		in.EngineErr = errors.New("no crafting engine")
 	}
-	return craft.Advise(ctx, in)
+	a, err := craft.Advise(ctx, in)
+	if err == nil && a != nil && c.deps != nil && !(a.Verdict.ID == craft.VNoAdvice && a.Verdict.Reason == craft.EngineTimeout) {
+		var market *price.Revaluer
+		if pv, ok := v.(priceValuer); ok && c.market {
+			market = pv.rv
+		}
+		a.AddPreparation(ctx, res, deps, in.CurrencyCost, market)
+	}
+	return a, err
 }
 
 // priceBound is what a check's headline is for the advisor: "under X" (BasisBelow) a ceiling, "over
@@ -142,16 +148,6 @@ func (c *crafter) run(ctx context.Context, res *price.Result, report func(ui.Cra
 		return ui.CraftAdvice{Retry: true}
 	}
 	retry := a.Verdict.ID == craft.VNoAdvice && a.Verdict.Reason == craft.EngineTimeout
-	if c.deps != nil && !retry && res != nil && res.Item != nil && res.Item.Rarity == parser.RarityRare {
-		deps := c.deps()
-		opts := c.opts
-		if opts.League == "" {
-			opts.League = res.League
-		}
-		a.Preparation = craft.CheckPreparation(ctx, res, deps, func(ctx context.Context, name string) (float64, bool) {
-			return price.CheckedCost(ctx, deps, opts, res, name)
-		})
-	}
 	out = renderAdvice(a, res)
 	out.Retry = retry
 	return out
@@ -260,6 +256,13 @@ func craftMoney(r price.Rates, unit price.Unit) craft.Money {
 		v, u := divine, price.UnitDivine
 		if a, ok := r.FromDivine(divine, unit); ok {
 			v, u = a.Value, unit
+		}
+		// Below the divine display threshold a whole exalt is easier to
+		// recognize than a small fraction of a chaos orb.
+		if u == price.UnitDivine && v > 0 && v < .01 && v*r.ChaosPerDivine < 1 {
+			if ex, ok := r.FromDivine(divine, price.UnitExalted); ok && ex.Value >= 1-1e-9 {
+				v, u = ex.Value, ex.Unit
+			}
 		}
 		return numfmt.ToMoney(v, numfmt.Unit(u), sig, conv).String()
 	}

@@ -1,0 +1,19 @@
+Item Class: Body Armours
+Rarity: Rare
+Empyrean Coat
+Vile Robe
+--------
+Energy Shield: 521 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Item Level: 78
+--------
+{ Prefix Modifier "Incandescent" (Tier: 2) — Energy Shield }
++83(81-90) to maximum Energy Shield
+{ Prefix Modifier "Unfaltering" (Tier: 1) — Energy Shield }
+105(101-110)% increased Energy Shield
+{ Prefix Modifier "Viscountess'" (Tier: 6) }
++41(38-42) to Spirit
+{ Suffix Modifier "of the Virtuoso" (Tier: 1) — Attribute }
++33(31-33) to Intelligence

@@ -117,6 +117,30 @@ On Windows, click the row. The amount on the right follows the heading.
 - **Bones** compares offers subject to the assumptions in the
   [resale guide](../README.md#craft-advice).
 
+### Reading a rare equipment preview
+
+The price card shows a local stat preview. **S** includes the cost of the
+Artificer's Orbs needed to open sockets and one rune for each new or
+confirmed empty socket. Existing augments stay in place. The example uses
+Greater Iron Runes when eligible and within budget. **Rolls** shows the
+other grades with their total costs.
+
+For example, a robe with 521 ES and 105% increased ES can reach 612 ES
+with two Greater Iron Runes and 735 ES with 20% quality. Quality is an
+optional extra. The ordinary trade comparison already scales modifiable
+gear to 20% quality.
+
+With market checks enabled, **S** can use up to two searches from its
+existing allowance to estimate the runed item. This separate estimate
+cannot establish profit. For a resale recommendation the advisor needs
+independent offers at both stages with matching open affixes, a known
+material cost and price ranges that remain separated after costs.
+
+If an affix slot is open, the advisor can show alternatives even when no
+roll offers reliable profit. The percentages describe modeled outcomes.
+An example is one possible roll. Desecration offers have estimated
+weights and stay outside the ordinary profit ranking.
+
 ## Coverage and assumptions
 
 Plan uses the embedded [POE2 How To Craft data](../internal/htc/NOTICE.md).

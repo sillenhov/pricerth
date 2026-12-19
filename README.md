@@ -257,6 +257,16 @@ check the loss if double corruption destroys it. Some items, including skill
 gems and unique equipment, have only finishing advice. See the
 [crafting guide](docs/crafting.md) for examples and the limits of each estimate.
 
+On rare equipment, the price card previews a socket or quality upgrade
+without another search. **S** shows the materials and total cost. When a
+suffix is open, it also compares eligible rolls such as an Exalted Orb and
+desecration. A worthwhile upgrade can still be a poor bet for resale.
+
+After adding a modifier, check the item again. The search can now require
+that modifier and return a different set of sellers. A **Wide estimate**
+shows the price range directly beside confidence. A jump between two
+estimates alone tells you little about how much the new roll added.
+
 **Normal and magic equipment** shows the cheapest eligible quoted rarity
 upgrade and its cost per use. The Orbs and Essences tabs separate random rolls
 from fixed additions. A new rarity needs a fresh price check.
@@ -316,7 +326,10 @@ likely gain.
   It never changes the headline. If at least three new sellers have a median
   ask below half the predicted value, the advisor withholds its recommendation.
   A match supports only that outcome. Fewer than three independent asks leave
-  the estimate unverified. All searches share the normal cache and rate limits.
+  the estimate unverified. The rune preview can use two further searches
+  for the projected item. It can reuse sellers from the original search,
+  counts each seller once and never establishes profit by itself. All five
+  searches share the normal cache and rate limits.
 
 **Bones and omens** show the modeled chance of at least one profitable offer.
 The advisor also shows supported boss omens and, on eligible desecrated items,
@@ -465,7 +478,7 @@ Optional: `~/.config/pricerth/config.json`. A missing file means all defaults.
 | `search_history` | `true` | Record matching trade asks and separate custom searches when history is on. |
 | `remember_items` | `true` | Remember pinned items and unfinished drafts when history is on. |
 | `crafts.budget_divine` | `0` | Maximum total cost in divines for any path. Zero means unlimited. Unknown costs cannot earn a recommendation. |
-| `crafts.check_market` | `true` | Allow one separate trade search for a high-impact craft outcome. |
+| `crafts.check_market` | `true` | Check one possible roll and the runed item against trade listings. |
 | `sources.poe_ninja` | `true` | Use poe.ninja (currency, uniques, exchange rates, and the craft advisor's currency prices). |
 | `sources.poe2scout` | `true` | Use poe2scout as a fallback for currency and uniques. |
 | `ui.auto_runeshapes` | `true` | Automatically show [Runeshape prices](#runeshape-combinations) when the English panel opens. Restart the applet after changing this setting. |

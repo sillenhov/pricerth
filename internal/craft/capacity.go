@@ -58,10 +58,12 @@ func (p *TargetPlanner) Capacity() price.CraftCapacity {
 	return c
 }
 
-var ironRunes = []struct {
+type ironGrade struct {
 	name         string
 	level, value int
-}{{"Lesser Iron Rune", 1, 14}, {"Iron Rune", 15, 16}, {"Greater Iron Rune", 30, 18}, {"Perfect Iron Rune", 50, 20}}
+}
+
+var ironRunes = []ironGrade{{"Lesser Iron Rune", 1, 14}, {"Iron Rune", 15, 16}, {"Greater Iron Rune", 30, 18}, {"Perfect Iron Rune", 50, 20}}
 
 // IronRunes lists the material names accepted by local preparation previews.
 func IronRunes() []string {
@@ -83,9 +85,26 @@ type Preparation struct {
 // Preparations changes only a copy. Existing augments are never replaced.
 // Socket information on an incomplete clipboard copy stays unknown.
 func Preparations(it *parser.Item, c price.CraftCapacity) []Preparation {
-	if it == nil || c.Blocked != "" || it.ItemLevel <= 0 || it.Rarity != parser.RarityRare && it.Rarity != parser.RarityMagic && it.Rarity != parser.RarityNormal {
+	if !canPrepare(it, c) {
 		return nil
 	}
+	out := basicPreparations(it, c)
+	if c.EmptySockets > 0 && c.EmptyKnown && c.QualityMaterial != "" {
+		for _, r := range ironRunes {
+			if step, ok := ironPreparation(it, c, 0, 1, r); ok {
+				out = append(out, step)
+			}
+		}
+	}
+	return out
+}
+
+func canPrepare(it *parser.Item, c price.CraftCapacity) bool {
+	return it != nil && it.ItemLevel > 0 && c.Blocked == "" && !it.Corrupted && !it.Mirrored && !it.Unmodifiable && !it.Sanctified && !it.TwiceCorrupted && !it.Unidentified &&
+		(it.Rarity == parser.RarityRare || it.Rarity == parser.RarityMagic || it.Rarity == parser.RarityNormal)
+}
+
+func basicPreparations(it *parser.Item, c price.CraftCapacity) []Preparation {
 	var out []Preparation
 	copyItem := func() *parser.Item { x := *it; x.Note = nil; x.Raw = ""; x.Mods = slices.Clone(it.Mods); return &x }
 	if c.QualityRoom > 0 && c.QualityMaterial != "" && it.Quality >= 0 {
@@ -100,26 +119,36 @@ func Preparations(it *parser.Item, c price.CraftCapacity) []Preparation {
 		q := copyItem()
 		q.RuneSockets++
 		q.EmptyRuneSockets++
-		out = append(out, Preparation{"Add a socket", "Artificer's Orb", 1, q, false})
-	}
-	if c.EmptySockets > 0 && c.EmptyKnown && c.QualityMaterial != "" {
-		for _, r := range ironRunes {
-			if it.ItemLevel < r.level {
-				continue
-			}
-			q := copyItem()
-			effect := "Armour, Evasion and Energy Shield"
-			if strings.Contains(c.QualityMaterial, "Whetstone") {
-				effect = "Physical Damage"
-			}
-			text := fmt.Sprintf("%d%% increased %s", r.value, effect)
-			q.EmptyRuneSockets = max(0, q.EmptyRuneSockets-1)
-			q.Mods = append(q.Mods, parser.Mod{Type: parser.ModRune, Text: text, ItemClass: q.Class, Values: []float64{float64(r.value)}})
-			if props, ok := price.ProjectProperties(it, q); ok {
-				q.Properties = props
-				out = append(out, Preparation{"Socket " + r.name, r.name, 1, q, false})
-			}
-		}
+		out = append(out, Preparation{"Add a socket", socketOrb, 1, q, false})
 	}
 	return out
+}
+
+// Project all the new runes at once. Re-projecting from a rounded intermediate
+// defence can otherwise change the final total. Existing augments stay put.
+func ironPreparation(it *parser.Item, c price.CraftCapacity, add, count int, r ironGrade) (Preparation, bool) {
+	if count < 1 || it.ItemLevel < r.level || c.QualityMaterial == "" || c.Blocked != "" {
+		return Preparation{}, false
+	}
+	q := *it
+	q.Note = nil
+	q.Raw = ""
+	q.RuneSockets += add
+	q.EmptyRuneSockets = max(0, q.EmptyRuneSockets+add-count)
+	effect := "Armour, Evasion and Energy Shield"
+	if strings.Contains(c.QualityMaterial, "Whetstone") {
+		effect = "Physical Damage"
+		if it.Properties["Physical Damage"] <= 0 {
+			return Preparation{}, false
+		}
+	}
+	inc := count * r.value
+	text := fmt.Sprintf("%d%% increased %s", inc, effect)
+	q.Mods = append(slices.Clone(it.Mods), parser.Mod{Type: parser.ModRune, Text: text, ItemClass: q.Class, Values: []float64{float64(inc)}})
+	props, ok := price.ProjectProperties(it, &q)
+	if !ok {
+		return Preparation{}, false
+	}
+	q.Properties = props
+	return Preparation{"Socket " + r.name, r.name, count, &q, false}, true
 }
