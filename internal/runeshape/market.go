@@ -11,14 +11,11 @@ import (
 	"pricerth/config"
 	"pricerth/internal/gamedata"
 	"pricerth/internal/numfmt"
+	"pricerth/internal/price"
 	"pricerth/internal/sources"
 )
 
 var stackLine = regexp.MustCompile(`(?i)^([1-9][0-9]{0,3}|[il|])\s*(?:x{1,2}|×)\s*(.+)$`)
-
-// The underlined label names a random reward, not a quoted item. These
-// common OCR variants can only produce a nonnumeric badge.
-var randomUnique = regexp.MustCompile(`(?i)^rare\s+u(?:ni|m)qu[ec]\s+[il]tem$`)
 
 type reward struct {
 	name  string
@@ -62,7 +59,7 @@ type unit struct {
 func (u unit) label(n int) string {
 	total := u.divine * float64(n)
 	if total <= 0 {
-		return "—"
+		return "No quote"
 	}
 	suffix := " div"
 	if total < 1 && u.exPerDivine > 0 {
@@ -78,9 +75,10 @@ func (u unit) label(n int) string {
 
 type overview func(context.Context, string, string) (*sources.NinjaExchangeOverview, *sources.Response, error)
 type market struct {
-	league string
-	get    overview
-	byType map[string]map[string]unit
+	league    string
+	get       overview
+	byType    map[string]map[string]unit
+	cachedAsk func(Gem) string
 }
 
 func newMarket(ctx context.Context) (*market, error) {
@@ -99,7 +97,17 @@ func newMarket(ctx context.Context) (*market, error) {
 		}
 	}
 	api := &sources.Ninja{Fetcher: sources.NewFetcher(nil, cfg.UserAgent(), config.CacheDir())}
-	return &market{league, api.ExchangeOverview, make(map[string]map[string]unit)}, nil
+	rates := sync.OnceValue(func() *sources.Rates {
+		r, _ := api.Rates(ctx, league)
+		return r
+	})
+	cachedAsk := func(g Gem) string {
+		if d := price.CachedGemAsk(config.CacheDir(), league, g.Name, g.Level, rates); d > 0 {
+			return "≈" + (unit{divine: d, exPerDivine: rates().ExaltedPerDivine}).label(1)
+		}
+		return ""
+	}
+	return &market{league: league, get: api.ExchangeOverview, byType: make(map[string]map[string]unit), cachedAsk: cachedAsk}, nil
 }
 
 func quotes(ov *sources.NinjaExchangeOverview, stale bool) map[string]unit {
@@ -146,16 +154,24 @@ func quotes(ov *sources.NinjaExchangeOverview, stale bool) map[string]unit {
 func (m *market) lookup(ctx context.Context, lines []strip, text []string) map[string]quote {
 	need := make(map[string]bool)
 	rewards := make([]reward, len(text))
+	out := make(map[string]quote, len(text))
 	for i, line := range text {
-		r := parse(line)
+		r, q := identify(line)
 		rewards[i] = r
-		if r.count != 0 {
-			typ := category(r.name)
-			need[typ] = true
-			// Named runes such as Aldur's Legacy lack a "Rune" suffix.
-			if typ == "Currency" && strings.Contains(r.name, "'s ") {
-				need["Runes"] = true
+		if r.count == 0 {
+			if q.gem.Name != "" && m.cachedAsk != nil {
+				if ask := m.cachedAsk(q.gem); ask != "" {
+					q.text = ask
+				}
 			}
+			out[lines[i].key()] = q
+			continue
+		}
+		typ := category(r.name)
+		need[typ] = true
+		// Named runes such as Aldur's Legacy lack a "Rune" suffix.
+		if typ == "Currency" && strings.Contains(r.name, "'s ") {
+			need["Runes"] = true
 		}
 	}
 	var wg sync.WaitGroup
@@ -182,20 +198,16 @@ func (m *market) lookup(ctx context.Context, lines []strip, text []string) map[s
 	for res := range results {
 		m.byType[res.typ] = res.prices
 	}
-	out := make(map[string]quote)
 	for i, r := range rewards {
-		var q quote
-		if r.count == 0 && randomUnique.MatchString(strings.TrimSpace(text[i])) {
-			q.text = "Varies"
-		} else if r.count > 0 {
-			key := strings.ToLower(r.name)
-			u, present := m.byType[category(r.name)][key]
-			if !present && strings.Contains(r.name, "'s ") {
-				u = m.byType["Runes"][key]
-			}
-			q = quote{u.label(r.count), u.divine * float64(r.count)}
+		if r.count == 0 {
+			continue
 		}
-		out[lines[i].key()] = q
+		key := strings.ToLower(r.name)
+		u, present := m.byType[category(r.name)][key]
+		if !present && strings.Contains(r.name, "'s ") {
+			u = m.byType["Runes"][key]
+		}
+		out[lines[i].key()] = quote{text: u.label(r.count), value: u.divine * float64(r.count)}
 	}
 	return out
 }

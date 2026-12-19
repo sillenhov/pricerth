@@ -3,9 +3,12 @@ package price
 import (
 	"context"
 	"os"
-	"pricerth/internal/trade"
 	"strings"
 	"time"
+
+	"pricerth/internal/parser"
+	"pricerth/internal/sources"
+	"pricerth/internal/trade"
 )
 
 // CachedOffers considers only fresh, complete queries in the same league.
@@ -103,4 +106,37 @@ func MarketListing(v trade.FetchResult, class string, deps Deps, rates Rates) (L
 		return Listing{}, false
 	}
 	return Listing{ID: v.ID, Amount: amount, Currency: p.Currency, Divine: value, Indexed: parseIndexed(v.Listing.Indexed), Seller: v.Listing.Account.Name, Stack: v.Item.StackSize, Item: t}, true
+}
+
+// CachedGemAsk reports the asking-price estimate in divines for a normal
+// gem search already made by the player. Lookup by the complete query keeps
+// different levels, qualities and corruption states separate. A miss does
+// not request rates, scan other results or start a search.
+func CachedGemAsk(dir, league, name string, level int, rates func() *sources.Rates) float64 {
+	if dir == "" || league == "" || name == "" {
+		return 0
+	}
+	item := &parser.Item{Rarity: parser.RarityGem, BaseType: name, GemLevel: level}
+	req := trade.BuildQuery(item, nil, nil).Search
+	q := newResultCache(dir, nil).get(cacheKey("search", league, req))
+	if q == nil || q.League != league || q.FetchNote != "" || len(q.Listings) == 0 {
+		return 0
+	}
+	r := rates()
+	if r == nil || r.Stale || r.ExaltedPerDivine <= 0 {
+		return 0
+	}
+	conv := converter{ExaltedPerDivine: r.ExaltedPerDivine, ChaosPerDivine: r.ChaosPerDivine, values: r.Values}
+	values := make([]float64, 0, len(q.Listings))
+	for _, l := range q.Listings {
+		if l.Checked || l.Item == nil || l.Item.Corrupted || l.Item.TwiceCorrupted ||
+			!strings.EqualFold(l.Item.BaseType, name) || l.Item.GemLevel > 0 && l.Item.GemLevel < level {
+			continue
+		}
+		if d, ok := conv.toDivine(l.Amount, l.Currency); ok && validPrice(d) {
+			values = append(values, d)
+		}
+	}
+	est, _ := estimatePrices(values)
+	return est.Value
 }

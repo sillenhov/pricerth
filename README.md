@@ -74,10 +74,21 @@ game. Prices appear beside the list, leaving the runes and reward names
 visible. Scroll normally in the list. Badges clear during fast scrolling
 and return when the rows settle.
 
-Each badge shows the **whole stack** at the current league's poe.ninja
-exchange rate. Green marks the highest visible total. A tilde marks an
-older cached quote. **Varies** means the specific unique item is still
-unknown. A dash means no exact exchange price was available.
+For stackable rewards, the badge shows the **whole stack** at the
+current league's poe.ninja exchange rate. Green marks the highest
+visible exchange total. A tilde marks an older cached quote.
+
+For a **named skill or support**, hover its shortcut badge beside the
+list and press your usual price key (**Super+F** in the Hyprland example).
+The badge changes to **Checking…** and then shows the estimated asking
+price with **≈**. A level 20 skill uses the normal level 20 or higher
+gem search. A skill with no level shown has no level filter. Recent
+matching searches appear automatically. Results follow the gem as you
+scroll, and you can check a badge again to refresh it.
+
+**Varies** means the item or amount is unknown, as with a unique reward
+or Verisium Pile. **Quest item** marks a boon. **No quote** means no
+reliable price was available. **Retry** means the check failed.
 Undiscovered, covered, clipped or unreadable rewards can have no badge.
 
 Close the panel or switch away from the game to clear the overlay.
@@ -93,8 +104,10 @@ recognizing the heading does it read the rewards. It reuses readings
 as you scroll and checks for changes about three times a second when
 the list is still.
 
-Recognition runs locally in memory. Only exchange categories and the
-league are needed for pricing. The app never scrolls or selects a reward.
+Recognition runs locally in memory. Automatic pricing uses the local
+cache and requests exchange categories by league. Only a price-key press
+over a gem badge starts a trade search for that gem. Screenshots and raw
+OCR text stay local. The app never scrolls or selects a reward.
 
 On Hyprland, install `grim`, Tesseract and its English language data.
 The [Lua example](hyprland.lua.example) starts the applet when PoE2 opens.

@@ -60,7 +60,10 @@ Install Tesseract with English data in `%ProgramFiles%\Tesseract-OCR`
 or put `tesseract.exe` on your PATH and restart the applet.
 Use a windowed or borderless game with the English interface.
 Open **Runeshape Combinations** to see
-[stack values](../README.md#runeshape-combinations) automatically.
+[reward values](../README.md#runeshape-combinations) automatically.
+For a named skill or support, hover the badge beside the reward and press
+**Ctrl+Shift+F** or your configured price shortcut. The estimate appears
+in the badge with **≈**. This check leaves the clipboard alone.
 Close the panel or switch out of the game to clear them. The applet
 detects the panel again when you return.
 

@@ -46,7 +46,7 @@ func TestPriceWholeStackOncePerCategory(t *testing.T) {
 	rows := inspect(sample(1385, true, [2]int{255, 0}, [2]int{353, 2}, [2]int{453, 4}, [2]int{550, 6}), 1385).rows
 	for range 2 {
 		q := m.lookup(t.Context(), rows, []string{"3x Artificer’s Orb", "2x Artificer's Orb", "10x Divine Orb", "1x Random Currency"})
-		for i, want := range []string{"3 ex", "2 ex", "10 div", "—"} {
+		for i, want := range []string{"3 ex", "2 ex", "10 div", "Varies"} {
 			if got := q[rows[i].key()].text; got != want {
 				t.Errorf("row %d: %s want %s", i, got, want)
 			}

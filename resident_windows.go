@@ -30,6 +30,9 @@ func (l *listener) beginCheck() {
 		return
 	}
 	l.abortCheck()
+	if l.windows.CheckRuneGem(l.runCheck) {
+		return
+	}
 	// A thread timer works even when the notification area is unavailable.
 	timer, _, err := winUser.NewProc("SetTimer").Call(0, 0, 15, 0)
 	if timer == 0 {

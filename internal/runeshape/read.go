@@ -135,6 +135,10 @@ func inspect(img image.Image, h int) frame {
 // rune tiles, whose number and position vary from row to row.
 func rewardStart(h, first, last int, green func(x, y int) uint32) int {
 	left, edge, gap := 0, Scale(h, 240), Scale(h, 16)
+	// A five-tile row can leave less space before a long skill than
+	// between words. Only narrow the gap at the edge of the fifth tile
+	// so a wide space after "3x" cannot strip the stack quantity.
+	tile, tight := Scale(h, 310), Scale(h, 12)
 	for x := Scale(h, 650); x >= edge; x-- {
 		for y := first; y <= last; y++ {
 			if green(x, y) < 90 {
@@ -142,7 +146,7 @@ func rewardStart(h, first, last int, green func(x, y int) uint32) int {
 				break
 			}
 		}
-		if left != 0 && left-x >= gap {
+		if left-x >= gap || x <= tile && left-x >= tight {
 			break
 		}
 	}

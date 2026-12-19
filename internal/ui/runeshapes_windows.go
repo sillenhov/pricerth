@@ -14,6 +14,7 @@ import (
 )
 
 type runeLayer struct {
+	runeTargets
 	held      bool
 	window    uintptr
 	cancel    context.CancelFunc
@@ -31,6 +32,7 @@ func (l *runeLayer) close() {
 }
 
 func (l *runeLayer) clear() {
+	l.panel, l.labels = runeshape.Panel{}, nil
 	if l.window != 0 {
 		destroyWindow.Call(l.window)
 		l.window = 0
@@ -96,7 +98,9 @@ func (set *WindowSet) PollRuneshapes(parent context.Context, enabled, allowToggl
 		ctx, cancel := context.WithCancel(parent)
 		updates := make(chan runeUpdate, 1)
 		l.cancel, l.updates = cancel, updates
-		go runeshape.Watch(ctx, mode, foregroundRunes, func(panel runeshape.Panel, labels []runeshape.Label) {
+		requests := make(chan runeshape.Request, 1)
+		l.requests = requests
+		go runeshape.Watch(ctx, mode, foregroundRunes, requests, func(panel runeshape.Panel, labels []runeshape.Label) {
 			select {
 			case updates <- runeUpdate{panel, labels}:
 			case <-ctx.Done():
@@ -109,11 +113,24 @@ func (set *WindowSet) PollRuneshapes(parent context.Context, enabled, allowToggl
 			l.clear()
 			return
 		}
+		if set.PriceShortcut != nil {
+			l.key, _ = set.PriceShortcut()
+		}
+		l.panel, l.labels = u.panel, u.labels
 		if !l.paint(u.panel, u.labels) {
 			l.clear()
 		}
 	default:
 	}
+}
+
+// CheckRuneGem handles the normal shortcut when the pointer is over a gem.
+func (set *WindowSet) CheckRuneGem(check func(context.Context, string, func(Check))) bool {
+	if len(set.runes.labels) == 0 || !clipboard.GameWindow(windows.GetForegroundWindow()) {
+		return false
+	}
+	x, y := cursor()
+	return set.runes.checkAt(x, y, check)
 }
 
 // Screen DCs must be released by the thread that obtained them.
@@ -192,9 +209,9 @@ func (l *runeLayer) paint(panel runeshape.Panel, labels []runeshape.Label) bool 
 			c.fill(box, fill)
 			c.text(box, text, faceBold, ink, singleLine|alignCenter)
 		}
-		badge(rect{s(3), s(4), w - 2*s(3), s(32)}, "Stack value", false)
+		badge(rect{s(3), s(4), w - 2*s(3), s(32)}, l.title(), false)
 		for _, label := range labels {
-			badge(rect{s(3), label.Y - s(154), w - 2*s(3), s(32)}, label.Text, label.Best)
+			badge(rect{s(3), label.Y - s(154), w - 2*s(3), s(32)}, l.text(label), label.Best)
 		}
 		to := [2]int32{int32(column.Min.X), int32(column.Min.Y)}
 		size := [2]int32{int32(w), int32(h)}

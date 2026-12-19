@@ -119,7 +119,7 @@ func TestScrollDuringReadAndClose(t *testing.T) {
 			now = sample(h, false, [2]int{633, 8})
 		}
 	}, time.Millisecond)
-	if err != nil || calls != 2 || !slices.Equal(shown, []Label{{403, "3 ex", true}, {633, "2 ex", false}}) {
+	if err != nil || calls != 2 || !slices.Equal(shown, []Label{{Y: 403, Text: "3 ex", Best: true}, {Y: 633, Text: "2 ex"}}) {
 		t.Fatal(err, calls, shown)
 	}
 }
@@ -300,6 +300,25 @@ func TestScrollAtSameHeightSkipsTransientRewards(t *testing.T) {
 	}
 }
 
+func TestRuneTileMarginKeepsWideWordGaps(t *testing.T) {
+	for _, h := range []int{760, 954, 1143, 1271, 1525, 2287} {
+		s := func(v int) int { return Scale(h, v) }
+		for _, start := range []int{320, 332} {
+			// A fifth tile ending just before a long skill, or a stack
+			// count followed by a wide gap before the first word.
+			green := func(x, y int) uint32 {
+				if x <= s(306) || x >= s(start) && x < s(start+6) || x >= s(start+19) {
+					return 0
+				}
+				return 200
+			}
+			if got := rewardStart(h, 210, 224, green); got <= s(306) || got >= s(start) {
+				t.Errorf("height %d, text starts at %d, crop starts at %d", h, s(start), got)
+			}
+		}
+	}
+}
+
 // A five-tile recipe leaves little space before "3x Greater Orb of
 // Transmutation". Changing only the quantity must invalidate its cached price.
 func TestLongRewardIncludesCountAndExcludesFifthTile(t *testing.T) {
@@ -332,7 +351,7 @@ func TestLongRewardIncludesCountAndExcludesFifthTile(t *testing.T) {
 		if sameRow(first, second) {
 			t.Errorf("height %d missed a changed quantity", h)
 		}
-		cache := readings{first.key(): quote{"3 ex", .01}}
+		cache := readings{first.key(): quote{text: "3 ex", value: .01}}
 		if labels, missing := cache.visible([]strip{second}); len(labels) != 0 || len(missing) != 1 {
 			t.Errorf("height %d reused a stale quote", h)
 		}
