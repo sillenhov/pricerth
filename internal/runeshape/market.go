@@ -123,7 +123,13 @@ func quotes(ov *sources.NinjaExchangeOverview, stale bool) map[string]unit {
 		}
 	}
 	for _, item := range ov.Items {
-		add(item, values[item.ID])
+		// Primary values can be rounded independently of the exchange
+		// rate. Use the same reference for both copies of a core currency.
+		if per := ov.Core.PerDivine(item.ID); per > 0 {
+			add(item, 1/per)
+		} else {
+			add(item, values[item.ID])
+		}
 	}
 	for name := range ambiguous {
 		delete(prices, name)

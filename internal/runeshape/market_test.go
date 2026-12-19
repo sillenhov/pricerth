@@ -68,3 +68,21 @@ func TestQuotesConvertPrimaryUnitsAndRejectAmbiguousRewards(t *testing.T) {
 		t.Fatal(q)
 	}
 }
+
+func TestQuotesPreferCoreRateForDuplicatedCurrency(t *testing.T) {
+	ex := sources.NinjaItem{ID: "exalted", Name: "Exalted Orb"}
+	ov := &sources.NinjaExchangeOverview{
+		Core: sources.NinjaCore{
+			Primary: "divine",
+			Rates:   map[string]float64{"exalted": 276.7},
+			Items:   []sources.NinjaItem{ex},
+		},
+		Items: []sources.NinjaItem{ex},
+		Lines: []sources.NinjaExchangeLine{{ID: "exalted", PrimaryValue: 0.003614}},
+	}
+	for stale, want := range map[bool]string{false: "2 ex", true: "~2 ex"} {
+		if got := quotes(ov, stale)["exalted orb"].label(2); got != want {
+			t.Errorf("rounded duplicate produced %q, want %q", got, want)
+		}
+	}
+}
