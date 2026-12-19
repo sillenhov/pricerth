@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -267,7 +268,8 @@ func newFakeAPI(t *testing.T) *fakeAPI {
 			f.calls["fetch"]++
 			prices, stacks, anyBasePrices := f.prices, f.stacks, f.anyBasePrices
 			sellers, indexed, items := f.sellers, f.indexed, f.items
-			answered, listed := f.answered, f.listed
+			// A near search can add new IDs during the exact listing fetch.
+			answered, listed := maps.Clone(f.answered), maps.Clone(f.listed)
 			f.mu.Unlock()
 			h := w.Header()
 			h.Set("X-Rate-Limit-Policy", trade.PolicyFetch)

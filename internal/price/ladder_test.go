@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -213,6 +214,103 @@ func TestRunExactPricesNoFallback(t *testing.T) {
 	if res.Headline != (Amount{Value: 3, Unit: UnitDivine}) || len(res.Warnings) != 0 || s.Note != "" ||
 		strings.Join(s.Tried, "|") != "exact: 5 listings, ~3 divine (used)|near: 0 listings" {
 		t.Errorf("headline %v, warnings %q, source %+v", res.Headline, res.Warnings, s)
+	}
+}
+
+func TestSlowSearchBudget(t *testing.T) {
+	item, m := ladderHelmet(t, "dmg:1", "spell:2", "fire:3")
+	for _, tc := range []struct {
+		name        string
+		elapsed     time.Duration
+		exact, near int
+		want        int
+	}{
+		{"slow optional comparison", 4 * time.Second, 8, 8, 1},
+		{"thin result and time for one more search", 9 * time.Second, 2, 1, 2},
+		{"thin result without time for another search", 13 * time.Second, 2, 8, 1},
+		{"no estimate yet", 13 * time.Second, 0, 8, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ls := newLadderSetup(t, map[string]searchAnswer{exactKey: n(tc.exact, div(4)), nearKey: n(tc.near, div(5))})
+			ls.api.answer = func(key string) searchAnswer {
+				ls.clock.Sleep(context.Background(), tc.elapsed)
+				return ls.answers[key]
+			}
+			res, s, _ := ls.run(t, context.Background(), item, m)
+			if q := ls.queries(); len(q) != tc.want || res.Headline.IsZero() || strings.Contains(strings.Join(res.Cautions, " "), timeoutCaution) {
+				t.Fatalf("searches %q, price %v, cautions %v", q, res.Headline, res.Cautions)
+			}
+			if tc.exact > 0 && !strings.Contains(s.Note, slowSearchNote) {
+				t.Fatalf("missing explanation for stopping early: %q", s.Note)
+			}
+		})
+	}
+}
+
+func TestSlowSearchUsesCachedComparison(t *testing.T) {
+	item, m := ladderHelmet(t, "dmg:1", "spell:2", "fire:3")
+	ls := newLadderSetup(t, map[string]searchAnswer{exactKey: n(8, div(4)), nearKey: n(8, div(5))})
+	ls.run(t, context.Background(), item, m)
+	// Only the first search needs to go out on the next check.
+	plan := trade.BuildQuery(item, m, fakeLookup{})
+	rc := newResultCache(ls.dir, nil)
+	if err := os.Remove(rc.file(cacheKey("search", ls.opts.League, plan.Search))); err != nil {
+		t.Fatal(err)
+	}
+	ls.api.answer = func(key string) searchAnswer {
+		ls.clock.Sleep(context.Background(), 13*time.Second)
+		return ls.answers[key]
+	}
+	res, s, _ := ls.run(t, context.Background(), item, m)
+	if len(ls.queries()) != 3 || len(s.Tried) != 2 || strings.Contains(s.Note, slowSearchNote) || res.Headline.IsZero() {
+		t.Fatalf("searches %q, tried %q, note %q", ls.queries(), s.Tried, s.Note)
+	}
+}
+
+type fetchGate struct {
+	http.RoundTripper
+	ready <-chan struct{}
+}
+
+func (g fetchGate) RoundTrip(req *http.Request) (*http.Response, error) {
+	if strings.Contains(req.URL.Path, "/fetch/") && req.URL.Query().Get("query") == "S1" {
+		select {
+		case <-g.ready:
+		case <-req.Context().Done():
+			return nil, req.Context().Err()
+		}
+	}
+	return g.RoundTripper.RoundTrip(req)
+}
+
+func TestSlowSearchOverlapsNearLookupWithExactFetch(t *testing.T) {
+	item, m := ladderHelmet(t, "dmg:1", "spell:2", "fire:3")
+	exact := n(20, div(4))
+	exact.total = 124
+	ls := newLadderSetup(t, map[string]searchAnswer{exactKey: exact, nearKey: n(20, div(3))})
+	ready := make(chan struct{})
+	var once sync.Once
+	ls.api.answer = func(key string) searchAnswer {
+		if key == exactKey {
+			ls.clock.Sleep(context.Background(), 4*time.Second)
+		} else if key == nearKey {
+			once.Do(func() { close(ready) })
+		}
+		return ls.answers[key]
+	}
+	deps := ls.api.deps(t, ls.dir)
+	deps.Stats, deps.Clock = m, ls.clock
+	deps.HTTP.Transport = fetchGate{deps.HTTP.Transport, ready}
+	res, updates := collect(t, func(ch chan<- Update) *Result {
+		return Run(context.Background(), item, ls.opts, deps, ch)
+	})
+	if q := ls.queries(); strings.Join(q, "|") != exactKey+"|"+nearKey || ls.api.count("fetch") != 4 {
+		t.Fatalf("expected 2 searches, 4 fetches, got %q and %d fetches", q, ls.api.count("fetch"))
+	}
+	if res.Headline.IsZero() || len(updates) != 3 || !updates[0].Source.Pending || updates[0].Source.Total != exact.total ||
+		!updates[0].Source.Estimate.IsZero() || !updates[1].Source.Pending || updates[1].Source.Estimate.IsZero() ||
+		len(updates[1].Source.Tried) != 1 || len(updates[2].Source.Tried) != 2 {
+		t.Fatalf("missing price or incorrect order, price %v, %d updates", res.Headline, len(updates))
 	}
 }
 

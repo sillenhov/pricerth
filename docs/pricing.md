@@ -123,13 +123,18 @@ least 0.5). Otherwise the next step runs. From "the most valuable stats" on, the
 count decides: their listings lack your other stats by design, and adding those back is
 what finds closer ones.
 
-At most five uncached follow-up searches run per check after the exact one, and a search that could only
-find what an earlier one already failed to find is not sent. The trade site allows 3
-searches every 5 seconds and 15 a minute, so the first three go out at once and an item
-that needs more waits for the limit (up to 10 s per search, never into the check's time
-limit; the overlay says `Waiting 5 s for the trade rate limit…`). A search that would
-need longer is skipped and a caution says so; an exact search that would need longer shows
-how long to wait. If the check uses its search budget, Details explains that a
+The first 20 listings load in two batches of up to ten. When the site's rate
+limits allow it, both batches load together. If the cheapest batch fails,
+the higher prices alone cannot set the estimate. On a slow search with more
+than 20 results, Pricerth can look up the next comparison while loading the
+exact listings. It still prices the exact listings first.
+
+At most five uncached follow-up searches run per check after the exact one.
+Pricerth skips searches that can only repeat an earlier shortage. Each
+request uses the shared trade rate limits. The overlay displays any wait
+for search capacity, up to 10 seconds per search. Once a price is available,
+Pricerth uses the time taken by earlier searches to decide whether another
+one fits in the remaining time. If the check uses its search budget, Details explains that a
 repeat check can use the cache and continue. It also reports unreadable listings
 even when another search supplies the price. `pricerth check --debug` lists every search it tried and
 `pricerth check --dry-run` shows them without searching, in climbing order; not all of

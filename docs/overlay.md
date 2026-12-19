@@ -288,7 +288,10 @@ The overlay ignores keys pressed with Ctrl, Alt or Super.
 
 - **Checking prices…** means the check is running. A wait with a countdown
   continues automatically. A provisional estimate stays in view while the
-  search refines it. Low-confidence trade results are held back initially.
+  search refines it. With low confidence, the popup can show a provisional
+  estimate from at least two close matches, or an **under** or **over**
+  estimate based on at least two listings. A single asking price stays
+  hidden until the check finishes.
 - **No price found** can mean no other usable listing, an unknown base,
   an unidentified item or a source failure. A completed check that says
   **Try again in 40 s** requires another press after the wait.

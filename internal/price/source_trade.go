@@ -304,14 +304,6 @@ func (r *runner) skipExchange(req *trade.ExchangeRequest) bool {
 	return r.cache.get(cacheKey("exchange", r.league, req)) == nil
 }
 
-// cachedSearch runs search(q) through the result cache under kind.
-func (r *runner) cachedSearch(ctx context.Context, kind string, q *trade.SearchRequest) (*queryResult, error) {
-	qr, _, err := r.cache.do(ctx, cacheKey(kind, r.league, q), func(ctx context.Context) (*queryResult, bool, error) {
-		return r.search(ctx, q)
-	})
-	return qr, err
-}
-
 // search runs q and fetches its first maxFetch listings. Prices are per
 // unit: a stack's price is divided by its size. complete is false when a fetch failed part way.
 func (r *runner) search(ctx context.Context, q *trade.SearchRequest) (*queryResult, bool, error) {
@@ -319,6 +311,10 @@ func (r *runner) search(ctx context.Context, q *trade.SearchRequest) (*queryResu
 	if err != nil {
 		return nil, false, err
 	}
+	return r.fetchListings(ctx, s)
+}
+
+func (r *runner) fetchListings(ctx context.Context, s *trade.SearchResponse) (*queryResult, bool, error) {
 	out := &queryResult{League: r.league, QueryID: s.ID, Total: s.Total, Fetched: min(len(s.Result), maxFetch)}
 	fetched, unreadable, ferr := r.client.FetchFirst(ctx, s, maxFetch)
 	for _, f := range fetched {

@@ -204,6 +204,9 @@ func (vm *viewModel) baseAnswer() answerView {
 			progress = textLooking
 		}
 		v.Hint = "Provisional price · " + progress
+		if s, ok := vm.interim(); ok && s.Source == price.SourceTrade && s.Confidence == price.ConfidenceLow {
+			v.Hint = "Provisional · " + plural(s.Listings, "listing", "listings") + " · " + progress
+		}
 		return v
 	}
 
@@ -579,12 +582,15 @@ func foldCautions(all []string) []string {
 // "waiting 5s …" (older builds) or "waiting 5 s …".
 var rateWaitNote = regexp.MustCompile(`^waiting (\d+) ?s for the trade rate limit`)
 
-// waitingSentence is "Checking prices…", or the trade source's wait for the
-// rate limit while it has no estimate yet.
+// Show progress before the first estimate, including a wait for quota or
+// a slow search that has found listings and is loading their prices.
 func (vm *viewModel) waitingSentence() string {
 	if s, ok := vm.source(price.SourceTrade); ok && s.Pending && s.Estimate.IsZero() {
 		if m := rateWaitNote.FindStringSubmatch(lastStep(s.Note)); m != nil {
 			return "Waiting " + m[1] + " s for the trade rate limit…"
+		}
+		if s.Total > 0 && len(s.Tried) == 0 {
+			return plural(s.Total, "listing", "listings") + " found · Checking prices…"
 		}
 	}
 	return textChecking

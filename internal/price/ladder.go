@@ -46,6 +46,7 @@ const (
 	// ladderRequestMargin is the time a search needs after its wait: a wait
 	// leaving less than this before the check's deadline is not made.
 	ladderRequestMargin = 2 * time.Second
+	slowSearchNote      = "The trade site was slow. Showing the listings already checked. Check again to continue."
 )
 
 // attempt is one item search the trade source ran.
@@ -128,6 +129,47 @@ type ladderRun struct {
 	notes       []string        // closer search failed / skipped
 	diagnostics []string        // source notes also surfaced in Details
 	failed      bool            // the "closer search: …" note was added
+	searchTime  time.Duration   // longest live search including its listing fetches
+	near        *nearLookup
+}
+
+// On a large, slow exact search the next comparison is near regardless of
+// whether the exact listings price. Look up its IDs during the first fetch.
+// The listing fetches and all pricing still run in search order.
+type nearLookup struct {
+	key    string
+	done   chan struct{}
+	cancel context.CancelFunc
+	result *trade.SearchResponse
+	err    error
+}
+
+func (lr *ladderRun) startNear(ctx context.Context, exact *trade.SearchResponse, elapsed time.Duration) {
+	r := lr.r
+	if elapsed < ladderRequestMargin || exact.Total <= maxFetch || len(exact.Result) == 0 ||
+		r.plan.Ladder == nil || lr.budget <= 0 || r.mine == nil || profileOf(r.mine, r.item.Class).units() <= 0 {
+		return
+	}
+	// Allow time for both fetches before committing the next search slot.
+	if d, ok := ctx.Deadline(); ok && d.Sub(r.now()) < 2*elapsed+ladderRequestMargin {
+		return
+	}
+	fs := r.plan.Ladder.Near()
+	if fs == nil {
+		return
+	}
+	key := cacheKey("search", r.league, fs.Search)
+	if lr.ran[key] || r.cache.get(key) != nil || !r.client.Limiter.CanAcquireNow(trade.PolicySearch) {
+		return
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	n := &nearLookup{key: key, done: make(chan struct{}), cancel: cancel}
+	lr.near = n
+	lr.budget--
+	go func() {
+		defer close(n.done)
+		n.result, n.err = r.client.Search(ctx, r.league, fs.Search)
+	}()
 }
 
 // tradeSource runs the exact item search and, when it does not price the item,
@@ -140,6 +182,10 @@ func (r *runner) tradeSource(ctx context.Context, pending func(Update)) (o outco
 
 	lr := &ladderRun{r: r, ctx: ctx, pending: pending, budget: MaxFallbackSearches, ran: map[string]bool{}}
 	defer func() {
+		if n := lr.near; n != nil {
+			n.cancel()
+			<-n.done
+		}
 		o.skipped = slices.Contains(lr.notes, ladderSkippedNote)
 		o.timedOut = errors.Is(ctx.Err(), context.DeadlineExceeded)
 		o.sent = lr.sent()
@@ -453,7 +499,7 @@ func (lr *ladderRun) step(ctx context.Context, fs *trade.FallbackSearch, mayWait
 	if ctx.Err() != nil {
 		return nil, false
 	}
-	if r.cache.get(key) != nil {
+	if lr.near != nil && lr.near.key == key || r.cache.get(key) != nil {
 		lr.emit("searching…", false)
 	} else {
 		if lr.budget <= 0 {
@@ -462,13 +508,16 @@ func (lr *ladderRun) step(ctx context.Context, fs *trade.FallbackSearch, mayWait
 		}
 		w, ok := lr.searchWait(ctx)
 		switch {
-		case w <= 0:
-			lr.emit("searching…", false)
-		case !mayWait:
+		case w > 0 && !mayWait:
 			return nil, false
-		case !ok:
+		case w > 0 && !ok:
 			lr.note(ladderSkippedNote)
 			return nil, false
+		case !lr.timeForSearch(ctx, w, mayWait):
+			lr.diagnose(slowSearchNote)
+			return nil, false
+		case w <= 0:
+			lr.emit("searching…", false)
 		case !lr.sleep(ctx, w):
 			return nil, false
 		}
@@ -498,6 +547,24 @@ func (lr *ladderRun) step(ctx context.Context, fs *trade.FallbackSearch, mayWait
 		lr.note("closer search: " + errNote(a.err))
 	}
 	return a, true
+}
+
+// A broader search can cost another search round trip and a listing fetch.
+// Keep trying for a first estimate, but don't spend the deadline repeating
+// a slow request once we have a price. Cached steps bypass this check.
+func (lr *ladderRun) timeForSearch(ctx context.Context, wait time.Duration, mayWait bool) bool {
+	if lr.searchTime <= 0 || !slices.ContainsFunc(lr.attempts, func(a *attempt) bool {
+		return !a.o.res.Estimate.IsZero()
+	}) {
+		return true
+	}
+	// After a successful match, the extra comparison is opportunistic.
+	if !mayWait && lr.searchTime > ladderRequestMargin {
+		return false
+	}
+	deadline, ok := ctx.Deadline()
+	slack := min(ladderRequestMargin, lr.searchTime/4)
+	return !ok || deadline.Sub(lr.r.now()) >= wait+lr.searchTime+slack
 }
 
 // cannotPrice reports whether every listing q matches was matched by an
@@ -556,17 +623,42 @@ func (lr *ladderRun) sleep(ctx context.Context, w time.Duration) bool {
 // estimates a price from the rest.
 func (lr *ladderRun) search(ctx context.Context, what string, req *trade.SearchRequest, fs *trade.FallbackSearch) *attempt {
 	r := lr.r
-	lr.ran[cacheKey("search", r.league, req)] = true
+	key := cacheKey("search", r.league, req)
+	lr.ran[key] = true
 	a := &attempt{what: what, search: req, fs: fs, o: outcome{res: SourceResult{Source: SourceTrade}}}
 	lr.attempts = append(lr.attempts, a)
-	qr, err := r.cachedSearch(ctx, "search", req)
+	qr, _, err := r.cache.do(ctx, key, func(ctx context.Context) (*queryResult, bool, error) {
+		start := r.now()
+		var s *trade.SearchResponse
+		var err error
+		if n := lr.near; n != nil && n.key == key {
+			<-n.done
+			s, err = n.result, n.err
+		} else {
+			s, err = r.client.Search(ctx, r.league, req)
+			if err == nil && fs == nil {
+				elapsed := r.now().Sub(start)
+				if elapsed >= ladderRequestMargin && lr.pending != nil && len(s.Result) > 0 {
+					lr.pending(Update{Source: SourceResult{Source: SourceTrade, Pending: true,
+						Total: s.Total, Note: "checking " + listingCount(min(len(s.Result), maxFetch)) + "…"}})
+				}
+				lr.startNear(ctx, s, elapsed)
+			}
+		}
+		if err != nil {
+			return nil, false, err
+		}
+		qr, complete, err := r.fetchListings(ctx, s)
+		lr.searchTime = max(lr.searchTime, r.now().Sub(start))
+		return qr, complete, err
+	})
 	if err != nil {
 		a.err = err
 		return a
 	}
 	a.qr = qr
 	if r.opts.RecordHistory && r.opts.RecordSearches && fs == nil && req == r.plan.Search {
-		r.snapshot = marketSnapshot{cacheKey("search", r.league, req), qr}
+		r.snapshot = marketSnapshot{key, qr}
 	}
 	if qr.FetchNote != "" {
 		lr.diagnose(what + ": " + qr.FetchNote)

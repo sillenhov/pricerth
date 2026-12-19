@@ -232,13 +232,14 @@ type interimMeta struct {
 }
 
 // applyUpdate records a source's answer. A trade price once shown stays
-// until the final result: a later update that could not be shown itself (low
-// confidence, no estimate, an error) only brings its progress, so the overlay
+// until the final result: a later update that is weaker or unusable
+// only brings its progress, so the overlay
 // does not go back to waiting or close a panel.
 func (vm *viewModel) applyUpdate(u price.Update) {
 	s := u.Source
 	meta := interimMeta{Basis: u.Basis, Like: u.Like, BoundKind: u.BoundKind, BoundReason: u.BoundReason}
-	if old, ok := vm.source(s.Source); ok && !vm.Done && showable(old) && !showable(s) {
+	if old, ok := vm.source(s.Source); ok && !vm.Done && showable(old, vm.meta[s.Source]) &&
+		(!showable(s, meta) || old.Source == price.SourceTrade && confident(old.Confidence) && !confident(s.Confidence)) {
 		old.Note, old.Tried, old.Pending, old.Elapsed = s.Note, s.Tried, s.Pending, s.Elapsed
 		s, meta = old, vm.meta[s.Source]
 	}
@@ -421,32 +422,29 @@ func (vm *viewModel) state() viewState {
 // search first, then the bulk exchange, then the aggregators.
 var interimOrder = []string{price.SourceTrade, price.SourceExchange, price.SourceNinja, price.SourceScout}
 
-// interim is the source whose estimate a partial state shows: a market
-// source's price, or the trade search's when it has medium or high
-// confidence. A low-confidence trade price is not shown (spec §8: a
-// provisional number that then moves several-fold misleads); an interim
-// without a confidence counts as low.
+// interim is the first usable estimate while the check is still running.
 func (vm *viewModel) interim() (price.SourceResult, bool) {
 	for _, name := range interimOrder {
-		if s, ok := vm.source(name); ok && showable(s) {
+		if s, ok := vm.source(name); ok && showable(s, vm.meta[name]) {
 			return s, true
 		}
 	}
 	return price.SourceResult{}, false
 }
 
-// showable reports whether a source's answer can be shown before the check
-// is done: an estimate without an error, from a market source or with
-// medium or high confidence.
-func showable(s price.SourceResult) bool {
+// A weak early estimate needs at least two listings behind a comparison
+// or a directional bound. Keep a single ask or an unqualified guess hidden.
+func showable(s price.SourceResult, m interimMeta) bool {
 	if s.Err != nil || s.Estimate.IsZero() {
 		return false
 	}
-	return s.Source != price.SourceTrade || confident(s.Confidence)
+	if s.Source != price.SourceTrade || confident(s.Confidence) {
+		return true
+	}
+	return s.Confidence == price.ConfidenceLow && s.Listings >= 2 &&
+		(m.Basis == price.BasisBelow || m.Basis == price.BasisAbove || m.Basis == price.BasisSimilar && m.Like >= 2)
 }
 
-// confident reports whether a confidence is enough to show a price before
-// the check is done.
 func confident(c price.Confidence) bool {
 	return c == price.ConfidenceMedium || c == price.ConfidenceHigh
 }
@@ -458,7 +456,7 @@ func (vm *viewModel) provisional() bool {
 		return false
 	}
 	s, ok := vm.source(price.SourceTrade)
-	return ok && s.Err == nil && !s.Estimate.IsZero() && !confident(s.Confidence)
+	return ok && s.Err == nil && !s.Estimate.IsZero() && !showable(s, vm.meta[s.Source])
 }
 
 // source is the latest answer of the named source.

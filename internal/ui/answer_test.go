@@ -524,6 +524,44 @@ func TestPartialPriceStays(t *testing.T) {
 	}
 }
 
+func TestPartialTradeBounds(t *testing.T) {
+	vm := newViewModel(rareRing(), "")
+	vm.applyUpdate(price.Update{Source: price.SourceResult{Source: price.SourceTrade, Pending: true, Total: 124}})
+	if a := vm.answer(); a.Kind != answerChecking || a.Sentence != "124 listings found · Checking prices…" {
+		t.Fatalf("no progress while fetching prices: %+v", a)
+	}
+	u := price.Update{Source: price.SourceResult{Source: price.SourceTrade, Pending: true,
+		Estimate: ex(32), Listings: 2, Confidence: price.ConfidenceLow}, Basis: price.BasisBelow}
+	vm.applyUpdate(u)
+	a := vm.answer()
+	if a.Kind != answerPrice || a.Qualifier != "under" || a.Numeral != "32" ||
+		!strings.Contains(a.Hint, "Provisional · 2 listings") || !strings.Contains(a.Meaning, "stronger") || vm.provisional() {
+		t.Fatalf("missing provisional ceiling: %+v", a)
+	}
+	u.Source.Estimate, u.Source.Listings = ex(80), 1
+	vm.applyUpdate(u)
+	if vm.answer().Numeral != "32" {
+		t.Fatal("one listing displaced the provisional ceiling")
+	}
+	vm = newViewModel(rareRing(), "")
+	vm.applyUpdate(u)
+	if vm.state() != stateWaiting || !vm.provisional() {
+		t.Fatal("showed a one-listing estimate")
+	}
+	u.Source.Listings, u.Basis, u.Like = 2, price.BasisSimilar, 2
+	vm.applyUpdate(u)
+	if vm.state() != statePartial || !strings.Contains(vm.answer().Meaning, "2 close matches") {
+		t.Fatalf("did not show the two close matches: %+v", vm.answer())
+	}
+	u.Source.Estimate, u.Source.Confidence = ex(40), price.ConfidenceMedium
+	vm.applyUpdate(u)
+	u.Source.Estimate, u.Source.Confidence = ex(55), price.ConfidenceLow
+	vm.applyUpdate(u)
+	if vm.answer().Numeral != "40" {
+		t.Fatal("weaker estimate replaced a better supported price")
+	}
+}
+
 // A partial price reads like a final one: its update's Basis and Like give the same qualifier
 // and meaning line; without a Basis, the asks.
 func TestPartialReadsLikeFinal(t *testing.T) {
