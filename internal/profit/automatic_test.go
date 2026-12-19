@@ -55,6 +55,22 @@ func TestRankedDeals(t *testing.T) {
 	}
 }
 
+// The trade response contains the rolled modifiers on each item. A name
+// and price alone are insufficient evidence for a Runeforging purchase.
+func writeSplinterheart(w http.ResponseWriter, rows []trade.FetchResult) {
+	var result []map[string]any
+	for _, v := range rows {
+		result = append(result, map[string]any{
+			"id": v.ID, "listing": v.Listing, "gone": v.Gone,
+			"item": map[string]any{
+				"name": v.Item.Name, "baseType": v.Item.BaseType, "rarity": v.Item.Rarity, "ilvl": v.Item.ItemLevel,
+				"explicitMods": []string{"140% increased Physical Damage", "+60 to Accuracy Rating", "25% increased Projectile Speed"},
+			},
+		})
+	}
+	json.NewEncoder(w).Encode(map[string]any{"result": result})
+}
+
 func TestAutomaticRechecksIngredientAsks(t *testing.T) {
 	const batch = 5
 	r := forgeRecipes[0]
@@ -107,7 +123,7 @@ func TestAutomaticRechecksIngredientAsks(t *testing.T) {
 					}
 					rows = append(rows, v)
 				}
-				json.NewEncoder(w).Encode(map[string]any{"result": rows})
+				writeSplinterheart(w, rows)
 			}))
 			defer srv.Close()
 			clock := &presetClock{at: time.Now()}
@@ -224,7 +240,7 @@ func TestAutomaticRecipeEvidence(t *testing.T) {
 					}
 					replies = append(replies, v)
 				}
-				json.NewEncoder(w).Encode(map[string]any{"result": replies})
+				writeSplinterheart(w, replies)
 			}))
 			defer srv.Close()
 			m := MarketReview{}

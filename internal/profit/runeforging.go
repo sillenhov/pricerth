@@ -44,6 +44,8 @@ func (r ForgeRecipe) URL(finished bool, league string) string {
 type ForgePrices struct {
 	ForgeRecipe
 	Start, Ore, Crest float64
+	Evidence          *ForgeEvidence `json:",omitempty"`
+	index             float64        // fresh price for this exact upgrade before sampling live offers
 }
 
 type forgeQuote struct {
@@ -62,6 +64,11 @@ func lotCost(hours []exchangeHour, id string, n int) int {
 		cost = max(cost, v.quote(n))
 	}
 	return int(math.Ceil(cost))
+}
+
+// Stress-test a half-price sale rounded down to whole exalts.
+func forgeProceeds(limit, ex float64) float64 {
+	return math.Floor(limit*ex*.5+1e-9) / ex
 }
 
 func (m *MarketReview) indexForges(overview *sources.NinjaItemOverview, response *sources.Response) {
@@ -93,8 +100,9 @@ func (m *MarketReview) addForges(offers recipeOffers, rates price.Rates, f Filte
 			continue
 		}
 		checked++
-		if asks := offers.asks(r.item(false)); len(asks) >= 3 {
-			q.start = max(q.start, asks[2])
+		index := q.end
+		if asks := offers.asks(r.item(false)); len(asks) >= minRecipeSellers {
+			q.start = max(q.start, asks[minRecipeSellers-1])
 		}
 		if asks := offers.asks(r.item(true)); len(asks) > 0 {
 			q.end = min(q.end, asks[0])
@@ -102,10 +110,10 @@ func (m *MarketReview) addForges(offers recipeOffers, rates price.Rates, f Filte
 		// Avoid adding a whole exalt when a price converted to divines
 		// and back lands a few floating-point units above an integer.
 		buy := max(1, math.Ceil(q.start*ex-1e-9))
-		p := &ForgePrices{ForgeRecipe: r, Start: buy / ex, Ore: float64(q.ore) / ex, Crest: float64(q.crest) / ex}
+		p := &ForgePrices{ForgeRecipe: r, index: index, Start: buy / ex, Ore: float64(q.ore) / ex, Crest: float64(q.crest) / ex}
 		// The index mixes rolls and socket investments. Stress-test a
 		// half-price sale rounded down and require at least double cost.
-		v := MarketLead{Buy: r.Name, Sell: r.Upgrade, Forge: p, Cost: p.Start + p.Ore + p.Crest, Proceeds: math.Floor(q.end*ex*.5+1e-9) / ex}
+		v := MarketLead{Buy: r.Name, Sell: r.Upgrade, Forge: p, Cost: p.Start + p.Ore + p.Crest, Proceeds: forgeProceeds(q.end, ex)}
 		v.Profit = v.Proceeds - v.Cost
 		v.ROI = v.Profit / v.Cost
 		if v.ROI+1e-9 >= 1 && v.fits(f, band) {

@@ -55,11 +55,12 @@ cache** removes it. With **--no-history**, results stay in memory only.
 - If the request allowance permits, the scan checks the most profitable
   affordable unique recipe against up to ten live offers per ingredient
   and finished item. A completed check with fewer than three independent
-  eligible sellers rules out that recipe. If a check fails or is skipped,
-  an index estimate can still appear with a warning to verify availability.
-  For a checked Runeforging recipe each eligible base at or below the
-  modeled purchase price gets its own rank using its actual ask. For
-  The Taming the plan includes one listing for each of the three rings.
+  eligible sellers rules out that recipe. A Runeforging buy also needs
+  three sellers offering comparable upgrades for that specific base.
+  Unverified Runeforging estimates stay out of automatic results. Saved
+  scans hide older Runeforging picks without these comparisons and keep
+  the other deals. For The Taming the plan includes one listing for each
+  of the three rings or a warning if only index prices were available.
   At the end of a long scan, Profit Maker rechecks ingredient listings
   that are at least 30 seconds old if the request limit allows it.
   It drops unavailable offers and recalculates profit at updated prices.
@@ -217,12 +218,30 @@ spending. Each recipe needs one Medved's Crest of the Circle.
 Runeforging needs fresh poe.ninja prices with at least 100 base listings
 and 40 upgraded listings. The scan uses the highest hourly average for
 each material across the same six hours, rounding each purchase up to
-whole exalts. Three recent independent sellers can raise the base cost
-to the third cheapest ask. A cheaper competing upgrade lowers the resale
-estimate. Since the index mixes different rolls and augments, the scan
-halves that estimate and rounds down to whole exalts. The result must
-cover at least twice the total cost. The buy limit applies to the base,
-the craft limit to the materials and the budget to their sum.
+whole exalts. Three recent independent sellers can raise the base price
+limit to the third cheapest ask. The manual recipe estimate is a starting
+point for checking the market.
+
+**Items to buy** uses each base's actual asking price. A recommendation
+needs three different sellers offering the exact upgraded base with
+similar rolls, matching quality and the same number of sockets. The base
+seller cannot count toward those three. The scan skips filled sockets,
+unknown socket contents, missing rolls and items with unknown item level.
+
+For Rampart Raptor, compare the weapon's **item level** with the item
+levels of finished listings. The Runeforged Tense Crossbow requires
+character level 38 to equip. Profit Maker uses a window of 15 item levels
+either way for market comparisons only. It also checks increased physical
+damage within 6 percentage points, attack speed within 3 and bolt speed
+within 3. A low item level can qualify if comparable listings support it.
+
+The resale estimate uses half the lower of the cheapest comparable ask
+and the fresh poe.ninja price, rounded down to whole exalts. A cheaper
+equal or stronger upgrade can reduce the estimate even outside the
+comparison window. The estimate must cover at least twice the total cost.
+The buy limit applies to the base, the craft limit to the materials and
+the budget to their sum. Asking prices alone cannot establish that an
+item will sell.
 
 **[The Taming](https://poe2db.tw/us/The_Taming)** needs the hidden altar
 in Azmerian Ranges. Find it before buying the three Berek's rings.

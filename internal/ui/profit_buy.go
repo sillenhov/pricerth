@@ -176,7 +176,7 @@ func (vm *viewModel) profitRanking(all []quickDeal, money profitMoney) ([]formRo
 		if len(o.Buy) > 1 {
 			ask = money.amount(o.Spend) + " for all"
 		} else if l.Item.ItemLevel > 0 {
-			name += " · Level " + count(l.Item.ItemLevel)
+			name += " · Item level " + count(l.Item.ItemLevel)
 		}
 		row := summaryTile(l.Item, "Buy "+ask+"     ·     Est. profit "+money.gain(o.Gain))
 		t := &row.tiles[0]

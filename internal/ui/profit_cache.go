@@ -13,13 +13,14 @@ import (
 // Store the ranked deals once. Re-ranking after discarding listing IDs
 // would merge distinct offers and lose the individual recipe purchases.
 type quickScan struct {
-	At       time.Time
-	League   string
-	Budget   price.Amount
-	Category profit.Category
-	Rates    price.Rates
-	Partial  bool
-	Deals    []quickDeal
+	At        time.Time
+	League    string
+	Budget    price.Amount
+	Category  profit.Category
+	Rates     price.Rates
+	Partial   bool
+	Deals     []quickDeal
+	ForgeNote string `json:",omitempty"`
 }
 
 type quickDeal struct {
@@ -67,6 +68,14 @@ func summarizeScan(r *profit.Report, b price.Amount, cat profit.Category) *quick
 		}
 		scan.Deals = append(scan.Deals, d)
 	}
+	for _, lead := range r.Markets.Leads {
+		if lead.Forge != nil && lead.CheckedAsks && !slices.ContainsFunc(scan.Deals, func(d quickDeal) bool {
+			return d.Market != nil && d.Market.Forge != nil && d.Name == lead.Buy
+		}) {
+			scan.ForgeNote = lead.Buy + " skipped. No base passed the roll, item level and resale checks."
+			break
+		}
+	}
 	return scan
 }
 
@@ -92,6 +101,19 @@ func (vm *viewModel) loadProfitScan() *quickScan {
 			slices.ContainsFunc(d.Buy, func(a quickAsk) bool { return a.Item == nil }) {
 			return nil
 		}
+	}
+	// Older scans copied a recipe-wide margin to every cheap base. Keep
+	// unrelated results, but never offer those purchases after restart.
+	before := len(saved.Deals)
+	saved.Deals = slices.DeleteFunc(saved.Deals, func(d quickDeal) bool {
+		if d.Market == nil || d.Market.Forge == nil {
+			return false
+		}
+		e := d.Market.Forge.Evidence
+		return len(d.Buy) != 1 || !d.Market.CheckedAsks || !e.Supported()
+	})
+	if len(saved.Deals) < before {
+		saved.ForgeNote = "Older Runeforging estimates hidden. Scan again to compare rolls."
 	}
 	return &saved
 }

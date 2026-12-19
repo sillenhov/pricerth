@@ -153,6 +153,9 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 			left = append(left, warning(r.Coverage.Problem))
 		}
 	}
+	if scan.ForgeNote != "" {
+		header = append(header, hint(scan.ForgeNote))
+	}
 	options := scan.Deals
 	if len(options) == 0 {
 		if early {
@@ -179,11 +182,25 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 	var right []formRow
 	gain := label + " · " + money.gain(o.Gain)
 	if lead := o.Market; lead != nil {
+		if lead.Forge != nil && lead.Forge.Evidence != nil && q.index == 0 {
+			gain = "Estimated profit if sold · " + money.gain(o.Gain)
+		}
 		right = vm.marketPlan(*lead, r, money, interactive && len(o.Buy) == 0, callout(gain+" · "+profitROI(lead.ROI)))
 		if len(o.Buy) > 0 {
 			var actions []formRow
 			if len(o.Buy) == 1 {
-				if info := listingDetails(o.Buy[0].listing()); info != "" {
+				if f := lead.Forge; f != nil && f.Evidence != nil {
+					e := f.Evidence
+					levels := count(e.LowLevel)
+					if e.HighLevel != e.LowLevel {
+						levels += "–" + count(e.HighLevel)
+					}
+					actions = append(actions,
+						hint(fmt.Sprintf("Item level %d · Equip at level %d after forging", o.Buy[0].Item.ItemLevel, e.EquipLevel)),
+						hint(e.Rolls),
+						hint(fmt.Sprintf("%d sellers · Item level %s · Similar rolls, same quality and sockets", e.Sellers, levels)),
+						fact("Lowest ask · "+f.Upgrade, money.amount(e.LowestAsk)))
+				} else if info := listingDetails(o.Buy[0].listing()); info != "" {
 					actions = append(actions, hint(info))
 				}
 			}
@@ -204,6 +221,8 @@ func (vm *viewModel) quickProfitRows() ([]formRow, []formRow) {
 			right = slices.Insert(right, 2, actions...)
 		}
 		switch {
+		case lead.Forge != nil && lead.Forge.Evidence != nil:
+			right = append(right, hint("Preview the rolls at the Verisium Anvil. Gold costs extra."))
 		case lead.CheckedAsks:
 			right = append(right, hint("Checked against at least three sellers per item. Allow for gold and access costs."))
 		case lead.Forge != nil || lead.Rings != nil:

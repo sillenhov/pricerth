@@ -73,9 +73,13 @@ func (vm *viewModel) marketPlan(lead profit.MarketLead, r *profit.Report, money 
 			fact(fmt.Sprintf("%d Verisium", p.Verisium), ex.amount(p.Ore)),
 			fact("1 Medved's Crest of the Circle", ex.amount(p.Crest)),
 			fact("Total cost", total(lead.Cost)),
-			fact("Est. resale · "+p.Upgrade, total(lead.Proceeds)),
-			hint("Uses half the lower of the poe.ninja price and recent asks."),
-			hint("Preview at the Verisium Anvil. Check rolls and sockets."))
+			fact("Est. resale · "+p.Upgrade, total(lead.Proceeds)))
+		if e := p.Evidence; e != nil {
+			out = append(out, hint("Resale assumes 50% of "+ex.amount(e.ResaleLimit)+" from competing asks and poe.ninja, rounded down. A sale is uncertain."))
+		} else {
+			out = append(out, hint("Recipe estimate only. Individual rolls and item levels have not been matched."),
+				hint("Preview at the Verisium Anvil. Check rolls and sockets."))
+		}
 		if interactive {
 			out = append(out, buttons(
 				button("Check base ↗", func() { vm.browseProfit(p.URL(false, r.League)) }),

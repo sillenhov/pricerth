@@ -55,6 +55,11 @@ func (r *Report) Ranked(budget price.Amount) []Opportunity {
 			}
 			continue
 		}
+		// A market-wide forge price is useful for choosing a recipe to
+		// check, but cannot justify buying a particular item.
+		if v.Forge != nil {
+			continue
+		}
 		name := v.Buy
 		if name == "" {
 			name = v.Sell
@@ -90,15 +95,27 @@ func (r *Report) recipeBuys(v MarketLead) []Opportunity {
 		out = append(out, Opportunity{Market: &lead, Name: lead.Buy, Buy: buy, Spend: lead.Cost, Gain: lead.Profit})
 	}
 	if v.Forge != nil {
+		ex := r.Rates.ExaltedPerDivine
+		if !valid(ex) || !valid(v.Forge.index) {
+			return nil
+		}
 		for _, l := range r.recipeStock {
 			p := *v.Forge
-			if l.Item.Name != p.Name || l.Item.BaseType != p.Base || l.Divine > p.Start+1e-9 {
+			if l.Item == nil || l.Item.Name != p.Name || l.Item.BaseType != p.Base ||
+				!valid(l.Divine) || l.Divine > p.Start+1e-9 || l.UnreliableAsk() {
+				continue
+			}
+			p.Evidence = r.forgeEvidence(p, l)
+			if p.Evidence == nil {
 				continue
 			}
 			p.Start = l.Divine
 			lead := v
 			lead.Forge, lead.Cost = &p, p.Start+p.Ore+p.Crest
-			add(lead, []price.Listing{l})
+			lead.Proceeds = forgeProceeds(p.Evidence.ResaleLimit, ex)
+			if lead.Proceeds+1e-9 >= 2*lead.Cost {
+				add(lead, []price.Listing{l})
+			}
 		}
 	} else if v.Rings != nil {
 		p := *v.Rings

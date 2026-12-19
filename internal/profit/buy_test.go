@@ -109,17 +109,27 @@ func TestRankedBuyoutsByProfit(t *testing.T) {
 
 func TestRecipeBuyoutsUseEligibleStock(t *testing.T) {
 	r := Report{Rates: price.Rates{ExaltedPerDivine: 100}}
-	f := &ForgePrices{ForgeRecipe: forgeRecipes[0], Start: .05, Ore: .03, Crest: .01}
+	f := &ForgePrices{ForgeRecipe: forgeRecipes[0], index: .60, Start: .05, Ore: .03, Crest: .01}
 	g := &RingPrices{Prices: [4]float64{.02, .04, .03, .5}}
 	r.Markets.Leads = []MarketLead{{Buy: f.Name, Forge: f, Cost: .09, Proceeds: .30, Profit: .21, CheckedAsks: true},
 		{Buy: "Rings", Rings: g, Cost: .09, Proceeds: .45, Profit: .36, CheckedAsks: true}}
 	add := func(c Criteria, id string, cost float64) {
-		r.recipeStock = append(r.recipeStock, price.Listing{ID: id, Divine: cost, Item: &price.ItemSummary{Name: c.Name, BaseType: c.Base, Class: c.Class}})
+		item := &price.ItemSummary{Name: c.Name, BaseType: c.Base, Class: c.Class, Rarity: "Unique", ItemLevel: 75}
+		if c.Name == f.Name {
+			item.Mods = []price.ItemMod{
+				{Domain: "explicit", Text: "140% increased Physical Damage", Value: 140},
+				{Domain: "explicit", Text: "+60 to Accuracy Rating", Value: 60},
+				{Domain: "explicit", Text: "25% increased Projectile Speed", Value: 25},
+			}
+		}
+		r.recipeStock = append(r.recipeStock, price.Listing{ID: id, Seller: id, Divine: cost, Item: item})
 	}
 	add(f.item(false), "cheap", .02)
 	add(f.item(false), "next", .04)
 	add(f.item(false), "over", .06)
-	add(f.item(true), "wrong", .001)
+	add(f.item(true), "upgrade1", .60)
+	add(f.item(true), "upgrade2", .61)
+	add(f.item(true), "upgrade3", .62)
 	add(taming[0], "grip", .02)
 	add(taming[1], "pass", .03)
 	add(taming[2], "respite", .01)

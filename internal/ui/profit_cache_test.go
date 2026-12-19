@@ -194,3 +194,44 @@ func TestQuickProfitInvalidAndPrivateCache(t *testing.T) {
 		}
 	}
 }
+
+func TestQuickProfitOnlyRestoresSupportedForges(t *testing.T) {
+	dir := t.TempDir()
+	vm := scanWindow(dir, "Example", false)
+	r := completedScan()
+	budget := price.Amount{Value: 10, Unit: price.UnitChaos}
+	recipe := profit.ForgeRecipe{Name: "Rampart Raptor", Class: "Crossbows", Base: "Tense Crossbow", Upgrade: "Runeforged Tense Crossbow", Verisium: 285}
+	deal := func(level int, evidence *profit.ForgeEvidence) quickDeal {
+		f := &profit.ForgePrices{ForgeRecipe: recipe, Start: .01, Ore: .10, Crest: .01, Evidence: evidence}
+		m := &profit.MarketLead{Buy: recipe.Name, Sell: recipe.Upgrade, Forge: f, Cost: .12, Proceeds: .30, Profit: .18, ROI: 1.5, CheckedAsks: true}
+		item := &price.ItemSummary{Name: recipe.Name, BaseType: recipe.Base, Class: recipe.Class, Rarity: "Unique", ItemLevel: level}
+		return quickDeal{Name: recipe.Name, Market: m, Spend: m.Cost, Gain: m.Profit, Buy: []quickAsk{{Item: item, Divine: f.Start, Amount: 1, Currency: "exalted"}}}
+	}
+	old := deal(8, nil)
+	r.Markets.Leads = []profit.MarketLead{*old.Market}
+	saved := summarizeScan(&r, budget, "")
+	if len(saved.Deals) != 4 || !strings.Contains(saved.ForgeNote, "Rampart Raptor skipped") {
+		t.Fatal("missing explanation for rejected item", saved.ForgeNote)
+	}
+	supported := deal(67, &profit.ForgeEvidence{Sellers: 3, LowLevel: 70, HighLevel: 82, LowestAsk: .61, ResaleLimit: .61, EquipLevel: 38,
+		Rolls: "49% physical damage · 31% attack speed · 22% bolt speed"})
+	saved.Deals = append([]quickDeal{old, supported}, saved.Deals...)
+	if err := vm.sessions.store.SaveProfitScan(saved); err != nil {
+		t.Fatal(err)
+	}
+	reopened := scanWindow(dir, "Example", false)
+	restored := reopened.desk.finder.quick.last
+	if restored == nil || len(restored.Deals) != 5 || restored.Deals[0].Buy[0].Item.ItemLevel != 67 {
+		t.Fatal("failed to isolate outdated recipe estimates")
+	}
+	text := scanCards(reopened)
+	for _, part := range []string{"Older Runeforging estimates hidden", "Estimated profit if sold", "One Boots", "Rampart Raptor · Item level 67", "Equip at level 38 after forging", supported.Market.Forge.Evidence.Rolls,
+		"3 sellers · Item level 70–82", "Lowest ask · Runeforged Tense Crossbow", "Est. resale · Runeforged Tense Crossbow"} {
+		if !strings.Contains(text, part) {
+			t.Fatal("missing", part, text)
+		}
+	}
+	if strings.Contains(text, "Travel to Hideout") || strings.Contains(text, "Item level 8 ") {
+		t.Fatal("unsafe saved offer", text)
+	}
+}
