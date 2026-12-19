@@ -597,16 +597,16 @@ fractured, desecrated, crafted, implicit, rune and enchant lines of one stat sha
 |---|---|---|
 | `+N% to Fire|Cold|Lightning Resistance` | eleres: N | eleres |
 | `+N% to all Elemental Resistances` | eleres: 3N | eleres |
-| `+N% to X and Chaos Resistances` | eleres: N, chaosres: N | eleres |
+| `+N% to X and Chaos Resistances` | eleres: N, chaosres: N | half to each |
 | `+N% to Chaos Resistance` | chaosres: N | chaosres |
 | `+N to maximum Life` / `Mana` | life / mana: N | life / mana |
 | `+N to Strength` | str: N, life: 2N | str |
 | `+N to Intelligence` | int: N, mana: 2N | int |
 | `+N to Dexterity` | dex: N | dex |
-| `+N to all Attributes` | str, dex, int: N; life, mana: 2N | str |
+| `+N to all Attributes` | str, dex, int: N; life, mana: 2N | one third each to str, dex and int |
 | anything else | its stat id: its value | that key |
 
-If the search's pseudo table (section 1b) gives different contributions, that table wins: one source.
+Split a hybrid modifier’s units equally across its direct totals. Derived totals such as mana from intelligence receive the amount only. The search’s pseudo table (section 1b) determines which totals are direct.
 
 **Units of a mod** = `Role.Weight()` × tier factor. Trash, pending Forgemark placeholders (7.4) and mods
 with no stat id contribute nothing. A key's units are the sum over its mods; its role is the strongest

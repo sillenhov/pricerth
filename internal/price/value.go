@@ -175,7 +175,7 @@ func defenceWeight(s *ItemSummary, class string) float64 {
 // profileOf is the value profile of s, an item of class class ("" = judge
 // armour and weapons by the properties). See spec 8.2:
 //   - mods feed keys by the search's pseudo-total table (stats.PseudoContributions),
-//     the units going to the first total they feed directly; other mods feed
+//     sharing units across direct totals only; other mods feed
 //     their stat id without the domain;
 //   - a mod's units are its role's weight × its tier factor; trash, pending
 //     Forgemark placeholders and mods without a stat id give nothing;
@@ -240,7 +240,15 @@ func profileOf(s *ItemSummary, class string) profile {
 			kv.Nums, numbers[key] = addNumbers(kv.Nums, numbers[key], m.Text)
 			p[key] = kv
 		}
-		given := false
+		// Share one modifier's weight between its direct benefits. Otherwise
+		// a Fire + Chaos roll gives no weight at all to the Chaos total.
+		// Secondary effects (such as mana from intelligence) add no weight.
+		direct := 0
+		for _, part := range parts {
+			if part.Direct {
+				direct++
+			}
+		}
 		for _, part := range parts {
 			key := part.ID
 			if k, ok := pseudoKeys[part.ID]; ok {
@@ -269,15 +277,14 @@ func profileOf(s *ItemSummary, class string) profile {
 				numbered[key] = true
 				kv.Amount += part.Value
 			}
-			if part.Direct && !given {
+			if part.Direct {
 				// The role comes only from the mods giving the key units.
 				if kv.Units == 0 {
 					kv.Role = m.Role
 				} else {
 					kv.Role = strongerRole(kv.Role, m.Role)
 				}
-				kv.Units += units * s.weight(part.ID)
-				given = true
+				kv.Units += units * s.weight(part.ID) / float64(direct)
 			}
 			p[key] = kv
 		}

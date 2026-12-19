@@ -51,3 +51,25 @@ func TestFreshOutlierCannotTrainSlope(t *testing.T) {
 		t.Fatalf("outlier influenced slope %v -> %v, price %v -> %v", want.Slope, e.Slope, want.Value, e.Value)
 	}
 }
+
+func TestWideEquipmentRange(t *testing.T) {
+	result := Result{Mine: &ItemSummary{Rarity: "Rare", Class: "Body Armours"}, HeadlineSource: SourceTrade, Headline: Amount{7, UnitDivine}, Basis: BasisSimilar, Low: Amount{4.16, UnitDivine}, High: Amount{9.17, UnitDivine}, Confidence: ConfidenceHigh}
+	result.checkRange()
+	if !result.WideEquipmentRange() || result.Confidence != ConfidenceMedium || result.Headline.Value != 7 {
+		t.Fatalf("%+v", result)
+	}
+	result.Confidence = ConfidenceLow
+	result.checkRange()
+	if result.Confidence != ConfidenceLow {
+		t.Fatal("stronger than before")
+	}
+	result.Basis = BasisAbove
+	if result.WideEquipmentRange() {
+		t.Fatal("bound shown as a range")
+	}
+	result.Basis = BasisSimilar
+	result.High = Amount{8, UnitDivine}
+	if result.WideEquipmentRange() {
+		t.Fatal("within tolerance")
+	}
+}

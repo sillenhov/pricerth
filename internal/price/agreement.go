@@ -39,3 +39,22 @@ func adjustConfidence(e *poolEstimate, ps []pooled, ls []Listing, params estPara
 		}
 	}
 }
+
+// WideEquipmentRange uses the displayed estimate interval, including price
+// caps. Even many sellers can't justify a precise quote if this spans more
+// than the tolerance used for automatic listing prices.
+func (r *Result) WideEquipmentRange() bool {
+	if r == nil || r.Mine == nil || r.Mine.Rarity != "Rare" || r.HeadlineSource != SourceTrade || r.Basis != BasisSimilar || r.BoundKind != BoundNone || r.Revision != nil {
+		return false
+	}
+	lo, ok := r.Rates.ToDivine(r.Low)
+	hi, okHi := r.Rates.ToDivine(r.High)
+	return ok && okHi && validPrice(lo) && validPrice(hi) && hi > lo*WideSpreadRatio*(1+unitEpsilon)
+}
+
+func (r *Result) checkRange() {
+	if r.Confidence == ConfidenceHigh && r.WideEquipmentRange() {
+		r.Confidence = ConfidenceMedium
+		r.ConfidenceReason = "comparable prices vary widely"
+	}
+}

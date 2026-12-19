@@ -50,8 +50,8 @@ func TestProfileKeys(t *testing.T) {
 		t1("stat_4080418644", "+17 to Strength", 17),
 	}}
 	p := profileOf(ring, "Rings")
-	checkKey(t, p, "eleres", 66, 3)
-	checkKey(t, p, "chaosres", 12, 0)
+	checkKey(t, p, "eleres", 66, 2.5)
+	checkKey(t, p, "chaosres", 12, 0.5)
 	checkKey(t, p, "str", 17, 1)
 	checkKey(t, p, "life", 34, 0)
 
@@ -64,7 +64,7 @@ func TestProfileKeys(t *testing.T) {
 		{"+60 to maximum Mana", map[string][2]float64{"mana": {60, 1}}},
 		{"+25 to Intelligence", map[string][2]float64{"int": {25, 1}, "mana": {50, 0}}},
 		{"+25 to Dexterity", map[string][2]float64{"dex": {25, 1}}},
-		{"+9 to all Attributes", map[string][2]float64{"str": {9, 1}, "dex": {9, 0}, "int": {9, 0}, "life": {18, 0}, "mana": {18, 0}}},
+		{"+9 to all Attributes", map[string][2]float64{"str": {9, 1.0 / 3}, "dex": {9, 1.0 / 3}, "int": {9, 1.0 / 3}, "life": {18, 0}, "mana": {18, 0}}},
 		{"27% increased Rarity of Items found", map[string][2]float64{"stat_3917489142": {27, 1}}},
 	} {
 		p := profileOf(&ItemSummary{Rarity: "Rare", Mods: []ItemMod{t1("stat_3917489142", c.text, numbersIn(c.text)[0])}}, "Rings")

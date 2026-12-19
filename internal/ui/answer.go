@@ -236,6 +236,14 @@ func (vm *viewModel) baseAnswer() answerView {
 			}
 		}
 	}
+	if !floor && v.Trust.Show && vm.res.WideEquipmentRange() {
+		lo, lok := vm.rates().Convert(vm.res.Low, a.Unit)
+		hi, hok := vm.rates().Convert(vm.res.High, a.Unit)
+		if lok && hok {
+			band := askRange{first: toMoney(lo, sigEstimate, vm.rates()), last: toMoney(hi, sigEstimate, vm.rates())}
+			v.Trust.Reason = "Wide estimate · " + band.prices()
+		}
+	}
 	v.Cautions = foldCautions(vm.allCautions())
 	return v
 }
