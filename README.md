@@ -386,8 +386,9 @@ the Windows x64 executable. On Linux x64, `just package` prepares
 exists (a per-user daemon: `ydotoold --socket-path="$XDG_RUNTIME_DIR/.ydotool_socket"`), and
 ydotool's own default (`/tmp/.ydotool_socket`) after that.
 
-Other compositors: the overlay still opens, but it is not moved to the cursor and
-"close on mouse move" is off (both need `hyprctl`).
+Other compositors: see [GNOME and other X11 desktops](#gnome-and-other-x11-desktops).
+Without Hyprland or the X11 tools the overlay still opens, but it is not moved to the
+cursor and "close on mouse move" is off.
 
 ## Build and install
 
@@ -441,6 +442,34 @@ Hyprland address (looked up by process id and window title), so no other window 
 also focuses the overlay (`hl.dsp.focus` / `focuswindow`) so Esc reaches it, and keeps the
 window inside the usable area of the monitor under the cursor (bars excluded), flipping it to
 the other side of the cursor near the right or bottom edge.
+
+## GNOME and other X11 desktops
+
+GNOME, KDE and most other desktops offer neither Hyprland's interfaces nor Wayland data
+control, but they run an X server (XWayland) and the game runs on it under Proton. When
+`DISPLAY` is set, Hyprland is not running and xdotool and xsel are installed, pricerth uses
+X11 tools instead, so neither ydotool nor a root daemon is needed:
+
+| What | Why | Fedora package |
+|---|---|---|
+| xdotool | sends Ctrl+C to the game; finds, moves and focuses pricerth's windows | `xdotool` |
+| xsel | clears and reads the clipboard | `xsel` |
+| xrandr | monitor layout, to keep windows on screen | `xrandr` |
+| a StatusNotifier tray (GNOME: the AppIndicator extension) | optional tray icon | `gnome-shell-extension-appindicator` |
+| Go, a C compiler, GTK 4, GTK4 Layer Shell and Wayland headers | building | `golang gcc gtk4-devel gtk4-layer-shell-devel wayland-devel` |
+
+pricerth then runs GTK on its X11 backend (it sets `GDK_BACKEND=x11` unless it is already
+set) and places its windows at the cursor with xdotool; "close on mouse move" works too. A
+plain `pricerth check` goes to the resident applet over D-Bus and starts it when none is
+running, as the Hyprland binding does. Set `PRICERTH_DESKTOP=wayland` to keep the
+Hyprland/Wayland path, or `PRICERTH_DESKTOP=x11` to force the X11 one.
+
+Bind `pricerth check` to a key that fires on **release**, when the game has focus.
+xdotool sends a plain Ctrl+C followed by key releases. It deliberately avoids
+`--clearmodifiers`: under XWayland that leaves Ctrl held down in every X11 window, so the
+game only sees Ctrl+clicks.
+
+Runeshape recognition needs Hyprland (grim and layer shell) and stays off here.
 
 ## Configuration
 

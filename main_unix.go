@@ -15,6 +15,7 @@ import (
 	"github.com/godbus/dbus/v5"
 
 	"pricerth/internal/clipboard"
+	"pricerth/internal/deskenv"
 	"pricerth/internal/ui"
 	"pricerth/internal/watch"
 )
@@ -104,8 +105,13 @@ func appletRequest(args []string) (action, text string, err error) {
 }
 
 func platformCommand(args []string) (int, bool) {
-	// Keep file-based checks, scripts, diagnostics and non-Hyprland sessions independent.
-	direct := len(args) == 1 && (args[0] == "check" || args[0] == "runeshapes") && os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != ""
+	// GTK must pick its X11 backend before it opens the display (see package deskenv).
+	deskenv.PrepareGTK()
+	// Keep file-based checks, scripts, diagnostics and other desktops independent.
+	// Under Hyprland and on X11 desktops (GNOME, KDE through XWayland) a plain
+	// check goes to the resident applet, starting it if needed.
+	direct := len(args) == 1 && (args[0] == "check" || args[0] == "runeshapes") &&
+		(os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != "" || deskenv.X11())
 	if !direct && (len(args) == 0 || args[0] != "applet") {
 		return 0, false
 	}

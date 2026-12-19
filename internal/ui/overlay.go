@@ -37,7 +37,7 @@ type overlay struct {
 	detach     func()
 	opts       Options
 	vm         *viewModel
-	hypr       *hyprland // nil when not running under Hyprland
+	wm         windowManager // nil when the overlay cannot be positioned
 	place      placement
 
 	startX, startY int  // cursor position when the overlay opened
@@ -136,13 +136,13 @@ func newOverlay(vm *viewModel, opts Options) *overlay {
 	}
 	o := &overlay{opts: opts, vm: vm, sizes: make(chan sizeEvent, 1)}
 	o.ctx, o.cancel = context.WithCancel(context.Background())
-	o.hypr = newHyprland(opts.Debug)
-	if o.hypr == nil {
+	o.wm = newWindowManager(opts.Debug)
+	if o.wm == nil {
 		return o
 	}
 	// Read the cursor and monitors before GTK starts: the cursor position is
 	// the anchor for placement and for close-on-mouse-move.
-	if x, y, err := o.hypr.cursorPos(); err == nil {
+	if x, y, err := o.wm.cursorPos(); err == nil {
 		o.startX, o.startY, o.haveStart = x, y, true
 	} else {
 		o.debugf("cursorpos: %v", err)
@@ -156,7 +156,7 @@ func newOverlay(vm *viewModel, opts Options) *overlay {
 	default:
 		o.place.anchorX, o.place.anchorY = 100, 100
 	}
-	if ms, err := o.hypr.monitors(); err == nil {
+	if ms, err := o.wm.monitors(); err == nil {
 		o.place.area, o.place.haveArea = monitorFor(ms, o.place.anchorX, o.place.anchorY)
 	} else {
 		o.debugf("monitors: %v", err)
@@ -758,23 +758,23 @@ func (o *overlay) sizeChanged(w, h int) {
 // placer moves the window to the cursor (or fixed position), clamped to the
 // monitor, focuses it, and puts it back in place whenever it changes size.
 func (o *overlay) placer(reuse bool) {
-	if o.hypr == nil {
+	if o.wm == nil {
 		return
 	}
 	pid := os.Getpid()
-	c, ok := o.hypr.waitForWindow(pid, 2*time.Second)
+	c, ok := o.wm.waitForWindow(pid, 2*time.Second)
 	if !ok || o.closed.Load() {
-		o.debugf("overlay window not found in hyprctl clients; not positioning")
+		o.debugf("overlay window not found by the window manager; not positioning")
 		return
 	}
-	sel := addressSelector(c.Address)
+	sel := o.wm.selector(c)
 	o.reconcile(sel, pid, c)
 	// Focus so Esc reaches the overlay.
 	if o.closed.Load() {
 		return
 	}
 	if !reuse {
-		if err := o.hypr.focusWindow(sel); err != nil {
+		if err := o.wm.focusWindow(sel); err != nil {
 			o.debugf("focus: %v", err)
 		}
 	}
@@ -797,7 +797,7 @@ func (o *overlay) placer(reuse bool) {
 			}
 			o.useSticky = o.sticky.step(ev.Final)
 			o.setPlacedSticky(o.useSticky)
-			if c, ok := o.hypr.client(pid); ok {
+			if c, ok := o.wm.client(pid); ok {
 				o.reconcile(sel, pid, c)
 			}
 		case <-time.After(250 * time.Millisecond):
@@ -811,7 +811,7 @@ func (o *overlay) placer(reuse bool) {
 			if act, sticky := o.sticky.idle(finalSettled(o.finalSeen.Load(), o.finalAt.Load(), time.Now(), len(o.sizes))); act {
 				o.useSticky = sticky
 				o.setPlacedSticky(sticky)
-				if c, ok := o.hypr.client(pid); ok {
+				if c, ok := o.wm.client(pid); ok {
 					o.reconcile(sel, pid, c)
 				}
 			}
@@ -837,7 +837,7 @@ func (o *overlay) reconcile(sel string, pid int, c clientWindow) {
 		if x, y, moved := draggedPosition(old, c); moved {
 			p := o.place
 			p.fixed, p.anchorX, p.anchorY = true, x, y
-			if ms, err := o.hypr.monitors(); err == nil {
+			if ms, err := o.wm.monitors(); err == nil {
 				p.area, p.haveArea = monitorFor(ms, x+old.W/2, y+old.H/2)
 			}
 			o.moved = &p
@@ -861,13 +861,13 @@ func (o *overlay) reconcile(sel string, pid int, c clientWindow) {
 		if c.At[0] == x && c.At[1] == y {
 			return
 		}
-		if err := o.hypr.moveWindow(sel, x, y); err != nil {
+		if err := o.wm.moveWindow(sel, x, y); err != nil {
 			o.debugf("move: %v", err)
 			return
 		}
 		time.Sleep(30 * time.Millisecond)
 		var ok bool
-		if c, ok = o.hypr.client(pid); !ok {
+		if c, ok = o.wm.client(pid); !ok {
 			return
 		}
 	}
@@ -968,7 +968,7 @@ func (o *overlay) mouseInput(x, y int, prev cursorAt, now time.Time) closeInput 
 // current position every tick (the placer may still be moving it); until the
 // window is known it does not close, up to a short grace period.
 func (o *overlay) watchMouse() {
-	if !o.opts.CloseOnMouseMove || o.hypr == nil || !o.haveStart {
+	if !o.opts.CloseOnMouseMove || o.wm == nil || !o.haveStart {
 		return
 	}
 	go func() {
@@ -985,11 +985,11 @@ func (o *overlay) watchMouse() {
 				prev = cursorAt{}
 				continue
 			}
-			x, y, err := o.hypr.cursorPos()
+			x, y, err := o.wm.cursorPos()
 			if err != nil {
 				continue
 			}
-			if c, ok := o.hypr.client(pid); ok {
+			if c, ok := o.wm.client(pid); ok {
 				o.setWinRect(c)
 			}
 			in := o.mouseInput(x, y, prev, time.Now())
@@ -1140,8 +1140,8 @@ func (o *overlay) bindModel() {
 			child := newOverlay(c.model(), c.Options)
 			child.app = o.app
 			child.title = fmt.Sprintf("%s · offer %d", windowTitle, time.Now().UnixNano())
-			if child.hypr != nil {
-				child.hypr.title = child.title
+			if child.wm != nil {
+				child.wm.setTitle(child.title)
 			}
 			child.release = func() {}
 			child.bindModel()
