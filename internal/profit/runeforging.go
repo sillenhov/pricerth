@@ -82,8 +82,12 @@ func (m *MarketReview) addForges(offers recipeOffers, rates price.Rates, f Filte
 	if !valid(ex) || f.MinChance > 0 || f.HighOnly || m.Problem != "" {
 		return
 	}
-	checked := 0
+	checked, total := 0, 0
 	for i, r := range forgeRecipes {
+		if !f.Category.recipe(r.Class) {
+			continue
+		}
+		total++
 		q := m.forges[i]
 		if q.ore <= 0 || q.crest <= 0 || !valid(q.start) || !valid(q.end) {
 			continue
@@ -108,7 +112,7 @@ func (m *MarketReview) addForges(offers recipeOffers, rates price.Rates, f Filte
 			m.Leads = append(m.Leads, v)
 		}
 	}
-	m.ForgeNote = fmt.Sprintf("Runeforging · %d of %d priced · requires fresh item and material prices", checked, len(forgeRecipes))
+	m.ForgeNote = fmt.Sprintf("Runeforging · %d of %d priced · requires fresh item and material prices", checked, total)
 }
 
 func (m *MarketReview) hasForgeMaterials() bool {

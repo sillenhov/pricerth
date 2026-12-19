@@ -47,6 +47,7 @@ func (c Criteria) Label() string {
 }
 
 type Filters struct {
+	Category Category   `json:",omitempty"`
 	Units    LimitUnits `json:",omitzero"`
 	tradeCap price.Amount
 	Finish   price.ItemTotals

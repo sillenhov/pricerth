@@ -235,6 +235,9 @@ func reviewExchange(hours []exchangeHour, end time.Time, rates price.Rates, limi
 		}
 	}
 	for _, route := range exchangeRoutes {
+		if !limits.filters.Category.exchangeItem(route.input.id) {
+			continue
+		}
 		out.Checked++
 		best := limits.bestLot(route.lots, func(qty int) (MarketLead, bool) {
 			return route.evaluate(hours, qty, rates)
@@ -244,6 +247,9 @@ func reviewExchange(hours []exchangeHour, end time.Time, rates price.Rates, limi
 		}
 	}
 	for _, route := range jewellerRoutes {
+		if !limits.filters.Category.exchangeItem(jewellerID) {
+			continue
+		}
 		out.Checked++
 		best := limits.bestLot([]int{route.orbs}, func(qty int) (MarketLead, bool) {
 			r := route

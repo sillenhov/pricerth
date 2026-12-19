@@ -117,6 +117,9 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		}
 	}
 	rules := filters.Searches()
+	if filters.Category == Exchange || filters.Category == Recipes {
+		rules = nil
+	}
 	if len(source.Presets) > 0 {
 		rules = nil
 		for i, st := range source.Presets {
@@ -145,6 +148,9 @@ func (f Finder) Begin(ctx context.Context, filters Filters) (Search, error) {
 		}
 		matched := slices.ContainsFunc(rules, func(c Criteria) bool { return c.includes(l.Item) })
 		part, relevant := recipes.match(l)
+		if relevant && !filters.Category.recipe(part.class) {
+			relevant = false
+		}
 		// Once a side was checked, older cached listings cannot supply
 		// missing sellers or make an unavailable base look affordable.
 		if ids, checked := source.recipeIDs[part]; checked && !slices.Contains(ids, l.ID) {

@@ -63,6 +63,9 @@ func (p Local) pricedImports() (Snapshot, error) {
 }
 
 func (p Local) Offers(ctx context.Context, f Filters) ([]Offer, error) {
+	if f.Category == Exchange {
+		return nil, nil
+	}
 	list, err := p.pricedImports()
 	if err != nil {
 		return nil, err
@@ -130,17 +133,19 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	}
 	rules, _ := modvalue.NewFromLists(modvalue.Lists{Key: cfg.Mods.Key, Valuable: cfg.Mods.Valuable, Minor: cfg.Mods.Minor, Trash: cfg.Mods.Trash, Normal: cfg.Mods.Normal, OpenSlotValue: cfg.Mods.OpenSlotValue})
 	deps := price.Deps{Game: game, CacheDir: dir, UserAgent: cfg.UserAgent(), Mods: rules}
-	idx, e := stats.LoadFile(filepath.Join(dir, "data", "stats.json"))
-	if e != nil && local.CacheOnly {
-		return Finder{}, e
-	}
-	if e != nil {
-		idx, e = stats.LoadForAgent(ctx, dir, cfg.UserAgent())
-		if e != nil {
-			return Finder{}, fmt.Errorf("No trade stat index. Run a price check online before comparing offers.")
+	if f.Category != Exchange {
+		idx, e := stats.LoadFile(filepath.Join(dir, "data", "stats.json"))
+		if e != nil && local.CacheOnly {
+			return Finder{}, e
 		}
+		if e != nil {
+			idx, e = stats.LoadForAgent(ctx, dir, cfg.UserAgent())
+			if e != nil {
+				return Finder{}, fmt.Errorf("No trade stat index. Run a price check online before comparing offers.")
+			}
+		}
+		deps.Stats = idx
 	}
-	deps.Stats = idx
 	opts := price.Options{League: local.League, DisableNinja: !config.Enabled(cfg.Sources.PoeNinja), DisableScout: !config.Enabled(cfg.Sources.Poe2Scout)}
 	if local.Check != nil && !local.Check.StaleRates && local.Check.League == local.League && time.Since(local.Check.EstimatedAt) < price.ResultTTL {
 		local.Rates = local.Check.Rates
@@ -153,6 +158,9 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 	f, err = f.Divines(local.Rates)
 	if err != nil {
 		return Finder{}, err
+	}
+	if f.Category == Exchange {
+		local.Imports = nil
 	}
 	// Check imports before spending the player's live request allowance.
 	if _, err := local.pricedImports(); err != nil {
@@ -168,19 +176,27 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		// summaries. Specific searches, cache rechecks and watches skip them.
 		if !local.CacheOnly {
 			limits := exchangeLimits{filters: f, band: local.Band, fitLots: local.Automatic}
-			review := recentExchange.check(ctx, http.DefaultClient, cfg.Contact, local.League, time.Now(), local.Rates, limits)
+			var review MarketReview
+			if f.Category.needsExchange() {
+				review = recentExchange.check(ctx, http.DefaultClient, cfg.Contact, local.League, time.Now(), local.Rates, limits)
+			}
 			local.Markets = &review
 			if !local.Automatic && local.Preview != nil && len(review.Leads) > 0 {
 				local.Preview(review, local.Rates, local.League)
 			}
 			if !opts.DisableNinja && !f.HighOnly && f.MinChance == 0 {
 				ninja := sources.Ninja{Fetcher: sources.NewFetcher(deps.HTTP, deps.UserAgent, dir)}
-				if ov, resp, err := ninja.ItemOverview(ctx, local.League, "UniqueAccessories"); err == nil {
-					local.ringIndex = ringIndex(ov, resp)
+				if f.Category.recipe("Rings") {
+					if ov, resp, err := ninja.ItemOverview(ctx, local.League, "UniqueAccessories"); err == nil {
+						local.ringIndex = ringIndex(ov, resp)
+					}
 				}
 				if review.hasForgeMaterials() {
-					for _, category := range []string{"UniqueWeapons", "UniqueArmours"} {
-						if ov, resp, err := ninja.ItemOverview(ctx, local.League, category); err == nil {
+					for _, source := range []struct{ group, index string }{{"Weapons", "UniqueWeapons"}, {"Armour", "UniqueArmours"}} {
+						if !f.Category.forge(source.group) {
+							continue
+						}
+						if ov, resp, err := ninja.ItemOverview(ctx, local.League, source.index); err == nil {
 							review.indexForges(ov, resp)
 						}
 					}
@@ -199,6 +215,11 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		}
 		local.Preview = nil
 	}
+	if f.Category == Exchange {
+		local.Now = time.Now()
+		local.Progress, local.Reading = nil, nil
+		return Finder{Now: local.Now, League: local.League, Source: local, Rates: local.Rates}, ctx.Err()
+	}
 	if !local.CacheOnly && !opts.DisableNinja {
 		_ = game.LoadStatic(ctx)
 	}
@@ -210,7 +231,7 @@ func Load(ctx context.Context, local Local, f Filters) (Finder, error) {
 		}
 		engine = e
 	}
-	if !local.CacheOnly && (local.Request != nil || len(local.Presets) > 0) {
+	if !local.CacheOnly && (local.Request != nil || len(local.Presets) > 0 || len(local.recipePlan) > 0) {
 		limiter := trade.NewLimiter(dir, nil)
 		limiter.Reserve = 2
 		limiter.MaxWait = 15 * time.Second
@@ -275,6 +296,11 @@ func marketRequest(f Filters, it *parser.Item) *trade.SearchRequest {
 		if cap := f.tradeLimit(); cap.Value > 0 {
 			q.SetFilter(trade.GroupTrade, "price", trade.Filter{Option: string(cap.Unit), Max: trade.F(cap.Value)})
 		}
+	}
+	// Uncut gems share the generic gem category on trade. Supply a
+	// type as well so other gems cannot be tagged as uncut on fetch.
+	if q.Type == "" && strings.HasPrefix(f.Class, "Uncut ") {
+		q.Type = strings.TrimSuffix(f.Class, "s")
 	}
 	if cat := gamedata.ClassCategory(f.Class); cat != "" {
 		q.SetFilter(trade.GroupType, "category", trade.OptionFilter(cat))

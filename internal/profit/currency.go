@@ -2,7 +2,6 @@ package profit
 
 import (
 	"fmt"
-	"slices"
 
 	"pricerth/internal/price"
 )
@@ -96,15 +95,42 @@ type PresetBatch struct {
 }
 
 func (b PresetBatch) resolve(shared Filters, rates price.Rates) ([]Strategy, error) {
-	saved := slices.Clone(b.Saved)
-	for i := range saved {
-		f, err := saved[i].Filters.Divines(rates)
-		if err != nil {
-			return nil, fmt.Errorf("%s · %w", saved[i].Name, err)
+	cat := shared.Category
+	if !cat.Valid() {
+		return nil, fmt.Errorf("Choose a valid scan category.")
+	}
+	if cat == Exchange || cat == Recipes {
+		return nil, nil
+	}
+	var saved []Strategy
+	for _, original := range b.Saved {
+		s, ok := cat.narrow(original)
+		if !ok {
+			continue
 		}
-		saved[i].Filters = f
+		f, err := s.Filters.Divines(rates)
+		if err != nil {
+			return nil, fmt.Errorf("%s · %w", s.Name, err)
+		}
+		s.Filters = f
+		saved = append(saved, s)
 	}
 	list := AllPresets(shared, saved)
+	if cat != "" {
+		scoped := list[:0]
+		for _, s := range list {
+			if target, ok := cat.narrow(s); ok {
+				scoped = append(scoped, target)
+			}
+		}
+		list = scoped
+		if len(list) == 0 {
+			f := shared
+			f.Criteria, f.Others = Criteria{Class: string(cat)}, nil
+			f.Quality, f.Sockets, f.Runes, f.Slams = false, false, false, false
+			list = []Strategy{{cat.Label() + " resale", f}}
+		}
+	}
 	if len(b.Previous) > 0 {
 		Report{Presets: b.Previous}.PrioritizeUnseen(list)
 	}

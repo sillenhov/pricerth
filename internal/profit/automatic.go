@@ -156,8 +156,12 @@ func (m MarketReview) bestRecipe(room int) []Criteria {
 func (l Local) withRecipes(offers recipeOffers, rates price.Rates, f Filters) MarketReview {
 	m := *l.Markets
 	m.Leads = slices.Clone(m.Leads)
-	m.addTaming(offers, l.ringIndex, f, l.Band)
-	m.addForges(offers, rates, f, l.Band)
+	if f.Category.recipe("Rings") {
+		m.addTaming(offers, l.ringIndex, f, l.Band)
+	}
+	if f.Category.forge(AllTypes) {
+		m.addForges(offers, rates, f, l.Band)
+	}
 	if len(l.recipeIDs) == 0 {
 		return m
 	}
