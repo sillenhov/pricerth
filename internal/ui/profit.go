@@ -54,7 +54,17 @@ type finderView struct {
 	offset                     int
 }
 
+func (s *finderView) detachQuickScan() {
+	if s.quick.scanned && s.quick.last != nil {
+		for i := range s.quick.last.Deals {
+			s.quick.last.Deals[i].live = nil
+		}
+	}
+	s.quick.scanned = false
+}
+
 func (s *finderView) clearResults() {
+	s.detachQuickScan()
 	s.selected, s.report, s.preview = nil, nil, nil
 	s.showMarket = false
 	s.provider, s.search = profit.Finder{}, profit.Search{}
@@ -76,6 +86,7 @@ func (vm *viewModel) initializeFinder() {
 	s.quick.init(vm.desk.prefs)
 	s.setLimits()
 	s.league = vm.leagueName()
+	s.quick.last = vm.loadProfitScan()
 	s.group = profit.Recommended
 	if vm.item != nil && !vm.home {
 		s.editing = true
@@ -369,7 +380,7 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 			vm.rememberSearch(f)
 			f.Criteria = f.Searches()[min(s.probeIndex, len(f.Others))]
 			f.Others = nil
-		} else {
+		} else if !auto {
 			s.clearResults()
 		}
 	}
@@ -385,8 +396,9 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 		if auto {
 			amount := price.Amount{Value: f.Budget, Unit: f.Units.Default}
 			s.quick.budget, s.quick.unit = decimal(amount.Value), amount.Unit
-			s.quick.index, s.quick.other, s.applied = 0, false, f
-			if vm.desk.prefs.ProfitBudget != amount {
+			s.quick.menu = ""
+			if vm.desk.prefs.ProfitBudget != amount || vm.desk.prefs.ProfitCategory != f.Category {
+				vm.desk.prefs.ProfitCategory = f.Category
 				vm.desk.prefs.ProfitBudget = amount
 				vm.saveDisplay()
 			}
@@ -406,9 +418,7 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 	} else if !refresh {
 		source.Request = &profit.Probe{Criteria: f.Searches()[min(s.probeIndex, len(f.Others))], Band: s.band, Compare: true}
 	}
-	if !refresh {
-		s.quick.scanned = auto
-	}
+	preview := auto && s.quick.last == nil
 	lookup, choices := vm.refreshOffers, slices.Clone(vm.filters.applied)
 	fresh := refresh && probe == nil && vm.freshSearch(f)
 	if refresh && probe == nil && s.report != nil {
@@ -436,7 +446,7 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 				source.Dir = ""
 			}
 		}
-		if all {
+		if all && (!auto || preview) {
 			source.Preview = func(review profit.MarketReview, rates price.Rates, league string) {
 				vm.post(func() {
 					if ctx.Err() != nil {
@@ -486,12 +496,34 @@ func (vm *viewModel) runProfitScan(refresh bool, probe *profit.Probe, all bool) 
 				vm.redraw()
 			}
 		})
-		report, e := search.Advance(ctx, vm.scanProgress(ctx, finder, f))
+		progress := vm.scanProgress(ctx, finder, f)
+		if auto {
+			// A checkpoint is provisional. Publish the entire ranked list
+			// only after the worker finishes and the job is still current.
+			progress = nil
+			if preview {
+				progress = func(cp profit.Search) {
+					vm.post(func() {
+						if ctx.Err() == nil {
+							s.preview = &cp.Report
+							vm.redraw()
+						}
+					})
+				}
+			}
+		}
+		report, e := search.Advance(ctx, progress)
 		if e != nil {
 			return nil, e
 		}
 		return func() {
 			s.market, s.marketLeague = local.Market, report.League
+			if auto {
+				if vm.finishQuickScan(report, f) {
+					s.provider, s.search = finder, search
+				}
+				return
+			}
 			s.selected = nil
 			s.provider = finder
 			s.search = search
@@ -533,6 +565,7 @@ func (vm *viewModel) scanProgress(ctx context.Context, finder profit.Finder, fil
 func (vm *viewModel) showOffers(report profit.Report) {
 	s := &vm.desk.finder
 	vm.expireAt(report.Expires)
+	s.detachQuickScan()
 	s.report = &report
 	s.preview = nil
 	s.showMarket = len(report.Markets.Leads) > 0 && !slices.ContainsFunc(report.Results, func(c profit.Choice) bool { return c.Group == profit.Recommended || c.Group == profit.Lead })
@@ -572,7 +605,11 @@ func (vm *viewModel) profitRows() ([]formRow, []formRow) {
 	vm.initializeFinder()
 	s := &vm.desk.finder
 	if s.selected != nil && s.report != nil && vm.desk.job == "" {
-		return vm.opportunityRows(*s.selected)
+		if !s.simpleProfit() || !s.quick.scanned || !expired(s.report) {
+			return vm.opportunityRows(*s.selected)
+		}
+		// When a live inspection expires, return to its saved deal.
+		s.selected = nil
 	}
 	if s.simpleProfit() {
 		return vm.quickProfitRows()

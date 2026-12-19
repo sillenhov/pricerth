@@ -165,7 +165,7 @@ Turn off automatic updates if you want to keep using the earlier version.
 
 ## Configuration and command line
 
-- **F3 → Settings** and applet **Home → Settings** include price units, craft budgets and data retention. Use **Data** to prune or clear [local prices](pricing.md#local-estimate-history) or remove cached trade results.
+- **F3 → Settings** and applet **Home → Settings** include price units, craft budgets and data retention. Use **Data** to prune or clear [local prices](pricing.md#local-estimate-history) or remove cached trade responses and the last Profit Maker scan.
 - The [shared configuration](../README.md#configuration) lives at `%APPDATA%\pricerth\config.json`. Cache and local estimate history live under `%LOCALAPPDATA%\pricerth`. Run `.\pricerth.exe --help` to see the resolved paths.
 - Windows does not read browser profiles. The optional process environment variable `PRICERTH_POESESSID` accepts a 32-character lowercase hexadecimal session ID. Treat it as a secret. Leave it unset for anonymous requests.
 - A plain `check` reads the current Unicode clipboard. A file or standard input bypasses the clipboard. Clipboard text and standard input have a 1 MiB limit. The GTK screenshot option is Linux-only.

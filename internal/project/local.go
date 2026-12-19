@@ -45,3 +45,11 @@ func withDataLock(path string, fn func() error) error {
 	defer filelock.Unlock(f)
 	return fn()
 }
+
+// ProfitScanPath is a single local cache entry, independent of projects
+// and their backups. The UI supplies a display-only snapshot.
+func (s Store) ProfitScanPath() string { return filepath.Join(s.Dir, "profit-last.json") }
+
+func (s Store) SaveProfitScan(snapshot any) error {
+	return saveLocal(s.ProfitScanPath(), snapshot)
+}

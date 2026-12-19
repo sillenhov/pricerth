@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"os"
 	"time"
 
 	"pricerth/config"
@@ -175,7 +176,7 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 			msg = "Remove price samples older than " + plural(s.pruneDays, "day", "days") + "?"
 		}
 		if action == "Clear cache" {
-			msg = "Remove cached trade responses? Future checks may need a new search."
+			msg = "Remove cached trade responses and the last Profit Maker scan? Future checks may need a new search."
 		}
 		return left, append(right, warning(msg), hint("Keeps saved items, projects, watches, backups, settings and rate limits."), buttons(button("Cancel", func() { s.confirm = ""; vm.redraw() }), button("Confirm "+action, func() { vm.cleanData(action) })))
 	}
@@ -184,7 +185,14 @@ func (vm *viewModel) settingsRows(left, right []formRow) ([]formRow, []formRow) 
 	}
 	right = append(right, heading("Prune older than "+plural(s.pruneDays, "day", "days")))
 	right = append(right, vm.settingDays(&s.pruneDays)...)
-	right = append(right, buttons(choose("Prune"), choose("Clear history")), hint("Pruning frees space for reuse inside the database. Clearing history removes the price database. Your items, projects, watches, backups and settings stay saved."), heading("Trade result cache"), fact(plural(s.cacheCount, "file", "files"), fmt.Sprintf("%.1f KiB", float64(s.cacheBytes)/1024)), buttons(choose("Clear cache")))
+	right = append(right, buttons(choose("Prune"), choose("Clear history")), hint("Pruning frees space for reuse inside the database. Clearing history removes the price database. Your items, projects, watches, backups and settings stay saved."),
+		heading("Trade result cache"), fact(plural(s.cacheCount, "response", "responses"), fmt.Sprintf("%.1f KiB", float64(s.cacheBytes)/1024)))
+	if vm.cacheProfit() {
+		if fi, err := os.Stat(vm.sessions.store.ProfitScanPath()); err == nil {
+			right = append(right, fact("Last Profit Maker scan", fmt.Sprintf("%.1f KiB", float64(fi.Size())/1024)))
+		}
+	}
+	right = append(right, buttons(choose("Clear cache")))
 	return left, right
 }
 
@@ -222,7 +230,10 @@ func (vm *viewModel) cleanData(action string) {
 		s.notice = "Local price history cleared."
 	case "Clear cache":
 		n, _, err = price.SearchCache(dir, true)
-		s.notice = "Removed " + plural(n, "cached response", "cached responses") + "."
+		if err == nil {
+			err = vm.clearProfitScan()
+		}
+		s.notice = "Cleared the last Profit Maker scan and " + plural(n, "cached response", "cached responses") + "."
 	default:
 		return
 	}

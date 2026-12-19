@@ -387,7 +387,7 @@ selected modifiers and route. The workspace holds the window open.
   and related checks.
 - **Settings → Data** controls history, saved drafts and retention. Use
   **Prune** for an immediate age cutoff, **Clear history** to start over
-  or **Clear cache** to discard saved trade responses. Review the counts
+  or **Clear cache** to discard saved trade responses and the last Profit Maker scan. Review the counts
   and confirm. These actions keep projects, watches and pinned items.
 - **Settings → Pricing & crafts** sets defaults for new checks. Choose a
   currency, optional sources, a budget in divine and craft market checks.

@@ -159,8 +159,10 @@ finds pages and controls, including window layout and running jobs.
 
 Open **[Price → Profit Maker](docs/profit-maker.md)** and press **I want to
 make money**. The first scan uses your saved budget or 10 exalts. You can
-change it in exalts, chaos or divines. One scan compares listings, crafting
-recipes and exchange orders, including your own presets. **Items to buy**
+change it in exalts, chaos or divines. Leave **All categories** selected or
+narrow the scan to a group or item type. One scan compares listings, crafting
+recipes and exchange orders, including your own presets. The last scan stays
+visible until another finishes. Refresh expired estimates before buying. **Items to buy**
 ranks instant buyouts by estimated profit after costs. Select an item to
 see its asking price and the steps to take. **Open on trade** narrows the
 search to that offer. The optional [Chrome helper](docs/profit-maker.md#travel-to-hideout)

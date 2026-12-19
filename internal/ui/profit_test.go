@@ -26,8 +26,21 @@ func TestProfitNavigation(t *testing.T) {
 		}
 		vm.changePage(profitPage)
 		left, right := vm.deskRows()
-		if len(left) < 6 || len(right) == 0 {
-			t.Fatal("missing search")
+		var actions []string
+		for _, row := range left {
+			for _, b := range row.buttons {
+				if b.action != nil {
+					actions = append(actions, b.label)
+				}
+			}
+		}
+		if len(right) == 0 || !slices.ContainsFunc(left, func(row formRow) bool { return row.edit != nil && row.submit != nil }) {
+			t.Fatal("missing budget or results")
+		}
+		for _, label := range []string{"All categories ▾", "I want to make money", "Manual search"} {
+			if !slices.Contains(actions, label) {
+				t.Fatal("missing", label)
+			}
 		}
 		s := &vm.desk.finder
 		s.target = "Assassin Garb"

@@ -243,7 +243,7 @@ func (c *canvas) form(rows []formRow) {
 			}
 			for i, b := range buttons[:n] {
 				box := rect{c.x + i*cell, c.y, cell - 6, h}
-				if row.kind == "primary" {
+				if row.kind == "primary" && i == 0 {
 					c.fill(box, colBrass)
 					c.text(rect{box.X + 4, box.Y + 5, box.W - 8, box.H - 10}, b.label, faceBold, colSoot, wordBreak|alignCenter)
 					c.hit(box, b.action)

@@ -74,8 +74,8 @@ func (vm *viewModel) buyButton(r *profit.Report, l price.Listing, label string) 
 		}
 		if s.quick.scanned {
 			b, err := s.quick.amount()
-			if err != nil || b.Value != s.applied.Budget || b.Unit != s.applied.Units.Default {
-				vm.desk.problem = "Scan again at the new budget."
+			if err != nil || b.Value != s.applied.Budget || b.Unit != s.applied.Units.Default || s.quick.category != s.applied.Category {
+				vm.desk.problem = "Scan again with the new budget or category."
 				vm.redraw()
 				return
 			}
@@ -125,9 +125,9 @@ func listingDetails(l price.Listing) string {
 
 // Keep immediately purchasable items together. The ranked order within
 // each list is preserved even if an exchange estimate has a larger margin.
-func (vm *viewModel) profitRanking(all []profit.Opportunity, money profitMoney) ([]formRow, []profit.Opportunity) {
+func (vm *viewModel) profitRanking(all []quickDeal, money profitMoney) ([]formRow, []quickDeal) {
 	q := &vm.desk.finder.quick
-	var items, other []profit.Opportunity
+	var items, other []quickDeal
 	for _, o := range all {
 		if len(o.Buy) > 0 {
 			items = append(items, o)
@@ -170,7 +170,7 @@ func (vm *viewModel) profitRanking(all []profit.Opportunity, money profitMoney) 
 			rows = append(rows, buttons(formButton{name, selectDeal, i == q.index}))
 			continue
 		}
-		l := o.Buy[0]
+		l := o.Buy[0].listing()
 		ask := originalAsk(l, money)
 		name := o.Name
 		if len(o.Buy) > 1 {

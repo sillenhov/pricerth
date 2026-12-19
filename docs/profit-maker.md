@@ -6,6 +6,14 @@ the number or choose **Divine**, **Exalted** or **Chaos** at any time.
 You can also type `2 chaos` and press **Enter**. The next scan remembers
 your spending limit. It must be greater than zero.
 
+Leave **All categories** selected for the widest search, or choose a
+category and optionally a type. For example, choose **Armour → Boots**
+to search boots across matching presets. **Any type** returns to the
+whole group. **Uniques** includes unique listings and upgrade recipes.
+**Unique recipes** and **Exchange only** each focus on one source.
+Press **I want to make money** to apply your choices. The next scan
+remembers the category and type.
+
 The limit covers **one deal**, including the purchase and the most expensive
 crafting branch. A 5 ex item on a 10 ex budget leaves 5 ex for materials.
 One scan compares built-in ideas, your saved presets and shortlist, recent
@@ -21,8 +29,20 @@ travel. Check the original currency, stack size and gold fee before buying.
 **Other deals** ranks exchange orders, imports and estimates without a
 specific merchant listing separately. If no item qualifies, the scan
 shows any alternatives here. Early estimates can change as offers arrive.
-Partial scans only cover the sample read. Changing your budget hides the
-old results until you scan again.
+Partial scans only cover the sample read.
+
+**Last scan** shows the time, league, category and spending limit used
+for the displayed results. You can page through them while another scan
+runs or after changing the controls. Cancelling a scan or getting a
+request error with no usable deals keeps the previous results. A
+completed scan replaces them even if it finds no profitable deals.
+
+Offers expire after at most five minutes. The estimates, item details
+and crafting steps stay visible. Scan again for live buying options
+after expiry, after changing the budget or category, or when reopening
+the app. Pricerth saves one local snapshot without seller names or
+listing IDs. A different league hides it. **Settings → Data → Clear
+cache** removes it. With **--no-history**, results stay in memory only.
 
 - Gear must pass the [recommendation checks](#read-the-result). Profit
   uses the lower resale estimate after purchase and average material

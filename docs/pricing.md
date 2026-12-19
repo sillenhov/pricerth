@@ -295,7 +295,7 @@ in watch histories.
 and save. The next recorded check expires old samples. **Prune** applies
 a one-time cutoff immediately and frees database pages for reuse.
 **Clear history** removes the database and any previous history file.
-**Clear cache** separately removes cached trade results for this version.
+**Clear cache** removes cached trade responses and the last Profit Maker scan.
 Each action asks for confirmation and keeps drafts, pinned items, projects,
 watches and rate limits. Remove a saved item from **Items**.
 

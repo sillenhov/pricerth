@@ -90,8 +90,7 @@ func TestQuickProfitRecommendation(t *testing.T) {
 	vm.redraw = func() {}
 	vm.initializeFinder()
 	s := &vm.desk.finder
-	s.quick.scanned = true
-	s.applied, _ = s.quick.rules(nil)
+	rules, _ := s.quick.rules(nil)
 	r := profit.Report{At: time.Now(), League: "League", Rates: price.Rates{ExaltedPerDivine: 100, ChaosPerDivine: 10}}
 	for i, name := range []string{"First", "Second", "Third", "Fourth", "Fifth"} {
 		r.Markets.Leads = append(r.Markets.Leads, profit.MarketLead{Buy: name, Sell: name, Cost: .05, Profit: .06 - float64(i)*.01, ROI: 1, Inputs: 5, Outputs: 5, PayExalted: 5, ReceiveChaos: 1})
@@ -112,7 +111,7 @@ func TestQuickProfitRecommendation(t *testing.T) {
 		t.Fatal(text)
 	}
 	vm.desk.job = ""
-	vm.showOffers(r)
+	vm.finishQuickScan(r, rules)
 	if text := draw(); strings.Count(text, "+6 ex") != 2 || !strings.Contains(text, "First") || !strings.Contains(text, "Second") || !strings.Contains(text, "At most 5 ex total") {
 		t.Fatal(text)
 	}
@@ -131,25 +130,25 @@ func TestQuickProfitRecommendation(t *testing.T) {
 		if row.edit != nil {
 			row.edit("8")
 			row.edit("80")
-			if text := draw(); !strings.Contains(text, "Budget changed") || strings.Contains(text, "First") || redraws != 1 {
+			if text := draw(); !strings.Contains(text, "Budget or category changed") || !strings.Contains(text, "First") || redraws != 1 {
 				t.Fatal(text, redraws)
 			}
 			row.edit("10 ex")
 		}
 	}
 	s.report.Expires = time.Now().Add(-time.Second)
-	if text := draw(); !strings.Contains(text, "Prices expired") || strings.Contains(text, "First") || redraws != 2 {
+	if text := draw(); !strings.Contains(text, "Saved estimates") || !strings.Contains(text, "First") || redraws != 2 {
 		t.Fatal(text, redraws)
 	}
 	r.Markets.Leads = nil
-	vm.showOffers(r)
+	vm.finishQuickScan(r, rules)
 	if text := draw(); !strings.Contains(text, "No clear profit found") {
 		t.Fatal(text)
 	}
 	r.Results = []profit.Choice{{Group: profit.Recommended, Offer: profit.Offer{Listing: price.Listing{
 		Item: &price.ItemSummary{Class: "Stackable Currency", BaseType: "Lot"}, Stack: 4, Amount: 1, Currency: "chaos", Divine: .1,
 	}}, Quote: profit.Quote{Known: true, Complete: true, Conservative: .02, Low: .12, Sellers: 4}}}
-	vm.showOffers(r)
+	vm.finishQuickScan(r, rules)
 	if text := draw(); !strings.Contains(text, "Buy all 4 1 chaos · 10 ex") || !strings.Contains(text, "Best estimated profit · +2 ex") {
 		t.Fatal(text)
 	}
@@ -168,15 +167,14 @@ func TestProfitBuyActionFollowsSelection(t *testing.T) {
 	vm.redraw = func() {}
 	vm.initializeFinder()
 	s := &vm.desk.finder
-	s.quick.scanned = true
-	s.applied, _ = s.quick.rules(nil)
+	rules, _ := s.quick.rules(nil)
 	r := profit.Report{League: "League", At: time.Now(), Rates: price.Rates{ExaltedPerDivine: 100}}
 	r.Markets.Leads = []profit.MarketLead{{Buy: "Coin", Sell: "Coin", Profit: 1, Cost: .05}}
 	for i, name := range []string{"Second", "First"} {
 		l := price.Listing{Item: &price.ItemSummary{Class: "Helmets", Name: name, BaseType: "Tiara", Rarity: "Rare", ItemLevel: 80 + i}, Currency: "exalted", Amount: float64(2 + i), Divine: .02 + float64(i)/100, Seller: "private", ID: "item-" + name}
 		r.Results = append(r.Results, profit.Choice{Offer: profit.Offer{Listing: l, Origin: "Trade", Seen: r.At}, Group: profit.Recommended, Quote: profit.Quote{Complete: true, Known: true, Conservative: .1 + float64(i)/100}})
 	}
-	vm.showOffers(r)
+	vm.finishQuickScan(r, rules)
 	left, _ := vm.profitRows()
 	var tiles []benchTile
 	for _, row := range left {
@@ -206,7 +204,7 @@ func TestProfitBuyActionFollowsSelection(t *testing.T) {
 	s.quick.budget = "10"
 	s.report.Expires = now.Add(-time.Second)
 	buy.action()
-	vm.showOffers(r)
+	vm.finishQuickScan(r, rules)
 	buy.action()
 	if opened != "" {
 		t.Fatal("expired, changed budget or old snapshot was actionable")
@@ -223,7 +221,7 @@ func TestProfitBuyActionFollowsSelection(t *testing.T) {
 	clickProfit(t, vm, "Items to buy · 2")
 	clickProfit(t, vm, "Inspect")
 	if s.selected != &s.report.Results[1] {
-		t.Fatal("wrong listing after returning to list")
+		t.Fatal("new scan did not select the best item")
 	}
 	pressForm(t, vm.travelSettings(), "Turn off one-click travel")
 	if travelHelper().Ready() {

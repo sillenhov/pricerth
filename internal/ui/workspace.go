@@ -21,6 +21,7 @@ type deskPrefs struct {
 	Probes          []presetSummary
 	ProfitRules     *profit.Filters
 	ProfitBudget    price.Amount
+	ProfitCategory  profit.Category
 	Shortlist       []profit.Criteria
 	Version, Copies int
 	Panels          map[string]panelLayout

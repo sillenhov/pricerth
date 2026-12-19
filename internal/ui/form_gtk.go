@@ -36,14 +36,14 @@ func (o *overlay) form(box *gtk.Box, rows []formRow) {
 			box.Append(w)
 		case len(r.buttons) > 0:
 			bar := gtk.NewBox(gtk.OrientationHorizontal, 6)
-			for _, b := range r.buttons {
+			for i, b := range r.buttons {
 				w := targetButton(b.label, "target-grade", b.action)
 				title := wrapped(b.label, "target-button-label")
 				title.SetXAlign(.5)
 				w.SetChild(title)
 				w.SetFocusable(true)
 				w.SetHExpand(r.kind != "sections" || primarySection(b.label))
-				if r.kind == "primary" {
+				if r.kind == "primary" && i == 0 {
 					w.AddCSSClass("desk-primary")
 				}
 				if b.active {
