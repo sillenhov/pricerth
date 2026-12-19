@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -141,12 +142,10 @@ func TestClientSearch(t *testing.T) {
 }
 
 func TestClientFetchFirstTwoBatches(t *testing.T) {
-	var calls int32
-	var paths []string
+	paths := make(chan string, 2)
 	rp := replay(t, "hdr_fetch.txt", "fetch_helmets.json")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		atomic.AddInt32(&calls, 1)
-		paths = append(paths, r.URL.Path+"?"+r.URL.RawQuery)
+		paths <- r.URL.Path + "?" + r.URL.RawQuery
 		rp(w, r)
 	}))
 	defer srv.Close()
@@ -160,19 +159,86 @@ func TestClientFetchFirstTwoBatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if calls != 2 {
-		t.Fatalf("fetch calls = %d, want 2", calls)
+	if len(paths) != 2 {
+		t.Fatalf("fetch calls = %d, want 2", len(paths))
 	}
 	if len(res) != 20 {
 		t.Fatalf("results = %d, want 20 (2 x 10 recorded)", len(res))
 	}
-	first := strings.Join(s.Result[:10], ",")
-	if paths[0] != "/api/trade2/fetch/"+first+"?query="+url.QueryEscape(s.ID) {
-		t.Errorf("first fetch = %q", paths[0])
+	got := []string{<-paths, <-paths}
+	for _, batch := range [][]string{s.Result[:10], s.Result[10:20]} {
+		if !slices.Contains(got, "/api/trade2/fetch/"+strings.Join(batch, ",")+"?query="+url.QueryEscape(s.ID)) {
+			t.Error("missing fetch batch")
+		}
 	}
 	p := res[0].Listing.Price
 	if p == nil || p.Amount != 1 || p.Currency != "alch" {
 		t.Errorf("first price = %+v", p)
+	}
+}
+
+func TestFetchFirstOverlapsPagesAndPreservesCheapestFirst(t *testing.T) {
+	s := &SearchResponse{ID: "test", Result: strings.Split("a,b,c,d,e,f,g,h,i,j,k", ",")}
+	for _, fail := range []string{"", "first", "second"} {
+		t.Run("fail-"+fail, func(t *testing.T) {
+			second := make(chan struct{})
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				page := "first"
+				if strings.HasSuffix(r.URL.Path, "/k") {
+					page = "second"
+					defer close(second)
+				} else {
+					select {
+					case <-second:
+					case <-r.Context().Done():
+						return
+					}
+				}
+				if page == fail {
+					http.Error(w, "unavailable", http.StatusServiceUnavailable)
+					return
+				}
+				io.WriteString(w, `{"result":[{"id":"`+page+`"}]}`)
+			}))
+			defer server.Close()
+			l := NewLimiter("", newFakeClock())
+			c := newTestClient(server, l)
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			got, _, err := c.FetchFirst(ctx, s, 20)
+			if ctx.Err() != nil || (err != nil) != (fail != "") {
+				t.Fatalf("fetch failed: %v, context %v", err, ctx.Err())
+			}
+			want := map[string]int{"": 2, "second": 1, "first": 0}[fail]
+			if len(got) != want || want > 0 && got[0].ID != "first" || want == 2 && got[1].ID != "second" {
+				t.Fatalf("lost price order or used an incomplete prefix: %v", got)
+			}
+			if n := len(l.mem.policy(PolicyFetch).Requests); n != 2 {
+				t.Fatalf("counted %d requests, want 2", n)
+			}
+		})
+	}
+}
+
+func TestFetchFirstLimitedQuotaPrefersCheaperPage(t *testing.T) {
+	l := NewLimiter("", newFakeClock())
+	l.mem.policy(PolicyFetch).Rules = map[string]string{"Ip": "2:60:60"} // one free after headroom
+	if l.canFetchPair() || !l.CanAcquireNow(PolicyFetch) {
+		t.Fatal("pair check must keep the last slot for the first page")
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/k") {
+			t.Error("sent the more expensive page")
+		}
+		io.WriteString(w, `{"result":[{"id":"first"}]}`)
+	}))
+	defer server.Close()
+	c := newTestClient(server, l)
+	s := &SearchResponse{ID: "test", Result: strings.Split("a,b,c,d,e,f,g,h,i,j,k", ",")}
+	got, _, err := c.FetchFirst(context.Background(), s, 20)
+	var limit *RateLimitError
+	if !errors.As(err, &limit) || len(got) != 1 || got[0].ID != "first" {
+		t.Fatalf("got %v, %v", got, err)
 	}
 }
 

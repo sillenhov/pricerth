@@ -103,9 +103,8 @@ func SellerKey(name string) string {
 }
 
 // FetchFirst fetches the first max (≤ 20 for pricing) results of a search in
-// batches of FetchBatch. On an error after the first batch it returns the
-// listings fetched so far together with the error. unreadable counts the
-// listings left out because they did not decode (Fetch).
+// batches of FetchBatch. The two pricing batches can run together when
+// quota allows. Only a contiguous prefix is usable if a batch fails.
 func (c *Client) FetchFirst(ctx context.Context, s *SearchResponse, max int) (all []FetchResult, unreadable int, err error) {
 	if s == nil {
 		return nil, 0, nil
@@ -113,6 +112,28 @@ func (c *Client) FetchFirst(ctx context.Context, s *SearchResponse, max int) (al
 	ids := s.Result
 	if len(ids) > max {
 		ids = ids[:max]
+	}
+	if len(ids) > FetchBatch && len(ids) <= 2*FetchBatch && c.Limiter.canFetchPair() {
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+		var second []FetchResult
+		var skipped int
+		var secondErr error
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			second, skipped, secondErr = c.Fetch(ctx, s.ID, ids[FetchBatch:])
+		}()
+		first, n, firstErr := c.Fetch(ctx, s.ID, ids[:FetchBatch])
+		if firstErr != nil {
+			cancel()
+		}
+		<-done
+		if firstErr != nil {
+			// A more expensive page alone would overstate the price.
+			return nil, n, firstErr
+		}
+		return append(first, second...), n + skipped, secondErr
 	}
 	for i := 0; i < len(ids); i += FetchBatch {
 		end := min(i+FetchBatch, len(ids))

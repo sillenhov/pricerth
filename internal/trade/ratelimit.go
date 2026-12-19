@@ -228,6 +228,25 @@ func (l *Limiter) CanAcquireNow(policy string) bool {
 	return l.Wait(policy) <= 0
 }
 
+// canFetchPair checks whether the second page would fit with the first in
+// flight. Under pressure, fetch the cheaper page first. Both requests still
+// need their own Acquire, including when another process uses the same quota.
+func (l *Limiter) canFetchPair() bool {
+	if l == nil {
+		return true
+	}
+	var ready bool
+	l.update(func(s *limiterState) {
+		now := l.clock.Now()
+		p := s.policy(PolicyFetch)
+		log := p.Requests
+		p.Requests = append(log, request{At: now})
+		ready = s.waitWithReserve(PolicyFetch, now, l.Reserve) <= 0
+		p.Requests = log
+	})
+	return ready
+}
+
 // Acquire reserves one request under policy and returns its ticket for
 // Observe. It sleeps when the needed wait is at most MaxWait (in total) and
 // otherwise returns a *RateLimitError saying how long to wait. It returns
@@ -465,13 +484,11 @@ func (p *policyState) countedIn(from, now time.Time) []time.Time {
 	return out
 }
 
-// answeredIn counts, of our requests sent with from < At <= to, the one with id (being answered)
-// and those answered no later than it was sent: they certainly reached the server before it, so
-// the header of its answer includes them. A request answered later may or may not be in that
-// header (answers come back in any order: a slower search answers later); leaving it out, like a
-// request still in flight, can only make the hits beyond ours too many, never hide a foreign
-// one. Without id (or an unknown one) every answered request counts.
-func (p *policyState) answeredIn(from, to time.Time, id string) int {
+// A successful request counts in its own response header even when its
+// round trip exceeds the window. It is also in our log at response time.
+// Only subtract other requests sent within the window and answered before
+// this one started. Overlapping requests can arrive in either order.
+func (p *policyState) answeredIn(from, to time.Time, id string, success bool) int {
 	sent := to
 	if id != "" {
 		for _, r := range p.Requests {
@@ -484,7 +501,11 @@ func (p *policyState) answeredIn(from, to time.Time, id string) int {
 	for _, r := range p.Requests {
 		mine := id != "" && r.ID == id
 		before := !r.Answered.IsZero() && !r.Answered.After(sent)
-		if (mine || before) && r.At.After(from) && !r.At.After(to) {
+		at := r.At
+		if mine && success {
+			at = to
+		}
+		if (mine || before) && at.After(from) && !at.After(to) {
 			n++
 		}
 	}
@@ -548,7 +569,8 @@ func (s *limiterState) observe(t Ticket, h http.Header, status int, now time.Tim
 			}
 			obs := observation{At: now, State: st, Extra: make([]int, len(states))}
 			for i, ws := range states {
-				obs.Extra[i] = max(0, ws.Hits-p.answeredIn(now.Add(-ws.Period), now, t.ID))
+				ours := p.answeredIn(now.Add(-ws.Period), now, t.ID, status == http.StatusOK)
+				obs.Extra[i] = max(0, ws.Hits-ours)
 				if ws.Restricted > 0 {
 					p.restrictUntil(now.Add(ws.Restricted))
 				}

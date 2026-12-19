@@ -124,6 +124,45 @@ func TestLimiterSafetyMarginFailsFast(t *testing.T) {
 	}
 }
 
+func TestLimiterSlowFetchCountsSelfOnce(t *testing.T) {
+	for _, tc := range []struct {
+		state string
+		extra int
+		pair  bool
+	}{
+		{"2:4:0", 1, true},  // one other hit, possibly the concurrent page
+		{"3:4:0", 2, false}, // a browser hit uses the remaining headroom
+	} {
+		t.Run(tc.state, func(t *testing.T) {
+			clk := newFakeClock()
+			dir := t.TempDir()
+			a, b := NewLimiter(dir, clk), NewLimiter(dir, clk)
+			first, err := a.Acquire(context.Background(), PolicyFetch)
+			if err != nil {
+				t.Fatal(err)
+			}
+			second, err := b.Acquire(context.Background(), PolicyFetch)
+			if err != nil {
+				t.Fatal(err)
+			}
+			clk.Advance(4500 * time.Millisecond)
+			h := http.Header{"X-Rate-Limit-Rules": {"Account"}, "X-Rate-Limit-Account": {"6:4:10"},
+				"X-Rate-Limit-Account-State": {tc.state}}
+			b.Observe(second, h, http.StatusOK)
+			a.Observe(first, h, http.StatusOK)
+			b.update(func(s *limiterState) {
+				p := s.policy(PolicyFetch)
+				if got := p.Observed["Account"].Extra[0]; got != tc.extra || len(p.Requests) != 2 {
+					t.Errorf("counted %d additional hits and %d local requests", got, len(p.Requests))
+				}
+			})
+			if b.canFetchPair() != tc.pair || !a.CanAcquireNow(PolicyFetch) {
+				t.Fatalf("wrong page allowance for %s", tc.state)
+			}
+		})
+	}
+}
+
 func TestLimiterShortWaitSleeps(t *testing.T) {
 	clk := newFakeClock()
 	l := NewLimiter(t.TempDir(), clk)
